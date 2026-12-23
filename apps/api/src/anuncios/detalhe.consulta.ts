@@ -1,0 +1,58 @@
+import { idDoAnuncioSchema, type DetalheDoAnuncio } from '@lost-pets/contracts';
+import { Inject, Injectable } from '@nestjs/common';
+import { and, asc, eq } from 'drizzle-orm';
+import { BANCO, type Banco } from '../banco/banco.module.js';
+import { CONFIG, type Config } from '../config.js';
+import { anuncio, anuncioFoto } from './esquema.js';
+import { urlDaFoto } from './foto.js';
+
+@Injectable()
+export class DetalheConsulta {
+  constructor(
+    @Inject(BANCO) private readonly banco: Banco,
+    @Inject(CONFIG) private readonly config: Config,
+  ) {}
+
+  /** `undefined` para id malformado, inexistente ou de anúncio não Ativo: quem chama não os distingue. */
+  async buscar(id: string) {
+    // Um id fora do formato nem chega ao banco, que o recusaria com erro.
+    if (!idDoAnuncioSchema.safeParse(id).success) return undefined;
+
+    // As colunas são citadas uma a uma para a coordenada nunca sair do banco.
+    const [linha] = await this.banco
+      .select({
+        id: anuncio.id,
+        tipo: anuncio.tipo,
+        titulo: anuncio.titulo,
+        descricao: anuncio.descricao,
+        especie: anuncio.especie,
+        nome: anuncio.nome,
+        sexo: anuncio.sexo,
+        porte: anuncio.porte,
+        cor: anuncio.cor,
+        pontoDeReferencia: anuncio.pontoDeReferencia,
+        bairro: anuncio.bairro,
+        cidade: anuncio.cidade,
+        uf: anuncio.uf,
+        dataDoOcorrido: anuncio.dataDoOcorrido,
+        publicadoEm: anuncio.publicadoEm,
+      })
+      .from(anuncio)
+      .where(and(eq(anuncio.id, id), eq(anuncio.estado, 'ativo')));
+    if (!linha) return undefined;
+
+    const fotos = await this.banco
+      .select({ chave: anuncioFoto.chave })
+      .from(anuncioFoto)
+      .where(eq(anuncioFoto.anuncioId, id))
+      .orderBy(asc(anuncioFoto.ordem));
+
+    // Coluna vazia fica fora da resposta (CA-07).
+    const informados = Object.fromEntries(Object.entries(linha).filter(([, valor]) => valor !== null));
+    return {
+      ...(informados as Partial<DetalheDoAnuncio>),
+      publicadoEm: linha.publicadoEm?.toISOString(),
+      fotos: fotos.map(({ chave }) => urlDaFoto(this.config.FOTOS_URL_BASE, chave)),
+    };
+  }
+}

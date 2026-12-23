@@ -4,7 +4,7 @@ import { FUNDO_DO_TIPO, LETRA_DO_TIPO } from './estilo-do-tipo';
 
 interface Props {
   tipo: Tipo;
-  tempo: string;
+  tempo?: string;
   lugar: string;
 }
 
@@ -21,7 +21,7 @@ export function PalavraDoTipo({ tipo, tempo, lugar }: Props) {
       </div>
       <p className="mt-2 flex justify-between gap-x-4 text-corpo font-bold">
         <span className="min-w-0">{lugar}</span>
-        <span className="shrink-0">{tempo}</span>
+        {tempo && <span className="shrink-0">{tempo}</span>}
       </p>
     </div>
   );
