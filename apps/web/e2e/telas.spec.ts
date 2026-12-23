@@ -107,9 +107,8 @@ test.describe('lista vazia e endereço inválido', () => {
 });
 
 test.describe('detalhe', () => {
-  test.skip(
+  test(
     'CA-07 com uma foto não há controles de galeria, e campo não informado não aparece',
-    pendente('pendente: CA-07'),
     async ({ page }) => {
       const sistema = await sistemaLimpo();
       const id = await sistema.inserirAnuncio({ tipo: 'doacao', fotos: 1 });
