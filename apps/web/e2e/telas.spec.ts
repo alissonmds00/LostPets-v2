@@ -83,18 +83,14 @@ test.describe('lista vazia e endereço inválido', () => {
     },
   );
 
-  test.skip(
-    'CA-04 vazio sem filtro diz que ainda não há anúncios',
-    pendente('pendente: CA-04'),
-    async ({ page }) => {
-      await sistemaLimpo();
+  test('CA-04 vazio sem filtro diz que ainda não há anúncios', async ({ page }) => {
+    await sistemaLimpo();
 
-      await page.goto('/');
+    await page.goto('/');
 
-      await expect(page.getByRole('main')).toContainText(/ainda não há anúncios/i);
-      await expect(page.getByRole('link', { name: 'Ver todos os anúncios' })).toHaveCount(0);
-    },
-  );
+    await expect(page.getByRole('main')).toContainText(/ainda não há anúncios/i);
+    await expect(page.getByRole('link', { name: 'Ver todos os anúncios' })).toHaveCount(0);
+  });
 
   for (const consulta of ['tipo=passaro', 'cursor=ilegivel']) {
     test.skip(

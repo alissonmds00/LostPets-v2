@@ -1,0 +1,12 @@
+**/node_modules
+**/dist
+**/.next
+**/coverage
+**/.env
+**/.env.*
+.git
+.claude
+.wf
+docs
+apps/web/e2e
+apps/api/test
