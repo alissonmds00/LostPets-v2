@@ -2,7 +2,7 @@ import type { DetalheDoAnuncio } from '@lost-pets/contracts';
 import Link from 'next/link';
 import { RAIZ } from '../rotas';
 import { ROTULO_DA_ESPECIE, ROTULO_DO_PORTE, ROTULO_DO_SEXO, descricaoDaFoto } from '../rotulos';
-import { FotoAnuncio } from './foto-anuncio';
+import { Galeria } from './galeria';
 import { Moldura } from './moldura';
 import { PalavraDoTipo } from './palavra-do-tipo';
 import { Seta } from './seta';
@@ -24,12 +24,7 @@ export function TelaDetalhe({ anuncio }: { anuncio: DetalheDoAnuncio }) {
         </div>
         <div className="lg:col-start-1 lg:row-span-2 lg:row-start-1">
           <div className="lg:sticky lg:top-6">
-            <FotoAnuncio
-              url={anuncio.fotos[0]!}
-              descricao={descricaoDaFoto(anuncio)}
-              especie={anuncio.especie}
-              prioridade
-            />
+            <Galeria fotos={anuncio.fotos} descricao={descricaoDaFoto(anuncio)} especie={anuncio.especie} />
           </div>
         </div>
         <div className="max-w-texto px-4 pt-6 md:px-0 lg:col-start-2 lg:row-start-2">
@@ -37,9 +32,23 @@ export function TelaDetalhe({ anuncio }: { anuncio: DetalheDoAnuncio }) {
           {/* As quebras de linha são de quem escreveu o anúncio. */}
           <p className="mt-4 whitespace-pre-line text-pretty">{anuncio.descricao}</p>
           <Caracteristicas anuncio={anuncio} />
+          <Contato />
         </div>
       </article>
     </Moldura>
+  );
+}
+
+/** O contato não vem na resposta pública; aqui só se explica como ele é obtido (CA-10). */
+function Contato() {
+  return (
+    <section aria-labelledby="contato" className="mt-8 bg-superficie p-5">
+      <h2 id="contato" className="text-titulo-cartao font-bold">
+        Contato do anunciante
+      </h2>
+      <p className="mt-2">O contato só é mostrado a quem entra na conta, e o acesso ainda não está aberto.</p>
+      <p className="mt-2">Assim, o telefone de quem anunciou não fica exposto a qualquer pessoa.</p>
+    </section>
   );
 }
 

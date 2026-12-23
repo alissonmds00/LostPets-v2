@@ -13,9 +13,8 @@ import {
 // Os nomes acessíveis abaixo são suposições onde a spec não dá o texto exato.
 const CARTOES = 'main a[href^="/anuncios/"]';
 
-test.skip(
+test(
   'CA-07 CA-09 CA-10 lista até o detalhe e volta, sem contato no HTML',
-  pendente('pendente: CA-07', 'pendente: CA-09', 'pendente: CA-10'),
   async ({ page, request }) => {
     // Arrange
     const sistema = await sistemaLimpo();
