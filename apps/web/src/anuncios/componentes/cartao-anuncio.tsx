@@ -2,19 +2,23 @@ import type { ItemDaLista } from '@lost-pets/contracts';
 import Link from 'next/link';
 import { urlDoAnuncio } from '../rotas';
 import { ROTULO_DO_TIPO, descricaoDaFoto } from '../rotulos';
+import { tempoDecorrido } from '../tempo-decorrido';
 import { FUNDO_DO_TIPO } from './estilo-do-tipo';
 import { FotoAnuncio } from './foto-anuncio';
 
 interface Props {
   anuncio: ItemDaLista;
+  /** O instante do servidor, para o texto servido e o do navegador saírem iguais. */
+  agora: Date;
   prioridade?: boolean;
 }
 
-export function CartaoAnuncio({ anuncio, prioridade }: Props) {
+export function CartaoAnuncio({ anuncio, agora, prioridade }: Props) {
   return (
     <article className="group relative">
       <div className={`flex items-center justify-between gap-3 px-4 py-2.5 ${FUNDO_DO_TIPO[anuncio.tipo]}`}>
         <p className="letra-cartaz text-faixa uppercase">{ROTULO_DO_TIPO[anuncio.tipo]}</p>
+        <p className="shrink-0 text-corpo font-bold">{tempoDecorrido(anuncio, agora)}</p>
       </div>
       <FotoAnuncio
         url={anuncio.fotoPrincipal}

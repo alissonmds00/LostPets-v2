@@ -146,8 +146,7 @@ describe('CA-09 contato e coordenada nunca são públicos', () => {
 });
 
 describe('CA-16 formato das datas na API', () => {
-  test('CA-16 data do ocorrido sai como dia, sem deslocar, e publicação sai em UTC', async ({ skip }) => {
-    skip('pendente: CA-16');
+  test('CA-16 data do ocorrido sai como dia, sem deslocar, e publicação sai em UTC', async () => {
     // Arrange: 02:30Z ainda é o dia 14 em America/Sao_Paulo.
     const amb = await ambienteLimpo();
     const id = await amb.inserirAnuncio(

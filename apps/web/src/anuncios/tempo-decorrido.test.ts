@@ -1,18 +1,6 @@
 // CA-16: único teste unitário previsto pela spec (muitas combinações de data).
-// TODO(ticket da lista): trocar a função local pelo import da implementação e mover este
-// arquivo para junto dela (ver o plano de testes).
 import { expect, test } from 'vitest';
-import type { Tipo } from '../suporte/contrato.js';
-
-interface DatasDoAnuncio {
-  tipo: Tipo;
-  dataDoOcorrido?: string;
-  publicadoEm: string;
-}
-
-function tempoDecorrido(_anuncio: DatasDoAnuncio, _agora: Date): string {
-  throw new Error('TODO: importar a implementação');
-}
+import { tempoDecorrido, tempoDecorridoComData, type DatasDoAnuncio } from './tempo-decorrido';
 
 const perdidoEm = (dataDoOcorrido: string): DatasDoAnuncio => ({
   tipo: 'perdido',
@@ -52,16 +40,10 @@ test.for([
   },
 ] satisfies { nome: string; anuncio: DatasDoAnuncio; agora: string; esperado: string }[])(
   'CA-16 tempo decorrido: $nome',
-  (caso, { skip }) => {
-    skip('pendente: CA-16');
+  (caso) => {
     expect(tempoDecorrido(caso.anuncio, new Date(caso.agora))).toBe(caso.esperado);
   },
 );
-
-/** Texto do detalhe: tempo decorrido e a data, com o ano só quando não é o corrente em São Paulo. */
-function tempoDecorridoComData(_anuncio: DatasDoAnuncio, _agora: Date): string {
-  throw new Error('TODO: importar a implementação');
-}
 
 test.for([
   {
@@ -96,8 +78,7 @@ test.for([
   },
 ] satisfies { nome: string; anuncio: DatasDoAnuncio; agora: string; esperado: string }[])(
   'CA-16 detalhe com data: $nome',
-  (caso, { skip }) => {
-    skip('pendente: CA-16');
+  (caso) => {
     expect(tempoDecorridoComData(caso.anuncio, new Date(caso.agora))).toBe(caso.esperado);
   },
 );
