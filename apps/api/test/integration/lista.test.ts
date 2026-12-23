@@ -286,8 +286,7 @@ describe('CA-06 entrada inválida', () => {
       nome: 'cursor em base64 de outro conteúdo',
       consulta: `cursor=${Buffer.from('{"pagina":2}').toString('base64url')}`,
     },
-  ])('CA-06 responde 400 no formato padrão para $nome', async (caso, { skip }) => {
-    skip('pendente: CA-06');
+  ])('CA-06 responde 400 no formato padrão para $nome', async (caso) => {
     // Arrange
     const amb = await ambienteLimpo();
     // Act
@@ -300,8 +299,7 @@ describe('CA-06 entrada inválida', () => {
     { nome: 'truncado', adulterar: (c: string) => c.slice(0, Math.floor(c.length / 2)) },
     { nome: 'com lixo no fim', adulterar: (c: string) => `${c}!!lixo` },
     { nome: 'com o começo trocado', adulterar: (c: string) => `%%%${c.slice(3)}` },
-  ])('CA-06 responde 400 para cursor verdadeiro $nome', async (caso, { skip }) => {
-    skip('pendente: CA-06');
+  ])('CA-06 responde 400 para cursor verdadeiro $nome', async (caso) => {
     // Arrange: um cursor verdadeiro.
     const amb = await ambienteLimpo();
     await gravar(amb, [0, 1].map((min) => novoAnuncio({ publicadoEm: publicadoHa(min) })));
@@ -312,8 +310,7 @@ describe('CA-06 entrada inválida', () => {
     esperarErroPadrao(resposta, 400);
   });
 
-  test('CA-06 aceita cursor alterado, mas bem formado', async ({ skip }) => {
-    skip('pendente: CA-06');
+  test('CA-06 aceita cursor alterado, mas bem formado', async () => {
     // Arrange: o cursor não é assinado, então um montado fora da API vale.
     const amb = await ambienteLimpo();
     const esperados = await gravar(
@@ -327,8 +324,7 @@ describe('CA-06 entrada inválida', () => {
     expect(ids(pagina)).toEqual(esperados.slice(1));
   });
 
-  test('CA-06 o código do erro é estável e o código da requisição muda', async ({ skip }) => {
-    skip('pendente: CA-06');
+  test('CA-06 o código do erro é estável e o código da requisição muda', async () => {
     // Arrange
     const amb = await ambienteLimpo();
     // Act
@@ -339,8 +335,7 @@ describe('CA-06 entrada inválida', () => {
     expect(dois.codigoDaRequisicao).not.toBe(um.codigoDaRequisicao);
   });
 
-  test('CA-06 ignora parâmetro desconhecido', async ({ skip }) => {
-    skip('pendente: CA-06');
+  test('CA-06 ignora parâmetro desconhecido', async () => {
     // Arrange
     const amb = await ambienteLimpo();
     const id = await amb.inserirAnuncio(novoAnuncio());
