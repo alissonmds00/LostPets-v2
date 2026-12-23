@@ -1,10 +1,15 @@
-// Harness de integração: hoje só o contrato e as fábricas de dados.
-// TODO(walking skeleton): implementar `obterAmbiente` com PostgreSQL + PostGIS descartável
-// (Testcontainers), armazenamento S3 (LocalStack) e a API NestJS acessada por HTTP.
-// Nenhum teste chega a chamar `obterAmbiente` enquanto estiver pendente.
+// Harness de integração: a API por HTTP sobre um PostGIS descartável (ver `banco-descartavel.ts`).
+import type { AddressInfo } from 'node:net';
+import pg from 'pg';
+import { afterAll, inject } from 'vitest';
+import type { Estado } from '../../src/anuncios/esquema.js';
+import { criarApp } from '../../src/app.js';
+import { configDaApiSchema, lerConfig } from '../../src/config.js';
+import { operacoesDeFalha } from './ambiente-falhas.js';
+import { operacoesDoSeed } from './ambiente-seed.js';
 import type { Especie, Porte, Sexo, Tipo } from './contrato.js';
 
-export type Estado = 'em_analise' | 'ativo' | 'encerrado' | 'expirado' | 'suspenso';
+export type { Estado };
 
 export const ESTADOS_NAO_ATIVOS = ['em_analise', 'encerrado', 'expirado', 'suspenso'] as const;
 
@@ -75,8 +80,126 @@ export interface Ambiente {
   limparLogs(): void;
 }
 
-export async function obterAmbiente(): Promise<Ambiente> {
-  throw new Error('TODO(walking skeleton): harness de integração ainda não implementado');
+/** O que as operações do harness recebem para agir direto no banco. */
+export interface ContextoDoAmbiente {
+  urlDoBanco: string;
+  /** Conexões próprias dos testes, separadas das da API. */
+  banco: pg.Pool;
+}
+
+const encerramentos: (() => Promise<void>)[] = [];
+
+// Vale para o arquivo de teste que importa este módulo.
+afterAll(async () => {
+  for (const encerrar of encerramentos.splice(0).reverse()) await encerrar();
+});
+
+let ambiente: Promise<Ambiente> | undefined;
+
+/** Um só ambiente por arquivo de teste. */
+export function obterAmbiente(): Promise<Ambiente> {
+  ambiente ??= criarAmbiente();
+  return ambiente;
+}
+
+async function criarAmbiente(): Promise<Ambiente> {
+  const urlDoBanco = inject('urlDoBanco');
+  const banco = new pg.Pool({ connectionString: urlDoBanco });
+  // A simulação de queda encerra conexões ociosas; sem ouvinte, isso derrubaria o processo de teste.
+  banco.on('error', () => {});
+  encerramentos.push(() => banco.end());
+
+  const logs: string[] = [];
+  const config = lerConfig(configDaApiSchema, {
+    DATABASE_URL: urlDoBanco,
+    API_PORT: '3001', // Só para validar: a escuta abaixo usa uma porta livre.
+    FOTOS_URL_BASE: 'http://fotos.test/lost-pets-fotos',
+  });
+  const app = await criarApp(config, { write: (linha) => void logs.push(linha.trimEnd()) });
+  await app.listen(0, '127.0.0.1');
+  encerramentos.push(() => app.close());
+  const { port } = app.getHttpServer().address() as AddressInfo;
+
+  const contexto: ContextoDoAmbiente = { urlDoBanco, banco };
+  return {
+    ...operacoesDoSeed(contexto),
+    ...operacoesDeFalha(contexto),
+
+    async get(caminho) {
+      const resposta = await fetch(`http://127.0.0.1:${port}${caminho}`);
+      const texto = await resposta.text();
+      return {
+        status: resposta.status,
+        texto,
+        cabecalhos: Object.fromEntries(resposta.headers),
+        json: <T>() => JSON.parse(texto) as T,
+      };
+    },
+
+    async limparBanco() {
+      await banco.query('TRUNCATE anuncio, anuncio_foto, anuncio_contato');
+    },
+
+    async inserirAnuncio(dados) {
+      const conexao = await banco.connect();
+      try {
+        await conexao.query('BEGIN');
+        const { rows } = await conexao.query<{ id: string }>(
+          `INSERT INTO anuncio (
+             tipo, estado, titulo, descricao, especie, nome, sexo, porte, cor, ponto_de_referencia,
+             bairro, cidade, uf, localizacao_aproximada, publicado_em, data_do_ocorrido
+           ) VALUES (
+             $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
+             $11, $12, $13, ST_SetSRID(ST_MakePoint($14::float8, $15::float8), 4326), $16, $17
+           ) RETURNING id`,
+          [
+            dados.tipo, dados.estado, dados.titulo, dados.descricao, dados.especie,
+            dados.nome, dados.sexo, dados.porte, dados.cor, dados.pontoDeReferencia,
+            dados.bairro, dados.cidade, dados.uf, dados.longitude, dados.latitude,
+            dados.publicadoEm, dados.dataDoOcorrido,
+          ],
+        );
+        const { id } = rows[0]!;
+        for (const foto of dados.fotos) await gravarFoto(conexao, id, foto);
+        await conexao.query('COMMIT');
+        return id;
+      } catch (erro) {
+        await conexao.query('ROLLBACK');
+        throw erro;
+      } finally {
+        conexao.release();
+      }
+    },
+
+    async inserirContato(anuncioId, contato) {
+      await banco.query('INSERT INTO anuncio_contato (anuncio_id, nome, whatsapp) VALUES ($1, $2, $3)', [
+        anuncioId,
+        contato.nome,
+        contato.whatsapp,
+      ]);
+    },
+
+    async inserirFoto(anuncioId, foto) {
+      await gravarFoto(banco, anuncioId, foto);
+    },
+
+    async mudarEstado(anuncioId, estado) {
+      await banco.query('UPDATE anuncio SET estado = $2 WHERE id = $1', [anuncioId, estado]);
+    },
+
+    lerLogs: () => [...logs],
+    limparLogs() {
+      logs.length = 0;
+    },
+  };
+}
+
+async function gravarFoto(conexao: pg.Pool | pg.PoolClient, anuncioId: string, foto: NovaFoto) {
+  await conexao.query('INSERT INTO anuncio_foto (anuncio_id, ordem, chave) VALUES ($1, $2, $3)', [
+    anuncioId,
+    foto.ordem,
+    foto.chave,
+  ]);
 }
 
 export async function ambienteLimpo(): Promise<Ambiente> {

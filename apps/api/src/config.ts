@@ -1,0 +1,43 @@
+import { z } from 'zod';
+
+const urlDoBanco = z.url({ protocol: /^postgres(ql)?$/ });
+
+/** Cada comando valida só as variáveis que usa. */
+export const configDoBancoSchema = z.object({ DATABASE_URL: urlDoBanco });
+
+export const configDaApiSchema = z.object({
+  DATABASE_URL: urlDoBanco,
+  API_PORT: z.coerce.number().int().min(1).max(65_535),
+  FOTOS_URL_BASE: z.url({ protocol: /^https?$/ }).transform((url) => url.replace(/\/+$/, '')),
+});
+
+export type Config = z.output<typeof configDaApiSchema>;
+
+export const CONFIG = Symbol('CONFIG');
+
+/** A mensagem cita só os nomes das variáveis: o valor pode ser um segredo. */
+export class ErroDeConfiguracao extends Error {}
+
+export function lerConfig<T extends z.ZodObject>(
+  schema: T,
+  variaveis: Record<string, string | undefined> = process.env,
+): z.output<T> {
+  const resultado = schema.safeParse(variaveis);
+  if (resultado.success) return resultado.data;
+  const nomes = new Set(resultado.error.issues.map((problema) => String(problema.path[0])));
+  const problemas = [...nomes].map((nome) => `  ${nome}: ${variaveis[nome] ? 'inválida' : 'ausente'}`);
+  throw new ErroDeConfiguracao(
+    ['Configuração inválida. Confira as variáveis de ambiente (ver .env.example):', ...problemas].join('\n'),
+  );
+}
+
+/** Para os pontos de entrada: em configuração inválida, avisa e encerra o processo. */
+export function lerConfigOuEncerrar<T extends z.ZodObject>(schema: T): z.output<T> {
+  try {
+    return lerConfig(schema);
+  } catch (erro) {
+    if (!(erro instanceof ErroDeConfiguracao)) throw erro;
+    console.error(erro.message);
+    process.exit(1);
+  }
+}

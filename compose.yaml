@@ -1,0 +1,39 @@
+# Infraestrutura de desenvolvimento: `docker compose up -d --wait`.
+name: lost-pets
+
+services:
+  banco:
+    image: postgis/postgis:18-3.6-alpine
+    environment:
+      POSTGRES_USER: lostpets
+      POSTGRES_PASSWORD: lostpets
+      POSTGRES_DB: lostpets
+    ports:
+      - '127.0.0.1:5433:5432'
+    volumes:
+      - banco:/var/lib/postgresql
+    healthcheck:
+      # Por TCP: na primeira subida, o servidor provisório da carga inicial só atende por socket.
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'lostpets', '-d', 'lostpets']
+      interval: 2s
+      timeout: 3s
+      retries: 60
+
+  armazenamento:
+    image: localstack/localstack:4.12.0
+    environment:
+      SERVICES: s3
+      S3_BUCKET: ${S3_BUCKET:-lost-pets-fotos}
+    ports:
+      - '127.0.0.1:4566:4566'
+    volumes:
+      - ./infra/localstack/criar-bucket.sh:/etc/localstack/init/ready.d/criar-bucket.sh:ro
+    healthcheck:
+      # Saudável só depois de o bucket existir e aceitar leitura pública.
+      test: ['CMD-SHELL', 'awslocal s3api get-bucket-policy --bucket "$$S3_BUCKET"']
+      interval: 3s
+      timeout: 10s
+      retries: 40
+
+volumes:
+  banco:
