@@ -9,7 +9,7 @@ import {
   type Ambiente,
   type Resposta,
 } from '../suporte/ambiente.js';
-import { CAMPO_DO_CODIGO_NO_LOG, type CorpoDeErro } from '../suporte/contrato.js';
+import { CABECALHO_DO_CODIGO, CAMPO_DO_CODIGO_NO_LOG, type CorpoDeErro } from '../suporte/contrato.js';
 
 function esperarFalha503(resposta: Resposta): CorpoDeErro {
   expect(resposta.status).toBe(503);
@@ -134,8 +134,7 @@ describe('CA-19 logs de requisição', () => {
     { nome: 'lista 200', caminho: (_id: string) => '/anuncios', status: 200 },
     { nome: 'detalhe 200', caminho: (id: string) => `/anuncios/${id}`, status: 200 },
     { nome: 'saúde 200', caminho: (_id: string) => '/health', status: 200 },
-  ])('CA-19 $nome é registrado com código da requisição e sem contato nem coordenada', async (caso, { skip }) => {
-    skip('pendente: CA-19');
+  ])('CA-19 $nome é registrado com código da requisição e sem contato nem coordenada', async (caso) => {
     // Arrange
     const amb = await ambienteLimpo();
     const id = await comContatoSentinela(amb);
@@ -151,8 +150,7 @@ describe('CA-19 logs de requisição', () => {
   test.for([
     { nome: 'erro 400', caminho: '/anuncios?limite=0', status: 400 },
     { nome: 'erro 404', caminho: '/anuncios/abc', status: 404 },
-  ])('CA-19 $nome é registrado com o mesmo código devolvido ao cliente', async (caso, { skip }) => {
-    skip('pendente: CA-19');
+  ])('CA-19 $nome é registrado com o mesmo código devolvido ao cliente', async (caso) => {
     // Arrange
     const amb = await ambienteLimpo();
     await comContatoSentinela(amb);
@@ -166,8 +164,22 @@ describe('CA-19 logs de requisição', () => {
     esperarLogLimpo(amb);
   });
 
-  test('CA-19 falha 503 é registrada com o código e sem contato nem coordenada', async ({ skip }) => {
-    skip('pendente: CA-19');
+  test.for([
+    { nome: 'um UUID vale', enviado: '0b8f4a52-6d1e-4c1a-9a53-1f2f0b9c7d10', aceito: true },
+    { nome: 'texto livre é ignorado', enviado: CONTATO_SENTINELA.whatsapp, aceito: false },
+  ])('CA-19 no código recebido do web, $nome', async (caso) => {
+    // Arrange
+    const amb = await ambienteLimpo();
+    // Act
+    const resposta = await amb.get('/anuncios/abc', { [CABECALHO_DO_CODIGO]: caso.enviado });
+    // Assert
+    const { codigoDaRequisicao } = resposta.json<CorpoDeErro>();
+    expect(codigoDaRequisicao === caso.enviado).toBe(caso.aceito);
+    expect(registros(amb).map((r) => r[CAMPO_DO_CODIGO_NO_LOG])).toEqual([codigoDaRequisicao]);
+    esperarLogLimpo(amb);
+  });
+
+  test('CA-19 falha 503 é registrada com o código e sem contato nem coordenada', async () => {
     // Arrange
     const amb = await ambienteLimpo();
     const id = await comContatoSentinela(amb);
@@ -179,6 +191,9 @@ describe('CA-19 logs de requisição', () => {
       // Assert
       expect(registros(amb).some((r) => r[CAMPO_DO_CODIGO_NO_LOG] === corpo.codigoDaRequisicao)).toBe(true);
       esperarLogLimpo(amb);
+      // A causa fica (57014: consulta cancelada), e a consulta e os valores dela, não.
+      expect(amb.lerLogs().join('\n')).toContain('57014');
+      expect(amb.lerLogs().join('\n')).not.toMatch(/select |Failed query|params/i);
     } finally {
       await liberar();
     }

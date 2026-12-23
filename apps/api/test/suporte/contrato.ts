@@ -16,5 +16,4 @@ export function montarCursor(publicadoEm: string, id: string): string {
   return Buffer.from(`${publicadoEm}_${id}`).toString('base64url');
 }
 
-/** Campo que carrega o código da requisição em cada linha de log estruturado. */
-export const CAMPO_DO_CODIGO_NO_LOG = 'codigoDaRequisicao';
+export { CABECALHO_DO_CODIGO, CAMPO_DO_CODIGO_NO_LOG } from '@lost-pets/contracts';
