@@ -212,9 +212,6 @@ export function dataPorExtenso(dia: string): string {
   );
 }
 
-/** Campo com o código da requisição nas linhas de log do web (suposição). */
-export const CAMPO_DO_CODIGO_NO_LOG = 'codigoDaRequisicao';
-
 export const CONTATO_SENTINELA = { nome: 'Zuleica Sentinela', whatsapp: '+5571987650123' };
 
 export const TRECHOS_PROIBIDOS = [
@@ -225,8 +222,3 @@ export const TRECHOS_PROIBIDOS = [
   '-12.97',
   '-38.51',
 ] as const;
-
-/** Recebe o motivo literal, para a busca textual achar cada CA pendente. */
-export const pendente = (...motivos: string[]) => ({
-  annotation: motivos.map((description) => ({ type: 'skip', description })),
-});

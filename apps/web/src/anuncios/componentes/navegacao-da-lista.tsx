@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useState, useTransition, type MouseEvent, type ReactNode } from 'react';
 import { urlDaLista } from '../rotas';
 import { ROTULO_DO_TIPO } from '../rotulos';
+import { cliqueEhDoNavegador } from './clique';
 import { FUNDO_DO_TIPO } from './estilo-do-tipo';
 
 type Opcao = Tipo | undefined;
@@ -26,7 +27,7 @@ export function NavegacaoDaLista({ tipo, children }: Props) {
   const atual = pendente ? escolhido : tipo;
 
   function trocar(evento: MouseEvent<HTMLAnchorElement>, opcao: Opcao) {
-    if (evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.button !== 0) return;
+    if (cliqueEhDoNavegador(evento)) return;
     evento.preventDefault();
     if (pendente || opcao === tipo) return;
     setEscolhido(opcao);

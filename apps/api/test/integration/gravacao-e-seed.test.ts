@@ -1,5 +1,4 @@
 // Regras de domínio no banco (CA-18) e seed repetível (CA-15).
-// Para ativar um teste, implemente o harness e apague a linha `skip('pendente: CA-xx')`.
 import { describe, expect, test } from 'vitest';
 import {
   ambienteLimpo,

@@ -1,8 +1,7 @@
 // CA-19 no servidor web. Os logs da API são cobertos pelos testes de integração.
-// Para ativar: troque `test.skip(titulo, pendente(...), corpo)` por `test(titulo, corpo)`.
+import { CAMPO_DO_CODIGO_NO_LOG } from '@lost-pets/contracts';
 import { expect, test } from '@playwright/test';
 import {
-  CAMPO_DO_CODIGO_NO_LOG,
   CONTATO_SENTINELA,
   sistemaLimpo,
   TRECHOS_PROIBIDOS,

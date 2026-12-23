@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useTransition, type MouseEvent } from 'react';
 import { botao } from './botao';
+import { cliqueEhDoNavegador } from './clique';
 
 /** Busca os dados da tela outra vez, no mesmo endereço: o filtro e a parte da lista se mantêm. */
 export function TentarDeNovo({ href }: { href: string }) {
@@ -10,7 +11,7 @@ export function TentarDeNovo({ href }: { href: string }) {
   const [pendente, iniciar] = useTransition();
 
   function tentar(evento: MouseEvent) {
-    if (evento.metaKey || evento.ctrlKey || evento.shiftKey) return;
+    if (cliqueEhDoNavegador(evento)) return;
     evento.preventDefault();
     if (!pendente) iniciar(() => router.refresh());
   }

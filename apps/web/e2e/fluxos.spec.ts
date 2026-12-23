@@ -1,6 +1,4 @@
 // Os três fluxos críticos da spec, com o sistema inteiro no ar.
-// Para ativar: implemente a preparação e troque `test.skip(titulo, pendente(...), corpo)`
-// por `test(titulo, corpo)`.
 import { expect, test } from '@playwright/test';
 import {
   CONTATO_SENTINELA,
