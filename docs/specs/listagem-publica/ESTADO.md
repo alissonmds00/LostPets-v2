@@ -23,7 +23,7 @@
 | 05 | Implementação | ☑ | 2026-12-23 | 20 tickets; code review e correções feitos; sobras em `bugs.md` |
 | 06 | Gates e testes | ☑ | 2026-12-23 | G1 a G9 verdes; 3 bugs novos (BUG-09 a BUG-11) em `bugs.md` |
 | 07 | Correção de bugs | ☑ | 2026-12-23 | BUG-10 a 14 corrigidos; abertos BUG-01 a 09 e 15, todos baixos |
-| 08 | PR e merge | ◐ | 2026-12-23 | PR aberto; falhas da CI corrigidas (BUG-13 e 14); merge espera confirmação |
+| 08 | PR e merge | ☑ | 2026-12-23 | PR 25 por rebase em `main` (`c13bdda`); issues 2 a 22 fechadas |
 
 Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (registre o motivo)
 
@@ -75,12 +75,12 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 - Ver a seção 11 do `descoberta.md`.
 - Etapas 01 a 04 commitadas em `feat/listagem-publica` e enviadas ao GitHub.
 - Máquina: Node 24.24.0 instalado pelo nvm sem ativar (o ativo segue o 22), com pnpm 12.30.1 dentro dele; `nvm use 24.24.0` antes de rodar os comandos. Postgres de dev na porta 5433.
-- Commits da etapa 05 só locais (sem push). A CI nunca rodou de verdade; E2E não testado em Linux.
-- Issues 3 a 22 seguem abertas; fecham com o PR. Falta anotar na issue 21 a medição de carga.
+- O rebase merge reescreveu os SHAs: os das tabelas e do `bugs.md` são os da branch, não os de `main`. Procure pelo `Refs:`.
+- Falta anotar na issue 21 a medição de carga.
 - Issue 23 (fotos reais e licenças) é humana.
 - Base mínima do monorepo criada na etapa 03 (workspace pnpm, Next.js, Vitest, Playwright); o restante da fundação fica para os tickets.
 - Sobras do code review: `bugs.md`.
 
 ## Próximo passo
 
-Molde `08`: com a CI verde, confirmar o merge do PR 25 (rebase).
+Nenhum nesta feature. A próxima vem de `docs/produto/roadmap.md`, pelo molde `01`.

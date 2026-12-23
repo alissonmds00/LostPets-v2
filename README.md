@@ -20,9 +20,9 @@ Planejadas para o MVP. Do primeiro item já existe a consulta sem conta, com lis
 
 ## Arquitetura
 <!-- sd:inicio:arquitetura -->
-Monólito modular: uma aplicação web em Next.js conversa com uma API em NestJS, dividida em sete módulos de domínio com dependência em um só sentido. Os dados ficam no PostgreSQL, e tarefas demoradas passam por uma fila.
+Monólito modular: uma aplicação web em Next.js conversa com uma API em NestJS, planejada em sete módulos de domínio com dependência em um só sentido (hoje existe o de anúncios). Os dados ficam no PostgreSQL, e tarefas demoradas vão passar por uma fila.
 
-Stack planejada: NestJS 12 · Next.js 16 e Tailwind 4 · PostgreSQL 18 com PostGIS, Drizzle, Redis com BullMQ · Docker Compose.
+Stack em uso: NestJS 12 · Next.js 16 e Tailwind 4 · PostgreSQL 18 com PostGIS e Drizzle · Docker Compose. A fila (Redis com BullMQ) e a conta (Better Auth) chegam com as features que precisam delas.
 As decisões, as alternativas consideradas e os tradeoffs estão em [`docs/adr/`](docs/adr/README.md).
 <!-- sd:fim:arquitetura -->
 
@@ -96,5 +96,5 @@ O desenvolvimento segue o workflow descrito em [`docs/workflow/GUIA.md`](docs/wo
 
 ## Status
 <!-- sd:inicio:status -->
-Em andamento: `listagem-publica`, a primeira feature do [roadmap](docs/produto/roadmap.md). O código está implementado na branch `feat/listagem-publica`; faltam os gates, a correção de bugs e o merge, além da escolha das fotos reais dos exemplos. O andamento fica no [`ESTADO.md`](docs/specs/listagem-publica/ESTADO.md).
+Concluída: `listagem-publica`, a primeira feature do [roadmap](docs/produto/roadmap.md). Falta escolher as fotos reais dos exemplos ([issue 23](https://github.com/alissonmds00/LostPets-v2/issues/23)). O histórico da entrega fica no [`ESTADO.md`](docs/specs/listagem-publica/ESTADO.md).
 <!-- sd:fim:status -->
