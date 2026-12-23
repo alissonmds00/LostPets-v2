@@ -1,8 +1,9 @@
 import type { DetalheDoAnuncio } from '@lost-pets/contracts';
 import Link from 'next/link';
-import { RAIZ } from '../rotas';
+import { RAIZ, urlDoAnuncio } from '../rotas';
 import { ROTULO_DA_ESPECIE, ROTULO_DO_PORTE, ROTULO_DO_SEXO, descricaoDaFoto } from '../rotulos';
 import { tempoDecorrido, tempoDecorridoComData } from '../tempo-decorrido';
+import { FalhaAoCarregar } from './falha-ao-carregar';
 import { Galeria } from './galeria';
 import { Moldura } from './moldura';
 import { PalavraDoTipo } from './palavra-do-tipo';
@@ -15,12 +16,7 @@ export function TelaDetalhe({ anuncio }: { anuncio: DetalheDoAnuncio }) {
   return (
     <Moldura>
       <div className="margem-pagina">
-        <Link
-          href={RAIZ}
-          className="mb-2 inline-flex min-h-11 items-center gap-2 font-bold underline underline-offset-4 hover:decoration-2 lg:mb-4"
-        >
-          <Seta paraTras /> Todos os anúncios
-        </Link>
+        <Voltar />
       </div>
       <article className="mx-auto max-w-pagina md:px-10 lg:grid lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12">
         <div className="lg:col-start-2 lg:row-start-1">
@@ -44,6 +40,29 @@ export function TelaDetalhe({ anuncio }: { anuncio: DetalheDoAnuncio }) {
         </div>
       </article>
     </Moldura>
+  );
+}
+
+/** O anúncio não veio (CA-14), o que é diferente de ele não estar disponível (CA-08). */
+export function TelaFalhaDoDetalhe({ id }: { id: string }) {
+  return (
+    <Moldura>
+      <div className="margem-pagina">
+        <Voltar />
+        <FalhaAoCarregar href={urlDoAnuncio(id)} />
+      </div>
+    </Moldura>
+  );
+}
+
+function Voltar() {
+  return (
+    <Link
+      href={RAIZ}
+      className="mb-2 inline-flex min-h-11 items-center gap-2 font-bold underline underline-offset-4 hover:decoration-2 lg:mb-4"
+    >
+      <Seta paraTras /> Todos os anúncios
+    </Link>
   );
 }
 

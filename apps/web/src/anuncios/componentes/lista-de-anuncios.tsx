@@ -6,6 +6,7 @@ import { buscarParteSeguinte } from '../acoes';
 import { urlDaLista } from '../rotas';
 import { botao } from './botao';
 import { CartaoAnuncio } from './cartao-anuncio';
+import { TITULO_DA_FALHA } from './falha-ao-carregar';
 
 interface Props {
   parteInicial: PaginaDeAnuncios;
@@ -19,6 +20,7 @@ export function ListaDeAnuncios({ parteInicial, tipo, agora }: Props) {
   const [cursor, setCursor] = useState(parteInicial.proximoCursor);
   const [aviso, setAviso] = useState('');
   const [carregando, setCarregando] = useState(false);
+  const [falhou, setFalhou] = useState(false);
   const buscando = useRef(false);
   const primeiroNovo = useRef<string | undefined>(undefined);
   const lista = useRef<HTMLUListElement>(null);
@@ -40,12 +42,16 @@ export function ListaDeAnuncios({ parteInicial, tipo, agora }: Props) {
     if (buscando.current) return;
     buscando.current = true;
     setCarregando(true);
+    setFalhou(false);
     try {
       const parte = await buscarParteSeguinte(cursorAtual, tipo);
       primeiroNovo.current = parte.itens[0]?.id;
       setItens((antes) => [...antes, ...parte.itens]);
       setCursor(parte.proximoCursor);
       setAviso(`Mais ${parte.itens.length} ${parte.itens.length === 1 ? 'anúncio' : 'anúncios'} na lista`);
+    } catch {
+      // Os anúncios já carregados e o cursor ficam: o mesmo link tenta de novo (CA-14).
+      setFalhou(true);
     } finally {
       buscando.current = false;
       setCarregando(false);
@@ -68,7 +74,13 @@ export function ListaDeAnuncios({ parteInicial, tipo, agora }: Props) {
         {carregando ? 'Carregando mais anúncios' : aviso}
       </p>
       {cursor && (
-        <div className="margem-pagina mt-12 flex flex-col items-center md:mt-16">
+        <div className="margem-pagina mt-12 flex flex-col items-center gap-5 md:mt-16">
+          {falhou && (
+            <p role="alert" className="max-w-texto text-center text-balance">
+              <strong className="block font-bold">{TITULO_DA_FALHA}.</strong>
+              Os que já estão na tela continuam aqui.
+            </p>
+          )}
           {/* Sem JavaScript, é um link comum para a parte seguinte. */}
           <a
             href={urlDaLista({ tipo, cursor })}
@@ -76,7 +88,7 @@ export function ListaDeAnuncios({ parteInicial, tipo, agora }: Props) {
             aria-disabled={carregando || undefined}
             className={`${botao.principal} relative w-full overflow-hidden md:w-72`}
           >
-            {carregando ? 'Carregando…' : 'Ver mais'}
+            {carregando ? 'Carregando…' : falhou ? 'Tentar de novo' : 'Ver mais'}
             {carregando && <span aria-hidden className="trilho-andamento absolute inset-x-0 bottom-0 h-1" />}
           </a>
         </div>
