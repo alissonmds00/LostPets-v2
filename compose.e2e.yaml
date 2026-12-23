@@ -50,7 +50,7 @@ services:
       timeout: 3s
       retries: 30
 
-  web: &web
+  web:
     extends: { file: compose.yaml, service: web }
     profiles: !reset []
     image: lostpets-e2e-web
@@ -61,9 +61,15 @@ services:
       proxy:
         condition: service_healthy
 
+  # Repetido por extenso: com `<<: *web`, o Compose 5.1 (o da CI) perde o `!reset` na cópia e não sobe o serviço.
   web-sem-demonstracao:
-    <<: *web
+    extends: { file: compose.yaml, service: web }
+    profiles: !reset []
+    image: lostpets-e2e-web
     environment:
       API_URL: http://proxy:3001
       DEMONSTRACAO: 'false'
+    depends_on: !override
+      proxy:
+        condition: service_healthy
     ports: !override ['127.0.0.1:3002:3000']
