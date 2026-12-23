@@ -54,7 +54,7 @@ export interface Resposta {
 }
 
 export interface Ambiente {
-  get(caminho: string): Promise<Resposta>;
+  get(caminho: string, cabecalhos?: Record<string, string>): Promise<Resposta>;
   limparBanco(): Promise<void>;
   /**
    * Grava com SQL direto, sem validação da aplicação (o CA-18 depende disso) e devolve o id.
@@ -132,8 +132,8 @@ async function criarAmbiente(): Promise<Ambiente> {
     ...operacoesDoSeed(contexto),
     ...operacoesDeFalha(contexto),
 
-    async get(caminho) {
-      const resposta = await fetch(`http://127.0.0.1:${port}${caminho}`);
+    async get(caminho, cabecalhos) {
+      const resposta = await fetch(`http://127.0.0.1:${port}${caminho}`, { headers: cabecalhos });
       const texto = await resposta.text();
       return {
         status: resposta.status,

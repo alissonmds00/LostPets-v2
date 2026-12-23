@@ -4,7 +4,6 @@ import { expect, test } from '@playwright/test';
 import {
   CAMPO_DO_CODIGO_NO_LOG,
   CONTATO_SENTINELA,
-  pendente,
   sistemaLimpo,
   TRECHOS_PROIBIDOS,
   type ModoDaApi,
@@ -22,6 +21,8 @@ const CASOS: { nome: string; caminho: (id: string) => string; status?: number; m
   { nome: 'lista filtrada', caminho: () => '/?tipo=doacao', status: 200 },
   { nome: 'detalhe', caminho: (id) => `/anuncios/${id}`, status: 200 },
   { nome: 'anúncio indisponível', caminho: () => '/anuncios/abc', status: 404 },
+  // O Next.js não decodifica este caminho: é o mesmo 404 (CA-08).
+  { nome: 'endereço que não se decodifica', caminho: () => '/anuncios/%E0%A4%A', status: 404 },
   // A spec não define o status das páginas de erro abaixo.
   { nome: 'endereço inválido', caminho: () => '/?tipo=passaro' },
   { nome: 'lista com a API fora', caminho: () => '/', modo: 'fora' },
@@ -29,9 +30,8 @@ const CASOS: { nome: string; caminho: (id: string) => string; status?: number; m
 ];
 
 for (const caso of CASOS) {
-  test.skip(
+  test(
     `CA-19 log do web para ${caso.nome} tem o código da requisição e nenhum contato ou coordenada`,
-    pendente('pendente: CA-19'),
     async ({ request }) => {
       // Arrange
       const sistema = await sistemaLimpo();

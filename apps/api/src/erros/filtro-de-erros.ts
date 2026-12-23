@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import type { CodigoDeErro, ErroDaApi } from '@lost-pets/contracts';
 import { Catch, HttpException, Logger, type ArgumentsHost, type ExceptionFilter } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
@@ -49,8 +48,8 @@ export class FiltroDeErros implements ExceptionFilter {
     const corpo: ErroDaApi = {
       codigo,
       mensagem,
-      // Um caminho recusado antes do log não ganhou código.
-      codigoDaRequisicao: String(contexto.getRequest<{ id?: unknown }>().id ?? randomUUID()),
+      // Dado por `registrarRequisicoes`, que vem antes de qualquer rota.
+      codigoDaRequisicao: contexto.getRequest<{ id: string }>().id,
     };
     this.adaptador.httpAdapter.reply(contexto.getResponse(), corpo, status);
   }

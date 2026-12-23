@@ -1,38 +1,64 @@
 import 'server-only';
-import { paginaDeAnunciosSchema, type PaginaDeAnuncios, type Tipo } from '@lost-pets/contracts';
+import {
+  CABECALHO_DO_CODIGO,
+  paginaDeAnunciosSchema,
+  type PaginaDeAnuncios,
+  type Tipo,
+} from '@lost-pets/contracts';
+import { headers } from 'next/headers';
+import { escreverRegistro } from './registro';
 
 /** Passado este tempo, a API é dada como fora do ar (CA-14). Vale também para a leitura do corpo. */
 export const ESPERA_DA_API_MS = 5_000;
 
+/** O dado pelo `proxy.ts` à visita em andamento. */
+async function codigoDaRequisicao() {
+  return (await headers()).get(CABECALHO_DO_CODIGO);
+}
+
 /**
- * Para o `.catch` de uma busca: a tela mostra a falha (CA-14), e o erro continua registrado no servidor,
- * como ficaria se não fosse tratado.
+ * Para o `.catch` de uma busca: a tela mostra a falha (CA-14), e a causa fica registrada no servidor. Só o
+ * código ou o nome do erro: a mensagem pode repetir o que veio da API.
  */
-export function registrarFalha(erro: unknown) {
-  console.error(erro);
+export async function registrarFalha(erro: unknown) {
+  let origem = erro;
+  while (origem instanceof Error && origem.cause) origem = origem.cause;
+  const { name, code } = (origem ?? {}) as { name?: string; code?: string };
+  escreverRegistro(await codigoDaRequisicao(), { falha: String(code ?? name ?? 'desconhecida') });
   return 'falha' as const;
 }
 
+/** Sem cache: um anúncio que sai do ar some na visita seguinte. A API recebe o código desta requisição. */
+export async function pedirAApi(caminho: string): Promise<Response> {
+  const codigo = await codigoDaRequisicao();
+  return fetch(urlDaApi(caminho), {
+    cache: 'no-store',
+    headers: codigo ? { [CABECALHO_DO_CODIGO]: codigo } : undefined,
+    signal: AbortSignal.timeout(ESPERA_DA_API_MS),
+  });
+}
+
+/** O código deixa o status no registro da falha. */
+export function respostaInesperada(status: number, rota: string) {
+  return Object.assign(new Error(`A API respondeu ${status} em ${rota}`), { code: `HTTP_${status}` });
+}
+
 /** Lida a cada pedido, e não no build: a mesma imagem serve a qualquer endereço. */
-export function urlDaApi(caminho: string): string {
+function urlDaApi(caminho: string): string {
   const base = process.env.API_URL;
   if (!base) throw new Error('Variável de ambiente ausente: API_URL (ver .env.example)');
   return `${base}${caminho}`;
 }
 
 /**
- * `null` quando a API não entende o pedido (CA-06); lança quando ela falha ou demora. Sem cache: um anúncio que sai do ar some na visita
- * seguinte.
+ * `null` quando a API não entende o pedido (CA-06); lança quando ela falha ou demora.
  */
 export async function buscarLista({ tipo, cursor }: { tipo?: Tipo; cursor?: string } = {}): Promise<PaginaDeAnuncios | null> {
   const busca = new URLSearchParams();
   if (tipo !== undefined) busca.set('tipo', tipo);
   if (cursor !== undefined) busca.set('cursor', cursor);
-  const resposta = await fetch(urlDaApi(`/anuncios?${busca}`), {
-    cache: 'no-store',
-    signal: AbortSignal.timeout(ESPERA_DA_API_MS),
-  });
+  const resposta = await pedirAApi(`/anuncios?${busca}`);
   if (resposta.status === 400) return null;
-  if (!resposta.ok) throw new Error(`A API respondeu ${resposta.status} em /anuncios`);
+  if (!resposta.ok) throw respostaInesperada(resposta.status, '/anuncios');
   return paginaDeAnunciosSchema.parse(await resposta.json());
 }
