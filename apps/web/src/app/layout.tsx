@@ -1,12 +1,14 @@
 import type { Metadata, Viewport } from 'next';
-import { Archivo } from 'next/font/google';
+import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
 import './globals.css';
 
 // O eixo de largura faz PERDIDO, ENCONTRADO e DOAÇÃO ocuparem a mesma linha no mesmo corpo.
-const archivo = Archivo({
-  subsets: ['latin'],
-  axes: ['wdth'],
+// Versionada em `src/fontes/` (licença em OFL.txt): o build não depende do Google Fonts.
+const archivo = localFont({
+  src: '../fontes/archivo-latin.woff2',
+  weight: '100 900',
+  declarations: [{ prop: 'font-stretch', value: '62% 125%' }],
   display: 'swap',
   variable: '--fonte-archivo',
 });
