@@ -18,7 +18,12 @@ declare module 'vitest' {
  */
 export default async function setup(projeto: TestProject) {
   // A mesma imagem do compose.yaml.
-  const banco = await new PostgreSqlContainer('postgis/postgis:18-3.6-alpine').start();
+  // O relógio de parede da VM do Docker dá saltos de alguns segundos. No padrão de 1 s, o alarme do
+  // `deadlock_timeout` dispara no meio da espera por um bloqueio e, com o salto, o PostgreSQL dá o
+  // `statement_timeout` por vencido cedo demais (CA-14). Acima dele, o limite só dispara no próprio prazo.
+  const banco = await new PostgreSqlContainer('postgis/postgis:18-3.6-alpine')
+    .withCommand(['postgres', '-c', 'deadlock_timeout=10s'])
+    .start();
   await aplicarMigrations(banco.getConnectionUri());
   projeto.provide('urlDoBanco', banco.getConnectionUri());
 
