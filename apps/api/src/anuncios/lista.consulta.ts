@@ -1,11 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { desc, eq, sql } from 'drizzle-orm';
+import { and, desc, eq, sql } from 'drizzle-orm';
 import { BANCO, type Banco } from '../banco/banco.module.js';
 import { CONFIG, type Config } from '../config.js';
+import { codificarCursor, type Posicao } from './cursor.js';
 import { anuncio, anuncioFoto } from './esquema.js';
 import { urlDaFoto } from './foto.js';
-
-const LIMITE = 20;
 
 @Injectable()
 export class ListaConsulta {
@@ -14,7 +13,8 @@ export class ListaConsulta {
     @Inject(CONFIG) private readonly config: Config,
   ) {}
 
-  async listar() {
+  /** Uma parte da lista: a primeira ou, com `depoisDe`, a que segue essa posição. */
+  async listar(limite: number, depoisDe?: Posicao) {
     const fotoPrincipal = this.banco
       .select({ chave: anuncioFoto.chave })
       .from(anuncioFoto)
@@ -35,21 +35,34 @@ export class ListaConsulta {
         uf: anuncio.uf,
         dataDoOcorrido: anuncio.dataDoOcorrido,
         publicadoEm: anuncio.publicadoEm,
+        publicadoEmExato: sql<string>`to_char(${anuncio.publicadoEm} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`,
         chaveDaFoto: fotoPrincipal.chave,
       })
       .from(anuncio)
       .innerJoinLateral(fotoPrincipal, sql`true`)
-      .where(eq(anuncio.estado, 'ativo'))
+      .where(
+        and(
+          eq(anuncio.estado, 'ativo'),
+          // Compara pela posição, e não pelo item: ele pode ter deixado de ser Ativo (CA-03).
+          depoisDe &&
+            sql`(${anuncio.publicadoEm}, ${anuncio.id}) < (${depoisDe.publicadoEm}::timestamptz, ${depoisDe.id}::uuid)`,
+        ),
+      )
       .orderBy(desc(anuncio.publicadoEm), desc(anuncio.id))
-      .limit(LIMITE);
+      // Um a mais diz se há parte seguinte, sem outra consulta.
+      .limit(limite + 1);
+
+    const parte = linhas.slice(0, limite);
+    const ultima = linhas.length > limite ? parte.at(-1) : undefined;
 
     return {
-      itens: linhas.map(({ chaveDaFoto, dataDoOcorrido, publicadoEm, ...linha }) => ({
+      itens: parte.map(({ chaveDaFoto, dataDoOcorrido, publicadoEm, publicadoEmExato: _, ...linha }) => ({
         ...linha,
         fotoPrincipal: urlDaFoto(this.config.FOTOS_URL_BASE, chaveDaFoto),
         dataDoOcorrido: dataDoOcorrido ?? undefined,
         publicadoEm: publicadoEm?.toISOString(),
       })),
+      proximoCursor: ultima && codificarCursor({ publicadoEm: ultima.publicadoEmExato, id: ultima.id }),
     };
   }
 }

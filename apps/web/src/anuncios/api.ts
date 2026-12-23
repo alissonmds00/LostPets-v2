@@ -9,8 +9,9 @@ export function urlDaApi(caminho: string): string {
 }
 
 /** Sem cache: um anúncio que sai do ar some na visita seguinte. */
-export async function buscarLista(): Promise<PaginaDeAnuncios> {
-  const resposta = await fetch(urlDaApi('/anuncios'), { cache: 'no-store' });
+export async function buscarLista({ cursor }: { cursor?: string } = {}): Promise<PaginaDeAnuncios> {
+  const busca = cursor === undefined ? '' : `?${new URLSearchParams({ cursor })}`;
+  const resposta = await fetch(urlDaApi(`/anuncios${busca}`), { cache: 'no-store' });
   if (!resposta.ok) throw new Error(`A API respondeu ${resposta.status} em /anuncios`);
   return paginaDeAnunciosSchema.parse(await resposta.json());
 }

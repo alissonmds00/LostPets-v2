@@ -26,20 +26,16 @@ test.describe('"Ver mais"', () => {
   test.describe('sem JavaScript', () => {
     test.use({ javaScriptEnabled: false });
 
-    test.skip(
-      'CA-02 "Ver mais" funciona como link para a parte seguinte',
-      pendente('pendente: CA-02'),
-      async ({ page }) => {
-        const sistema = await sistemaLimpo();
-        await inserirVarios(sistema, 25);
-        await page.goto('/');
+    test('CA-02 "Ver mais" funciona como link para a parte seguinte', async ({ page }) => {
+      const sistema = await sistemaLimpo();
+      await inserirVarios(sistema, 25);
+      await page.goto('/');
 
-        await page.getByRole('link', { name: 'Ver mais' }).click();
+      await page.getByRole('link', { name: 'Ver mais' }).click();
 
-        await expect(page).toHaveURL(/cursor=/);
-        await expect(page.locator(CARTOES)).toHaveCount(5);
-      },
-    );
+      await expect(page).toHaveURL(/cursor=/);
+      await expect(page.locator(CARTOES)).toHaveCount(5);
+    });
   });
 
   test.skip(
