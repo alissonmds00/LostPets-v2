@@ -8,6 +8,13 @@
       "when": 1798047975650,
       "tag": "0000_anuncios",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798048504927,
+      "tag": "0001_regras_de_dominio",
+      "breakpoints": true
     }
   ]
 }

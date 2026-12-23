@@ -1,6 +1,17 @@
 import type { Especie, Porte, Sexo, Tipo } from '@lost-pets/contracts';
 import { sql } from 'drizzle-orm';
-import { date, geometry, index, pgTable, smallint, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import {
+  check,
+  date,
+  geometry,
+  index,
+  pgTable,
+  smallint,
+  text,
+  timestamp,
+  unique,
+  uuid,
+} from 'drizzle-orm/pg-core';
 
 /** Só `ativo` é visível ao público. */
 export type Estado = 'em_analise' | 'ativo' | 'encerrado' | 'expirado' | 'suspenso';
@@ -10,28 +21,28 @@ const id = () =>
     .primaryKey()
     .default(sql`uuidv7()`);
 
-// As regras de domínio (obrigatórios, tamanhos, valores e quantidades) entram na migration 0001.
+// As regras de domínio valem no banco (CA-18): nenhum caminho de gravação as contorna.
 export const anuncio = pgTable(
   'anuncio',
   {
     id: id(),
-    tipo: text().$type<Tipo>(),
-    estado: text().$type<Estado>(),
-    titulo: text(),
-    descricao: text(),
-    especie: text().$type<Especie>(),
+    tipo: text().$type<Tipo>().notNull(),
+    estado: text().$type<Estado>().notNull(),
+    titulo: text().notNull(),
+    descricao: text().notNull(),
+    especie: text().$type<Especie>().notNull(),
     nome: text(),
     sexo: text().$type<Sexo>(),
     porte: text().$type<Porte>(),
     cor: text(),
     pontoDeReferencia: text('ponto_de_referencia'),
-    bairro: text(),
-    cidade: text(),
-    uf: text(),
+    bairro: text().notNull(),
+    cidade: text().notNull(),
+    uf: text().notNull(),
     /** Nunca o ponto exato (ADR-0002). O drizzle-kit omite o SRID; a migration o traz escrito à mão. */
-    localizacaoAproximada: geometry('localizacao_aproximada', { type: 'point', mode: 'xy', srid: 4326 }),
+    localizacaoAproximada: geometry('localizacao_aproximada', { type: 'point', mode: 'xy', srid: 4326 }).notNull(),
     dataDoOcorrido: date('data_do_ocorrido', { mode: 'string' }),
-    publicadoEm: timestamp('publicado_em', { withTimezone: true }),
+    publicadoEm: timestamp('publicado_em', { withTimezone: true }).notNull(),
   },
   // `nullsFirst` é a ordem do `ORDER BY ... DESC`; sem ela, o PostgreSQL não usa o índice.
   (t) => [
@@ -41,6 +52,22 @@ export const anuncio = pgTable(
     index('anuncio_lista_por_tipo_idx')
       .on(t.tipo, t.publicadoEm.desc().nullsFirst(), t.id.desc().nullsFirst())
       .where(sql`${t.estado} = 'ativo'`),
+    check('anuncio_tipo_valido', sql`${t.tipo} in ('perdido', 'encontrado', 'doacao')`),
+    check(
+      'anuncio_estado_valido',
+      sql`${t.estado} in ('em_analise', 'ativo', 'encerrado', 'expirado', 'suspenso')`,
+    ),
+    check('anuncio_especie_valida', sql`${t.especie} in ('cachorro', 'gato', 'outro')`),
+    check('anuncio_sexo_valido', sql`${t.sexo} in ('macho', 'femea')`),
+    check('anuncio_porte_valido', sql`${t.porte} in ('pequeno', 'medio', 'grande')`),
+    check('anuncio_titulo_tamanho', sql`char_length(${t.titulo}) <= 80`),
+    check('anuncio_descricao_tamanho', sql`char_length(${t.descricao}) <= 1000`),
+    check('anuncio_ponto_de_referencia_tamanho', sql`char_length(${t.pontoDeReferencia}) <= 120`),
+    check('anuncio_data_do_ocorrido_conforme_tipo', sql`(${t.tipo} = 'doacao') = (${t.dataDoOcorrido} is null)`),
+    check(
+      'anuncio_data_do_ocorrido_ate_a_publicacao',
+      sql`${t.dataDoOcorrido} <= (${t.publicadoEm} at time zone 'America/Sao_Paulo')::date`,
+    ),
   ],
 );
 
@@ -51,19 +78,27 @@ export const anuncioFoto = pgTable(
     anuncioId: uuid('anuncio_id')
       .notNull()
       .references(() => anuncio.id),
-    ordem: smallint(),
+    ordem: smallint().notNull(),
     /** Chave no bucket; a URL pública é montada na leitura. */
-    chave: text(),
+    chave: text().notNull(),
   },
-  (t) => [index('anuncio_foto_ordem_idx').on(t.anuncioId, t.ordem)],
+  // Ordem única entre 1 e 5 limita as fotos a 5, sem gatilho nem corrida entre gravações.
+  (t) => [
+    unique('anuncio_foto_ordem_unica').on(t.anuncioId, t.ordem),
+    check('anuncio_foto_ordem_valida', sql`${t.ordem} between 1 and 5`),
+  ],
 );
 
 /** À parte de `anuncio`: nenhuma consulta pública toca esta tabela (CA-09). */
-export const anuncioContato = pgTable('anuncio_contato', {
-  id: id(),
-  anuncioId: uuid('anuncio_id')
-    .notNull()
-    .references(() => anuncio.id),
-  nome: text(),
-  whatsapp: text(),
-});
+export const anuncioContato = pgTable(
+  'anuncio_contato',
+  {
+    id: id(),
+    anuncioId: uuid('anuncio_id')
+      .notNull()
+      .references(() => anuncio.id),
+    nome: text().notNull(),
+    whatsapp: text().notNull(),
+  },
+  (t) => [unique('anuncio_contato_anuncio_unico').on(t.anuncioId)],
+);
