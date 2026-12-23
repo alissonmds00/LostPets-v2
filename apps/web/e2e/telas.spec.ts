@@ -328,9 +328,8 @@ test.describe('tempo decorrido', () => {
 
 test.describe('foto que falha', () => {
   for (const tela of ['lista', 'detalhe'] as const) {
-    test.skip(
+    test(
       `CA-17 foto que não carrega (${tela}) vira espaço neutro com a espécie`,
-      pendente('pendente: CA-17'),
       async ({ page }) => {
         const sistema = await sistemaLimpo();
         const id = await sistema.inserirAnuncio({ especie: 'gato', titulo: 'Gato sem foto' });
@@ -341,9 +340,13 @@ test.describe('foto que falha', () => {
 
         await page.goto(tela === 'lista' ? '/' : `/anuncios/${id}`);
 
-        const area = tela === 'lista' ? page.locator(CARTOES).first() : page.getByRole('main');
+        // O cartaz é o artigo inteiro; o link dele só contém o título.
+        const area = tela === 'lista' ? page.getByRole('article').first() : page.getByRole('main');
         const neutro = area.getByRole('img', { name: /gato/i }).or(area.getByText('Gato', { exact: true }));
         await expect(neutro.first()).toBeVisible();
+        // Um <img> quebrado também tem nome acessível: o espaço neutro é o que toma o lugar dele.
+        await expect(area.getByText('A foto não carregou')).toBeVisible();
+        await expect(area.locator('img')).toHaveCount(0);
         // O resto do anúncio continua utilizável.
         await expect(page.getByText('Gato sem foto').first()).toBeVisible();
         if (tela === 'lista') {
