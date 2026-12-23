@@ -209,6 +209,7 @@ test.describe('faixa de demonstração', () => {
     '/?tipo=passaro',
     `/anuncios/${id}`,
     '/anuncios/abc',
+    '/rota-que-nao-existe',
   ];
 
   async function verificar(page: Page, base: string, id: string, esperadas: number) {
@@ -232,6 +233,17 @@ test.describe('faixa de demonstração', () => {
       await expect(page.getByText(FAIXA)).toBeVisible();
     },
   );
+
+  test('CA-12 rota inexistente responde 404 em pt-BR, com saída para a lista', async ({ page }) => {
+    await sistemaLimpo();
+
+    const resposta = await page.goto('/rota-que-nao-existe');
+
+    expect(resposta?.status()).toBe(404);
+    await expect(page.getByRole('heading', { name: 'Página não encontrada' })).toBeVisible();
+    await page.getByRole('link', { name: 'Ver todos os anúncios' }).click();
+    await expect(page).toHaveURL(/\/$/);
+  });
 
   test(
     'CA-12 com a variável desligada, a faixa não aparece',
