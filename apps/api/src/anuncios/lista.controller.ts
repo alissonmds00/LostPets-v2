@@ -25,8 +25,8 @@ export class ListaController {
   @SerializeOptions({ schema: paginaDeAnunciosSchema })
   listar(
     @Query({ schema: pedidoSchema, pipes: [new StandardSchemaValidationPipe()] })
-    { cursor, limite }: z.infer<typeof pedidoSchema>,
+    { tipo, cursor, limite }: z.infer<typeof pedidoSchema>,
   ) {
-    return this.consulta.listar(limite, cursor);
+    return this.consulta.listar(limite, { tipo, depoisDe: cursor });
   }
 }

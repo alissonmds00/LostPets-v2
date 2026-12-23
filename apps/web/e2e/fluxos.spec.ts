@@ -74,9 +74,8 @@ test(
   },
 );
 
-test.skip(
+test(
   'CA-02 CA-05 filtro por Doação e "Ver mais", sem repetir e mantendo o filtro ao recarregar',
-  pendente('pendente: CA-02', 'pendente: CA-05'),
   async ({ page }) => {
     // Arrange: 25 Doação e 3 de outros tipos.
     const sistema = await sistemaLimpo();
@@ -106,14 +105,16 @@ test.skip(
     await expect(cartoes).toHaveCount(25);
     const destinos = await cartoes.evaluateAll((links) => links.map((a) => a.getAttribute('href')));
     expect(new Set(destinos).size).toBe(25);
-    await expect(cartoes.filter({ hasText: 'Doação' })).toHaveCount(25);
+    // O link é só o título; a palavra do tipo está no cartaz em volta dele.
+    const cartazes = page.getByRole('main').getByRole('article');
+    await expect(cartazes.filter({ hasText: 'Doação' })).toHaveCount(25);
     await expect(verMais).toHaveCount(0);
 
     // Recarrega: o filtro continua.
     await page.reload();
     await expect(page).toHaveURL(/[?&]tipo=doacao/);
     await expect(cartoes.first()).toBeVisible();
-    await expect(cartoes.filter({ hasNotText: 'Doação' })).toHaveCount(0);
+    await expect(cartazes.filter({ hasNotText: 'Doação' })).toHaveCount(0);
   },
 );
 

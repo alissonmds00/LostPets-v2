@@ -1,34 +1,55 @@
-import type { PaginaDeAnuncios } from '@lost-pets/contracts';
+import type { PaginaDeAnuncios, Tipo } from '@lost-pets/contracts';
+import Link from 'next/link';
+import { RAIZ } from '../rotas';
+import { ROTULO_DO_TIPO } from '../rotulos';
+import { botao } from './botao';
 import { ListaDeAnuncios } from './lista-de-anuncios';
 import { Moldura } from './moldura';
+import { NavegacaoDaLista } from './navegacao-da-lista';
 import { Recado } from './recado';
 
 interface Props {
   pagina: PaginaDeAnuncios;
+  tipo?: Tipo;
   /** O da URL, quando a tela não começa pela primeira parte. */
   cursor?: string;
 }
 
-export function TelaLista({ pagina, cursor }: Props) {
+export function TelaLista({ pagina, tipo, cursor }: Props) {
   return (
     <Moldura>
-      <div className="margem-pagina pt-3 pb-5 lg:pt-8 lg:pb-10">
-        <h1 className="letra-cartaz max-w-[28ch] text-titulo lg:text-titulo-grande">
-          Pets perdidos, encontrados e para doação
-        </h1>
-      </div>
-      {pagina.itens.length === 0 ? (
-        <div className="margem-pagina">
-          <Recado
-            nivel="h2"
-            titulo="Ainda não há anúncios"
-            texto="Quando alguém anunciar um pet, ele aparece aqui, do mais recente ao mais antigo."
+      <NavegacaoDaLista tipo={tipo}>
+        {pagina.itens.length === 0 ? (
+          <div className="margem-pagina">
+            {tipo ? (
+              <Recado
+                nivel="h2"
+                titulo={`Não há anúncios de ${ROTULO_DO_TIPO[tipo]} agora`}
+                texto="Os outros tipos podem ter o que você procura."
+                acao={
+                  <Link href={RAIZ} className={`${botao.principal} w-full sm:w-auto`}>
+                    Ver todos os anúncios
+                  </Link>
+                }
+              />
+            ) : (
+              <Recado
+                nivel="h2"
+                titulo="Ainda não há anúncios"
+                texto="Quando alguém anunciar um pet, ele aparece aqui, do mais recente ao mais antigo."
+              />
+            )}
+          </div>
+        ) : (
+          // A chave recomeça a lista quando a navegação muda de filtro ou de parte sem recarregar a página.
+          <ListaDeAnuncios
+            key={`${tipo ?? 'todos'}-${cursor ?? ''}`}
+            parteInicial={pagina}
+            tipo={tipo}
+            agora={new Date()}
           />
-        </div>
-      ) : (
-        // A chave recomeça a lista quando a navegação muda de parte sem recarregar a página.
-        <ListaDeAnuncios key={cursor} parteInicial={pagina} agora={new Date()} />
-      )}
+        )}
+      </NavegacaoDaLista>
     </Moldura>
   );
 }
