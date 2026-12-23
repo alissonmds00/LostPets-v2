@@ -1,4 +1,6 @@
 # Infraestrutura de desenvolvimento: `docker compose up -d --wait`.
+# Sistema inteiro, em imagens de produção: `docker compose --profile app up --build`.
+# O compose.e2e.yaml estende estes serviços.
 name: lost-pets
 
 services:
@@ -34,6 +36,67 @@ services:
       interval: 3s
       timeout: 10s
       retries: 40
+
+  migracoes:
+    profiles: [app]
+    image: lost-pets-api
+    build: &build-da-api
+      context: .
+      dockerfile: apps/api/Dockerfile
+    command: ['node', 'dist/banco/migrar.js']
+    environment:
+      DATABASE_URL: postgresql://lostpets:lostpets@banco:5432/lostpets
+    depends_on:
+      banco:
+        condition: service_healthy
+
+  api:
+    profiles: [app]
+    image: lost-pets-api
+    build: *build-da-api
+    environment:
+      DATABASE_URL: postgresql://lostpets:lostpets@banco:5432/lostpets
+      API_PORT: '3001'
+      # Quem busca as fotos é o navegador, fora da rede do Compose.
+      FOTOS_URL_BASE: ${FOTOS_URL_BASE:-http://localhost:4566/lost-pets-fotos}
+      # Só para os exemplos: `docker compose --profile app exec api node dist/seed/main.js`.
+      S3_ENDPOINT: http://armazenamento:4566
+      S3_BUCKET: ${S3_BUCKET:-lost-pets-fotos}
+      S3_ACCESS_KEY_ID: test
+      S3_SECRET_ACCESS_KEY: test
+    ports:
+      - '127.0.0.1:3001:3001'
+    depends_on:
+      migracoes:
+        condition: service_completed_successfully
+      armazenamento:
+        condition: service_healthy
+    healthcheck:
+      # Só a porta: um pedido de verdade apareceria nos logs.
+      test: ['CMD', 'nc', '-z', '127.0.0.1', '3001']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  web:
+    profiles: [app]
+    image: lost-pets-web
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    environment:
+      API_URL: http://api:3001
+      DEMONSTRACAO: ${DEMONSTRACAO:-true}
+    ports:
+      - '127.0.0.1:3000:3000'
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'nc', '-z', '127.0.0.1', '3000']
+      interval: 2s
+      timeout: 3s
+      retries: 30
 
 volumes:
   banco:

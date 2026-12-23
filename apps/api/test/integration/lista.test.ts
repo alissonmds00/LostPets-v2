@@ -218,8 +218,7 @@ describe('CA-03 mudanças entre duas partes', () => {
 });
 
 describe('CA-04 lista vazia', () => {
-  test('CA-04 sem nenhum anúncio Ativo, responde 200 com lista vazia e sem cursor', async ({ skip }) => {
-    skip('pendente: CA-04');
+  test('CA-04 sem nenhum anúncio Ativo, responde 200 com lista vazia e sem cursor', async () => {
     // Arrange: só estados não visíveis.
     const amb = await ambienteLimpo();
     for (const estado of ESTADOS_NAO_ATIVOS) {

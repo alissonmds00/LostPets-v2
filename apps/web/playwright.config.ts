@@ -1,10 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// Sem `webServer`: hoje todos os testes estão pendentes e rodam sem nada no ar.
-// TODO(walking skeleton): subir banco, API, proxy de falhas e as duas instâncias do web
-// (com e sem a faixa de demonstração) e instalar o navegador (`playwright install chromium`).
+// O sistema inteiro sobe e desce em `globalSetup` (compose.e2e.yaml).
 export default defineConfig({
   testDir: './e2e',
+  globalSetup: './e2e/suporte/preparacao.ts',
   outputDir: './e2e/.resultados',
   // Os testes preparam o mesmo banco.
   fullyParallel: false,
