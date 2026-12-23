@@ -1,5 +1,4 @@
 // O que só existe na tela (spec, "Decisões de teste"). Não são fluxos críticos novos.
-// Para ativar: troque `test.skip(titulo, pendente(...), corpo)` por `test(titulo, corpo)`.
 import { expect, test, type Page } from '@playwright/test';
 import {
   dataPorExtenso,

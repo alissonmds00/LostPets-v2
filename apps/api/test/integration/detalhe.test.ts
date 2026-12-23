@@ -1,5 +1,4 @@
 // GET /anuncios/{id}: CA-07, CA-08, CA-09 e o formato das datas (CA-16).
-// Para ativar um teste, implemente o harness e apague a linha `skip('pendente: CA-xx')`.
 import { describe, expect, test } from 'vitest';
 import {
   ambienteLimpo,

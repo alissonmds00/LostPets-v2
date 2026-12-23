@@ -6,6 +6,7 @@ import { buscarParteSeguinte } from '../acoes';
 import { urlDaLista } from '../rotas';
 import { botao } from './botao';
 import { CartaoAnuncio } from './cartao-anuncio';
+import { cliqueEhDoNavegador } from './clique';
 import { TITULO_DA_FALHA } from './falha-ao-carregar';
 
 interface Props {
@@ -35,8 +36,7 @@ export function ListaDeAnuncios({ parteInicial, tipo, agora }: Props) {
   }, [itens]);
 
   async function verMais(evento: MouseEvent, cursorAtual: string) {
-    // Abrir em outra aba ou janela continua sendo do navegador.
-    if (evento.metaKey || evento.ctrlKey || evento.shiftKey) return;
+    if (cliqueEhDoNavegador(evento)) return;
     evento.preventDefault();
     // Dois pedidos com o mesmo cursor repetiriam os itens. O estado só muda na renderização seguinte.
     if (buscando.current) return;

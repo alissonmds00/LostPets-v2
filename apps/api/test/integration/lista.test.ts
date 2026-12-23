@@ -1,5 +1,4 @@
 // GET /anuncios: CA-01 a CA-06.
-// Para ativar um teste, implemente o harness e apague a linha `skip('pendente: CA-xx')`.
 import { describe, expect, test } from 'vitest';
 import {
   ambienteLimpo,

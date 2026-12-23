@@ -1,5 +1,4 @@
 // Saúde (CA-13), banco lento ou fora do ar (CA-14) e logs (CA-19).
-// Para ativar um teste, implemente o harness e apague a linha `skip('pendente: CA-xx')`.
 import { describe, expect, test } from 'vitest';
 import {
   ambienteLimpo,
