@@ -98,9 +98,8 @@ test.describe('lista vazia e endereço inválido', () => {
   });
 
   for (const consulta of ['tipo=passaro', 'cursor=ilegivel']) {
-    test.skip(
+    test(
       `CA-06 endereço inválido (${consulta}) mostra "Não entendemos este endereço" com saída`,
-      pendente('pendente: CA-06'),
       async ({ page }) => {
         const sistema = await sistemaLimpo();
         await sistema.inserirAnuncio({ titulo: 'Único anúncio' });

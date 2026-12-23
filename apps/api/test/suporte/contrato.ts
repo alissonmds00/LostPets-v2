@@ -11,12 +11,9 @@ export type {
   Tipo,
 } from '@lost-pets/contracts';
 
-/**
- * Cursor bem formado que aponta para a posição dada, sem ter saído da API (CA-06).
- * TODO(ticket da lista): montar no formato que a implementação escolher.
- */
-export function montarCursor(_publicadoEm: string, _id: string): string {
-  throw new Error('TODO: formato do cursor ainda não definido');
+/** Cursor bem formado que aponta para a posição dada, sem ter saído da API (CA-06). */
+export function montarCursor(publicadoEm: string, id: string): string {
+  return Buffer.from(`${publicadoEm}_${id}`).toString('base64url');
 }
 
 /** Campo que carrega o código da requisição em cada linha de log estruturado. */

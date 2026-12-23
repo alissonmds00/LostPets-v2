@@ -26,11 +26,7 @@ export function TelaLista({ pagina, tipo, cursor }: Props) {
                 nivel="h2"
                 titulo={`Não há anúncios de ${ROTULO_DO_TIPO[tipo]} agora`}
                 texto="Os outros tipos podem ter o que você procura."
-                acao={
-                  <Link href={RAIZ} className={`${botao.principal} w-full sm:w-auto`}>
-                    Ver todos os anúncios
-                  </Link>
-                }
+                acao={<VerTodos />}
               />
             ) : (
               <Recado
@@ -51,5 +47,28 @@ export function TelaLista({ pagina, tipo, cursor }: Props) {
         )}
       </NavegacaoDaLista>
     </Moldura>
+  );
+}
+
+/** Tipo ou cursor que o sistema não entende (CA-06): sem filtro nem lista, só a saída. */
+export function TelaEnderecoInvalido() {
+  return (
+    <Moldura>
+      <div className="margem-pagina">
+        <Recado
+          titulo="Não entendemos este endereço"
+          texto="O link pode ter sido copiado pela metade ou alterado. Veja a lista completa e filtre por tipo a partir dela."
+          acao={<VerTodos />}
+        />
+      </div>
+    </Moldura>
+  );
+}
+
+function VerTodos() {
+  return (
+    <Link href={RAIZ} className={`${botao.principal} w-full sm:w-auto`}>
+      Ver todos os anúncios
+    </Link>
   );
 }
