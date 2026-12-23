@@ -38,9 +38,8 @@ test.describe('"Ver mais"', () => {
     });
   });
 
-  test.skip(
+  test(
     'CA-02 CA-05 enquanto carrega, mantém os anúncios e impede o toque duplo',
-    pendente('pendente: CA-02', 'pendente: CA-05'),
     async ({ page }) => {
       // Arrange: API lenta só depois da primeira tela.
       const sistema = await sistemaLimpo();
@@ -53,19 +52,29 @@ test.describe('"Ver mais"', () => {
       await verMais.dblclick();
 
       // Assert: andamento indicado, lista visível, sem duplicar.
-      await expect(page.getByRole('main').locator('[aria-busy="true"], [role="status"]').first()).toBeVisible();
+      await expect(verMais).toHaveText('Carregando…');
+      await expect(verMais).toHaveAttribute('aria-disabled', 'true');
       await expect(page.locator(CARTOES)).toHaveCount(20);
       await expect(page.locator(CARTOES)).toHaveCount(25);
       const destinos = await page.locator(CARTOES).evaluateAll((as) => as.map((a) => a.getAttribute('href')));
       expect(new Set(destinos).size).toBe(25);
+
+      // Trocar de filtro: os anúncios ficam na tela até os novos chegarem.
+      const perdido = page.getByRole('link', { name: 'Perdido', exact: true });
+      await perdido.dblclick();
+      await expect(page.locator('[aria-busy="true"]')).toBeVisible();
+      await expect(perdido).toHaveAttribute('aria-current', 'true');
+      await expect(page.locator(CARTOES)).toHaveCount(25);
+      await expect(page).toHaveURL(/[?&]tipo=perdido/);
+      await expect(page.locator(CARTOES)).toHaveCount(20);
+      await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
     },
   );
 });
 
 test.describe('lista vazia e endereço inválido', () => {
-  test.skip(
+  test(
     'CA-04 vazio com filtro diz que não há daquele tipo e oferece "Ver todos os anúncios"',
-    pendente('pendente: CA-04'),
     async ({ page }) => {
       const sistema = await sistemaLimpo();
       await sistema.inserirAnuncio({ tipo: 'perdido', titulo: 'Único anúncio' });

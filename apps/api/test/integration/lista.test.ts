@@ -225,8 +225,7 @@ describe('CA-04 lista vazia', () => {
     expect(pagina).not.toHaveProperty('proximoCursor');
   });
 
-  test('CA-04 sem Ativo do tipo filtrado, responde 200 com lista vazia', async ({ skip }) => {
-    skip('pendente: CA-04');
+  test('CA-04 sem Ativo do tipo filtrado, responde 200 com lista vazia', async () => {
     // Arrange
     const amb = await ambienteLimpo();
     await amb.inserirAnuncio(novoAnuncio({ tipo: 'perdido' }));
@@ -239,8 +238,7 @@ describe('CA-04 lista vazia', () => {
 });
 
 describe('CA-05 filtro por tipo', () => {
-  test.for(TIPOS)('CA-05 filtro %s vale em todas as partes e ao repetir o pedido', async (tipo, { skip }) => {
-    skip('pendente: CA-05');
+  test.for(TIPOS)('CA-05 filtro %s vale em todas as partes e ao repetir o pedido', async (tipo) => {
     // Arrange: 25 do tipo filtrado, intercalados com os outros dois.
     const amb = await ambienteLimpo();
     const anuncios = Array.from({ length: 75 }, (_, i) =>
@@ -256,8 +254,7 @@ describe('CA-05 filtro por tipo', () => {
     expect(ids(repetida)).toEqual(ids(partes[0]!));
   });
 
-  test('CA-05 cursor obtido sem filtro, combinado com filtro, devolve só o tipo filtrado', async ({ skip }) => {
-    skip('pendente: CA-05');
+  test('CA-05 cursor obtido sem filtro, combinado com filtro, devolve só o tipo filtrado', async () => {
     // Arrange
     const amb = await ambienteLimpo();
     await gravar(

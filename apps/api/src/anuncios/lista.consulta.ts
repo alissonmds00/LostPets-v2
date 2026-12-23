@@ -1,3 +1,4 @@
+import type { Tipo } from '@lost-pets/contracts';
 import { Inject, Injectable } from '@nestjs/common';
 import { and, desc, eq, sql } from 'drizzle-orm';
 import { BANCO, type Banco } from '../banco/banco.module.js';
@@ -14,7 +15,7 @@ export class ListaConsulta {
   ) {}
 
   /** Uma parte da lista: a primeira ou, com `depoisDe`, a que segue essa posição. */
-  async listar(limite: number, depoisDe?: Posicao) {
+  async listar(limite: number, { tipo, depoisDe }: { tipo?: Tipo; depoisDe?: Posicao } = {}) {
     const fotoPrincipal = this.banco
       .select({ chave: anuncioFoto.chave })
       .from(anuncioFoto)
@@ -43,6 +44,7 @@ export class ListaConsulta {
       .where(
         and(
           eq(anuncio.estado, 'ativo'),
+          tipo && eq(anuncio.tipo, tipo),
           // Compara pela posição, e não pelo item: ele pode ter deixado de ser Ativo (CA-03).
           depoisDe &&
             sql`(${anuncio.publicadoEm}, ${anuncio.id}) < (${depoisDe.publicadoEm}::timestamptz, ${depoisDe.id}::uuid)`,
