@@ -1,12 +1,19 @@
-import { paginaDeAnunciosSchema } from '@lost-pets/contracts';
+import { paginaDeAnunciosSchema, parametrosDaListaSchema } from '@lost-pets/contracts';
 import {
   Controller,
   Get,
+  Query,
   SerializeOptions,
   StandardSchemaSerializerInterceptor,
+  StandardSchemaValidationPipe,
   UseInterceptors,
 } from '@nestjs/common';
+import type { z } from 'zod';
+import { cursorSchema } from './cursor.js';
 import { ListaConsulta } from './lista.consulta.js';
+
+/** Para quem chama, o cursor é opaco; aqui ele vira a posição que carrega. */
+const pedidoSchema = parametrosDaListaSchema.extend({ cursor: cursorSchema.optional() });
 
 @Controller('anuncios')
 export class ListaController {
@@ -16,7 +23,10 @@ export class ListaController {
   @Get()
   @UseInterceptors(StandardSchemaSerializerInterceptor)
   @SerializeOptions({ schema: paginaDeAnunciosSchema })
-  listar() {
-    return this.consulta.listar();
+  listar(
+    @Query({ schema: pedidoSchema, pipes: [new StandardSchemaValidationPipe()] })
+    { cursor, limite }: z.infer<typeof pedidoSchema>,
+  ) {
+    return this.consulta.listar(limite, cursor);
   }
 }

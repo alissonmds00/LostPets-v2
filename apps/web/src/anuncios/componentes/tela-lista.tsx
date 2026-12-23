@@ -3,7 +3,13 @@ import { ListaDeAnuncios } from './lista-de-anuncios';
 import { Moldura } from './moldura';
 import { Recado } from './recado';
 
-export function TelaLista({ pagina }: { pagina: PaginaDeAnuncios }) {
+interface Props {
+  pagina: PaginaDeAnuncios;
+  /** O da URL, quando a tela não começa pela primeira parte. */
+  cursor?: string;
+}
+
+export function TelaLista({ pagina, cursor }: Props) {
   return (
     <Moldura>
       <div className="margem-pagina pt-3 pb-5 lg:pt-8 lg:pb-10">
@@ -20,7 +26,8 @@ export function TelaLista({ pagina }: { pagina: PaginaDeAnuncios }) {
           />
         </div>
       ) : (
-        <ListaDeAnuncios itens={pagina.itens} />
+        // A chave recomeça a lista quando a navegação muda de parte sem recarregar a página.
+        <ListaDeAnuncios key={cursor} parteInicial={pagina} />
       )}
     </Moldura>
   );

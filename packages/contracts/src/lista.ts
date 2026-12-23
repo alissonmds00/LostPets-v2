@@ -18,6 +18,13 @@ export const itemDaListaSchema = z.object({
   publicadoEm: z.iso.datetime(),
 });
 
+/** O que se pode pedir em `GET /anuncios`. Parâmetro desconhecido é ignorado. */
+export const parametrosDaListaSchema = z.object({
+  /** O `proximoCursor` da parte anterior, sem alteração. */
+  cursor: z.string().optional(),
+  limite: z.coerce.number().int().min(1).max(50).default(20),
+});
+
 export const paginaDeAnunciosSchema = z.object({
   itens: z.array(itemDaListaSchema),
   /** Opaco. Ausente na última parte. */

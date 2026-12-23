@@ -121,8 +121,7 @@ describe('CA-01 só anúncios Ativos, do mais recente ao mais antigo', () => {
 });
 
 describe('CA-02 paginação por cursor', () => {
-  test('CA-02 percorre 45 anúncios com datas repetidas em 20, 20 e 5, sem repetir nem pular', async ({ skip }) => {
-    skip('pendente: CA-02');
+  test('CA-02 percorre 45 anúncios com datas repetidas em 20, 20 e 5, sem repetir nem pular', async () => {
     // Arrange: empates atravessando as duas fronteiras de parte (posições 18-23 e 38-41).
     const amb = await ambienteLimpo();
     const minuto = (i: number) => (i >= 18 && i <= 23 ? 18 : i >= 38 && i <= 41 ? 38 : i);
@@ -138,8 +137,7 @@ describe('CA-02 paginação por cursor', () => {
     expect(partes.at(-1)).not.toHaveProperty('proximoCursor');
   });
 
-  test('CA-02 total múltiplo exato do limite: a última parte não traz cursor', async ({ skip }) => {
-    skip('pendente: CA-02');
+  test('CA-02 total múltiplo exato do limite: a última parte não traz cursor', async () => {
     // Arrange
     const amb = await ambienteLimpo();
     await gravar(amb, Array.from({ length: 40 }, (_, i) => novoAnuncio({ publicadoEm: publicadoHa(i) })));
@@ -150,8 +148,7 @@ describe('CA-02 paginação por cursor', () => {
     expect(partes[1]).not.toHaveProperty('proximoCursor');
   });
 
-  test('CA-02 não pula publicações separadas por microssegundos', async ({ skip }) => {
-    skip('pendente: CA-02');
+  test('CA-02 não pula publicações separadas por microssegundos', async () => {
     // Arrange: o PostgreSQL guarda microssegundos e o Date do JavaScript não.
     const amb = await ambienteLimpo();
     const esperados = await gravar(
@@ -170,8 +167,7 @@ describe('CA-02 paginação por cursor', () => {
     { nome: 'padrão 20', parametros: {}, tamanho: 20 },
     { nome: 'mínimo 1', parametros: { limite: '1' }, tamanho: 1 },
     { nome: 'máximo 50', parametros: { limite: '50' }, tamanho: 50 },
-  ])('CA-02 limite $nome', async (caso, { skip }) => {
-    skip('pendente: CA-02');
+  ])('CA-02 limite $nome', async (caso) => {
     // Arrange
     const amb = await ambienteLimpo();
     await gravar(amb, Array.from({ length: 51 }, (_, i) => novoAnuncio({ publicadoEm: publicadoHa(i) })));
@@ -184,8 +180,7 @@ describe('CA-02 paginação por cursor', () => {
 });
 
 describe('CA-03 mudanças entre duas partes', () => {
-  test('CA-03 anúncio publicado depois da primeira parte não faz repetir nenhum item', async ({ skip }) => {
-    skip('pendente: CA-03');
+  test('CA-03 anúncio publicado depois da primeira parte não faz repetir nenhum item', async () => {
     // Arrange
     const amb = await ambienteLimpo();
     const esperados = await gravar(
@@ -200,8 +195,7 @@ describe('CA-03 mudanças entre duas partes', () => {
     expect(ids(segunda)).toEqual(esperados.slice(20));
   });
 
-  test('CA-03 item do cursor deixa de ser Ativo e a lista continua do mesmo ponto', async ({ skip }) => {
-    skip('pendente: CA-03');
+  test('CA-03 item do cursor deixa de ser Ativo e a lista continua do mesmo ponto', async () => {
     // Arrange
     const amb = await ambienteLimpo();
     const esperados = await gravar(
