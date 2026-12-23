@@ -5,6 +5,14 @@ const urlDoBanco = z.url({ protocol: /^postgres(ql)?$/ });
 /** Cada comando valida só as variáveis que usa. */
 export const configDoBancoSchema = z.object({ DATABASE_URL: urlDoBanco });
 
+export const configDoSeedSchema = z.object({
+  DATABASE_URL: urlDoBanco,
+  S3_ENDPOINT: z.url({ protocol: /^https?$/ }),
+  S3_BUCKET: z.string().min(1),
+  S3_ACCESS_KEY_ID: z.string().min(1),
+  S3_SECRET_ACCESS_KEY: z.string().min(1),
+});
+
 export const configDaApiSchema = z.object({
   DATABASE_URL: urlDoBanco,
   API_PORT: z.coerce.number().int().min(1).max(65_535),
