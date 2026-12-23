@@ -1,0 +1,11 @@
+HTTP/1.1 404 NOT FOUND
+Server: TwistedWeb/24.3.0
+Date: Wed, 23 Dec 2026 20:22:58 GMT
+Content-Type: application/xml
+Content-Length: 212
+x-amz-request-id: 3922049b-162d-49db-8223-4e322be6827f
+x-amz-id-2: s9lzHYrFp76ZVxRcpX9+5cjAnEH2ROuNkd2BHfIa6UkFVdtjf5mKR3/eTPFvsiP/XV/VLi31234=
+x-localstack: true
+
+<?xml version='1.0' encoding='utf-8'?>
+<Error><Code>NoSuchKey</Code><Message>The specified key does not exist.</Message><RequestId>3922049b-162d-49db-8223-4e322be6827f</RequestId><Key>seed/rex-1.jpg</Key></Error>

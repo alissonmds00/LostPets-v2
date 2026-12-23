@@ -1,0 +1,36 @@
+SHA f1e489e. Caminho -> status | titulo da aba | h1
+1440 lista / -> 200 | title="Lost Pets" | h1="Pets perdidos, encontrados e para doação"
+1440 detalhe /anuncios/019b4d00-0000-7000-8000-000000000001 -> 200 | title="Rex fugiu durante os fogos na Savassi | Lost Pets" | h1="Rex fugiu durante os fogos na Savassi"
+1440 detalhe_mel /anuncios/019b4d00-0000-7000-8000-000000000003 -> 200 | title="Mel, 2 anos, castrada e vacinada, procura uma casa | Lost Pets" | h1="Mel, 2 anos, castrada e vacinada, procura uma casa"
+1440 indisponivel_encerrado /anuncios/019b4d00-0000-7000-8000-000000000013 -> 404 | title="Este anúncio não está disponível | Lost Pets" | h1="Este anúncio não está disponível"
+1440 indisponivel_inexistente /anuncios/019b4d00-0000-7000-8000-000000000099 -> 404 | title="Este anúncio não está disponível | Lost Pets" | h1="Este anúncio não está disponível"
+1440 id_malformado /anuncios/abc -> 404 | title="Este anúncio não está disponível | Lost Pets" | h1="Este anúncio não está disponível"
+1440 id_nao_decodificavel /anuncios/%E0%A4%A -> 404 | title="Este anúncio não está disponível | Lost Pets" | h1="Este anúncio não está disponível"
+1440 endereco_invalido_tipo /?tipo=xyz -> 200 | title="Não entendemos este endereço | Lost Pets" | h1="Não entendemos este endereço"
+1440 endereco_invalido_cursor /?cursor=abc -> 200 | title="Não entendemos este endereço | Lost Pets" | h1="Não entendemos este endereço"
+390 lista / -> 200 | title="Lost Pets" | h1="Pets perdidos, encontrados e para doação"
+390 detalhe /anuncios/019b4d00-0000-7000-8000-000000000001 -> 200 | title="Rex fugiu durante os fogos na Savassi | Lost Pets" | h1="Rex fugiu durante os fogos na Savassi"
+390 detalhe_mel /anuncios/019b4d00-0000-7000-8000-000000000003 -> 200 | title="Mel, 2 anos, castrada e vacinada, procura uma casa | Lost Pets" | h1="Mel, 2 anos, castrada e vacinada, procura uma casa"
+390 indisponivel_encerrado /anuncios/019b4d00-0000-7000-8000-000000000013 -> 404 | title="Este anúncio não está disponível | Lost Pets" | h1="Este anúncio não está disponível"
+390 indisponivel_inexistente /anuncios/019b4d00-0000-7000-8000-000000000099 -> 404 | title="Este anúncio não está disponível | Lost Pets" | h1="Este anúncio não está disponível"
+390 id_malformado /anuncios/abc -> 404 | title="Este anúncio não está disponível | Lost Pets" | h1="Este anúncio não está disponível"
+390 id_nao_decodificavel /anuncios/%E0%A4%A -> 404 | title="Este anúncio não está disponível | Lost Pets" | h1="Este anúncio não está disponível"
+390 endereco_invalido_tipo /?tipo=xyz -> 200 | title="Não entendemos este endereço | Lost Pets" | h1="Não entendemos este endereço"
+390 endereco_invalido_cursor /?cursor=abc -> 200 | title="Não entendemos este endereço | Lost Pets" | h1="Não entendemos este endereço"
+navegacao cliente lista->detalhe | title="Rex fugiu durante os fogos na Savassi | Lost Pets"
+voltar | title="Lost Pets"
+4xx:
+404 http://localhost:3000/anuncios/019b4d00-0000-7000-8000-000000000013
+404 http://localhost:3000/anuncios/019b4d00-0000-7000-8000-000000000099
+404 http://localhost:3000/anuncios/abc
+404 http://localhost:3000/anuncios/%E0%A4%A
+404 http://localhost:3000/anuncios/019b4d00-0000-7000-8000-000000000013
+404 http://localhost:3000/anuncios/019b4d00-0000-7000-8000-000000000099
+404 http://localhost:3000/anuncios/abc
+404 http://localhost:3000/anuncios/%E0%A4%A
+
+Com lost-pets-api-1 parado (religado depois):
+1440 falha_lista / -> 200 | title="Não foi possível carregar os anúncios agora | Lost Pets" | h1="Pets perdidos, encontrados e para doação"
+1440 falha_detalhe /anuncios/019b4d00-0000-7000-8000-000000000001 -> 200 | title="Não foi possível carregar os anúncios agora | Lost Pets" | h1="Não foi possível carregar os anúncios agora"
+390 falha_lista / -> 200 | title="Não foi possível carregar os anúncios agora | Lost Pets" | h1="Pets perdidos, encontrados e para doação"
+390 falha_detalhe /anuncios/019b4d00-0000-7000-8000-000000000001 -> 200 | title="Não foi possível carregar os anúncios agora | Lost Pets" | h1="Não foi possível carregar os anúncios agora"
