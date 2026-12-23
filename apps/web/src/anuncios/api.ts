@@ -2,7 +2,7 @@ import 'server-only';
 import { paginaDeAnunciosSchema, type PaginaDeAnuncios } from '@lost-pets/contracts';
 
 /** Lida a cada pedido, e não no build: a mesma imagem serve a qualquer endereço. */
-function urlDaApi(caminho: string): string {
+export function urlDaApi(caminho: string): string {
   const base = process.env.API_URL;
   if (!base) throw new Error('Variável de ambiente ausente: API_URL (ver .env.example)');
   return `${base}${caminho}`;
