@@ -1,0 +1,276 @@
+// `pnpm run carga`: mede o p95 de `GET /anuncios` com 10 mil anúncios (RNF-01). Fora da CI.
+// Sobe um PostGIS próprio e descartável: não lê o `.env` nem toca no banco de desenvolvimento.
+import { execFileSync, spawn, spawnSync, type ChildProcess } from 'node:child_process';
+import { once } from 'node:events';
+import { createServer, type AddressInfo } from 'node:net';
+import { cpus, release, totalmem, type as sistema } from 'node:os';
+import { resolve } from 'node:path';
+import { setTimeout as esperar } from 'node:timers/promises';
+
+const ANUNCIOS = 10_000;
+const CONEXOES = 10;
+const DURACAO_MS = 30_000;
+const AQUECIMENTO_MS = 3_000;
+const LIMITE_P95_MS = 300;
+/** A mesma imagem do compose.yaml. */
+const IMAGEM = 'postgis/postgis:18-3.6-alpine';
+const CONTEINER = `lostpets-carga-${process.pid}`;
+const API = resolve(import.meta.dirname, '../../apps/api/dist');
+const TIPOS = [undefined, 'perdido', 'encontrado', 'doacao'] as const;
+
+interface Cenario {
+  nome: string;
+  indice: string;
+  seguinte: boolean;
+  /** Um só na primeira parte; nas seguintes, um por parte da lista inteira. */
+  caminhos: string[];
+}
+
+let api: ChildProcess | undefined;
+
+function docker(args: string[], entrada?: string): string {
+  return execFileSync('docker', args, { input: entrada, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] });
+}
+
+function sql(comandos: string): void {
+  docker(['exec', '-i', CONTEINER, 'psql', '-q', '-U', 'lostpets', '-d', 'lostpets', '-v', 'ON_ERROR_STOP=1'], comandos);
+}
+
+/** O PostgreSQL registra no stderr do contêiner. */
+function logDoBanco(): string {
+  return spawnSync('docker', ['logs', CONTEINER], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).stderr;
+}
+
+function encerrar(): void {
+  api?.kill();
+  try {
+    docker(['rm', '--force', '--volumes', CONTEINER]);
+  } catch {
+    // Não chegou a subir.
+  }
+}
+
+/** Tenta até passar ou estourar o prazo. */
+async function aguardar(o_que: string, tentativa: () => unknown): Promise<void> {
+  const prazo = Date.now() + 60_000;
+  for (;;) {
+    try {
+      await tentativa();
+      return;
+    } catch (erro) {
+      if (Date.now() > prazo) throw new Error(`${o_que} não respondeu em 60 s`, { cause: erro });
+      await esperar(500);
+    }
+  }
+}
+
+async function subirBanco(): Promise<string> {
+  docker([
+    'run', '--detach', '--name', CONTEINER, '--publish', '127.0.0.1::5432',
+    '--env', 'POSTGRES_USER=lostpets', '--env', 'POSTGRES_PASSWORD=lostpets', '--env', 'POSTGRES_DB=lostpets',
+    IMAGEM,
+  ]);
+  // Por TCP: o servidor provisório da carga inicial só atende por socket.
+  await aguardar('o banco', () =>
+    docker(['exec', CONTEINER, 'pg_isready', '-h', '127.0.0.1', '-U', 'lostpets', '-d', 'lostpets']),
+  );
+  const porta = docker(['port', CONTEINER, '5432/tcp']).trim().split(':').at(-1);
+  return `postgresql://lostpets:lostpets@127.0.0.1:${porta}/lostpets`;
+}
+
+/** Todos Ativos, um terço de cada tipo, três fotos cada, gravados em ordem embaralhada. */
+function criarAnuncios(): void {
+  sql(`
+    INSERT INTO anuncio (tipo, estado, titulo, descricao, especie, bairro, cidade, uf,
+                         localizacao_aproximada, publicado_em, data_do_ocorrido)
+    SELECT tipo, 'ativo', 'Anúncio sintético ' || n, repeat('Texto sintético. ', 30),
+           (ARRAY['cachorro', 'gato', 'outro'])[1 + n / 3 % 3], 'Bairro ' || n % 200, 'Salvador', 'BA',
+           ST_SetSRID(ST_MakePoint(-38.5 + n % 100 / 100.0, -13 + n / 100 % 100 / 100.0), 4326),
+           publicado_em,
+           CASE WHEN tipo <> 'doacao' THEN (publicado_em AT TIME ZONE 'America/Sao_Paulo')::date END
+      FROM (SELECT n, (ARRAY['perdido', 'encontrado', 'doacao'])[1 + n % 3] AS tipo,
+                   now() - n * interval '7 minutes' AS publicado_em
+              FROM generate_series(1, ${ANUNCIOS}) AS n) AS sinteticos
+     ORDER BY random();
+
+    INSERT INTO anuncio_foto (anuncio_id, ordem, chave)
+    SELECT id, ordem, 'carga/' || id || '-' || ordem || '.jpg' FROM anuncio, generate_series(1, 3) AS ordem;
+
+    VACUUM ANALYZE;
+  `);
+}
+
+async function portaLivre(): Promise<number> {
+  const servidor = createServer().listen(0, '127.0.0.1');
+  await once(servidor, 'listening');
+  const { port } = servidor.address() as AddressInfo;
+  servidor.close();
+  return port;
+}
+
+/** A API compilada, em um processo à parte, como em produção. */
+async function subirApi(urlDoBanco: string): Promise<string> {
+  const porta = await portaLivre();
+  api = spawn(process.execPath, [resolve(API, 'main.js')], {
+    env: {
+      ...process.env,
+      NODE_ENV: 'production',
+      DATABASE_URL: urlDoBanco,
+      API_PORT: String(porta),
+      FOTOS_URL_BASE: 'http://fotos.test/lost-pets-fotos',
+    },
+    stdio: ['ignore', 'ignore', 'inherit'],
+  });
+  const base = `http://127.0.0.1:${porta}`;
+  await aguardar('a API', () => pedir(`${base}/health`));
+  return base;
+}
+
+async function pedir(url: string): Promise<{ itens: unknown[]; proximoCursor?: string }> {
+  const resposta = await fetch(url);
+  const corpo = await resposta.text();
+  if (!resposta.ok) throw new Error(`${url} respondeu ${resposta.status}: ${corpo}`);
+  return JSON.parse(corpo);
+}
+
+/** Percorre a lista inteira de cada filtro e guarda o caminho de cada parte. */
+async function montarCenarios(base: string): Promise<Cenario[]> {
+  const cenarios: Cenario[] = [];
+  for (const tipo of TIPOS) {
+    const inicio = tipo ? `/anuncios?tipo=${tipo}` : '/anuncios';
+    const seguintes: string[] = [];
+    let total = 0;
+    let caminho: string | undefined = inicio;
+    while (caminho) {
+      const { itens, proximoCursor }: Awaited<ReturnType<typeof pedir>> = await pedir(base + caminho);
+      total += itens.length;
+      caminho = proximoCursor && `${inicio}${tipo ? '&' : '?'}cursor=${proximoCursor}`;
+      if (caminho) seguintes.push(caminho);
+    }
+    // Sem isto, uma lista vazia ou cortada passaria por rápida.
+    const esperado = tipo ? Math.floor(ANUNCIOS / 3) : ANUNCIOS;
+    if (total < esperado) throw new Error(`${inicio} trouxe ${total} anúncios, e não ${esperado}`);
+
+    const filtro = tipo ? `tipo=${tipo}` : 'sem filtro';
+    const indice = tipo ? 'anuncio_lista_por_tipo_idx' : 'anuncio_lista_idx';
+    cenarios.push({ nome: `${filtro}, primeira parte`, indice, seguinte: false, caminhos: [inicio] });
+    cenarios.push({ nome: `${filtro}, partes seguintes`, indice, seguinte: true, caminhos: seguintes });
+  }
+  return cenarios;
+}
+
+/** Pede ao PostgreSQL o plano da consulta que a API de fato envia (`auto_explain`) e devolve o que faltar. */
+async function conferirPlanos(urlDoBanco: string, cenarios: Cenario[]): Promise<string[]> {
+  sql(`
+    ALTER SYSTEM SET session_preload_libraries = 'auto_explain';
+    ALTER SYSTEM SET auto_explain.log_min_duration = 0;
+    SELECT pg_reload_conf();
+  `);
+  // Conexões novas, para a biblioteca ser carregada.
+  api?.kill();
+  const base = await subirApi(urlDoBanco);
+
+  const faltas: string[] = [];
+  console.log('\nPlanos das consultas:');
+  for (const { nome, indice, seguinte, caminhos } of cenarios) {
+    const antes = logDoBanco().length;
+    // Uma parte do meio. Na cauda sobram tão poucas linhas que ordená-las sai mais barato, e o plano muda.
+    await pedir(base + caminhos[Math.floor(caminhos.length / 2)]!);
+    let plano = '';
+    await aguardar(`o plano de "${nome}"`, () => {
+      const novos = logDoBanco().slice(antes).split(/LOG: +duration:/);
+      plano = novos.find((trecho) => trecho.includes('from "anuncio"')) ?? '';
+      if (!plano) throw new Error('plano ainda não registrado');
+    });
+
+    const problemas = [
+      !plano.includes(indice) && `não usa ${indice}`,
+      !plano.includes('anuncio_foto_ordem_unica') && 'não usa anuncio_foto_ordem_unica',
+      /Seq Scan/.test(plano) && 'lê uma tabela inteira (Seq Scan)',
+      /\bSort\b/.test(plano) && 'ordena fora do índice (Sort)',
+      seguinte && !/Index Cond: .*ROW\(/.test(plano) && 'o cursor não posiciona a leitura do índice',
+    ].filter((problema) => problema !== false);
+    console.log(`  ${problemas.length ? 'FALTA' : 'ok   '} ${nome}: ${problemas.join('; ') || indice}`);
+    if (problemas.length) faltas.push(`${nome}: ${problemas.join('; ')}\n${plano}`);
+  }
+
+  sql(`
+    ALTER SYSTEM RESET ALL;
+    SELECT pg_reload_conf();
+  `);
+  return faltas;
+}
+
+/** `CONEXOES` pedidos sempre em andamento, em cenários sorteados; devolve a duração de cada um, por cenário. */
+async function disparar(base: string, cenarios: Cenario[], duracaoMs: number): Promise<number[][]> {
+  const duracoes: number[][] = cenarios.map(() => []);
+  const fim = performance.now() + duracaoMs;
+  const sortear = (tamanho: number) => Math.floor(Math.random() * tamanho);
+  await Promise.all(
+    Array.from({ length: CONEXOES }, async () => {
+      while (performance.now() < fim) {
+        const i = sortear(cenarios.length);
+        const { caminhos } = cenarios[i]!;
+        const inicio = performance.now();
+        await pedir(base + caminhos[sortear(caminhos.length)]!);
+        duracoes[i]!.push(performance.now() - inicio);
+      }
+    }),
+  );
+  return duracoes;
+}
+
+function p95(duracoes: number[]): number {
+  const ordenadas = duracoes.toSorted((a, b) => a - b);
+  return ordenadas[Math.ceil(ordenadas.length * 0.95) - 1]!;
+}
+
+async function medir(): Promise<boolean> {
+  console.log(`Subindo um banco à parte (${CONTEINER})...`);
+  const urlDoBanco = await subirBanco();
+  execFileSync(process.execPath, [resolve(API, 'banco/migrar.js')], {
+    env: { ...process.env, DATABASE_URL: urlDoBanco },
+    stdio: 'inherit',
+  });
+  console.log(`Criando ${ANUNCIOS} anúncios...`);
+  criarAnuncios();
+
+  let base = await subirApi(urlDoBanco);
+  const cenarios = await montarCenarios(base);
+  const faltas = await conferirPlanos(urlDoBanco, cenarios);
+  if (faltas.length) {
+    console.error(`\nFALHOU: a consulta não usa os índices como esperado.\n\n${faltas.join('\n')}`);
+    return false;
+  }
+
+  // Outra vez um processo novo, sem o `auto_explain` carregado.
+  api?.kill();
+  base = await subirApi(urlDoBanco);
+  console.log(`\nCarga: ${CONEXOES} conexões por ${DURACAO_MS / 1000} s...`);
+  await disparar(base, cenarios, AQUECIMENTO_MS);
+  const duracoes = await disparar(base, cenarios, DURACAO_MS);
+
+  for (const [i, { nome }] of cenarios.entries()) {
+    console.log(`  ${nome}: ${duracoes[i]!.length} pedidos, p95 ${p95(duracoes[i]!).toFixed(1)} ms`);
+  }
+  const todas = duracoes.flat();
+  const total = p95(todas);
+  console.log(`\nMáquina: ${cpus()[0]?.model.trim()}, ${cpus().length} CPUs lógicas, ` +
+    `${Math.round(totalmem() / 2 ** 30)} GB, ${sistema()} ${release()}, Node ${process.versions.node}`);
+  console.log(`p95 geral: ${total.toFixed(1)} ms em ${todas.length} pedidos (limite: ${LIMITE_P95_MS} ms)`);
+  if (total > LIMITE_P95_MS) console.error('FALHOU: o p95 passou do limite.');
+  return total <= LIMITE_P95_MS;
+}
+
+for (const sinal of ['SIGINT', 'SIGTERM'] as const) {
+  process.on(sinal, () => {
+    encerrar();
+    process.exit(130);
+  });
+}
+
+try {
+  if (!(await medir())) process.exitCode = 1;
+} finally {
+  encerrar();
+}

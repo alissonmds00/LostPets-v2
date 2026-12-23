@@ -14,6 +14,7 @@
     "test:integration": "pnpm -r run test:integration",
     "test:e2e": "pnpm -r run test:e2e",
     "build": "pnpm -r run build",
+    "carga": "pnpm --filter @lost-pets/api run build && node scripts/carga/carga.ts",
     "up": "docker compose --profile app up -d --wait --build",
     "health": "node -e \"Promise.all(['http://localhost:3001/health','http://localhost:3000/'].map(async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u+' respondeu '+r.status);console.log(r.status,u)}))\"",
     "down": "docker compose --profile app down",

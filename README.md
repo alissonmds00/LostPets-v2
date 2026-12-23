@@ -62,6 +62,7 @@ pnpm run dev
 | `pnpm run test:e2e` | navegador (Playwright), com o sistema inteiro em contêineres; usa as portas 3000 e 3002 |
 | `pnpm run build` | build de produção |
 | `pnpm run security` | segredos no histórico do Git (gitleaks em contêiner) |
+| `pnpm run carga` | p95 de `GET /anuncios` até 300 ms com 10 mil anúncios, em um PostgreSQL descartável; não entra na CI |
 
 A CI (`.github/workflows/ci.yml`) roda essas verificações em paralelo a cada PR, sem segredos.
 
