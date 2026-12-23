@@ -186,7 +186,7 @@ Não há sombra. A separação vem da faixa de cor, do espaço em branco e, quan
 
 ## 5. Components
 
-O código está em `apps/web/src/prototype/listagem-publica/componentes/`.
+O código está em `apps/web/src/anuncios/componentes/`.
 
 ### Cartaz da lista (`cartao-anuncio`)
 
@@ -210,7 +210,7 @@ Trilho deslizante com encaixe. Abaixo da foto, nunca sobre ela: Anterior, "2 de 
 
 ### Foto (`foto-anuncio`)
 
-Sempre 4:3, com corte central. Se falhar, vira superfície cinza com a espécie em letra de cartaz e "A foto não carregou". No protótipo, ilustrações próprias em SVG substituem as fotos reais.
+Sempre 4:3, com corte central. Se falhar, vira superfície cinza com a espécie em letra de cartaz e "A foto não carregou". Nos dados de demonstração, ilustrações próprias substituem as fotos reais.
 
 ### Recado (`recado`)
 
