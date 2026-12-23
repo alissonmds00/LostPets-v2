@@ -1,0 +1,3 @@
+SHA f1e489e. pnpm run down (sem -v) e pnpm run up, sem seed, em 1440 e 390:
+lista: 21 fotos, 0 quebradas; 21 detalhes: 36 fotos, 0 quebradas, nenhum aviso 'A foto não carregou'.
+GET :4566/lost-pets-fotos/seed/rex-1.jpg -> 200. Unico erro de console: 404 de /favicon.ico.

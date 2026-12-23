@@ -21,8 +21,8 @@
 | 03 | Protótipo e testes | ☑ | 2026-12-23 | protótipo aprovado pelo usuário; esqueletos pendentes para os 19 CAs |
 | 04 | Tickets | ☑ | 2026-12-23 | 21 tickets publicados e auditados |
 | 05 | Implementação | ☑ | 2026-12-23 | 20 tickets; code review e correções feitos; sobras em `bugs.md` |
-| 06 | Gates e testes | ☐ | | |
-| 07 | Correção de bugs | ☐ | | |
+| 06 | Gates e testes | ☑ | 2026-12-23 | G1 a G9 verdes; 3 bugs novos (BUG-09 a BUG-11) em `bugs.md` |
+| 07 | Correção de bugs | ☑ | 2026-12-23 | BUG-10, 11 e 12 corrigidos; gates verdes em `f1e489e`; abertos BUG-01 a 09, todos baixos |
 | 08 | PR e merge | ☐ | | |
 
 Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (registre o motivo)
@@ -83,4 +83,4 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 
 ## Próximo passo
 
-Molde `06` (gates e testes), em sessão nova.
+Molde `08` (PR e merge).
