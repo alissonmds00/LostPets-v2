@@ -1,3 +1,9 @@
 packages:
   - apps/*
   - packages/*
+# Nenhum destes precisa do script de instalação: os binários vêm prontos ou são opcionais.
+allowBuilds:
+  cpu-features: false
+  esbuild: false
+  protobufjs: false
+  ssh2: false

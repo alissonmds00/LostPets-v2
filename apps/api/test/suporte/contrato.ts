@@ -1,28 +1,8 @@
-// Nomes de campo SUPOSTOS: a spec define o que sai na resposta, não como cada campo se chama.
-// O ticket que criar `packages/contracts` ajusta só este arquivo (ou passa a importar de lá).
+// Contrato visto pelos testes. O que já existe em `packages/contracts` vem de lá; os campos
+// abaixo ainda são SUPOSTOS, e o ticket que criar cada esquema passa a importá-lo.
+import type { Especie, Porte, Sexo, Tipo } from '@lost-pets/contracts';
 
-export type Tipo = 'perdido' | 'encontrado' | 'doacao';
-export type Especie = 'cachorro' | 'gato' | 'outro';
-export type Porte = 'pequeno' | 'medio' | 'grande';
-export type Sexo = 'macho' | 'femea';
-
-export interface ItemDaLista {
-  id: string;
-  tipo: Tipo;
-  titulo: string;
-  especie: Especie;
-  fotoPrincipal: string;
-  bairro: string;
-  cidade: string;
-  uf: string;
-  dataDoOcorrido?: string;
-  publicadoEm: string;
-}
-
-export interface PaginaDeAnuncios {
-  itens: ItemDaLista[];
-  proximoCursor?: string;
-}
+export type { Especie, ItemDaLista, PaginaDeAnuncios, Porte, Sexo, Tipo } from '@lost-pets/contracts';
 
 export interface DetalheDoAnuncio {
   id: string;

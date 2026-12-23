@@ -61,8 +61,7 @@ function esperarErroPadrao(resposta: Resposta, status: number): CorpoDeErro {
 }
 
 describe('CA-01 só anúncios Ativos, do mais recente ao mais antigo', () => {
-  test('CA-01 devolve só os Ativos, em ordem de publicação, com os campos do item', async ({ skip }) => {
-    skip('pendente: CA-01');
+  test('CA-01 devolve só os Ativos, em ordem de publicação, com os campos do item', async () => {
     // Arrange: um anúncio em cada estado; três Ativos gravados fora de ordem.
     const amb = await ambienteLimpo();
     for (const estado of ESTADOS_NAO_ATIVOS) {
@@ -90,8 +89,7 @@ describe('CA-01 só anúncios Ativos, do mais recente ao mais antigo', () => {
     });
   });
 
-  test('CA-01 desempata pelo id quando a publicação é a mesma', async ({ skip }) => {
-    skip('pendente: CA-01');
+  test('CA-01 desempata pelo id quando a publicação é a mesma', async () => {
     // Arrange: cinco Ativos no mesmo instante.
     const amb = await ambienteLimpo();
     const esperados = await gravar(amb, Array.from({ length: 5 }, () => novoAnuncio()));
@@ -103,8 +101,7 @@ describe('CA-01 só anúncios Ativos, do mais recente ao mais antigo', () => {
     expect(ids(segunda)).toEqual(esperados);
   });
 
-  test('CA-01 a foto principal do item é a de menor ordem', async ({ skip }) => {
-    skip('pendente: CA-01');
+  test('CA-01 a foto principal do item é a de menor ordem', async () => {
     // Arrange: fotos gravadas fora de ordem.
     const amb = await ambienteLimpo();
     await amb.inserirAnuncio(

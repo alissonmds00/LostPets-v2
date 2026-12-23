@@ -1,6 +1,5 @@
 import { defineConfig } from 'vitest/config';
 
-// Configuração mínima. O walking skeleton completa o harness (contêineres, app NestJS).
 export default defineConfig({
   test: {
     projects: [
@@ -14,6 +13,7 @@ export default defineConfig({
         test: {
           name: 'integration',
           include: ['test/integration/**/*.test.ts'],
+          globalSetup: ['test/suporte/banco-descartavel.ts'],
           // Os arquivos compartilham o mesmo banco descartável.
           fileParallelism: false,
           testTimeout: 30_000,

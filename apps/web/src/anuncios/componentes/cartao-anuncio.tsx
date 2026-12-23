@@ -1,0 +1,42 @@
+import type { ItemDaLista } from '@lost-pets/contracts';
+import Link from 'next/link';
+import { urlDoAnuncio } from '../rotas';
+import { ROTULO_DO_TIPO, descricaoDaFoto } from '../rotulos';
+import { FUNDO_DO_TIPO } from './estilo-do-tipo';
+import { FotoAnuncio } from './foto-anuncio';
+
+interface Props {
+  anuncio: ItemDaLista;
+  prioridade?: boolean;
+}
+
+export function CartaoAnuncio({ anuncio, prioridade }: Props) {
+  return (
+    <article className="group relative">
+      <div className={`flex items-center justify-between gap-3 px-4 py-2.5 ${FUNDO_DO_TIPO[anuncio.tipo]}`}>
+        <p className="letra-cartaz text-faixa uppercase">{ROTULO_DO_TIPO[anuncio.tipo]}</p>
+      </div>
+      <FotoAnuncio
+        url={anuncio.fotoPrincipal}
+        descricao={descricaoDaFoto(anuncio)}
+        especie={anuncio.especie}
+        prioridade={prioridade}
+      />
+      <div className="px-4 pt-3 md:px-0">
+        <h2 className="text-titulo-cartao font-bold">
+          {/* O link cobre o cartaz inteiro; o texto continua sendo só o título. */}
+          <Link
+            href={urlDoAnuncio(anuncio.id)}
+            data-anuncio={anuncio.id}
+            className="after:absolute after:inset-0 group-hover:underline group-hover:decoration-3 group-hover:underline-offset-4 focus-visible:shadow-none focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-offset-3 focus-visible:after:outline-tinta"
+          >
+            {anuncio.titulo}
+          </Link>
+        </h2>
+        <p className="mt-1 text-corpo text-tinta-suave">
+          {anuncio.bairro}, {anuncio.cidade}
+        </p>
+      </div>
+    </article>
+  );
+}
