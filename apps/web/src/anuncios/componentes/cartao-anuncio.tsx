@@ -1,5 +1,7 @@
+'use client';
+
 import type { ItemDaLista } from '@lost-pets/contracts';
-import Link from 'next/link';
+import Link, { useLinkStatus } from 'next/link';
 import { urlDoAnuncio } from '../rotas';
 import { ROTULO_DO_TIPO, descricaoDaFoto } from '../rotulos';
 import { tempoDecorrido } from '../tempo-decorrido';
@@ -35,6 +37,7 @@ export function CartaoAnuncio({ anuncio, agora, prioridade }: Props) {
             className="after:absolute after:inset-0 group-hover:underline group-hover:decoration-3 group-hover:underline-offset-4 focus-visible:shadow-none focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-offset-3 focus-visible:after:outline-tinta"
           >
             {anuncio.titulo}
+            <IndicadorDeAbertura />
           </Link>
         </h2>
         <p className="mt-1 text-corpo text-tinta-suave">
@@ -42,5 +45,24 @@ export function CartaoAnuncio({ anuncio, agora, prioridade }: Props) {
         </p>
       </div>
     </article>
+  );
+}
+
+/*
+ * O andamento fica no cartaz tocado, e não em um loading.tsx: com streaming, a
+ * página de anúncio indisponível responderia 200 em vez de 404 (CA-08).
+ */
+function IndicadorDeAbertura() {
+  const { pending } = useLinkStatus();
+  // A região existe antes do texto: o leitor de tela só anuncia o que muda dentro dela.
+  return (
+    <span role="status">
+      {pending && (
+        <span className="absolute inset-x-0 top-0 flex h-12.5 flex-col justify-center bg-tinta px-4 text-corpo font-bold text-fundo">
+          Abrindo o anúncio…
+          <span aria-hidden className="trilho-andamento absolute inset-x-0 bottom-0 h-1" />
+        </span>
+      )}
+    </span>
   );
 }
