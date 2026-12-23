@@ -30,8 +30,9 @@ services:
       - '127.0.0.1:4566:4566'
     volumes:
       - ./infra/localstack/criar-bucket.sh:/etc/localstack/init/ready.d/criar-bucket.sh:ro
+      - ./apps/api/src/seed/fotos:/fotos-de-exemplo:ro
     healthcheck:
-      # Saudável só depois de o bucket existir e aceitar leitura pública.
+      # Saudável só depois de o bucket existir, com as fotos dos exemplos, e aceitar leitura pública.
       test: ['CMD-SHELL', 'awslocal s3api get-bucket-policy --bucket "$$S3_BUCKET"']
       interval: 3s
       timeout: 10s
