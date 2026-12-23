@@ -45,17 +45,19 @@ Os nomes à esquerda são um contrato com o subagent `wf-gates`: troque só o co
 
 | Nome | Comando |
 |---|---|
-| dev | `TODO(verificar): ainda não há manifesto` |
-| lint | `TODO(verificar): ainda não há manifesto` |
-| typecheck | `TODO(verificar): ainda não há manifesto` |
-| test:unit | `TODO(verificar): ainda não há manifesto` |
-| test:integration | `TODO(verificar): ainda não há manifesto` |
-| test:e2e | `TODO(verificar): ainda não há manifesto` |
-| build | `TODO(verificar): ainda não há manifesto` |
-| up | `TODO(verificar): ainda não há manifesto` |
-| health | `TODO(verificar): ainda não há manifesto` |
-| down | `TODO(verificar): ainda não há manifesto` |
-| security | `TODO(verificar): ainda não há manifesto` |
+| dev | `pnpm run dev` |
+| lint | `pnpm run lint` |
+| typecheck | `pnpm run typecheck` |
+| test:unit | `pnpm run test:unit` |
+| test:integration | `pnpm run test:integration` |
+| test:e2e | `pnpm run test:e2e` |
+| build | `pnpm run build` |
+| up | `pnpm run up` |
+| health | `pnpm run health` |
+| down | `pnpm run down` |
+| security | `pnpm run security` |
+
+`up` sobe o sistema inteiro em contêineres. `dev` pede só a infraestrutura (`docker compose up -d --wait`) e o `.env`; o PostgreSQL atende na porta 5433.
 <!-- sd:fim:comandos -->
 
 ## Convenções de código

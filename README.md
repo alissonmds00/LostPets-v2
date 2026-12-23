@@ -28,14 +28,44 @@ As decisões, as alternativas consideradas e os tradeoffs estão em [`docs/adr/`
 
 ## Como rodar
 <!-- sd:inicio:rodar -->
-Ainda não há código para executar. As instruções chegam com a primeira feature, `listagem-publica`.
+Pré-requisitos: Node 24, pnpm 12 (`corepack enable`) e Docker.
 
-TODO(verificar): pré-requisitos, comandos e URL.
+Sistema inteiro em contêineres, com os anúncios de exemplo:
+
+```sh
+pnpm install
+pnpm run up
+docker compose --profile app exec api node dist/seed/main.js
+```
+
+A aplicação fica em <http://localhost:3000> e a API em <http://localhost:3001>. `pnpm run health` confere as duas, e `pnpm run down` derruba tudo.
+
+Para desenvolver, só a infraestrutura roda em contêineres:
+
+```sh
+cp .env.example .env
+docker compose up -d --wait   # PostgreSQL na porta 5433 e LocalStack na 4566
+pnpm --filter @lost-pets/api run migrate
+pnpm --filter @lost-pets/api run seed
+pnpm run dev
+```
 <!-- sd:fim:rodar -->
 
 ## Testes
 <!-- sd:inicio:testes -->
-TODO(verificar): comandos de teste, a partir da primeira feature.
+| Comando | O que verifica |
+|---|---|
+| `pnpm run lint` | código e fronteiras entre módulos da API |
+| `pnpm run typecheck` | tipos |
+| `pnpm run test:unit` | lógica pura |
+| `pnpm run test:integration` | API, com PostgreSQL e LocalStack em Testcontainers |
+| `pnpm run test:e2e` | navegador (Playwright), com o sistema inteiro em contêineres; usa as portas 3000 e 3002 |
+| `pnpm run build` | build de produção |
+| `pnpm run security` | segredos no histórico do Git (gitleaks em contêiner) |
+
+A CI (`.github/workflows/ci.yml`) roda essas verificações em paralelo a cada PR, sem segredos.
+
+Fronteiras entre módulos: um módulo só importa o `index.ts` de um módulo de nível abaixo do seu (níveis no `CLAUDE.md`).
 
 A estratégia de testes (o que é coberto e em que nível) está no `CLAUDE.md`, seção "Política de testes".
 <!-- sd:fim:testes -->

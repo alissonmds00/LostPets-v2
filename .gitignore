@@ -7,3 +7,6 @@ coverage/
 !.env.example
 .wf/
 .claude/worktrees/
+# Gerados pelo Next.js; o `typecheck` recria o que precisa.
+next-env.d.ts
+apps/web/AGENTS.md

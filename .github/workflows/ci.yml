@@ -1,0 +1,40 @@
+# Verificação de cada PR, com os mesmos comandos da tabela do CLAUDE.md. Não usa segredos.
+name: CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    name: ${{ matrix.comando }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        comando: [lint, typecheck, 'test:unit', 'test:integration', 'test:e2e', build, security]
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # A varredura de segredos lê o histórico inteiro.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      # O pnpm vem na versão do `packageManager` do package.json.
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - if: matrix.comando == 'test:e2e'
+        run: pnpm --filter @lost-pets/web exec playwright install --with-deps chromium
+      - run: pnpm run ${{ matrix.comando }}
