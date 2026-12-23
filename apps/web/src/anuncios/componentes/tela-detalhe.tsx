@@ -74,7 +74,7 @@ function Contato() {
         Contato do anunciante
       </h2>
       <p className="mt-2">O contato só é mostrado a quem entra na conta, e o acesso ainda não está aberto.</p>
-      <p className="mt-2">Assim, o telefone de quem anunciou não fica exposto a qualquer pessoa.</p>
+      <p className="mt-2">Assim, o contato de quem anunciou não fica exposto a qualquer pessoa.</p>
     </section>
   );
 }

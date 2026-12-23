@@ -27,7 +27,7 @@ export interface Exemplo {
   ocorridoHa?: number;
 }
 
-/** A posição na lista define o id do anúncio e o telefone: acrescente só no fim. */
+/** A posição na lista define o id do anúncio e o contato: acrescente só no fim. */
 export const EXEMPLOS: Exemplo[] = [
   {
     slug: 'rex', tipo: 'perdido', titulo: 'Rex fugiu durante os fogos na Savassi', especie: 'cachorro', nome: 'Rex', sexo: 'macho', porte: 'medio', cor: 'Caramelo, peito claro',
