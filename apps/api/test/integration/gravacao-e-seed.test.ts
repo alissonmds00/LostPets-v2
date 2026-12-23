@@ -120,8 +120,7 @@ describe('CA-18 o banco recusa anúncio que viola o domínio', () => {
 });
 
 describe('CA-15 seed repetível', () => {
-  test('CA-15 rodar o seed duas vezes não duplica anúncios, contatos nem fotos', async ({ skip }) => {
-    skip('pendente: CA-15');
+  test('CA-15 rodar o seed duas vezes não duplica anúncios, contatos nem fotos', async () => {
     // Arrange
     const amb = await ambienteLimpo();
     await amb.executarSeed();
@@ -137,8 +136,7 @@ describe('CA-15 seed repetível', () => {
     expect((await amb.listarGravados()).map((a) => a.id).sort()).toEqual(idsAntes);
   });
 
-  test('CA-15 rodar o seed em outro dia atualiza as datas dos exemplos, sem duplicar', async ({ skip }) => {
-    skip('pendente: CA-15');
+  test('CA-15 rodar o seed em outro dia atualiza as datas dos exemplos, sem duplicar', async () => {
     // Arrange: primeira carga com um dia de referência fixo.
     const amb = await ambienteLimpo();
     await amb.executarSeed({ hoje: new Date('2026-01-10T15:00:00Z') });
@@ -165,8 +163,7 @@ describe('CA-15 seed repetível', () => {
     }
   });
 
-  test('CA-15 o seed grava ao menos uma foto em cada anúncio', async ({ skip }) => {
-    skip('pendente: CA-15');
+  test('CA-15 o seed grava ao menos uma foto em cada anúncio', async () => {
     // Arrange
     const amb = await ambienteLimpo();
     // Act
