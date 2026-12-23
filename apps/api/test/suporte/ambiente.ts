@@ -5,7 +5,7 @@ import { afterAll, inject } from 'vitest';
 import type { Estado } from '../../src/anuncios/esquema.js';
 import { criarApp } from '../../src/app.js';
 import { configDaApiSchema, lerConfig } from '../../src/config.js';
-import { operacoesDeFalha } from './ambiente-falhas.js';
+import { criarProxyDoBanco, operacoesDeFalha, type ProxyDoBanco } from './ambiente-falhas.js';
 import { operacoesDoSeed } from './ambiente-seed.js';
 import type { Especie, Porte, Sexo, Tipo } from './contrato.js';
 
@@ -71,6 +71,8 @@ export interface Ambiente {
     { id: string; fotos: number; publicadoEm: string; dataDoOcorrido: string | null }[]
   >;
   derrubarBanco(): Promise<void>;
+  /** O banco mantém a conexão e não responde. */
+  silenciarBanco(): Promise<void>;
   restaurarBanco(): Promise<void>;
   /** `LOCK TABLE ... ACCESS EXCLUSIVE` em outra conexão. Devolve a função que libera. */
   bloquearLeituraDeAnuncios(): Promise<() => Promise<void>>;
@@ -85,6 +87,8 @@ export interface ContextoDoAmbiente {
   urlDoBanco: string;
   /** Conexões próprias dos testes, separadas das da API. */
   banco: pg.Pool;
+  /** Caminho da API até o banco, que as simulações de falha controlam. */
+  proxy: ProxyDoBanco;
 }
 
 const encerramentos: (() => Promise<void>)[] = [];
@@ -109,9 +113,12 @@ async function criarAmbiente(): Promise<Ambiente> {
   banco.on('error', () => {});
   encerramentos.push(() => banco.end());
 
+  const proxy = await criarProxyDoBanco(urlDoBanco);
+  encerramentos.push(() => proxy.fechar());
+
   const logs: string[] = [];
   const config = lerConfig(configDaApiSchema, {
-    DATABASE_URL: urlDoBanco,
+    DATABASE_URL: proxy.url,
     API_PORT: '3001', // Só para validar: a escuta abaixo usa uma porta livre.
     FOTOS_URL_BASE: 'http://fotos.test/lost-pets-fotos',
   });
@@ -120,7 +127,7 @@ async function criarAmbiente(): Promise<Ambiente> {
   encerramentos.push(() => app.close());
   const { port } = app.getHttpServer().address() as AddressInfo;
 
-  const contexto: ContextoDoAmbiente = { urlDoBanco, banco };
+  const contexto: ContextoDoAmbiente = { urlDoBanco, banco, proxy };
   return {
     ...operacoesDoSeed(contexto),
     ...operacoesDeFalha(contexto),

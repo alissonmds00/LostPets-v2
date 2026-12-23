@@ -30,8 +30,7 @@ async function comContatoSentinela(amb: Ambiente): Promise<string> {
 }
 
 describe('CA-13 saúde', () => {
-  test('CA-13 com o banco disponível, GET /health responde 200', async ({ skip }) => {
-    skip('pendente: CA-13');
+  test('CA-13 com o banco disponível, GET /health responde 200', async () => {
     // Arrange
     const amb = await ambienteLimpo();
     // Act
@@ -40,8 +39,7 @@ describe('CA-13 saúde', () => {
     expect(resposta.status).toBe(200);
   });
 
-  test('CA-13 sem o banco, GET /health responde 503 sem detalhe interno e volta a 200 depois', async ({ skip }) => {
-    skip('pendente: CA-13');
+  test('CA-13 sem o banco, GET /health responde 503 sem detalhe interno e volta a 200 depois', async () => {
     // Arrange
     const amb = await ambienteLimpo();
     await amb.derrubarBanco();
@@ -61,8 +59,7 @@ describe('CA-14 banco lento ou indisponível', () => {
   test.for([
     { nome: 'lista', caminho: (_id: string) => '/anuncios' },
     { nome: 'detalhe', caminho: (id: string) => `/anuncios/${id}` },
-  ])('CA-14 consulta da $nome acima de 3 s é interrompida e vira 503', async (caso, { skip }) => {
-    skip('pendente: CA-14');
+  ])('CA-14 consulta da $nome acima de 3 s é interrompida e vira 503', async (caso) => {
     // Arrange: outra conexão bloqueia a tabela, então a consulta da API fica presa.
     const amb = await ambienteLimpo();
     const id = await amb.inserirAnuncio(novoAnuncio());
@@ -84,11 +81,28 @@ describe('CA-14 banco lento ou indisponível', () => {
     expect((await amb.get(caso.caminho(id))).status).toBe(200);
   });
 
+  test('CA-14 com o banco sem responder, a lista desiste antes dos 5 s e vira 503', async () => {
+    // Arrange: já há uma conexão aberta quando o banco emudece.
+    const amb = await ambienteLimpo();
+    expect((await amb.get('/anuncios')).status).toBe(200);
+    await amb.silenciarBanco();
+    try {
+      // Act
+      const inicio = performance.now();
+      const resposta = await amb.get('/anuncios');
+      // Assert
+      esperarFalha503(resposta);
+      expect(performance.now() - inicio).toBeLessThan(5_000);
+    } finally {
+      await amb.restaurarBanco();
+    }
+    expect((await amb.get('/anuncios')).status).toBe(200);
+  });
+
   test.for([
     { nome: 'lista', caminho: '/anuncios' },
     { nome: 'detalhe', caminho: '/anuncios/01900000-0000-7000-8000-000000000000' },
-  ])('CA-14 com o banco fora do ar, a $nome responde 503 no formato padrão', async (caso, { skip }) => {
-    skip('pendente: CA-14');
+  ])('CA-14 com o banco fora do ar, a $nome responde 503 no formato padrão', async (caso) => {
     // Arrange
     const amb = await ambienteLimpo();
     await amb.derrubarBanco();
