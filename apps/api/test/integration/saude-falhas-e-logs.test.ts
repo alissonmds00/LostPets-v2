@@ -15,8 +15,9 @@ function esperarFalha503(resposta: Resposta): CorpoDeErro {
   const corpo = resposta.json<CorpoDeErro>();
   expect(corpo.codigo).toEqual(expect.any(String));
   expect(corpo.mensagem).toEqual(expect.any(String));
-  expect(corpo.codigoDaRequisicao).toEqual(expect.any(String));
-  expect(resposta.texto).not.toMatch(
+  expect(corpo.codigoDaRequisicao).toMatch(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/);
+  // O código é sorteado e pode conter "5432": fica fora da procura.
+  expect(resposta.texto.replace(corpo.codigoDaRequisicao, '')).not.toMatch(
     /stack|select |drizzle|postgres|ECONNREFUSED|timeout|5432|password|node_modules/i,
   );
   return corpo;
@@ -72,8 +73,9 @@ describe('CA-14 banco lento ou indisponível', () => {
       esperarFalha503(resposta);
       expect(duracao).toBeGreaterThanOrEqual(2_900);
       expect(duracao).toBeLessThan(5_000);
-      // Interrompida de fato, e não só abandonada pela API.
-      expect(await amb.contarConsultasEmAndamento()).toBe(0);
+      // Interrompida de fato, e não só abandonada pela API. O PostgreSQL envia o erro antes de se declarar
+      // ocioso, daí a espera curta; uma consulta abandonada seguiria presa no bloqueio.
+      await expect.poll(() => amb.contarConsultasEmAndamento(), { timeout: 500, interval: 10 }).toBe(0);
     } finally {
       await liberar();
     }
