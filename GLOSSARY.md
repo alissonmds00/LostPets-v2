@@ -1,0 +1,109 @@
+# Lost Pets
+
+Espaço onde pessoas divulgam pets perdidos, encontrados ou para doação, e onde quem pode ajudar consegue falar com quem divulgou.
+
+## Language
+
+### Pessoas
+
+**Visitante**:
+Pessoa não autenticada, que pode consultar anúncios.
+_Avoid_: anônimo, convidado
+
+**Usuário**:
+Pessoa com conta, que pode publicar anúncios, obter contato, criar alertas e denunciar.
+_Avoid_: membro, cliente
+
+**Administrador**:
+Usuário que analisa denúncias e fotos retidas, decide se um anúncio fica no ar e pode entrar durante o acesso restrito.
+_Avoid_: moderador, dono do sistema
+
+**Anunciante**:
+Usuário que publicou um anúncio. Não é necessariamente o dono do pet: em um anúncio de Encontrado, quase nunca é.
+_Avoid_: dono, tutor, autor
+
+**Interessado**:
+Usuário que pede o contato do anunciante de um anúncio.
+_Avoid_: solicitante, comprador
+
+**Acesso restrito**:
+Período em que só administradores conseguem entrar. Quem tenta tem a conta registrada, mas espera a abertura.
+_Avoid_: beta, manutenção, lista de espera
+
+### Anúncio
+
+**Anúncio**:
+Publicação de um anunciante sobre um pet ou uma ninhada.
+_Avoid_: post, postagem, cadastro, publicação
+
+**Tipo**:
+A situação que o anúncio divulga: Perdido, Encontrado ou Doação.
+_Avoid_: categoria, status
+
+**Desfecho**:
+Resultado informado pelo anunciante ao encerrar o anúncio: Reencontrado, Adotado ou Outro.
+_Avoid_: motivo, resultado
+
+**Taxa de reencontro**:
+Percentual de anúncios de Perdido ou Encontrado encerrados com desfecho de reencontro em até 30 dias da publicação.
+_Avoid_: taxa de sucesso, conversão
+
+### Ciclo de vida do anúncio
+
+**Em análise**:
+Estado de um anúncio oculto à espera de verificação das fotos ou de decisão do administrador.
+_Avoid_: pendente, rascunho, denunciado
+
+**Ativo**:
+Estado de um anúncio visível a todos e com contato disponível a interessados.
+_Avoid_: publicado, aberto
+
+**Encerrado**:
+Estado de um anúncio que o anunciante finalizou, sempre com um desfecho.
+_Avoid_: resolvido, fechado, concluído
+
+**Expirado**:
+Estado de um anúncio que passou do prazo sem renovação.
+_Avoid_: vencido, inativo
+
+**Suspenso**:
+Estado de um anúncio retirado do ar por decisão do administrador.
+_Avoid_: banido, bloqueado, removido
+
+### Localização
+
+**Localização aproximada**:
+O ponto do anúncio com precisão de cerca de 1 km. É a única localização que existe no sistema.
+_Avoid_: endereço, localização exata, coordenada do pet
+
+**Ponto de referência**:
+Texto público e opcional em que o anunciante descreve o lugar, como "perto da praça da matriz".
+_Avoid_: endereço, complemento
+
+### Contato
+
+**Contato**:
+Nome e número de WhatsApp que o anunciante escolheu para um anúncio.
+_Avoid_: telefone, dados do dono
+
+**Pedido de contato**:
+Ato de um interessado que libera o contato de um anúncio ativo e fica registrado.
+_Avoid_: solicitação, clique, lead
+
+### Confiança e avisos
+
+**Denúncia**:
+Relato de um usuário sobre abuso em um anúncio ou de outro usuário, avaliado pelo administrador. Não é um estado do anúncio: um anúncio denunciado pode continuar ativo.
+_Avoid_: report, reclamação
+
+**Registro de auditoria**:
+Fato relevante para segurança ou privacidade, com autor e momento, que nunca é alterado.
+_Avoid_: log, histórico
+
+**Alerta**:
+Pedido de um usuário para ser avisado de novos anúncios dentro de um raio a partir de um local.
+_Avoid_: notificação, inscrição, assinatura
+
+**Aviso**:
+Mensagem do sistema para um usuário, sempre visível no app e, se ele permitir, também enviada por push.
+_Avoid_: notificação, mensagem
