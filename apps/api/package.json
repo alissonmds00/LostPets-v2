@@ -1,0 +1,14 @@
+{
+  "name": "@lost-pets/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "~6.0.3",
+    "vitest": "5.1.2"
+  }
+}

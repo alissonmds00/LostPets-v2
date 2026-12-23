@@ -14,16 +14,18 @@ Contexto único ("single-context"): `GLOSSARY.md` e `docs/adr/` na raiz. Ver `do
 
 ## Resumo
 <!-- sd:inicio:resumo -->
-PWA em pt-BR para divulgar pets perdidos, encontrados e para doação, buscar por proximidade e obter o contato do anunciante com auditoria. Projeto em fase de concepção: ainda não há código.
+PWA em pt-BR para divulgar pets perdidos, encontrados e para doação, buscar por proximidade e obter o contato do anunciante com auditoria. Primeira feature (`listagem-publica`) em definição: ainda não há código.
 <!-- sd:fim:resumo -->
 
 ## Stack e arquitetura
 <!-- sd:inicio:stack -->
-Planejado, ainda sem manifestos (versões: `TODO(verificar)` na feature `listagem-publica`):
-- Backend: TypeScript · NestJS · Better Auth (Google, sessão no banco)
-- Frontend: Next.js · Tailwind · PWA
-- Dados: PostgreSQL com PostGIS · Drizzle · Redis com BullMQ · fotos no R2 (LocalStack 4.12 em dev e CI)
-- Execução: Docker Compose em um VPS; web e API em subdomínios
+Versões decididas, ainda sem manifestos (Node 24 · pnpm 12 · TypeScript 6.0):
+- Backend: NestJS 12 (porta 3001) · Better Auth (Google, sessão no banco)
+- Frontend: Next.js 16 (porta 3000) · Tailwind 4 · PWA
+- Contratos: esquemas Zod 4 em `packages/contracts`
+- Dados: PostgreSQL 18 com PostGIS · Drizzle 0.45 · Redis com BullMQ · fotos no R2 (LocalStack 4.12 em dev e CI)
+- Testes: Vitest 5 · Testcontainers · Playwright
+- Execução: Docker Compose (infra por padrão, perfil `app` para tudo) em um VPS; web e API em subdomínios
 - Estilo arquitetural: monólito modular em níveis. Decisões e motivos ficam em `docs/adr/`.
 <!-- sd:fim:stack -->
 
@@ -31,6 +33,7 @@ Planejado, ainda sem manifestos (versões: `TODO(verificar)` na feature `listage
 <!-- sd:inicio:mapa -->
 - `docs/produto/`: descoberta e roadmap
 - `docs/adr/`: decisões de arquitetura
+- `docs/specs/`: uma pasta por feature, com `ESTADO.md`
 - `docs/workflow/`: guia, moldes e modelos
 - `docs/agents/`: tracker, etiquetas e uso dos documentos de domínio
 - `apps/web/`, `apps/api/`, `packages/contracts/`: planejados; nascem em `listagem-publica`
@@ -87,7 +90,7 @@ Os nomes à esquerda são um contrato com o subagent `wf-gates`: troque só o co
 <!-- sd:inicio:ponteiros -->
 - Termos do domínio: `GLOSSARY.md`
 - Decisões de arquitetura: `docs/adr/` (índice e registro leve em `docs/adr/README.md`)
-- Produto e design: `PRODUCT.md`, `DESIGN.md` (ainda não existe)
+- Produto e design: `PRODUCT.md`, `DESIGN.md`
 - Escopo, requisitos e ordem das features: `docs/produto/descoberta.md` e `docs/produto/roadmap.md`
 - Features em andamento: `docs/specs/<slug>/ESTADO.md`
 - Workflow, moldes e subagents: `docs/workflow/GUIA.md`

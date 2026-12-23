@@ -1,0 +1,172 @@
+// Saúde (CA-13), banco lento ou fora do ar (CA-14) e logs (CA-19).
+// Para ativar um teste, implemente o harness e apague a linha `skip('pendente: CA-xx')`.
+import { describe, expect, test } from 'vitest';
+import {
+  ambienteLimpo,
+  CONTATO_SENTINELA,
+  novoAnuncio,
+  TRECHOS_PROIBIDOS,
+  type Ambiente,
+  type Resposta,
+} from '../suporte/ambiente.js';
+import { CAMPO_DO_CODIGO_NO_LOG, type CorpoDeErro } from '../suporte/contrato.js';
+
+function esperarFalha503(resposta: Resposta): CorpoDeErro {
+  expect(resposta.status).toBe(503);
+  const corpo = resposta.json<CorpoDeErro>();
+  expect(corpo.codigo).toEqual(expect.any(String));
+  expect(corpo.mensagem).toEqual(expect.any(String));
+  expect(corpo.codigoDaRequisicao).toEqual(expect.any(String));
+  expect(resposta.texto).not.toMatch(
+    /stack|select |drizzle|postgres|ECONNREFUSED|timeout|5432|password|node_modules/i,
+  );
+  return corpo;
+}
+
+async function comContatoSentinela(amb: Ambiente): Promise<string> {
+  const id = await amb.inserirAnuncio(novoAnuncio({ latitude: -12.97, longitude: -38.51 }));
+  await amb.inserirContato(id, CONTATO_SENTINELA);
+  return id;
+}
+
+describe('CA-13 saúde', () => {
+  test('CA-13 com o banco disponível, GET /health responde 200', async ({ skip }) => {
+    skip('pendente: CA-13');
+    // Arrange
+    const amb = await ambienteLimpo();
+    // Act
+    const resposta = await amb.get('/health');
+    // Assert
+    expect(resposta.status).toBe(200);
+  });
+
+  test('CA-13 sem o banco, GET /health responde 503 sem detalhe interno e volta a 200 depois', async ({ skip }) => {
+    skip('pendente: CA-13');
+    // Arrange
+    const amb = await ambienteLimpo();
+    await amb.derrubarBanco();
+    try {
+      // Act
+      const resposta = await amb.get('/health');
+      // Assert
+      esperarFalha503(resposta);
+    } finally {
+      await amb.restaurarBanco();
+    }
+    expect((await amb.get('/health')).status).toBe(200);
+  });
+});
+
+describe('CA-14 banco lento ou indisponível', () => {
+  test.for([
+    { nome: 'lista', caminho: (_id: string) => '/anuncios' },
+    { nome: 'detalhe', caminho: (id: string) => `/anuncios/${id}` },
+  ])('CA-14 consulta da $nome acima de 3 s é interrompida e vira 503', async (caso, { skip }) => {
+    skip('pendente: CA-14');
+    // Arrange: outra conexão bloqueia a tabela, então a consulta da API fica presa.
+    const amb = await ambienteLimpo();
+    const id = await amb.inserirAnuncio(novoAnuncio());
+    const liberar = await amb.bloquearLeituraDeAnuncios();
+    try {
+      // Act
+      const inicio = performance.now();
+      const resposta = await amb.get(caso.caminho(id));
+      const duracao = performance.now() - inicio;
+      // Assert: não desiste cedo e responde antes dos 5 s que o web espera.
+      esperarFalha503(resposta);
+      expect(duracao).toBeGreaterThanOrEqual(2_900);
+      expect(duracao).toBeLessThan(5_000);
+      // Interrompida de fato, e não só abandonada pela API.
+      expect(await amb.contarConsultasEmAndamento()).toBe(0);
+    } finally {
+      await liberar();
+    }
+    expect((await amb.get(caso.caminho(id))).status).toBe(200);
+  });
+
+  test.for([
+    { nome: 'lista', caminho: '/anuncios' },
+    { nome: 'detalhe', caminho: '/anuncios/01900000-0000-7000-8000-000000000000' },
+  ])('CA-14 com o banco fora do ar, a $nome responde 503 no formato padrão', async (caso, { skip }) => {
+    skip('pendente: CA-14');
+    // Arrange
+    const amb = await ambienteLimpo();
+    await amb.derrubarBanco();
+    try {
+      // Act
+      const resposta = await amb.get(caso.caminho);
+      // Assert
+      esperarFalha503(resposta);
+    } finally {
+      await amb.restaurarBanco();
+    }
+  });
+});
+
+describe('CA-19 logs de requisição', () => {
+  /** Linhas de log estruturado (JSON) produzidas pela requisição. */
+  function registros(amb: Ambiente): Record<string, unknown>[] {
+    return amb.lerLogs().map((linha) => JSON.parse(linha) as Record<string, unknown>);
+  }
+
+  function esperarLogLimpo(amb: Ambiente) {
+    const bruto = amb.lerLogs().join('\n');
+    for (const trecho of TRECHOS_PROIBIDOS) {
+      expect(bruto).not.toContain(trecho);
+    }
+  }
+
+  test.for([
+    { nome: 'lista 200', caminho: (_id: string) => '/anuncios', status: 200 },
+    { nome: 'detalhe 200', caminho: (id: string) => `/anuncios/${id}`, status: 200 },
+    { nome: 'saúde 200', caminho: (_id: string) => '/health', status: 200 },
+  ])('CA-19 $nome é registrado com código da requisição e sem contato nem coordenada', async (caso, { skip }) => {
+    skip('pendente: CA-19');
+    // Arrange
+    const amb = await ambienteLimpo();
+    const id = await comContatoSentinela(amb);
+    amb.limparLogs();
+    // Act
+    const resposta = await amb.get(caso.caminho(id));
+    // Assert
+    expect(resposta.status).toBe(caso.status);
+    expect(registros(amb).some((r) => Boolean(r[CAMPO_DO_CODIGO_NO_LOG]))).toBe(true);
+    esperarLogLimpo(amb);
+  });
+
+  test.for([
+    { nome: 'erro 400', caminho: '/anuncios?limite=0', status: 400 },
+    { nome: 'erro 404', caminho: '/anuncios/abc', status: 404 },
+  ])('CA-19 $nome é registrado com o mesmo código devolvido ao cliente', async (caso, { skip }) => {
+    skip('pendente: CA-19');
+    // Arrange
+    const amb = await ambienteLimpo();
+    await comContatoSentinela(amb);
+    amb.limparLogs();
+    // Act
+    const resposta = await amb.get(caso.caminho);
+    // Assert
+    expect(resposta.status).toBe(caso.status);
+    const { codigoDaRequisicao } = resposta.json<CorpoDeErro>();
+    expect(registros(amb).some((r) => r[CAMPO_DO_CODIGO_NO_LOG] === codigoDaRequisicao)).toBe(true);
+    esperarLogLimpo(amb);
+  });
+
+  test('CA-19 falha 503 é registrada com o código e sem contato nem coordenada', async ({ skip }) => {
+    skip('pendente: CA-19');
+    // Arrange
+    const amb = await ambienteLimpo();
+    const id = await comContatoSentinela(amb);
+    amb.limparLogs();
+    const liberar = await amb.bloquearLeituraDeAnuncios();
+    try {
+      // Act
+      const corpo = esperarFalha503(await amb.get(`/anuncios/${id}`));
+      // Assert
+      expect(registros(amb).some((r) => r[CAMPO_DO_CODIGO_NO_LOG] === corpo.codigoDaRequisicao)).toBe(true);
+      esperarLogLimpo(amb);
+    } finally {
+      await liberar();
+    }
+  });
+});

@@ -40,6 +40,22 @@ _Avoid_: post, postagem, cadastro, publicação
 A situação que o anúncio divulga: Perdido, Encontrado ou Doação.
 _Avoid_: categoria, status
 
+**Título**:
+Frase curta escrita pelo anunciante que identifica o anúncio na lista, no detalhe e no link compartilhado.
+_Avoid_: nome do anúncio, chamada, assunto
+
+**Espécie**:
+O animal do anúncio: Cachorro, Gato ou Outro.
+_Avoid_: raça, tipo de animal
+
+**Porte**:
+Tamanho do pet, quando informado: Pequeno, Médio ou Grande.
+_Avoid_: tamanho, peso
+
+**Data do ocorrido**:
+Dia em que o pet sumiu ou foi encontrado, sem hora. Não existe em anúncio de Doação.
+_Avoid_: data do anúncio, data de publicação
+
 **Desfecho**:
 Resultado informado pelo anunciante ao encerrar o anúncio: Reencontrado, Adotado ou Outro.
 _Avoid_: motivo, resultado
