@@ -25,7 +25,7 @@ const manifestoSchema = z.array(
 const chaveDaFoto = (arquivo: string) => `seed/${arquivo}`;
 
 /**
- * Grava os exemplos com datas relativas a `hoje`. Ids, chaves e telefones são fixos:
+ * Grava os exemplos com datas relativas a `hoje`. Ids, chaves e contatos são fixos:
  * repetir atualiza os mesmos registros e arquivos.
  */
 export async function semear({
