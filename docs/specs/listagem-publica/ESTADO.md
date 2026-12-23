@@ -73,7 +73,7 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 ## Pendências e decisões adiadas
 
 - Ver a seção 11 do `descoberta.md`.
-- Etapas 01 a 04 commitadas em `feat/listagem-publica`, ainda sem push.
+- Etapas 01 a 04 commitadas em `feat/listagem-publica` e enviadas ao GitHub.
 - **Antes da etapa 05:** instalar Node 24 e pnpm 12.
 - Base mínima do monorepo criada na etapa 03 (workspace pnpm, Next.js, Vitest, Playwright); o restante da fundação fica para os tickets.
 - A decidir nos tickets: `apps/web/AGENTS.md`, que o `next dev` gera sozinho; `next-env.d.ts` fora do `.gitignore`; fonte Archivo baixada do Google no build.
