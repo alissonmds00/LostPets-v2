@@ -22,7 +22,7 @@ Planejadas para o MVP (nenhuma está pronta ainda):
 <!-- sd:inicio:arquitetura -->
 Monólito modular: uma aplicação web em Next.js conversa com uma API em NestJS, dividida em sete módulos de domínio com dependência em um só sentido. Os dados ficam no PostgreSQL, e tarefas demoradas passam por uma fila.
 
-Stack planejada: NestJS · Next.js e Tailwind · PostgreSQL com PostGIS, Drizzle, Redis com BullMQ · Docker Compose.
+Stack planejada: NestJS 12 · Next.js 16 e Tailwind 4 · PostgreSQL 18 com PostGIS, Drizzle, Redis com BullMQ · Docker Compose.
 As decisões, as alternativas consideradas e os tradeoffs estão em [`docs/adr/`](docs/adr/README.md).
 <!-- sd:fim:arquitetura -->
 
@@ -46,6 +46,7 @@ A estratégia de testes (o que é coberto e em que nível) está no `CLAUDE.md`,
 docs/
   produto/    descoberta e roadmap
   adr/        decisões de arquitetura
+  specs/      uma pasta por feature
   workflow/   guia, moldes e modelos
 GLOSSARY.md   termos do domínio
 PRODUCT.md    contexto de produto e design
@@ -59,5 +60,5 @@ O desenvolvimento segue o workflow descrito em [`docs/workflow/GUIA.md`](docs/wo
 
 ## Status
 <!-- sd:inicio:status -->
-Concepção concluída. Próximo passo: `listagem-publica`, a primeira feature do [roadmap](docs/produto/roadmap.md).
+Em andamento: `listagem-publica`, a primeira feature do [roadmap](docs/produto/roadmap.md). A [descoberta](docs/specs/listagem-publica/descoberta.md) está concluída, e o próximo passo é a spec.
 <!-- sd:fim:status -->

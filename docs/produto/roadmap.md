@@ -8,7 +8,7 @@ Cada feature é uma fatia vertical que passa pelos moldes 01 a 08 do [guia](../w
 
 | # | Slug | O que entrega | Requisitos | Depende de | Status |
 |---|---|---|---|---|---|
-| 1 | `listagem-publica` | Esqueleto ponta a ponta: monorepo, Docker Compose com PostGIS, migrations, CI, lista e detalhe com dados de exemplo | RF-01, RF-03 | nenhuma | a fazer |
+| 1 | `listagem-publica` | Esqueleto ponta a ponta: monorepo, Docker Compose com PostGIS, migrations, CI, lista e detalhe com dados de exemplo | RF-01, RF-03 | nenhuma | em andamento |
 | 2 | `deploy-producao` | Servidor, HTTPS, publicação automática, backup, logs e monitor | requisitos não funcionais | 1 | a fazer |
 
 ## Marco 2: publicar e encontrar
