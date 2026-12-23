@@ -9,6 +9,8 @@ import { Moldura } from './moldura';
 import { NavegacaoDaLista } from './navegacao-da-lista';
 import { Recado } from './recado';
 
+export const TITULO_DO_ENDERECO_INVALIDO = 'Não entendemos este endereço';
+
 interface Props {
   pagina: PaginaDeAnuncios;
   tipo?: Tipo;
@@ -85,7 +87,7 @@ export function TelaEnderecoInvalido() {
     <Moldura>
       <div className="margem-pagina">
         <Recado
-          titulo="Não entendemos este endereço"
+          titulo={TITULO_DO_ENDERECO_INVALIDO}
           texto="O link pode ter sido copiado pela metade ou alterado. Veja a lista completa e filtre por tipo a partir dela."
           acao={<VerTodos />}
         />
