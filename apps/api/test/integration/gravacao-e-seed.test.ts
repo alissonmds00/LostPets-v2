@@ -17,8 +17,7 @@ const fotos = (quantas: number) =>
   Array.from({ length: quantas }, (_, i) => ({ ordem: i + 1, chave: `testes/${i + 1}.jpg` }));
 
 describe('CA-18 o banco recusa anúncio que viola o domínio', () => {
-  test('CA-18 aceita todos os textos no limite, acentuados, e 5 fotos', async ({ skip }) => {
-    skip('pendente: CA-18');
+  test('CA-18 aceita todos os textos no limite, acentuados, e 5 fotos', async () => {
     // Arrange: controle positivo dos testes de recusa.
     const amb = await ambienteLimpo();
     // Act
@@ -57,8 +56,7 @@ describe('CA-18 o banco recusa anúncio que viola o domínio', () => {
       nome: 'ordem de foto repetida',
       dados: { fotos: [{ ordem: 1, chave: 'testes/a.jpg' }, { ordem: 1, chave: 'testes/b.jpg' }] },
     },
-  ])('CA-18 recusa $nome', async (caso, { skip }) => {
-    skip('pendente: CA-18');
+  ])('CA-18 recusa $nome', async (caso) => {
     // Arrange
     const amb = await ambienteLimpo();
     // Act
@@ -67,8 +65,7 @@ describe('CA-18 o banco recusa anúncio que viola o domínio', () => {
     await expect(gravacao).rejects.toMatchObject(RECUSA_DO_BANCO);
   });
 
-  test('CA-18 aceita data do ocorrido no dia da publicação em America/Sao_Paulo', async ({ skip }) => {
-    skip('pendente: CA-18');
+  test('CA-18 aceita data do ocorrido no dia da publicação em America/Sao_Paulo', async () => {
     // Arrange
     const amb = await ambienteLimpo();
     // Act
@@ -91,8 +88,7 @@ describe('CA-18 o banco recusa anúncio que viola o domínio', () => {
     'latitude',
     'longitude',
     'publicadoEm',
-  ] as const)('CA-18 recusa anúncio sem o campo obrigatório %s', async (campo, { skip }) => {
-    skip('pendente: CA-18');
+  ] as const)('CA-18 recusa anúncio sem o campo obrigatório %s', async (campo) => {
     // Arrange: o harness grava NULL na coluna do campo.
     const amb = await ambienteLimpo();
     // Act
@@ -101,8 +97,7 @@ describe('CA-18 o banco recusa anúncio que viola o domínio', () => {
     await expect(gravacao).rejects.toMatchObject(RECUSA_DO_BANCO);
   });
 
-  test('CA-18 recusa a sexta foto adicionada depois', async ({ skip }) => {
-    skip('pendente: CA-18');
+  test('CA-18 recusa a sexta foto adicionada depois', async () => {
     // Arrange
     const amb = await ambienteLimpo();
     const id = await amb.inserirAnuncio(novoAnuncio({ fotos: fotos(5) }));
@@ -112,8 +107,7 @@ describe('CA-18 o banco recusa anúncio que viola o domínio', () => {
     await expect(gravacao).rejects.toMatchObject(RECUSA_DO_BANCO);
   });
 
-  test('CA-18 recusa o segundo contato do mesmo anúncio', async ({ skip }) => {
-    skip('pendente: CA-18');
+  test('CA-18 recusa o segundo contato do mesmo anúncio', async () => {
     // Arrange
     const amb = await ambienteLimpo();
     const id = await amb.inserirAnuncio(novoAnuncio());
