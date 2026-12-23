@@ -1,8 +1,9 @@
 import type { PaginaDeAnuncios, Tipo } from '@lost-pets/contracts';
 import Link from 'next/link';
-import { RAIZ } from '../rotas';
+import { RAIZ, urlDaLista } from '../rotas';
 import { ROTULO_DO_TIPO } from '../rotulos';
 import { botao } from './botao';
+import { FalhaAoCarregar } from './falha-ao-carregar';
 import { ListaDeAnuncios } from './lista-de-anuncios';
 import { Moldura } from './moldura';
 import { NavegacaoDaLista } from './navegacao-da-lista';
@@ -45,6 +46,19 @@ export function TelaLista({ pagina, tipo, cursor }: Props) {
             agora={new Date()}
           />
         )}
+      </NavegacaoDaLista>
+    </Moldura>
+  );
+}
+
+/** A lista não veio (CA-14): o título e o filtro em uso ficam, e a nova tentativa é do mesmo endereço. */
+export function TelaFalhaDaLista({ tipo, cursor }: { tipo?: Tipo; cursor?: string }) {
+  return (
+    <Moldura>
+      <NavegacaoDaLista tipo={tipo}>
+        <div className="margem-pagina">
+          <FalhaAoCarregar nivel="h2" href={urlDaLista({ tipo, cursor })} />
+        </div>
       </NavegacaoDaLista>
     </Moldura>
   );

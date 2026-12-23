@@ -250,9 +250,8 @@ test.describe('faixa de demonstração', () => {
 test.describe('falhas', () => {
   for (const modo of ['fora', 'sem-resposta'] as const) {
     for (const tela of ['lista', 'detalhe'] as const) {
-      test.skip(
+      test(
         `CA-14 API ${modo}: ${tela} mostra a falha e "Tentar de novo" recupera`,
-        pendente('pendente: CA-14'),
         async ({ page }) => {
           const sistema = await sistemaLimpo();
           const id = await sistema.inserirAnuncio({ titulo: 'Volta depois da falha' });
@@ -277,9 +276,8 @@ test.describe('falhas', () => {
     }
   }
 
-  test.skip(
+  test(
     'CA-14 se só "Ver mais" falhar, os anúncios já carregados permanecem',
-    pendente('pendente: CA-14'),
     async ({ page }) => {
       const sistema = await sistemaLimpo();
       await inserirVarios(sistema, 25);
