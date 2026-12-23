@@ -167,9 +167,8 @@ test.describe('detalhe', () => {
 
 test.describe('link compartilhado', () => {
   for (const agente of ['WhatsApp/2.23.20.0', 'facebookexternalhit/1.1']) {
-    test.skip(
+    test(
       `CA-11 robô de prévia (${agente}) encontra título e foto principal no Open Graph`,
-      pendente('pendente: CA-11'),
       async ({ page, request }) => {
         const sistema = await sistemaLimpo();
         const id = await sistema.inserirAnuncio({ titulo: 'Procuro o dono desta cadela', fotos: 2 });
