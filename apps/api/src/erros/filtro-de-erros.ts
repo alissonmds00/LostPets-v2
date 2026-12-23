@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { CodigoDeErro, ErroDaApi } from '@lost-pets/contracts';
 import { Catch, HttpException, Logger, type ArgumentsHost, type ExceptionFilter } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
+import { bancoIndisponivel } from '../banco/indisponivel.js';
 
 const ERROS = {
   400: ['requisicao_invalida', 'Não entendemos o pedido.'],
@@ -18,6 +19,7 @@ function statusDe(excecao: unknown): keyof typeof ERROS {
   // O adaptador do Express embrulha o `URIError` em um 400.
   if (excecao instanceof HttpException && excecao.cause instanceof URIError) return 404;
   if (status === 404 || status === 503) return status;
+  if (bancoIndisponivel(excecao)) return 503;
   return typeof status === 'number' && status >= 400 && status < 500 ? 400 : 500;
 }
 
@@ -35,9 +37,13 @@ export class FiltroDeErros implements ExceptionFilter {
     const contexto = host.switchToHttp();
     const status = statusDe(excecao);
     // Só o nome e o código: a mensagem do banco pode repetir valores gravados.
-    if (status === 500) {
-      const { name, code } = (excecao ?? {}) as { name?: string; code?: string };
-      this.logger.error(`Falha não tratada (${code ?? name ?? 'desconhecida'})`);
+    if (status >= 500) {
+      // O erro do banco vem embrulhado: o código está na causa mais funda.
+      let origem = excecao;
+      while (origem instanceof Error && origem.cause) origem = origem.cause;
+      const { name, code } = (origem ?? {}) as { name?: string; code?: string };
+      const falha = status === 503 ? 'Serviço indisponível' : 'Falha não tratada';
+      this.logger.error(`${falha} (${code ?? name ?? 'desconhecida'})`);
     }
     const [codigo, mensagem] = ERROS[status];
     const corpo: ErroDaApi = {

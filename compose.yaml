@@ -72,10 +72,10 @@ services:
       armazenamento:
         condition: service_healthy
     healthcheck:
-      # Só a porta: um pedido de verdade apareceria nos logs.
-      test: ['CMD', 'nc', '-z', '127.0.0.1', '3001']
+      # Só fica saudável se a API alcança o banco (CA-13).
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:3001/health']
       interval: 2s
-      timeout: 3s
+      timeout: 5s
       retries: 30
 
   web:
