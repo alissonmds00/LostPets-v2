@@ -5,7 +5,6 @@ import { expect, test } from '@playwright/test';
 import {
   CONTATO_SENTINELA,
   diaHa,
-  pendente,
   sistemaLimpo,
   TRECHOS_PROIBIDOS,
 } from './suporte/sistema.js';
@@ -118,9 +117,8 @@ test(
   },
 );
 
-test.skip(
+test(
   'CA-08 link de anúncio não Ativo, inexistente ou malformado mostra indisponível com saída',
-  pendente('pendente: CA-08'),
   async ({ page }) => {
     // Arrange
     const sistema = await sistemaLimpo();

@@ -134,9 +134,8 @@ test.describe('detalhe', () => {
     },
   );
 
-  test.skip(
+  test(
     'CA-07 CA-08 ao tocar em um anúncio, a própria lista indica o andamento',
-    pendente('pendente: CA-07', 'pendente: CA-08'),
     async ({ page }) => {
       const sistema = await sistemaLimpo();
       await sistema.inserirAnuncio({ titulo: 'Anúncio lento' });
@@ -145,16 +144,22 @@ test.describe('detalhe', () => {
 
       await page.getByRole('link', { name: /Anúncio lento/ }).click();
 
-      // O indicador aparece com os cartões da lista ainda na tela.
-      await expect(page.getByRole('main').locator('[aria-busy="true"], [role="status"]').first()).toBeVisible();
+      // O indicador aparece no próprio cartaz, em uma região que o leitor de tela anuncia.
+      const andamento = page.getByRole('status').filter({ hasText: 'Abrindo o anúncio…' });
+      await expect(page.getByRole('article').filter({ has: andamento })).toBeVisible();
       await expect(page.locator(CARTOES).first()).toBeVisible();
       await expect(page.getByRole('heading', { name: 'Anúncio lento' })).toBeVisible();
+
+      // Voltar à lista não deixa o cartaz preso em "Abrindo".
+      await expect(page).toHaveURL(/\/anuncios\//);
+      await page.goBack();
+      await expect(page.getByRole('link', { name: 'Anúncio lento', exact: true })).toBeVisible();
+      await expect(page.getByText('Abrindo o anúncio…')).toHaveCount(0);
     },
   );
 
-  test.skip(
+  test(
     'CA-08 a página indisponível responde 404 mesmo com a API lenta',
-    pendente('pendente: CA-08'),
     async ({ request }) => {
       const sistema = await sistemaLimpo();
       const encerrado = await sistema.inserirAnuncio({ estado: 'encerrado' });
