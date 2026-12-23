@@ -8,7 +8,7 @@ Quem perde ou encontra um pet precisa falar rápido com a pessoa certa, perto da
 
 ## Funcionalidades
 <!-- sd:inicio:funcionalidades -->
-Planejadas para o MVP (nenhuma está pronta ainda):
+Planejadas para o MVP. Do primeiro item já existe a consulta sem conta, com lista, filtro por tipo e detalhe; a distância e os demais itens ainda não:
 
 - Consultar anúncios sem criar conta e filtrar por distância
 - Publicar com fotos, usando a localização do aparelho ou o CEP
@@ -74,6 +74,11 @@ A estratégia de testes (o que é coberto e em que nível) está no `CLAUDE.md`,
 ## Estrutura
 <!-- sd:inicio:estrutura -->
 ```text
+apps/
+  web/        aplicação Next.js
+  api/        API NestJS
+packages/
+  contracts/  esquemas Zod usados por web e API
 docs/
   produto/    descoberta e roadmap
   adr/        decisões de arquitetura
@@ -91,5 +96,5 @@ O desenvolvimento segue o workflow descrito em [`docs/workflow/GUIA.md`](docs/wo
 
 ## Status
 <!-- sd:inicio:status -->
-Em andamento: `listagem-publica`, a primeira feature do [roadmap](docs/produto/roadmap.md). A [descoberta](docs/specs/listagem-publica/descoberta.md) está concluída, e o próximo passo é a spec.
+Em andamento: `listagem-publica`, a primeira feature do [roadmap](docs/produto/roadmap.md). O código está implementado na branch `feat/listagem-publica`; faltam os gates, a correção de bugs e o merge, além da escolha das fotos reais dos exemplos. O andamento fica no [`ESTADO.md`](docs/specs/listagem-publica/ESTADO.md).
 <!-- sd:fim:status -->
