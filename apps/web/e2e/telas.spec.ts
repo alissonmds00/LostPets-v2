@@ -96,6 +96,26 @@ test.describe('lista vazia e endereço inválido', () => {
     await expect(page.getByRole('link', { name: 'Ver todos os anúncios' })).toHaveCount(0);
   });
 
+  test('CA-04 cursor sem itens restantes não diz que não há anúncios e volta aos mais recentes', async ({ page }) => {
+    // Arrange: o cursor da primeira parte, e depois só um anúncio mais novo que ele.
+    const sistema = await sistemaLimpo();
+    for (let i = 0; i < 21; i++) await sistema.inserirAnuncio({ tipo: 'doacao' });
+    await page.goto('/?tipo=doacao');
+    const parteSeguinte = await page.getByRole('link', { name: 'Ver mais' }).getAttribute('href');
+    await sistema.limpar();
+    await sistema.inserirAnuncio({ tipo: 'doacao', titulo: 'Chegou depois' });
+
+    // Act
+    await page.goto(parteSeguinte!);
+
+    // Assert
+    await expect(page.getByRole('main')).toContainText('Não há anúncios de Doação mais antigos');
+    await expect(page.locator(CARTOES)).toHaveCount(0);
+    await page.getByRole('link', { name: 'Voltar aos anúncios mais recentes' }).click();
+    await expect(page).toHaveURL(/\/\?tipo=doacao$/);
+    await expect(page.getByRole('link', { name: 'Chegou depois' })).toBeVisible();
+  });
+
   for (const consulta of ['tipo=passaro', 'cursor=ilegivel']) {
     test(
       `CA-06 endereço inválido (${consulta}) mostra "Não entendemos este endereço" com saída`,
