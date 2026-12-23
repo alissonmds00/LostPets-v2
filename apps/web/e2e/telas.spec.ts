@@ -4,7 +4,6 @@ import { expect, test, type Page } from '@playwright/test';
 import {
   dataPorExtenso,
   diaHa,
-  pendente,
   sistemaLimpo,
   URL_SEM_DEMONSTRACAO,
   type Sistema,
@@ -220,9 +219,8 @@ test.describe('faixa de demonstração', () => {
     }
   }
 
-  test.skip(
+  test(
     'CA-12 com a variável ligada, a faixa aparece em todas as páginas',
-    pendente('pendente: CA-12'),
     async ({ page, baseURL }) => {
       const sistema = await sistemaLimpo();
       const id = await sistema.inserirAnuncio();
@@ -235,9 +233,8 @@ test.describe('faixa de demonstração', () => {
     },
   );
 
-  test.skip(
+  test(
     'CA-12 com a variável desligada, a faixa não aparece',
-    pendente('pendente: CA-12'),
     async ({ page }) => {
       const sistema = await sistemaLimpo();
       const id = await sistema.inserirAnuncio();

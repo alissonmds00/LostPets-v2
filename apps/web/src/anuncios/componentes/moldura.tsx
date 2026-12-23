@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { demonstracaoLigada } from '../demonstracao';
 import { RAIZ } from '../rotas';
 
 export function Moldura({ children }: { children: ReactNode }) {
@@ -11,6 +12,11 @@ export function Moldura({ children }: { children: ReactNode }) {
       >
         Ir para o conteúdo
       </a>
+      {demonstracaoLigada() && (
+        <p className="bg-superficie text-legenda font-semibold">
+          <span className="margem-pagina block py-2">Demonstração: os anúncios são exemplos.</span>
+        </p>
+      )}
       <header className="margem-pagina">
         <Link
           href={RAIZ}
