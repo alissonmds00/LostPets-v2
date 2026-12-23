@@ -35,6 +35,7 @@ test(
     // Assert: dados do anúncio.
     await expect(page).toHaveURL(new RegExp(`/anuncios/${id}$`));
     await expect(page.getByRole('heading', { name: 'Sumiu o Thor no Rio Vermelho' })).toBeVisible();
+    await expect(page).toHaveTitle('Sumiu o Thor no Rio Vermelho | Lost Pets');
     for (const texto of ['Perdido', 'Thor', 'Macho', 'Caramelo', 'Rio Vermelho', 'Salvador']) {
       await expect(page.getByRole('main')).toContainText(texto);
     }
@@ -130,6 +131,7 @@ test(
       // Assert: a página também responde 404 (ver o plano sobre streaming do Next.js).
       expect(resposta?.status()).toBe(404);
       await expect(page.getByText('Este anúncio não está disponível')).toBeVisible();
+      await expect(page).toHaveTitle('Este anúncio não está disponível | Lost Pets');
     }
 
     await page.getByRole('main').getByRole('link', { name: /anúncios|lista|início/i }).click();
