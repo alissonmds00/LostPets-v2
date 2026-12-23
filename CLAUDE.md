@@ -14,29 +14,34 @@ Contexto único ("single-context"): `GLOSSARY.md` e `docs/adr/` na raiz. Ver `do
 
 ## Resumo
 <!-- sd:inicio:resumo -->
-PWA em pt-BR para divulgar pets perdidos, encontrados e para doação, buscar por proximidade e obter o contato do anunciante com auditoria. Primeira feature (`listagem-publica`) em definição: ainda não há código.
+PWA em pt-BR para divulgar pets perdidos, encontrados e para doação, buscar por proximidade e obter o contato do anunciante com auditoria. Pronto: `listagem-publica` (lista, filtro por tipo e detalhe, sem conta). Ainda não há conta, publicação, distância, contato, moderação, alertas nem PWA.
 <!-- sd:fim:resumo -->
 
 ## Stack e arquitetura
 <!-- sd:inicio:stack -->
-Versões decididas, ainda sem manifestos (Node 24 · pnpm 12 · TypeScript 6.0):
-- Backend: NestJS 12 (porta 3001) · Better Auth (Google, sessão no banco)
-- Frontend: Next.js 16 (porta 3000) · Tailwind 4 · PWA
+Node 24 · pnpm 12 · TypeScript 6.0:
+- Backend: NestJS 12 (porta 3001) · log estruturado com Pino
+- Frontend: Next.js 16 (porta 3000) · Tailwind 4
 - Contratos: esquemas Zod 4 em `packages/contracts`
-- Dados: PostgreSQL 18 com PostGIS · Drizzle 0.45 · Redis com BullMQ · fotos no R2 (LocalStack 4.12 em dev e CI)
+- Dados: PostgreSQL 18 com PostGIS · Drizzle 0.45 · fotos em armazenamento S3 (LocalStack 4.12 em dev e CI)
 - Testes: Vitest 5 · Testcontainers · Playwright
-- Execução: Docker Compose (infra por padrão, perfil `app` para tudo) em um VPS; web e API em subdomínios
+- Execução: Docker Compose (infra por padrão, perfil `app` para tudo); CI no GitHub Actions
+- Decidido e ainda não implementado: Better Auth (Google, sessão no banco), Redis com BullMQ, PWA, fotos no R2, deploy em um VPS com web e API em subdomínios
 - Estilo arquitetural: monólito modular em níveis. Decisões e motivos ficam em `docs/adr/`.
 <!-- sd:fim:stack -->
 
 ## Mapa do repositório
 <!-- sd:inicio:mapa -->
+- `apps/web/`: web em Next.js; telas em `src/anuncios/`, E2E em `e2e/`
+- `apps/api/`: API em NestJS; um diretório por módulo em `src/`, migrations em `drizzle/`, testes em `test/`
+- `packages/contracts/`: esquemas usados por web e API, consumidos de `dist/`
+- `scripts/carga/`: teste de carga da lista
+- `infra/`: scripts dos contêineres de desenvolvimento
 - `docs/produto/`: descoberta e roadmap
 - `docs/adr/`: decisões de arquitetura
 - `docs/specs/`: uma pasta por feature, com `ESTADO.md`
 - `docs/workflow/`: guia, moldes e modelos
 - `docs/agents/`: tracker, etiquetas e uso dos documentos de domínio
-- `apps/web/`, `apps/api/`, `packages/contracts/`: planejados; nascem em `listagem-publica`
 <!-- sd:fim:mapa -->
 
 ## Comandos
@@ -64,6 +69,7 @@ Os nomes à esquerda são um contrato com o subagent `wf-gates`: troque só o co
 <!-- sd:inicio:convencoes -->
 - Use os termos do `GLOSSARY.md` em código, testes e textos de tela.
 - Módulos por nível: 4 `contato`, `moderacao` · 3 `alertas` · 2 `anuncios` · 1 `identidade` · 0 `localizacao`, `auditoria`.
+- A interface pública de um módulo é o seu `index.ts`; o lint cobra as fronteiras.
 - Um módulo só chama a interface pública de níveis abaixo e nunca lê tabelas alheias. No sentido contrário, cria tarefa na fila (ADR-0005).
 - Toda tarefa de fila suporta repetição e carrega só identificadores.
 - Auditoria é gravada na mesma transação da ação.
