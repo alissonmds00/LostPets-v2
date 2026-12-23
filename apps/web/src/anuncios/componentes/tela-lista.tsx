@@ -27,7 +27,7 @@ export function TelaLista({ pagina, cursor }: Props) {
         </div>
       ) : (
         // A chave recomeça a lista quando a navegação muda de parte sem recarregar a página.
-        <ListaDeAnuncios key={cursor} parteInicial={pagina} />
+        <ListaDeAnuncios key={cursor} parteInicial={pagina} agora={new Date()} />
       )}
     </Moldura>
   );

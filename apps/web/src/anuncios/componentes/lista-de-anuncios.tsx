@@ -7,7 +7,12 @@ import { urlDaLista } from '../rotas';
 import { botao } from './botao';
 import { CartaoAnuncio } from './cartao-anuncio';
 
-export function ListaDeAnuncios({ parteInicial }: { parteInicial: PaginaDeAnuncios }) {
+interface Props {
+  parteInicial: PaginaDeAnuncios;
+  agora: Date;
+}
+
+export function ListaDeAnuncios({ parteInicial, agora }: Props) {
   const [itens, setItens] = useState(parteInicial.itens);
   const [cursor, setCursor] = useState(parteInicial.proximoCursor);
   const [aviso, setAviso] = useState('');
@@ -50,7 +55,7 @@ export function ListaDeAnuncios({ parteInicial }: { parteInicial: PaginaDeAnunci
       >
         {itens.map((anuncio, i) => (
           <li key={anuncio.id}>
-            <CartaoAnuncio anuncio={anuncio} prioridade={i < 3} />
+            <CartaoAnuncio anuncio={anuncio} agora={agora} prioridade={i < 3} />
           </li>
         ))}
       </ul>

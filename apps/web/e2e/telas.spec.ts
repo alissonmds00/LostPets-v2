@@ -291,17 +291,16 @@ test.describe('tempo decorrido', () => {
     [1, 'há 1 dia'],
     [12, 'há 12 dias'],
   ] as const) {
-    test.skip(
+    test(
       `CA-16 há ${dias} dia(s): a lista mostra "${texto}" e o detalhe mostra também a data`,
-      pendente('pendente: CA-16'),
       async ({ page }) => {
         const sistema = await sistemaLimpo();
         const dia = diaHa(dias);
         const id = await sistema.inserirAnuncio({ tipo: 'perdido', dataDoOcorrido: dia });
 
         await page.goto('/');
-        await expect(page.locator(CARTOES)).toContainText(texto);
-        await expect(page.locator(CARTOES)).not.toContainText(DATA_POR_EXTENSO);
+        await expect(page.getByRole('main').getByRole('article')).toContainText(texto);
+        await expect(page.getByRole('main').getByRole('article')).not.toContainText(DATA_POR_EXTENSO);
 
         await page.goto(`/anuncios/${id}`);
         await expect(page.getByRole('main')).toContainText(`${texto} (${dataPorExtenso(dia)})`);
@@ -309,9 +308,8 @@ test.describe('tempo decorrido', () => {
     );
   }
 
-  test.skip(
+  test(
     'CA-16 em Doação a conta e a data usam a publicação',
-    pendente('pendente: CA-16'),
     async ({ page }) => {
       const sistema = await sistemaLimpo();
       // Meio-dia em São Paulo, cinco dias atrás.
@@ -319,8 +317,8 @@ test.describe('tempo decorrido', () => {
       const id = await sistema.inserirAnuncio({ tipo: 'doacao', publicadoEm: `${dia}T15:00:00Z` });
 
       await page.goto('/');
-      await expect(page.locator(CARTOES)).toContainText('há 5 dias');
-      await expect(page.locator(CARTOES)).not.toContainText(DATA_POR_EXTENSO);
+      await expect(page.getByRole('main').getByRole('article')).toContainText('há 5 dias');
+      await expect(page.getByRole('main').getByRole('article')).not.toContainText(DATA_POR_EXTENSO);
 
       await page.goto(`/anuncios/${id}`);
       await expect(page.getByRole('main')).toContainText(`há 5 dias (${dataPorExtenso(dia)})`);

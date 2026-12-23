@@ -2,12 +2,16 @@ import type { DetalheDoAnuncio } from '@lost-pets/contracts';
 import Link from 'next/link';
 import { RAIZ } from '../rotas';
 import { ROTULO_DA_ESPECIE, ROTULO_DO_PORTE, ROTULO_DO_SEXO, descricaoDaFoto } from '../rotulos';
+import { tempoDecorrido, tempoDecorridoComData } from '../tempo-decorrido';
 import { Galeria } from './galeria';
 import { Moldura } from './moldura';
 import { PalavraDoTipo } from './palavra-do-tipo';
 import { Seta } from './seta';
 
+const ROTULO_DA_DATA = { perdido: 'Sumiu', encontrado: 'Encontrado', doacao: 'Anunciado' } as const;
+
 export function TelaDetalhe({ anuncio }: { anuncio: DetalheDoAnuncio }) {
+  const agora = new Date();
   return (
     <Moldura>
       <div className="margem-pagina">
@@ -20,7 +24,11 @@ export function TelaDetalhe({ anuncio }: { anuncio: DetalheDoAnuncio }) {
       </div>
       <article className="mx-auto max-w-pagina md:px-10 lg:grid lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12">
         <div className="lg:col-start-2 lg:row-start-1">
-          <PalavraDoTipo tipo={anuncio.tipo} lugar={`${anuncio.bairro}, ${anuncio.cidade}`} />
+          <PalavraDoTipo
+            tipo={anuncio.tipo}
+            tempo={tempoDecorrido(anuncio, agora)}
+            lugar={`${anuncio.bairro}, ${anuncio.cidade}`}
+          />
         </div>
         <div className="lg:col-start-1 lg:row-span-2 lg:row-start-1">
           <div className="lg:sticky lg:top-6">
@@ -31,7 +39,7 @@ export function TelaDetalhe({ anuncio }: { anuncio: DetalheDoAnuncio }) {
           <h1 className="letra-cartaz text-titulo">{anuncio.titulo}</h1>
           {/* As quebras de linha são de quem escreveu o anúncio. */}
           <p className="mt-4 whitespace-pre-line text-pretty">{anuncio.descricao}</p>
-          <Caracteristicas anuncio={anuncio} />
+          <Caracteristicas anuncio={anuncio} agora={agora} />
           <Contato />
         </div>
       </article>
@@ -52,7 +60,7 @@ function Contato() {
   );
 }
 
-function Caracteristicas({ anuncio }: { anuncio: DetalheDoAnuncio }) {
+function Caracteristicas({ anuncio, agora }: { anuncio: DetalheDoAnuncio; agora: Date }) {
   const linhas: [string, string | undefined][] = [
     ['Nome', anuncio.nome],
     ['Espécie', ROTULO_DA_ESPECIE[anuncio.especie]],
@@ -61,6 +69,7 @@ function Caracteristicas({ anuncio }: { anuncio: DetalheDoAnuncio }) {
     ['Cor', anuncio.cor],
     ['Local', `${anuncio.bairro}, ${anuncio.cidade}, ${anuncio.uf}`],
     ['Ponto de referência', anuncio.pontoDeReferencia],
+    [ROTULO_DA_DATA[anuncio.tipo], tempoDecorridoComData(anuncio, agora)],
   ];
   return (
     <dl className="mt-8 border-t-2 border-tinta">

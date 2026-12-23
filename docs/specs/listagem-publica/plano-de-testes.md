@@ -18,7 +18,7 @@ Não precisam de Docker, servidor nem navegador enquanto estiverem pendentes. Co
 
 ## CA → testes
 
-Arquivos: `lista`, `detalhe`, `saude-falhas-e-logs` e `gravacao-e-seed` são `apps/api/test/integration/*.test.ts`; `tempo-decorrido` é `apps/api/test/unit/tempo-decorrido.test.ts`; `fluxos`, `telas` e `logs-web` são `apps/web/e2e/*.spec.ts`. Nomes abreviados; `(n)` é o número de casos.
+Arquivos: `lista`, `detalhe`, `saude-falhas-e-logs` e `gravacao-e-seed` são `apps/api/test/integration/*.test.ts`; `tempo-decorrido` é `apps/web/src/anuncios/tempo-decorrido.test.ts`; `fluxos`, `telas` e `logs-web` são `apps/web/e2e/*.spec.ts`. Nomes abreviados; `(n)` é o número de casos.
 
 | CA | Nível | Arquivo: teste | Casos de borda | Status |
 |---|---|---|---|---|
