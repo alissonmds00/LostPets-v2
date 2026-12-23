@@ -22,7 +22,15 @@ export function TelaLista({ pagina, tipo, cursor }: Props) {
       <NavegacaoDaLista tipo={tipo}>
         {pagina.itens.length === 0 ? (
           <div className="margem-pagina">
-            {tipo ? (
+            {cursor ? (
+              // Há cursor e nada depois dele: os anúncios podem existir, só não a partir deste ponto.
+              <Recado
+                nivel="h2"
+                titulo={tipo ? `Não há anúncios de ${ROTULO_DO_TIPO[tipo]} mais antigos` : 'Não há anúncios mais antigos'}
+                texto="Não sobrou anúncio a partir deste ponto da lista. Volte ao começo para ver os que estão no ar."
+                acao={<VoltarAosRecentes tipo={tipo} />}
+              />
+            ) : tipo ? (
               <Recado
                 nivel="h2"
                 titulo={`Não há anúncios de ${ROTULO_DO_TIPO[tipo]} agora`}
@@ -38,13 +46,20 @@ export function TelaLista({ pagina, tipo, cursor }: Props) {
             )}
           </div>
         ) : (
-          // A chave recomeça a lista quando a navegação muda de filtro ou de parte sem recarregar a página.
-          <ListaDeAnuncios
-            key={`${tipo ?? 'todos'}-${cursor ?? ''}`}
-            parteInicial={pagina}
-            tipo={tipo}
-            agora={new Date()}
-          />
+          <>
+            {cursor && (
+              <p className="margem-pagina pb-6">
+                <VoltarAosRecentes tipo={tipo} />
+              </p>
+            )}
+            {/* A chave recomeça a lista quando a navegação muda de filtro ou de parte sem recarregar a página. */}
+            <ListaDeAnuncios
+              key={`${tipo ?? 'todos'}-${cursor ?? ''}`}
+              parteInicial={pagina}
+              tipo={tipo}
+              agora={new Date()}
+            />
+          </>
         )}
       </NavegacaoDaLista>
     </Moldura>
@@ -76,6 +91,18 @@ export function TelaEnderecoInvalido() {
         />
       </div>
     </Moldura>
+  );
+}
+
+/** Para quem está além da primeira parte: o começo da lista, com o filtro em uso. */
+function VoltarAosRecentes({ tipo }: { tipo?: Tipo }) {
+  return (
+    <Link
+      href={urlDaLista({ tipo })}
+      className="inline-flex min-h-11 items-center font-bold underline underline-offset-4 hover:decoration-2"
+    >
+      Voltar aos anúncios mais recentes
+    </Link>
   );
 }
 
