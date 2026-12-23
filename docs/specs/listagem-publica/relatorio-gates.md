@@ -69,4 +69,4 @@ Pós-G7: `pnpm run up` executado (`.wf/logs/up-final.log`); `:3000/` e `:3001/he
 
 Nenhuma falha nesta rodada: `bugs.md` não foi alterado. Nenhum teste precisou de reexecução. A pendência da etapa 06 continua: `apps/api/test/unit` não existe, mas o plano conta 12 pendentes lá.
 
-**Revalidação no navegador (etapa 07, `f1e489e`):** BUG-10 e BUG-11 verificados em 1440 e 390 (`qa/BUG-10-revalidacao.txt`, `qa/BUG-11-revalidacao.txt`). As ressalvas de G8a (fotos) e G8c (título da aba) deixam de valer. `test:e2e` não foi rodado; o sistema ficou no ar (`health` 200). Fora do escopo: `/favicon.ico` responde 404 e é o único erro de console na lista e no detalhe.
+**Revalidação no navegador (etapa 07, `f1e489e`):** BUG-10 e BUG-11 verificados em 1440 e 390 (`qa/BUG-10-revalidacao.txt`, `qa/BUG-11-revalidacao.txt`). As ressalvas de G8a (fotos) e G8c (título da aba) deixam de valer. Nesta verificação no navegador, `test:e2e` não foi rodado (passou no G4, acima); o sistema ficou no ar (`health` 200). Fora do escopo: `/favicon.ico` responde 404 e é o único erro de console na lista e no detalhe.

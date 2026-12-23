@@ -22,8 +22,8 @@
 | 04 | Tickets | ☑ | 2026-12-23 | 21 tickets publicados e auditados |
 | 05 | Implementação | ☑ | 2026-12-23 | 20 tickets; code review e correções feitos; sobras em `bugs.md` |
 | 06 | Gates e testes | ☑ | 2026-12-23 | G1 a G9 verdes; 3 bugs novos (BUG-09 a BUG-11) em `bugs.md` |
-| 07 | Correção de bugs | ☑ | 2026-12-23 | BUG-10, 11 e 12 corrigidos; gates verdes em `f1e489e`; abertos BUG-01 a 09, todos baixos |
-| 08 | PR e merge | ☐ | | |
+| 07 | Correção de bugs | ☑ | 2026-12-23 | BUG-10 a 14 corrigidos; abertos BUG-01 a 09 e 15, todos baixos |
+| 08 | PR e merge | ◐ | 2026-12-23 | PR aberto; falhas da CI corrigidas (BUG-13 e 14); merge espera confirmação |
 
 Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (registre o motivo)
 
@@ -42,7 +42,7 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 | Relatório de gates | `docs/specs/listagem-publica/relatorio-gates.md` |
 | Bugs | `docs/specs/listagem-publica/bugs.md` |
 | ADRs desta feature | nenhum completo; 12 linhas no registro leve de `docs/adr/README.md` |
-| PR | |
+| PR | [25](https://github.com/alissonmds00/LostPets-v2/pull/25) |
 
 ## Tickets (preenchido durante a etapa 05)
 
@@ -83,4 +83,4 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 
 ## Próximo passo
 
-Molde `08` (PR e merge).
+Molde `08`: com a CI verde, confirmar o merge do PR 25 (rebase).
