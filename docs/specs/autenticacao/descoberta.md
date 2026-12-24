@@ -108,7 +108,7 @@ No [registro leve](../../adr/README.md#registro-leve), feature `autenticacao` (1
 - a senha certa zera a contagem de erros; outra senha, definida depois de confirmar com o Google, zera e desbloqueia (CA-27);
 - no login com o Google, só e-mail não verificado e e-mail de outra conta geram "falha de login" (CA-32);
 - sem auditoria, a conta do primeiro login não permanece, e a falha de senha responde 503 para qualquer e-mail (CA-33);
-- "Ver a própria conta" informa se a sessão foi aberta com o Google há até 10 minutos, para a tela pedir a confirmação antes de a pessoa digitar a senha;
+- "Ver a própria conta" informa se a sessão foi aberta com o Google há até 10 minutos, para a tela pedir a confirmação antes de a pessoa digitar a senha, e se ela já aceitou alguma versão dos termos, para a tela dizer a consequência certa da recusa;
 - "Sair" leva a Entrar, com a confirmação (CA-31).
 
 Fatos verificados no código do Better Auth 1.7.31, a reconferir na versão instalada:
