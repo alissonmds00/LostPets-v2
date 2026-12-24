@@ -14,6 +14,12 @@ colors:
   sobre-encontrado: "oklch(1 0 0)"
   doacao: "oklch(0.86 0.17 92)"
   sobre-doacao: "oklch(0.18 0 0)"
+  google-fundo: "#131314"
+  google-contorno: "#8e918f"
+  google-texto: "#e3e3e3"
+  google-claro-fundo: "#ffffff"
+  google-claro-contorno: "#747775"
+  google-claro-texto: "#1f1f1f"
 typography:
   palavra-do-tipo:
     fontFamily: "Archivo, 'Arial Narrow', Arial, sans-serif"
@@ -106,11 +112,40 @@ components:
     textColor: "{colors.sobre-doacao}"
     typography: "{typography.faixa}"
     padding: "10px 16px"
+  campo:
+    backgroundColor: "{colors.fundo}"
+    textColor: "{colors.tinta}"
+    typography: "{typography.corpo}"
+    rounded: "{rounded.controle}"
+    padding: "0 12px"
+    height: "48px"
+  comunicado-erro:
+    backgroundColor: "{colors.fundo}"
+    textColor: "{colors.tinta}"
+    rounded: "{rounded.controle}"
+    padding: "16px"
+  comunicado-confirmacao:
+    backgroundColor: "{colors.superficie}"
+    textColor: "{colors.tinta}"
+    rounded: "{rounded.controle}"
+    padding: "16px"
+  botao-google:
+    backgroundColor: "{colors.google-fundo}"
+    textColor: "{colors.google-texto}"
+    rounded: "{rounded.controle}"
+    padding: "0 14.4px"
+    height: "48px"
+  botao-google-claro:
+    backgroundColor: "{colors.google-claro-fundo}"
+    textColor: "{colors.google-claro-texto}"
+    rounded: "{rounded.controle}"
+    padding: "0 14.4px"
+    height: "48px"
 ---
 
 # Design System: Lost Pets
 
-> Primeira proposta, feita no protótipo de `listagem-publica`. As cores e a fonte aguardam a aprovação do usuário.
+> Cores, fonte e componentes da lista e do anúncio foram aprovados na `listagem-publica`; os da conta (campo, comunicado, botão do Google, acesso no cabeçalho, seções do Perfil), na `autenticacao`.
 > Fonte executável dos tokens: `apps/web/src/app/globals.css`. Mude os dois juntos.
 
 ## 1. Overview
@@ -128,7 +163,7 @@ O sistema rejeita, nas palavras do `PRODUCT.md`: pet shop infantil, rede social 
 - Superfícies planas, cantos retos, sem sombra.
 - Celular primeiro: a foto vai de borda a borda em 390 px.
 
-**Grade.** Página de até 84rem. Lista com 1 coluna até 768 px, 2 até 1024 px e 3 a partir daí. Detalhe em coluna única até 1024 px; depois, galeria à esquerda (1,55) e texto à direita (1), com a galeria fixa durante a rolagem. Texto corrido de até 40rem.
+**Grade.** Página de até 84rem. Lista com 1 coluna até 768 px, 2 até 1024 px e 3 a partir daí. Detalhe em coluna única até 1024 px; depois, galeria à esquerda (1,55) e texto à direita (1), com a galeria fixa durante a rolagem. Texto corrido de até 40rem e formulário de até 28rem. Entrar e Termos põem título e contexto à esquerda (1) e a tarefa à direita (1,2) a partir de 1024 px; antes disso, uma coluna na mesma ordem.
 
 ## 2. Colors
 
@@ -151,12 +186,14 @@ Distância entre pares em OKLab, na simulação de Machado com severidade total:
 - **Papel** (`fundo`, #ffffff): fundo de todas as telas. Branco puro, sem tom creme.
 - **Superfície** (`superficie`, #eeeeee): faixa de demonstração, bloco do contato e espaço de foto que falhou.
 - **Linha** (`linha`): divisória entre dados. Só decorativa.
-- **Contorno** (`contorno`, #717171, 4,9:1): borda de campo de formulário, reservada para as próximas features.
+- **Contorno** (`contorno`, #717171, 4,9:1): borda de campo de formulário em repouso.
 - **Tinta suave** (`tinta-suave`, #484848): texto secundário. 9,2:1 sobre papel e 8,0:1 sobre superfície.
 
 ### Named Rules
 
-**A regra do tipo.** Vermelho, azul e amarelo significam Perdido, Encontrado e Doação, e nada mais. Erro não é vermelho, link não é azul, aviso não é amarelo.
+**A regra do tipo.** Vermelho, azul e amarelo significam Perdido, Encontrado e Doação, e nada mais. Erro não é vermelho, link não é azul, aviso não é amarelo. Única exceção: o "G" do Google, nas cores da marca, dentro do botão dele.
+
+**A regra do erro sem cor.** Um erro se reconhece por três sinais somados: losango com "!", texto em negrito e borda mais grossa. Funciona sob sol forte e sem enxergar cor.
 
 **A regra da palavra.** A cor do tipo nunca aparece sem a palavra ao lado.
 
@@ -204,6 +241,8 @@ Quatro links em uma só barra com borda de 2 px em tinta. A opção atual fica e
 
 48 px de altura, raio de 4 px, peso 700. **Principal:** tinta cheia, um por tela. **Secundário:** borda de 2 px em tinta. **Andamento:** fundo de superfície, "Carregando…" e barra; usa `aria-disabled` para não perder o foco. Largura total no celular.
 
+O andamento diz o que está sendo feito ("Gravando o aceite…", "Apagando a conta…"). Enquanto uma ação corre, as outras da tela ficam paradas. Depois de uma falha do sistema, o mesmo botão passa a dizer "Tentar de novo": nunca há dois botões para a mesma ação.
+
 ### Galeria (`galeria`)
 
 Trilho deslizante com encaixe. Abaixo da foto, nunca sobre ela: Anterior, "2 de 4", Próxima. Sem troca automática. Com uma só foto, os controles não existem.
@@ -222,11 +261,27 @@ Lista de definição com linha de 2 px no topo e divisórias finas. Campo não i
 
 ### Bloco do contato
 
-Superfície cinza com título e texto. Sem botão enquanto o acesso não abrir.
+Superfície cinza com título e texto. Para o visitante, "Entre na sua conta para pedir o contato" e o botão principal "Entrar". Para quem entrou, a explicação de que o pedido ainda não está disponível, sem botão.
 
 ### Faixa de demonstração
 
 Primeira linha da página, superfície cinza e texto em tinta. Não usa amarelo, que significa Doação.
+
+### Componentes da conta
+
+O código está em `apps/web/src/prototype/autenticacao/componentes/` até os tickets o levarem para as telas reais.
+
+**Acesso no cabeçalho (`moldura`).** À direita, na mesma linha da marca. Visitante: "Entrar" com borda de 2 px e 44 px de altura. Quem entrou: silhueta e primeiro nome sublinhado, que leva ao Perfil; nome comprido termina em reticências, com 9rem no celular e 15rem a partir de 640 px. Sem o aceite, a linha "Falta aceitar os termos" aparece sob o nome, porque nesse caso ele leva aos termos.
+
+**Campo (`campo`).** Nesta ordem: rótulo em negrito sempre visível, regra em legenda, erro e campo. O erro fica acima do campo para o teclado do celular não o cobrir. Borda de 2 px em contorno; ao passar o cursor, em tinta; com erro, 4 px em tinta, sem mudar a altura. O erro diz o que houve e o que fazer: "A senha tem 11 caracteres. Use pelo menos 12." Sem texto de exemplo dentro do campo e sem `maxlength`, que cortaria em silêncio uma senha colada. O campo de senha traz "Mostrar" ao lado. Ao enviar com erro, o foco vai ao primeiro campo com problema.
+
+**Comunicado (`comunicado`).** Resultado de uma ação, no lugar em que ela aconteceu, com ícone, título e o que fazer. **Erro:** papel com borda de 2 px em tinta e losango. **Confirmação:** superfície cinza e sinal de visto. **Informação:** superfície cinza e "i". Não tem botão: a saída é a ação logo abaixo. Quando toma o lugar do formulário, recebe o foco. Não some sozinho.
+
+**Botão do Google (`botao-do-google`).** Segue as [regras de marca](https://developers.google.com/identity/branding-guidelines): "G" nas cores padrão, texto "Entrar com o Google" e cores oficiais, na escala 1,2 (48 px de altura, "G" de 24 px). Tema escuro quando é a ação principal da tela, por ser igual em peso ao botão em tinta; tema claro quando já existe outra. Parado ou em andamento, o "G" sai em vez de desbotar. Desvio conhecido: a regra pede a fonte Google Sans, e o botão usa Archivo 500; aceito por ora, a rever na `deploy-producao`.
+
+**Seção do Perfil.** Título à esquerda (16rem) e conteúdo à direita, com linha de 2 px no topo e divisórias finas, como os dados do anúncio. A edição abre no lugar, uma por vez, sem janela sobreposta. "Cancelar" é texto sublinhado e devolve o foco ao botão que abriu a edição.
+
+**Consequência antes do toque.** Ação que apaga, desconecta ou encerra tem a consequência escrita acima do botão e ligada a ele por `aria-describedby`. Não há janela de confirmação.
 
 ## 6. Do's and Don'ts
 
@@ -246,5 +301,6 @@ Primeira linha da página, superfície cinza e texto em tinta. Não usa amarelo,
 - **Don't** usar "gradiente roxo, vidro fosco e emoji como ícone".
 - **Don't** usar vermelho, azul ou amarelo dos tipos em erro, link, botão ou enfeite.
 - **Don't** pôr texto, selo ou botão sobre a foto.
+- **Don't** dizer, em Entrar, se o e-mail tem conta, se ela tem senha ou se está bloqueada: a senha não aceita tem uma só mensagem (CA-27).
 - **Don't** usar fundo creme, sombra ou borda lateral colorida.
 - **Don't** criar `loading.tsx` acima do detalhe: com streaming, o anúncio indisponível responderia 200 em vez de 404 (CA-08).

@@ -1,6 +1,6 @@
 # Autenticação: descoberta
 
-Concluída em 2026-12-23. Complementa a [descoberta do produto](../../produto/descoberta.md), cujas decisões continuam valendo. Os termos seguem o [GLOSSARY.md](../../../GLOSSARY.md).
+Concluída em 2026-12-23. Os CAs valem como estão na [issue 27](https://github.com/alissonmds00/LostPets-v2/issues/27), que recebeu ajustes na etapa 03 (seção 10). Complementa a [descoberta do produto](../../produto/descoberta.md), cujas decisões continuam valendo. Os termos seguem o [GLOSSARY.md](../../../GLOSSARY.md).
 
 ## 1. Problema e sucesso
 
@@ -101,6 +101,16 @@ Público, tom, referências e tema estão no [PRODUCT.md](../../../PRODUCT.md) e
 
 No [registro leve](../../adr/README.md#registro-leve), feature `autenticacao` (10 linhas); nenhuma atendeu aos três critérios de ADR completo. ADRs aplicáveis: [0004](../../adr/0004-excluir-conta-com-retencao-restrita.md), com ressalva acrescentada para a recusa dos termos, e [0005](../../adr/0005-integrar-modulos-por-chamada-direta-e-fila-com-reconciliacao.md).
 
+**Decididas na etapa 03 (2026-12-24)**, com a aprovação do protótipo, e já escritas na spec:
+
+- a API desiste do Google depois de 10 segundos sem resposta (CA-21);
+- "Sair de todos os aparelhos" funciona sem o aceite (CA-23);
+- a senha certa zera a contagem de erros; outra senha, definida depois de confirmar com o Google, zera e desbloqueia (CA-27);
+- no login com o Google, só e-mail não verificado e e-mail de outra conta geram "falha de login" (CA-32);
+- sem auditoria, a conta do primeiro login não permanece, e a falha de senha responde 503 para qualquer e-mail (CA-33);
+- "Ver a própria conta" informa se a sessão foi aberta com o Google há até 10 minutos, para a tela pedir a confirmação antes de a pessoa digitar a senha;
+- "Sair" leva a Entrar, com a confirmação (CA-31).
+
 Fatos verificados no código do Better Auth 1.7.31, a reconferir na versão instalada:
 - o gancho posterior à gravação roda depois do commit; por isso o login é auditado antes de criar a sessão;
 - `setPassword` recusa quem já tem senha; a recuperação exige código próprio;
@@ -113,6 +123,8 @@ Fatos verificados no código do Better Auth 1.7.31, a reconferir na versão inst
 |---|---|
 | Criar a credencial OAuth no Google Cloud e conferir o login real (humano) | antes do gate da etapa 06 |
 | Texto dos termos: rascunho simples, sem revisão jurídica | etapa 05; revisão antes de divulgar |
+| Termos sem canal de contato nem exclusão da conta a pedido, que ainda não existem | antes de abrir ao público |
+| Fonte do botão do Google diferente da pedida nas regras de marca | `deploy-producao` |
 | Login pelo celular na rede local: o Google exige HTTPS fora de `localhost` | `deploy-producao` |
 | Chamada direta do navegador à API, com CORS e CSRF | reavaliar em `publicar-pet` |
 | IP na auditoria e limite por IP | reavaliar em `deploy-producao` |

@@ -18,6 +18,14 @@
   --color-doacao: oklch(0.86 0.17 92);
   --color-sobre-doacao: oklch(0.18 0 0);
 
+  /* Botão do Google, temas escuro e claro: valores da marca, só para esse botão. */
+  --color-google-fundo: #131314;
+  --color-google-contorno: #8e918f;
+  --color-google-texto: #e3e3e3;
+  --color-google-claro-fundo: #ffffff;
+  --color-google-claro-contorno: #747775;
+  --color-google-claro-texto: #1f1f1f;
+
   --text-*: initial;
   --text-legenda: 0.9375rem;
   --text-legenda--line-height: 1.4;
@@ -40,6 +48,7 @@
   --ease-saida: cubic-bezier(0.22, 1, 0.36, 1);
   --container-pagina: 84rem;
   --container-texto: 40rem;
+  --container-formulario: 28rem;
 }
 
 @theme inline {
