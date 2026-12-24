@@ -69,6 +69,7 @@ Opção B. Ela é a única que atende F1 e F2 ao mesmo tempo, com o prazo de dec
 - **Negativas e riscos:** a área restrita concentra dados sensíveis → **mitigação:** só o administrador acessa, e cada consulta gera registro de auditoria.
 - **Negativas e riscos:** cópias de segurança guardam dados já apagados → **mitigação:** elas duram 14 dias, e uma restauração reaplica as exclusões do período.
 - **O que muda no código ou no processo:** os termos de aceite e a tela de exclusão descrevem a regra; conta suspensa não pode ser recriada com o mesmo e-mail durante a retenção.
+- **Fora desta regra (2026-12-23, `autenticacao`):** quem recusa os termos no primeiro acesso tem a conta apagada na hora, porque ainda não pôde publicar nem pedir contato. Recusar uma versão nova dos termos só encerra a sessão; para sair de vez, vale a exclusão com carência.
 
 ## Gatilhos de revisão
 

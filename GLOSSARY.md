@@ -30,6 +30,22 @@ _Avoid_: solicitante, comprador
 Período em que só administradores conseguem entrar. Quem tenta tem a conta registrada, mas espera a abertura.
 _Avoid_: beta, manutenção, lista de espera
 
+**Conta**:
+O que identifica um usuário no sistema. Nasce sempre pelo login com o Google.
+_Avoid_: cadastro, perfil, login
+
+**Credencial**:
+Meio de entrar em uma conta: o vínculo com o Google ou a senha. Toda conta tem a do Google; a senha é opcional.
+_Avoid_: conta, conta vinculada
+
+**Termos**:
+Texto com as regras de uso e de privacidade, em versões identificadas pela data.
+_Avoid_: contrato, política, regulamento
+
+**Aceite**:
+Concordância de um usuário com uma versão dos termos, junto da declaração de ter 18 anos ou mais. Sem o aceite da versão atual, a conta só permite o que um visitante já pode fazer.
+_Avoid_: consentimento, opt-in, confirmação
+
 ### Anúncio
 
 **Anúncio**:
@@ -113,7 +129,7 @@ Relato de um usuário sobre abuso em um anúncio ou de outro usuário, avaliado 
 _Avoid_: report, reclamação
 
 **Registro de auditoria**:
-Fato relevante para segurança ou privacidade, com autor e momento, que nunca é alterado.
+Fato relevante para segurança ou privacidade, com a conta envolvida, quando conhecida, e o momento, que nunca é alterado.
 _Avoid_: log, histórico
 
 **Alerta**:
