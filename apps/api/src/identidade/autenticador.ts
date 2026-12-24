@@ -1,15 +1,19 @@
-import { COOKIE_DE_SESSAO } from '@lost-pets/contracts';
+import { CABECALHO_DO_CODIGO, COOKIE_DE_SESSAO } from '@lost-pets/contracts';
 import { Logger } from '@nestjs/common';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
+import { registrarAuditoria } from '../auditoria/index.js';
 import type { Banco } from '../banco/banco.module.js';
 import type { Config } from '../config.js';
 import { conta, credencial, sessao, type MeioDoLogin } from './esquema.js';
+import { acompanharTransacao } from './transacao.js';
 
 export const AUTENTICADOR = Symbol('AUTENTICADOR');
 export type Autenticador = ReturnType<typeof criarAutenticador>;
 
 export const CAMINHO_DO_GOOGLE = 'entrar/google';
+
+const CAMINHO_DO_RETORNO = '/callback/:id';
 
 const DIA_EM_SEGUNDOS = 24 * 60 * 60;
 
@@ -17,8 +21,21 @@ const DIA_EM_SEGUNDOS = 24 * 60 * 60;
  * O Better Auth com as tabelas do projeto. O tratador de rotas dele nunca é exposto: os controllers chamam só as
  * operações do contrato. Rotas prontas, como o cadastro por e-mail, contornariam as regras daqui.
  */
-export function criarAutenticador(banco: Banco, config: Config) {
+export function criarAutenticador(original: Banco, config: Config) {
   const logger = new Logger('Autenticador');
+  const { banco, atual } = acompanharTransacao(original);
+
+  // Pedidos cujo login já foi registrado, junto com a conta nova.
+  const registrados = new WeakSet<object>();
+  /** Todo login passa por aqui antes de a sessão existir: se o registro falha, não há sessão nem conta nova (CA-33). */
+  async function registrarLogin(contaId: string, contexto: { headers?: Headers } | null) {
+    const codigoDaRequisicao = contexto?.headers?.get(CABECALHO_DO_CODIGO);
+    if (!contexto || !codigoDaRequisicao) throw new Error('Login sem o código da requisição');
+    if (registrados.has(contexto)) return;
+    await registrarAuditoria(atual(), { contaId, acao: 'login', resultado: 'sucesso', codigoDaRequisicao });
+    registrados.add(contexto);
+  }
+
   return betterAuth({
     baseURL: config.API_URL_PUBLICA,
     secret: config.SEGREDO_DA_SESSAO,
@@ -76,22 +93,27 @@ export function criarAutenticador(banco: Banco, config: Config) {
     databaseHooks: {
       account: {
         create: {
-          before: async () => ({
-            data: {
-              accessToken: undefined,
-              refreshToken: undefined,
-              idToken: undefined,
-              accessTokenExpiresAt: undefined,
-              refreshTokenExpiresAt: undefined,
-              scope: undefined,
-            },
-          }),
+          before: async (nova, contexto) => {
+            // No primeiro login, na mesma transação que cria a conta.
+            if (contexto?.path === CAMINHO_DO_RETORNO) await registrarLogin(nova.userId, contexto);
+            return {
+              data: {
+                accessToken: undefined,
+                refreshToken: undefined,
+                idToken: undefined,
+                accessTokenExpiresAt: undefined,
+                refreshTokenExpiresAt: undefined,
+                scope: undefined,
+              },
+            };
+          },
         },
       },
       session: {
         create: {
-          before: async (_nova, contexto) => {
-            const meio: MeioDoLogin = contexto?.path === '/callback/:id' ? 'google' : 'senha';
+          before: async (nova, contexto) => {
+            await registrarLogin(nova.userId, contexto);
+            const meio: MeioDoLogin = contexto?.path === CAMINHO_DO_RETORNO ? 'google' : 'senha';
             return { data: { meio, ipAddress: undefined, userAgent: undefined } };
           },
         },

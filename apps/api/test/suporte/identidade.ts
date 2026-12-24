@@ -195,6 +195,7 @@ async function criarCenario(): Promise<Cenario> {
   return {
     ...ambiente,
     ...leiturasDaIdentidade(banco),
+    ...operacoesDaAuditoria(banco),
     urlDoSite: URL_DO_SITE,
     aparelho: (opcoes) => criarAparelho(urlDaApi, google, opcoes),
     google: { codigosEmitidos: google.codigosEmitidos, chavesEmitidas: google.chavesEmitidas },
@@ -204,11 +205,6 @@ async function criarCenario(): Promise<Cenario> {
     lerAceites: async () => pendente('31'),
     lerHashDaSenha: async () => pendente('31'),
     concederPapelDeAdministrador: async () => pendente('38'),
-    lerRegistros: async () => pendente('30'),
-    gravarRegistroDeAuditoria: async () => pendente('30'),
-    alterarRegistro: async () => pendente('30'),
-    apagarRegistro: async () => pendente('30'),
-    impedirAuditoria: async () => pendente('30'),
   };
 }
 
@@ -245,6 +241,53 @@ function leiturasDaIdentidade(banco: pg.Pool): LeiturasDaIdentidade {
          UNION ALL SELECT to_jsonb(sessao)::text FROM sessao`,
       );
       return rows.map(({ linha }) => linha).join('\n');
+    },
+  };
+}
+
+type OperacoesDaAuditoria = Pick<
+  Cenario,
+  'lerRegistros' | 'gravarRegistroDeAuditoria' | 'alterarRegistro' | 'apagarRegistro' | 'impedirAuditoria'
+>;
+
+function operacoesDaAuditoria(banco: pg.Pool): OperacoesDaAuditoria {
+  return {
+    async lerRegistros() {
+      const { rows } = await banco.query<RegistroDeAuditoria>(
+        `SELECT id, conta_id AS "contaId", acao, momento, resultado,
+                codigo_da_requisicao AS "codigoDaRequisicao", to_jsonb(registro_de_auditoria) AS linha
+           FROM registro_de_auditoria ORDER BY id`,
+      );
+      return rows;
+    },
+
+    async gravarRegistroDeAuditoria(momento) {
+      const { rows } = await banco.query<{ id: string }>(
+        `INSERT INTO registro_de_auditoria (conta_id, acao, momento, resultado, codigo_da_requisicao)
+         VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+        [randomUUID(), ACAO.login, momento, RESULTADO.sucesso, randomUUID()],
+      );
+      return rows[0]!.id;
+    },
+
+    async alterarRegistro(id) {
+      await banco.query('UPDATE registro_de_auditoria SET resultado = $2 WHERE id = $1', [id, RESULTADO.falha]);
+    },
+
+    async apagarRegistro(id) {
+      await banco.query('DELETE FROM registro_de_auditoria WHERE id = $1', [id]);
+    },
+
+    async impedirAuditoria() {
+      await banco.query(`
+        CREATE OR REPLACE FUNCTION impedir_auditoria_no_teste() RETURNS trigger LANGUAGE plpgsql
+          AS $$ BEGIN RAISE EXCEPTION 'auditoria impedida pelo teste'; END $$;
+        CREATE OR REPLACE TRIGGER impedir_auditoria_no_teste BEFORE INSERT ON registro_de_auditoria
+          FOR EACH ROW EXECUTE FUNCTION impedir_auditoria_no_teste();
+      `);
+      return async () => {
+        await banco.query('DROP FUNCTION impedir_auditoria_no_teste CASCADE');
+      };
     },
   };
 }
