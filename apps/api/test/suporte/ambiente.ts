@@ -102,11 +102,16 @@ let ambiente: Promise<Ambiente> | undefined;
 
 /** Um só ambiente por arquivo de teste. */
 export function obterAmbiente(): Promise<Ambiente> {
-  ambiente ??= criarAmbiente();
+  ambiente ??= criarAmbiente().then((criado) => criado.ambiente);
   return ambiente;
 }
 
-async function criarAmbiente(): Promise<Ambiente> {
+/** Endereços públicos fictícios: só aparecem em redirecionamentos, que os testes não seguem. */
+export const URL_DO_SITE = 'http://web.test';
+export const URL_PUBLICA_DA_API = 'http://api.test';
+
+/** A API no ar, com o que o harness da autenticação precisa para ir além das leituras públicas. */
+export async function criarAmbiente(): Promise<{ ambiente: Ambiente; urlDaApi: string; banco: pg.Pool }> {
   const urlDoBanco = inject('urlDoBanco');
   const banco = new pg.Pool({ connectionString: urlDoBanco });
   // A simulação de queda encerra conexões ociosas; sem ouvinte, isso derrubaria o processo de teste.
@@ -121,30 +126,30 @@ async function criarAmbiente(): Promise<Ambiente> {
     DATABASE_URL: proxy.url,
     API_PORT: '3001', // Só para validar: a escuta abaixo usa uma porta livre.
     FOTOS_URL_BASE: 'http://fotos.test/lost-pets-fotos',
+    WEB_URL: URL_DO_SITE,
+    API_URL_PUBLICA: URL_PUBLICA_DA_API,
+    GOOGLE_CLIENT_ID: 'cliente-de-teste',
+    GOOGLE_CLIENT_SECRET: 'ficticio',
+    SEGREDO_DA_SESSAO: 'valor-ficticio-dos-testes-de-integracao',
   });
   const app = await criarApp(config, { write: (linha) => void logs.push(linha.trimEnd()) });
   await app.listen(0, '127.0.0.1');
   encerramentos.push(() => app.close());
   const { port } = app.getHttpServer().address() as AddressInfo;
+  const urlDaApi = `http://127.0.0.1:${port}`;
 
   const contexto: ContextoDoAmbiente = { urlDoBanco, banco, proxy };
-  return {
+  const ambiente: Ambiente = {
     ...operacoesDoSeed(contexto),
     ...operacoesDeFalha(contexto),
 
     async get(caminho, cabecalhos) {
-      const resposta = await fetch(`http://127.0.0.1:${port}${caminho}`, { headers: cabecalhos });
-      const texto = await resposta.text();
-      return {
-        status: resposta.status,
-        texto,
-        cabecalhos: Object.fromEntries(resposta.headers),
-        json: <T>() => JSON.parse(texto) as T,
-      };
+      const resposta = await fetch(`${urlDaApi}${caminho}`, { headers: cabecalhos });
+      return lerResposta(resposta);
     },
 
     async limparBanco() {
-      await banco.query('TRUNCATE anuncio, anuncio_foto, anuncio_contato');
+      await banco.query('TRUNCATE anuncio, anuncio_foto, anuncio_contato, conta, credencial, sessao');
     },
 
     async inserirAnuncio(dados) {
@@ -198,6 +203,17 @@ async function criarAmbiente(): Promise<Ambiente> {
     limparLogs() {
       logs.length = 0;
     },
+  };
+  return { ambiente, urlDaApi, banco };
+}
+
+export async function lerResposta(resposta: Response): Promise<Resposta> {
+  const texto = await resposta.text();
+  return {
+    status: resposta.status,
+    texto,
+    cabecalhos: Object.fromEntries(resposta.headers),
+    json: <T>() => JSON.parse(texto) as T,
   };
 }
 

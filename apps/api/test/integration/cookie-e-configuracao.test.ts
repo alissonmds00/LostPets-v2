@@ -1,5 +1,5 @@
 // Requisitos não funcionais testáveis: RNF-07 (cookie de sessão) e RNF-09 (configuração).
-// Para ativar um teste, apague a linha `skip('pendente: RNF-xx')`; os do RNF-07 pedem `obterCenario`.
+// Para ativar um teste, apague a linha `skip('pendente: RNF-xx')`.
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { parseEnv } from 'node:util';
@@ -65,16 +65,14 @@ describe('RNF-07 cookie de sessão', () => {
 });
 
 describe('RNF-09 configuração pelo ambiente', () => {
-  test('RNF-09 o .env.example é aceito pela validação da API', async ({ skip }) => {
-    skip('pendente: RNF-09');
+  test('RNF-09 o .env.example é aceito pela validação da API', async () => {
     // Arrange
     const variaveis = await exemplo();
     // Act e assert
     expect(() => lerConfig(configDaApiSchema, variaveis)).not.toThrow();
   });
 
-  test('RNF-09 só com as variáveis de antes desta feature, a API não sobe', async ({ skip }) => {
-    skip('pendente: RNF-09');
+  test('RNF-09 só com as variáveis de antes desta feature, a API não sobe', async () => {
     // Arrange
     const { DATABASE_URL, API_PORT, FOTOS_URL_BASE } = await exemplo();
     // Act e assert: limites, chaves do Google e segredo da sessão são obrigatórios.
@@ -83,8 +81,7 @@ describe('RNF-09 configuração pelo ambiente', () => {
     );
   });
 
-  test('RNF-09 sem qualquer variável obrigatória, a mensagem cita o nome e não os valores', async ({ skip }) => {
-    skip('pendente: RNF-09');
+  test('RNF-09 sem qualquer variável obrigatória, a mensagem cita o nome e não os valores', async () => {
     // Arrange
     const variaveis = await exemplo();
     for (const nome of Object.keys(configDaApiSchema.shape)) {

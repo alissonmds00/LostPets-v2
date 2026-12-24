@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Seta } from '@/anuncios/componentes/seta';
 import { Moldura } from '../componentes/moldura';
-import { PaginaEmDuasPartes } from '../componentes/pagina-em-duas-partes';
+import { PaginaEmDuasPartes } from '@/identidade/componentes/pagina-em-duas-partes';
 import { SeloDeRascunho } from '../componentes/selo-de-rascunho';
 import { dataPorExtenso } from '../regras';
 import { MARINA_SEM_ACEITE } from '../dados';

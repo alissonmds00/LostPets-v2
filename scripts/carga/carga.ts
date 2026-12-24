@@ -118,6 +118,11 @@ async function subirApi(urlDoBanco: string): Promise<string> {
       DATABASE_URL: urlDoBanco,
       API_PORT: String(porta),
       FOTOS_URL_BASE: 'http://fotos.test/lost-pets-fotos',
+      WEB_URL: 'http://web.test',
+      API_URL_PUBLICA: 'http://api.test',
+      GOOGLE_CLIENT_ID: 'ficticio',
+      GOOGLE_CLIENT_SECRET: 'ficticio',
+      SEGREDO_DA_SESSAO: 'valor-ficticio-so-para-o-teste-de-carga',
     },
     stdio: ['ignore', 'ignore', 'inherit'],
   });

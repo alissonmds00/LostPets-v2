@@ -1,5 +1,6 @@
 // Login com o Google: CA-20, CA-21 e CA-22. O Google é simulado na rede da API.
-// Para ativar um teste, implemente `obterCenario` e apague a linha `skip('pendente: CA-xx')`.
+// Para ativar um teste, apague a linha `skip('pendente: CA-xx')`. Em uma lista com `pendente`, apague a marca do
+// caso; quando nenhum caso a tiver, apague também o campo e a linha do `skip`.
 import { describe, expect, test } from 'vitest';
 import {
   cenarioLimpo,
@@ -14,8 +15,7 @@ import {
 } from '../suporte/identidade.js';
 
 describe('CA-20 a conta nasce pelo Google', () => {
-  test('CA-20 o retorno de uma pessoa nova cria a conta e a sessão e leva aos termos', async ({ skip }) => {
-    skip('pendente: CA-20');
+  test('CA-20 o retorno de uma pessoa nova cria a conta e a sessão e leva aos termos', async () => {
     // Arrange
     const cenario = await cenarioLimpo();
     const aparelho = cenario.aparelho();
@@ -39,10 +39,10 @@ describe('CA-20 a conta nasce pelo Google', () => {
   });
 
   test.for([
-    { nome: 'sem aceite, leva aos termos', aceitou: false, tela: 'termos' },
-    { nome: 'com aceite, leva à origem', aceitou: true, tela: 'origem' },
+    { nome: 'sem aceite, leva aos termos', aceitou: false, tela: 'termos', pendente: false },
+    { nome: 'com aceite, leva à origem', aceitou: true, tela: 'origem', pendente: true },
   ] as const)('CA-20 entrar de novo não cria outra conta: $nome', async (caso, { skip }) => {
-    skip('pendente: CA-20');
+    skip(caso.pendente, 'pendente: CA-20');
     // Arrange
     const cenario = await cenarioLimpo();
     const criar = caso.aceitou ? usuarioComAceite : usuarioSemAceite;
@@ -55,8 +55,7 @@ describe('CA-20 a conta nasce pelo Google', () => {
     expect(await cenario.lerSessoes(conta.id)).toHaveLength(2);
   });
 
-  test('CA-20 dois retornos simultâneos da mesma pessoa nova criam uma só conta', async ({ skip }) => {
-    skip('pendente: CA-20');
+  test('CA-20 dois retornos simultâneos da mesma pessoa nova criam uma só conta', async () => {
     // Arrange: os dois logins já foram iniciados.
     const cenario = await cenarioLimpo();
     const perfil = perfilDoGoogle();

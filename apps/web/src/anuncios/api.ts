@@ -29,11 +29,11 @@ export async function registrarFalha(erro: unknown) {
 }
 
 /** Sem cache: um anúncio que sai do ar some na visita seguinte. A API recebe o código desta requisição. */
-export async function pedirAApi(caminho: string): Promise<Response> {
+export async function pedirAApi(caminho: string, cabecalhos?: Record<string, string>): Promise<Response> {
   const codigo = await codigoDaRequisicao();
   return fetch(urlDaApi(caminho), {
     cache: 'no-store',
-    headers: codigo ? { [CABECALHO_DO_CODIGO]: codigo } : undefined,
+    headers: { ...cabecalhos, ...(codigo && { [CABECALHO_DO_CODIGO]: codigo }) },
     signal: AbortSignal.timeout(ESPERA_DA_API_MS),
   });
 }

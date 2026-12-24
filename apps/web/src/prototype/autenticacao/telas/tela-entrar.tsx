@@ -8,7 +8,7 @@ import { Campo } from '../componentes/campo';
 import { Comunicado } from '../componentes/comunicado';
 import type { TipoDeIcone } from '../componentes/icone';
 import { Moldura } from '../componentes/moldura';
-import { PaginaEmDuasPartes } from '../componentes/pagina-em-duas-partes';
+import { PaginaEmDuasPartes } from '@/identidade/componentes/pagina-em-duas-partes';
 import { MARINA, SENHA_QUE_FALHA } from '../dados';
 import { erroDoEmail } from '../regras';
 import { urlDoAnuncio, urlDosTermos, type EstadoDeEntrar } from '../rotas';
