@@ -39,10 +39,9 @@ describe('CA-20 a conta nasce pelo Google', () => {
   });
 
   test.for([
-    { nome: 'sem aceite, leva aos termos', aceitou: false, tela: 'termos', pendente: false },
-    { nome: 'com aceite, leva à origem', aceitou: true, tela: 'origem', pendente: true },
-  ] as const)('CA-20 entrar de novo não cria outra conta: $nome', async (caso, { skip }) => {
-    skip(caso.pendente, 'pendente: CA-20');
+    { nome: 'sem aceite, leva aos termos', aceitou: false, tela: 'termos' },
+    { nome: 'com aceite, leva à origem', aceitou: true, tela: 'origem' },
+  ] as const)('CA-20 entrar de novo não cria outra conta: $nome', async (caso) => {
     // Arrange
     const cenario = await cenarioLimpo();
     const criar = caso.aceitou ? usuarioComAceite : usuarioSemAceite;

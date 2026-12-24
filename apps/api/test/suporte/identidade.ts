@@ -190,7 +190,7 @@ export function obterCenario(opcoes: OpcoesDoCenario = {}): Promise<Cenario> {
 }
 
 async function criarCenario(): Promise<Cenario> {
-  const { ambiente, urlDaApi, banco } = await criarAmbiente();
+  const { ambiente, urlDaApi, banco, versaoDosTermos } = await criarAmbiente();
   const google = simularGoogle();
   return {
     ...ambiente,
@@ -199,16 +199,22 @@ async function criarCenario(): Promise<Cenario> {
     urlDoSite: URL_DO_SITE,
     aparelho: (opcoes) => criarAparelho(urlDaApi, google, opcoes),
     google: { codigosEmitidos: google.codigosEmitidos, chavesEmitidas: google.chavesEmitidas },
-    versaoAtualDosTermos: async () => pendente('31'),
-    publicarNovaVersaoDosTermos: async () => pendente('31'),
+    versaoAtualDosTermos: async () => versaoDosTermos.atual,
+    async publicarNovaVersaoDosTermos() {
+      const diaSeguinte = new Date(Date.parse(versaoDosTermos.atual) + DIA);
+      return (versaoDosTermos.atual = diaSeguinte.toISOString().slice(0, 10));
+    },
     adiantarRelogio: () => pendente('33'),
-    lerAceites: async () => pendente('31'),
-    lerHashDaSenha: async () => pendente('31'),
+    // Até #39, nenhuma conta tem senha.
+    lerHashDaSenha: async () => null,
     concederPapelDeAdministrador: async () => pendente('38'),
   };
 }
 
-type LeiturasDaIdentidade = Pick<Cenario, 'lerContas' | 'lerSessoes' | 'lerCredenciais' | 'despejarIdentidade'>;
+type LeiturasDaIdentidade = Pick<
+  Cenario,
+  'lerContas' | 'lerSessoes' | 'lerAceites' | 'lerCredenciais' | 'despejarIdentidade'
+>;
 
 function leiturasDaIdentidade(banco: pg.Pool): LeiturasDaIdentidade {
   return {
@@ -221,6 +227,15 @@ function leiturasDaIdentidade(banco: pg.Pool): LeiturasDaIdentidade {
         `SELECT conta_id AS "contaId", meio, entrou_em AS "entrouEm", valida_ate AS "validaAte"
            FROM sessao WHERE $1::uuid IS NULL OR conta_id = $1 ORDER BY id`,
         [contaId ?? null],
+      );
+      return rows;
+    },
+
+    async lerAceites(contaId) {
+      const { rows } = await banco.query<AceiteGravado>(
+        `SELECT conta_id AS "contaId", versao::text, aceito_em AS "aceitoEm"
+           FROM aceite WHERE conta_id = $1 ORDER BY id`,
+        [contaId],
       );
       return rows;
     },
@@ -238,7 +253,8 @@ function leiturasDaIdentidade(banco: pg.Pool): LeiturasDaIdentidade {
       const { rows } = await banco.query<{ linha: string }>(
         `SELECT to_jsonb(conta)::text AS linha FROM conta
          UNION ALL SELECT to_jsonb(credencial)::text FROM credencial
-         UNION ALL SELECT to_jsonb(sessao)::text FROM sessao`,
+         UNION ALL SELECT to_jsonb(sessao)::text FROM sessao
+         UNION ALL SELECT to_jsonb(aceite)::text FROM aceite`,
       );
       return rows.map(({ linha }) => linha).join('\n');
     },

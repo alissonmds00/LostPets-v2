@@ -7,6 +7,8 @@ export const propriaContaSchema = z.object({
   temSenha: z.boolean(),
   /** Falta aceitar a versão atual dos termos. */
   faltaAceite: z.boolean(),
+  /** Já aceitou alguma versão, mesmo que não a atual. */
+  jaAceitouAntes: z.boolean(),
   /** A sessão foi aberta com o Google há até 10 minutos. */
   loginRecenteComGoogle: z.boolean(),
 });

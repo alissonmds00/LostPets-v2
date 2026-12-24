@@ -191,8 +191,7 @@ describe('CA-30 sessão', () => {
     '//malicioso.exemplo',
     '/\\malicioso.exemplo',
     'javascript:alert(1)',
-  ])('CA-30 página de origem fora do site (%s) é ignorada, e a pessoa vai para a lista', async (origem, { skip }) => {
-    skip('pendente: CA-30');
+  ])('CA-30 página de origem fora do site (%s) é ignorada, e a pessoa vai para a lista', async (origem) => {
     // Arrange: com o aceite feito, o destino do retorno é a origem.
     const cenario = await cenarioLimpo();
     const { perfil } = await usuarioComAceite(cenario);
@@ -203,8 +202,7 @@ describe('CA-30 sessão', () => {
     expect(volta.destino.pathname).toBe('/');
   });
 
-  test('CA-30 a página de origem do próprio site é respeitada no retorno', async ({ skip }) => {
-    skip('pendente: CA-30');
+  test('CA-30 a página de origem do próprio site é respeitada no retorno', async () => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { perfil } = await usuarioComAceite(cenario);

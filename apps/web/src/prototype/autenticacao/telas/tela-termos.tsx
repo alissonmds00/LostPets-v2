@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { BotaoDeAcao } from '../componentes/botao-de-acao';
-import { Comunicado } from '../componentes/comunicado';
+import { BotaoDeAcao } from '@/identidade/componentes/botao-de-acao';
+import { Comunicado } from '@/identidade/componentes/comunicado';
 import { Moldura } from '../componentes/moldura';
 import { PaginaEmDuasPartes } from '@/identidade/componentes/pagina-em-duas-partes';
 import { SeloDeRascunho } from '../componentes/selo-de-rascunho';
