@@ -18,7 +18,7 @@
 |---|---|---|---|---|
 | 01 | Descoberta | ☑ | 2026-12-23 | confirmada pelo usuário |
 | 02 | Spec | ☑ | 2026-12-23 | issue 27; a partir daqui, os CAs valem como estão na spec (CA-20 a CA-36, sem repetir os da `listagem-publica`) |
-| 03 | Protótipo e testes | ◐ | 2026-12-23 | |
+| 03 | Protótipo e testes | ☑ | 2026-12-24 | protótipo e 10 decisões aprovados pelo usuário; spec atualizada; 163 testes de integração, 11 unitários e 4 fluxos E2E pendentes |
 | 04 | Tickets | ☐ | | |
 | 05 | Implementação | ☐ | | |
 | 06 | Gates e testes | ☐ | | |
@@ -35,7 +35,7 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 | Spec | [issue 27](https://github.com/alissonmds00/LostPets-v2/issues/27) |
 | Tickets | |
 | Plano de testes | `docs/specs/autenticacao/plano-de-testes.md` |
-| Protótipo (código) | |
+| Protótipo (código) | `apps/web/src/prototype/autenticacao/`, rotas em `apps/web/src/app/prototipo/` |
 | Protótipo (capturas) | `docs/specs/autenticacao/prototipo/` |
 | Relatório de gates | `docs/specs/autenticacao/relatorio-gates.md` |
 | Bugs | `docs/specs/autenticacao/bugs.md` |
@@ -54,4 +54,4 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 
 ## Próximo passo
 
-Molde `03`: protótipo e plano de testes, na mesma sessão.
+Molde `04` (tickets), na mesma sessão.
