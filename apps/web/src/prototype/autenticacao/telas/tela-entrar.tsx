@@ -2,11 +2,11 @@
 
 import { useRouter } from 'next/navigation';
 import { useRef, useState, type FormEvent } from 'react';
-import { BotaoDeAcao } from '../componentes/botao-de-acao';
+import { BotaoDeAcao } from '@/identidade/componentes/botao-de-acao';
 import { BotaoDoGoogle } from '../componentes/botao-do-google';
 import { Campo } from '../componentes/campo';
-import { Comunicado } from '../componentes/comunicado';
-import type { TipoDeIcone } from '../componentes/icone';
+import { Comunicado } from '@/identidade/componentes/comunicado';
+import type { TipoDeIcone } from '@/identidade/componentes/icone';
 import { Moldura } from '../componentes/moldura';
 import { PaginaEmDuasPartes } from '@/identidade/componentes/pagina-em-duas-partes';
 import { MARINA, SENHA_QUE_FALHA } from '../dados';

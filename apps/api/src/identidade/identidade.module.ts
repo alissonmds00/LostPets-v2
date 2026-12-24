@@ -5,9 +5,11 @@ import { AUTENTICADOR, criarAutenticador } from './autenticador.js';
 import { ContaController } from './conta.controller.js';
 import { GoogleController } from './google.controller.js';
 import { Sessoes } from './sessao.js';
+import { TermosController } from './termos.controller.js';
+import { Termos, VersaoDosTermos } from './termos.js';
 
 @Module({
-  controllers: [GoogleController, ContaController],
+  controllers: [GoogleController, ContaController, TermosController],
   providers: [
     {
       provide: AUTENTICADOR,
@@ -15,6 +17,8 @@ import { Sessoes } from './sessao.js';
       useFactory: (banco: Banco, config: Config) => criarAutenticador(banco, config),
     },
     Sessoes,
+    Termos,
+    VersaoDosTermos,
   ],
 })
 export class IdentidadeModule {}

@@ -29,11 +29,20 @@ export async function registrarFalha(erro: unknown) {
 }
 
 /** Sem cache: um anúncio que sai do ar some na visita seguinte. A API recebe o código desta requisição. */
-export async function pedirAApi(caminho: string, cabecalhos?: Record<string, string>): Promise<Response> {
+export async function pedirAApi(
+  caminho: string,
+  { metodo, cabecalhos, corpo }: { metodo?: 'POST'; cabecalhos?: Record<string, string>; corpo?: object } = {},
+): Promise<Response> {
   const codigo = await codigoDaRequisicao();
   return fetch(urlDaApi(caminho), {
+    method: metodo,
     cache: 'no-store',
-    headers: { ...cabecalhos, ...(codigo && { [CABECALHO_DO_CODIGO]: codigo }) },
+    headers: {
+      ...cabecalhos,
+      ...(corpo && { 'content-type': 'application/json' }),
+      ...(codigo && { [CABECALHO_DO_CODIGO]: codigo }),
+    },
+    body: corpo && JSON.stringify(corpo),
     signal: AbortSignal.timeout(ESPERA_DA_API_MS),
   });
 }

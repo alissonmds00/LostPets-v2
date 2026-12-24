@@ -5,6 +5,7 @@ import { afterAll, inject } from 'vitest';
 import type { Estado } from '../../src/anuncios/esquema.js';
 import { criarApp } from '../../src/app.js';
 import { configDaApiSchema, lerConfig } from '../../src/config.js';
+import { VersaoDosTermos } from '../../src/identidade/termos.js';
 import { criarProxyDoBanco, operacoesDeFalha, type ProxyDoBanco } from './ambiente-falhas.js';
 import { operacoesDoSeed } from './ambiente-seed.js';
 import type { Especie, Porte, Sexo, Tipo } from './contrato.js';
@@ -111,7 +112,12 @@ export const URL_DO_SITE = 'http://web.test';
 export const URL_PUBLICA_DA_API = 'http://api.test';
 
 /** A API no ar, com o que o harness da autenticação precisa para ir além das leituras públicas. */
-export async function criarAmbiente(): Promise<{ ambiente: Ambiente; urlDaApi: string; banco: pg.Pool }> {
+export async function criarAmbiente(): Promise<{
+  ambiente: Ambiente;
+  urlDaApi: string;
+  banco: pg.Pool;
+  versaoDosTermos: VersaoDosTermos;
+}> {
   const urlDoBanco = inject('urlDoBanco');
   const banco = new pg.Pool({ connectionString: urlDoBanco });
   // A simulação de queda encerra conexões ociosas; sem ouvinte, isso derrubaria o processo de teste.
@@ -152,7 +158,7 @@ export async function criarAmbiente(): Promise<{ ambiente: Ambiente; urlDaApi: s
       // O banco recusa esvaziar a auditoria: só aqui, o gatilho é desligado na mesma transação (a do comando inteiro).
       await banco.query(`
         ALTER TABLE registro_de_auditoria DISABLE TRIGGER USER;
-        TRUNCATE anuncio, anuncio_foto, anuncio_contato, conta, credencial, sessao, registro_de_auditoria;
+        TRUNCATE anuncio, anuncio_foto, anuncio_contato, conta, credencial, sessao, aceite, registro_de_auditoria;
         ALTER TABLE registro_de_auditoria ENABLE TRIGGER USER;
       `);
     },
@@ -209,7 +215,7 @@ export async function criarAmbiente(): Promise<{ ambiente: Ambiente; urlDaApi: s
       logs.length = 0;
     },
   };
-  return { ambiente, urlDaApi, banco };
+  return { ambiente, urlDaApi, banco, versaoDosTermos: app.get(VersaoDosTermos, { strict: false }) };
 }
 
 export async function lerResposta(resposta: Response): Promise<Resposta> {

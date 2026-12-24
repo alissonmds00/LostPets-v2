@@ -39,8 +39,7 @@ describe('CA-23 sem o aceite da versão atual, a conta só faz o que um visitant
     expect(await cenario.lerCredenciais(conta.id)).toEqual(['google']);
   });
 
-  test('CA-23 "ver a própria conta" funciona sem aceite e diz que ele falta', async ({ skip }) => {
-    skip('pendente: CA-23');
+  test('CA-23 "ver a própria conta" funciona sem aceite e diz que ele falta', async () => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { aparelho, perfil } = await usuarioSemAceite(cenario);
@@ -126,8 +125,7 @@ describe('CA-24 aceite dos termos', () => {
   test.for([
     { nome: 'em sequência', simultaneo: false },
     { nome: 'ao mesmo tempo', simultaneo: true },
-  ])('CA-24 aceitar duas vezes $nome grava um só aceite', async (caso, { skip }) => {
-    skip('pendente: CA-24');
+  ])('CA-24 aceitar duas vezes $nome grava um só aceite', async (caso) => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { aparelho, conta } = await usuarioSemAceite(cenario);
@@ -142,8 +140,7 @@ describe('CA-24 aceite dos termos', () => {
     expect(await cenario.lerAceites(conta.id)).toHaveLength(1);
   });
 
-  test('CA-24 uma versão nova pede um novo aceite, que se soma ao anterior', async ({ skip }) => {
-    skip('pendente: CA-24');
+  test('CA-24 uma versão nova pede um novo aceite, que se soma ao anterior', async () => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { aparelho, conta } = await usuarioComAceite(cenario);
@@ -158,8 +155,7 @@ describe('CA-24 aceite dos termos', () => {
     expect((await propriaConta(aparelho)).faltaAceite).toBe(false);
   });
 
-  test('CA-24 aceitar uma versão que deixou de ser a atual responde 409, sem gravar', async ({ skip }) => {
-    skip('pendente: CA-24');
+  test('CA-24 aceitar uma versão que deixou de ser a atual responde 409, sem gravar', async () => {
     // Arrange: a versão mudou enquanto a pessoa lia.
     const cenario = await cenarioLimpo();
     const { aparelho, conta } = await usuarioSemAceite(cenario);
@@ -177,8 +173,7 @@ describe('CA-24 aceite dos termos', () => {
     { nome: 'inexistente', versao: '1999-01-01' },
     { nome: 'ausente', versao: undefined },
     { nome: 'que não é data', versao: 'a mais recente' },
-  ])('CA-24 aceite com versão $nome é recusado, sem gravar', async (caso, { skip }) => {
-    skip('pendente: CA-24');
+  ])('CA-24 aceite com versão $nome é recusado, sem gravar', async (caso) => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { aparelho, conta } = await usuarioSemAceite(cenario);

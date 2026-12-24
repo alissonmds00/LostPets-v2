@@ -3,10 +3,10 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Recado } from '@/anuncios/componentes/recado';
-import { BotaoDeAcao } from '../componentes/botao-de-acao';
+import { BotaoDeAcao } from '@/identidade/componentes/botao-de-acao';
 import { BotaoDoGoogle } from '../componentes/botao-do-google';
 import { Campo } from '../componentes/campo';
-import { Comunicado } from '../componentes/comunicado';
+import { Comunicado } from '@/identidade/componentes/comunicado';
 import { Moldura } from '../componentes/moldura';
 import { MARINA, MARINA_COM_SENHA, NOME_LONGO, SENHA_QUE_FALHA } from '../dados';
 import { erroDaSenhaNova, erroDoNome } from '../regras';

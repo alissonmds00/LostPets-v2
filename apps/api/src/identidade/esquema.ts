@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { boolean, check, index, pgTable, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
+import { boolean, check, date, index, pgTable, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
 
 export type Papel = 'usuario' | 'administrador';
 export type MeioDoLogin = 'google' | 'senha';
@@ -76,4 +76,16 @@ export const sessao = pgTable(
     index('sessao_conta_idx').on(t.contaId),
     check('sessao_meio_valido', sql`${t.meio} in ('google', 'senha')`),
   ],
+);
+
+/** O aceite de uma versão dos termos, que inclui a declaração de ter 18 anos ou mais. Um por conta e versão. */
+export const aceite = pgTable(
+  'aceite',
+  {
+    id: id(),
+    contaId: contaId(),
+    versao: date().notNull(),
+    aceitoEm: momento('aceito_em'),
+  },
+  (t) => [unique('aceite_unico_por_versao').on(t.contaId, t.versao)],
 );

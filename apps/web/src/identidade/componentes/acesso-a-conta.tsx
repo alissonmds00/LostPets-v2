@@ -1,11 +1,15 @@
 import Link from 'next/link';
 import { buscarPropriaConta } from '../api';
 import { ENTRAR } from '../rotas';
+import { LinkDosTermos } from './link-dos-termos';
 
-/** No cabeçalho de todas as páginas: "Entrar" para o visitante, o primeiro nome para quem entrou. */
+/**
+ * No cabeçalho de todas as páginas: "Entrar" para o visitante, o primeiro nome para quem entrou. Se a consulta falha,
+ * a página aparece como a um visitante.
+ */
 export async function AcessoAConta() {
   const conta = await buscarPropriaConta();
-  if (!conta) {
+  if (!conta || conta === 'falha') {
     return (
       <Link
         href={ENTRAR}
@@ -15,15 +19,33 @@ export async function AcessoAConta() {
       </Link>
     );
   }
+  const nome = primeiroNome(conta.nome);
+  if (conta.faltaAceite) {
+    return (
+      <LinkDosTermos className="group inline-flex min-h-11 min-w-11 flex-col items-end justify-center leading-tight">
+        <span className="flex max-w-full items-center gap-2 font-bold">
+          <Silhueta />
+          <span className="max-w-36 truncate underline underline-offset-4 group-hover:decoration-2 sm:max-w-60">{nome}</span>
+        </span>
+        <span className="text-legenda text-tinta-suave">Falta aceitar os termos</span>
+      </LinkDosTermos>
+    );
+  }
   return (
     <p className="flex min-h-11 items-center gap-2 font-bold">
-      <svg aria-hidden viewBox="0 0 20 20" className="size-5 shrink-0 fill-tinta">
-        <circle cx="10" cy="5.5" r="4.5" />
-        <path d="M1 20c0-5 4-8 9-8s9 3 9 8z" />
-      </svg>
+      <Silhueta />
       {/* Nome comprido termina em reticências. */}
-      <span className="max-w-36 truncate sm:max-w-60">{primeiroNome(conta.nome)}</span>
+      <span className="max-w-36 truncate sm:max-w-60">{nome}</span>
     </p>
+  );
+}
+
+function Silhueta() {
+  return (
+    <svg aria-hidden viewBox="0 0 20 20" className="size-5 shrink-0 fill-tinta">
+      <circle cx="10" cy="5.5" r="4.5" />
+      <path d="M1 20c0-5 4-8 9-8s9 3 9 8z" />
+    </svg>
   );
 }
 

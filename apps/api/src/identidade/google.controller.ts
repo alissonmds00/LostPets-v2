@@ -1,9 +1,12 @@
 import type { IncomingHttpHeaders, IncomingMessage, ServerResponse } from 'node:http';
-import { CABECALHO_DO_CODIGO } from '@lost-pets/contracts';
+import { CABECALHO_DO_CODIGO, COOKIES_DE_SESSAO } from '@lost-pets/contracts';
 import { Controller, Get, Headers, Inject, Logger, Query, Req, Res } from '@nestjs/common';
 import { fromNodeHeaders } from 'better-auth/node';
 import { CONFIG, type Config } from '../config.js';
 import { AUTENTICADOR, CAMINHO_DO_GOOGLE, type Autenticador } from './autenticador.js';
+import { enderecoDeRetorno } from './endereco-de-retorno.js';
+import { Sessoes } from './sessao.js';
+import { Termos } from './termos.js';
 
 /** Os erros com que a biblioteca responde quando a falha é nossa, e não do Google nem da pessoa. */
 const FALHAS_DO_SISTEMA = ['internal_server_error', 'unable_to_create_user', 'unable_to_create_session'];
@@ -16,6 +19,8 @@ export class GoogleController {
   constructor(
     @Inject(AUTENTICADOR) private readonly autenticador: Autenticador,
     @Inject(CONFIG) private readonly config: Config,
+    private readonly sessoes: Sessoes,
+    private readonly termos: Termos,
   ) {}
 
   @Get()
@@ -47,25 +52,49 @@ export class GoogleController {
     // O navegador não o manda: é o dado por `registrarRequisicoes`, que vai para a auditoria do login.
     cabecalhos.set(CABECALHO_DO_CODIGO, pedido.id);
     const { code, state, error, iss } = consulta;
-    await this.levar(resposta, () =>
-      this.autenticador.api.callbackOAuth({
-        method: 'GET',
-        params: { id: 'google' },
-        query: { code, state, error, iss },
-        headers: cabecalhos,
-        asResponse: true,
-      }),
+    await this.levar(
+      resposta,
+      () =>
+        this.autenticador.api.callbackOAuth({
+          method: 'GET',
+          params: { id: 'google' },
+          query: { code, state, error, iss },
+          headers: cabecalhos,
+          asResponse: true,
+        }),
+      (termos, cookies) => this.depoisDeEntrar(termos, cookies),
     );
   }
 
+  /** Quem já aceitou a versão atual vai direto à origem. */
+  private async depoisDeEntrar(termos: URL, cookies: string[]): Promise<URL> {
+    const sessao = cookies.find((cookie) => COOKIES_DE_SESSAO.some((nome) => cookie.startsWith(`${nome}=`)));
+    if (!sessao) return termos;
+    try {
+      const { conta } = await this.sessoes.exigir({ cookie: sessao.split(';', 1)[0] });
+      if ((await this.termos.situacao(conta.id)).faltaAceite) return termos;
+      return enderecoDeRetorno(termos.searchParams.get('origem'), this.config.WEB_URL);
+    } catch (erro) {
+      // O login já aconteceu. A tela dos termos confere o aceite outra vez e segue para a origem.
+      this.logger.error(`Falha ao conferir o aceite (${erro instanceof Error ? erro.name : 'desconhecida'})`);
+      return termos;
+    }
+  }
+
   /** Repassa ao navegador os cookies e o destino que a biblioteca decidiu. */
-  private async levar(resposta: ServerResponse, operacao: () => Promise<Response>) {
+  private async levar(
+    resposta: ServerResponse,
+    operacao: () => Promise<Response>,
+    seguir: (destino: URL, cookies: string[]) => Promise<URL> = async (destino) => destino,
+  ) {
     let destino: URL | undefined;
     try {
       const { headers } = await operacao();
-      for (const cookie of headers.getSetCookie()) resposta.appendHeader('Set-Cookie', cookie);
+      const cookies = headers.getSetCookie();
+      for (const cookie of cookies) resposta.appendHeader('Set-Cookie', cookie);
       const endereco = headers.get('Location');
       if (endereco) destino = new URL(endereco);
+      if (destino && !destino.searchParams.has('error')) destino = await seguir(destino, cookies);
     } catch (erro) {
       this.logger.error(`Falha no login (${erro instanceof Error ? erro.name : 'desconhecida'})`);
     }

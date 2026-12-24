@@ -5,27 +5,46 @@ import { cache } from 'react';
 import { pedirAApi, registrarFalha, respostaInesperada } from '@/anuncios/api';
 
 /**
- * A conta de quem visita, ou `null` para um visitante. Sem cookie de sessão, a API nem é consultada (RNF-11). Se a
- * consulta falha, a página aparece como a um visitante, e a causa fica no registro. O `cache` do React faz a visita
- * inteira dividir a mesma consulta.
+ * A conta de quem visita, `null` para um visitante, ou `'falha'`, com a causa no registro. Sem cookie de sessão, a API
+ * nem é consultada (RNF-11). O `cache` do React faz a visita inteira dividir a mesma consulta.
  */
-export const buscarPropriaConta = cache(async (): Promise<PropriaConta | null> => {
-  const guardados = await cookies();
-  const sessao = COOKIES_DE_SESSAO.map((nome) => guardados.get(nome)).find((cookie) => cookie?.value);
-  if (!sessao) return null;
-  // O Next entrega o valor decodificado; a API espera como o navegador o mandou.
-  const consulta = consultar(`${sessao.name}=${encodeURIComponent(sessao.value)}`);
-  return consulta.catch(async (erro) => {
-    await registrarFalha(erro);
-    return null;
-  });
+export const buscarPropriaConta = cache(async (): Promise<PropriaConta | null | 'falha'> => {
+  const cookie = await cookieDeSessao();
+  return cookie ? consultar(cookie).catch(registrarFalha) : null;
 });
 
+/** O cookie de sessão como o navegador o mandou: o Next entrega o valor decodificado. */
+async function cookieDeSessao(): Promise<string | null> {
+  const guardados = await cookies();
+  const sessao = COOKIES_DE_SESSAO.map((nome) => guardados.get(nome)).find((cookie) => cookie?.value);
+  return sessao ? `${sessao.name}=${encodeURIComponent(sessao.value)}` : null;
+}
+
 async function consultar(cookie: string): Promise<PropriaConta | null> {
-  const resposta = await pedirAApi('/conta', { cookie });
+  const resposta = await pedirAApi('/conta', { cabecalhos: { cookie } });
   if (resposta.status === 401) return null;
   if (!resposta.ok) throw respostaInesperada(resposta.status, '/conta');
   return propriaContaSchema.parse(await resposta.json());
+}
+
+export type RespostaDoAceite = 'aceito' | 'versao-mudou' | 'sem-sessao' | 'falha';
+
+export async function gravarAceite(versao: string): Promise<RespostaDoAceite> {
+  const cookie = await cookieDeSessao();
+  if (!cookie) return 'sem-sessao';
+  try {
+    const resposta = await pedirAApi('/conta/termos/aceite', {
+      metodo: 'POST',
+      cabecalhos: { cookie },
+      corpo: { versao },
+    });
+    if (resposta.ok) return 'aceito';
+    if (resposta.status === 401) return 'sem-sessao';
+    if (resposta.status === 409) return 'versao-mudou';
+    throw respostaInesperada(resposta.status, '/conta/termos/aceite');
+  } catch (erro) {
+    return registrarFalha(erro);
+  }
 }
 
 /** O navegador vai à API direto, e só aqui: o login com o Google começa e termina nela. */

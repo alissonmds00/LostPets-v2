@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type ComponentProps } from 'react';
-import { Icone } from './icone';
+import { Icone } from '@/identidade/componentes/icone';
 
 interface Props extends Omit<ComponentProps<'input'>, 'id' | 'className'> {
   id: string;
