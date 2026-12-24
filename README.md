@@ -97,4 +97,6 @@ O desenvolvimento segue o workflow descrito em [`docs/workflow/GUIA.md`](docs/wo
 ## Status
 <!-- sd:inicio:status -->
 Concluída: `listagem-publica`, a primeira feature do [roadmap](docs/produto/roadmap.md). Falta escolher as fotos reais dos exemplos ([issue 23](https://github.com/alissonmds00/LostPets-v2/issues/23)). O histórico da entrega fica no [`ESTADO.md`](docs/specs/listagem-publica/ESTADO.md).
+
+Em andamento: `autenticacao`, com a descoberta concluída ([`ESTADO.md`](docs/specs/autenticacao/ESTADO.md)). O deploy foi adiado; por enquanto, o sistema roda só localmente.
 <!-- sd:fim:status -->

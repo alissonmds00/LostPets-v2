@@ -43,8 +43,8 @@ Quem perde ou encontra um pet precisa falar rápido com a pessoa certa, perto da
 ### Conta
 - **RF-04** A conta nasce somente pelo login com Google. Não há cadastro manual.
 - **RF-05** Já autenticado, o usuário pode definir uma senha no perfil e passar a entrar com e-mail e senha. Se esquecer, entra com o Google e define outra.
-- **RF-06** No primeiro acesso, a pessoa aceita os termos e declara ter 18 anos ou mais.
-- **RF-07** Com `whitelist=true` no `.env`, só administradores entram. Uma pessoa nova tem a conta registrada e vê que o acesso ainda está fechado.
+- **RF-06** No primeiro acesso, a pessoa aceita os termos e declara ter 18 anos ou mais. Uma versão nova dos termos pede novo aceite.
+- **RF-07** Com `whitelist=true` no `.env`, só administradores entram. Uma pessoa nova tem a conta registrada e vê que o acesso ainda está fechado. Entra com a `deploy-producao`; até lá, o sistema roda só localmente e não tem essa trava.
 - **RF-08** O papel de administrador é concedido direto no banco de dados.
 
 ### Anúncio
@@ -157,7 +157,7 @@ Um módulo só chama a interface pública dos níveis abaixo e nunca lê tabelas
 | Pendência | Resolver em |
 |---|---|
 | Preço do servidor com memória suficiente para PostgreSQL, Redis, API e web | `deploy-producao` |
-| Contas de quem se registra durante o acesso restrito: apagar a pedido, manualmente, até existir a exclusão | `autenticacao` |
+| Contas de quem se registra durante o acesso restrito: apagar a pedido, manualmente, até existir a exclusão | `deploy-producao` |
 | Fotos HEIC do iPhone: testar em aparelho real | `publicar-pet` |
 | Formato e precisão dos arquivos do CNEFE 2022 | `endereco-por-cep` |
 | Prompts do guia: usam caminhos `.scratch/`, mas o tracker é o GitHub Issues; o de `autenticacao` ainda cita cadastro comum | início de cada feature |

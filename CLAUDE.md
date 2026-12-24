@@ -26,7 +26,7 @@ Node 24 · pnpm 12 · TypeScript 6.0:
 - Dados: PostgreSQL 18 com PostGIS · Drizzle 0.45 · fotos em armazenamento S3 (LocalStack 4.12 em dev e CI)
 - Testes: Vitest 5 · Testcontainers · Playwright
 - Execução: Docker Compose (infra por padrão, perfil `app` para tudo); CI no GitHub Actions
-- Decidido e ainda não implementado: Better Auth (Google, sessão no banco), Redis com BullMQ, PWA, fotos no R2, deploy em um VPS com web e API em subdomínios
+- Decidido e ainda não implementado: Better Auth (Google, sessão no banco), Redis com BullMQ, PWA, fotos no R2, deploy em um VPS com web e API em subdomínios (adiado: por ora, só local)
 - Estilo arquitetural: monólito modular em níveis. Decisões e motivos ficam em `docs/adr/`.
 <!-- sd:fim:stack -->
 
@@ -72,7 +72,7 @@ Os nomes à esquerda são um contrato com o subagent `wf-gates`: troque só o co
 - A interface pública de um módulo é o seu `index.ts`; o lint cobra as fronteiras.
 - Um módulo só chama a interface pública de níveis abaixo e nunca lê tabelas alheias. No sentido contrário, cria tarefa na fila (ADR-0005).
 - Toda tarefa de fila suporta repetição e carrega só identificadores.
-- Auditoria é gravada na mesma transação da ação.
+- Auditoria é gravada na mesma transação da ação. Única exceção: o login, auditado antes de criar a sessão.
 - Limites de uso e `whitelist` vêm do `.env`.
 <!-- sd:fim:convencoes -->
 
