@@ -149,7 +149,12 @@ export async function criarAmbiente(): Promise<{ ambiente: Ambiente; urlDaApi: s
     },
 
     async limparBanco() {
-      await banco.query('TRUNCATE anuncio, anuncio_foto, anuncio_contato, conta, credencial, sessao');
+      // O banco recusa esvaziar a auditoria: só aqui, o gatilho é desligado na mesma transação (a do comando inteiro).
+      await banco.query(`
+        ALTER TABLE registro_de_auditoria DISABLE TRIGGER USER;
+        TRUNCATE anuncio, anuncio_foto, anuncio_contato, conta, credencial, sessao, registro_de_auditoria;
+        ALTER TABLE registro_de_auditoria ENABLE TRIGGER USER;
+      `);
     },
 
     async inserirAnuncio(dados) {

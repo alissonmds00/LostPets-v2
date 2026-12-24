@@ -1,5 +1,6 @@
 // Registro de auditoria e logs: CA-32, CA-33 e CA-35.
-// Para ativar um teste, implemente `obterCenario` e apague a linha `skip('pendente: CA-xx')`.
+// Para ativar um teste, apague a linha `skip('pendente: CA-xx')`. Em uma lista com `pendente`, apague a marca do
+// caso; quando nenhum caso a tiver, apague também o campo e a linha do `skip`.
 import { randomUUID } from 'node:crypto';
 import { describe, expect, test } from 'vitest';
 import { CABECALHO_DO_CODIGO, type CorpoDeErro } from '../suporte/contrato.js';
@@ -30,6 +31,7 @@ const IP = '203.0.113.77';
 
 interface Evento {
   nome: string;
+  pendente?: boolean;
   acao: string;
   resultado: string;
   preparar(cenario: Cenario): Promise<{
@@ -44,12 +46,13 @@ const EVENTOS: Evento[] = [
     acao: ACAO.login,
     resultado: RESULTADO.sucesso,
     async preparar(cenario) {
-      const { conta, perfil } = await usuarioComAceite(cenario);
+      const { conta, perfil } = await usuarioSemAceite(cenario);
       return { contaId: conta.id, agir: (o) => cenario.aparelho(o).entrarComGoogle(perfil) };
     },
   },
   {
     nome: 'login com senha',
+    pendente: true,
     acao: ACAO.login,
     resultado: RESULTADO.sucesso,
     async preparar(cenario) {
@@ -59,6 +62,7 @@ const EVENTOS: Evento[] = [
   },
   {
     nome: 'falha de login com e-mail conhecido',
+    pendente: true,
     acao: ACAO.falhaDeLogin,
     resultado: RESULTADO.falha,
     async preparar(cenario) {
@@ -68,6 +72,7 @@ const EVENTOS: Evento[] = [
   },
   {
     nome: 'falha de login com e-mail desconhecido',
+    pendente: true,
     acao: ACAO.falhaDeLogin,
     resultado: RESULTADO.falha,
     async preparar(cenario) {
@@ -76,6 +81,7 @@ const EVENTOS: Evento[] = [
   },
   {
     nome: 'login com o Google com e-mail não verificado',
+    pendente: true,
     acao: ACAO.falhaDeLogin,
     resultado: RESULTADO.falha,
     async preparar(cenario) {
@@ -86,6 +92,7 @@ const EVENTOS: Evento[] = [
   {
     // A conta dona do e-mail não é a de quem tentou entrar.
     nome: 'login com o Google com e-mail de outra conta',
+    pendente: true,
     acao: ACAO.falhaDeLogin,
     resultado: RESULTADO.falha,
     async preparar(cenario) {
@@ -96,6 +103,7 @@ const EVENTOS: Evento[] = [
   },
   {
     nome: 'aceite',
+    pendente: true,
     acao: ACAO.aceite,
     resultado: RESULTADO.sucesso,
     async preparar(cenario) {
@@ -106,6 +114,7 @@ const EVENTOS: Evento[] = [
   },
   {
     nome: 'recusa',
+    pendente: true,
     acao: ACAO.recusa,
     resultado: RESULTADO.sucesso,
     async preparar(cenario) {
@@ -115,6 +124,7 @@ const EVENTOS: Evento[] = [
   },
   {
     nome: 'senha definida',
+    pendente: true,
     acao: ACAO.senhaDefinida,
     resultado: RESULTADO.sucesso,
     async preparar(cenario) {
@@ -124,6 +134,7 @@ const EVENTOS: Evento[] = [
   },
   {
     nome: 'senha trocada',
+    pendente: true,
     acao: ACAO.senhaTrocada,
     resultado: RESULTADO.sucesso,
     async preparar(cenario) {
@@ -133,6 +144,7 @@ const EVENTOS: Evento[] = [
   },
   {
     nome: 'nome alterado',
+    pendente: true,
     acao: ACAO.nomeAlterado,
     resultado: RESULTADO.sucesso,
     async preparar(cenario) {
@@ -142,6 +154,7 @@ const EVENTOS: Evento[] = [
   },
   {
     nome: 'saída de todos os aparelhos',
+    pendente: true,
     acao: ACAO.saidaDeTodos,
     resultado: RESULTADO.sucesso,
     async preparar(cenario) {
@@ -159,7 +172,7 @@ function seisMesesAtras(): number {
 
 describe('CA-32 cada evento deixa um registro', () => {
   test.for(EVENTOS)('CA-32 $nome é registrado uma vez, sem dado pessoal', async (evento, { skip }) => {
-    skip('pendente: CA-32');
+    skip(evento.pendente ?? false, 'pendente: CA-32');
     // Arrange
     const cenario = await cenarioLimpo();
     const { contaId, agir } = await evento.preparar(cenario);
@@ -201,8 +214,7 @@ describe('CA-32 cada evento deixa um registro', () => {
     expect(await cenario.lerRegistros()).toHaveLength(0);
   });
 
-  test('CA-32 o banco recusa alterar um registro', async ({ skip }) => {
-    skip('pendente: CA-32');
+  test('CA-32 o banco recusa alterar um registro', async () => {
     // Arrange
     const cenario = await cenarioLimpo();
     const id = await cenario.gravarRegistroDeAuditoria(new Date());
@@ -213,8 +225,7 @@ describe('CA-32 cada evento deixa um registro', () => {
   test.for([
     { nome: 'de agora', momento: () => Date.now() },
     { nome: 'com um dia a menos de 6 meses', momento: () => seisMesesAtras() + DIA },
-  ])('CA-32 o banco recusa apagar um registro $nome', async (caso, { skip }) => {
-    skip('pendente: CA-32');
+  ])('CA-32 o banco recusa apagar um registro $nome', async (caso) => {
     // Arrange
     const cenario = await cenarioLimpo();
     const id = await cenario.gravarRegistroDeAuditoria(new Date(caso.momento()));
@@ -223,8 +234,7 @@ describe('CA-32 cada evento deixa um registro', () => {
     expect((await cenario.lerRegistros()).map((r) => r.id)).toContain(id);
   });
 
-  test('CA-32 o banco permite apagar um registro com mais de 6 meses', async ({ skip }) => {
-    skip('pendente: CA-32');
+  test('CA-32 o banco permite apagar um registro com mais de 6 meses', async () => {
     // Arrange
     const cenario = await cenarioLimpo();
     const id = await cenario.gravarRegistroDeAuditoria(new Date(seisMesesAtras() - DIA));
@@ -238,6 +248,7 @@ describe('CA-32 cada evento deixa um registro', () => {
 /** Uma ação que altera dados, com o que deve continuar igual quando ela falha. */
 interface Acao {
   nome: string;
+  pendente?: boolean;
   preparar(cenario: Cenario): Promise<{
     pedir(): Promise<{ status: number }>;
     conferirSemEfeito(): Promise<void>;
@@ -277,18 +288,18 @@ function acao(
 }
 
 const ACOES: Acao[] = [
-  acao('entrar com senha', usuarioComSenha, (c, u) => c.aparelho().entrarComSenha(u.perfil.email, SENHA)),
-  acao('aceitar os termos', usuarioSemAceite, (_c, u, versao) => u.aparelho.aceitarOsTermos(versao)),
-  acao('recusar os termos', usuarioSemAceite, (_c, u) => u.aparelho.recusarOsTermos()),
-  acao('editar o nome', usuarioComAceite, (_c, u) => u.aparelho.editarONome('Outro Nome')),
-  acao('definir a senha', usuarioComAceite, (_c, u) => u.aparelho.definirOuTrocarASenha(SENHA)),
-  acao('trocar a senha', usuarioComSenha, (_c, u) => u.aparelho.definirOuTrocarASenha(OUTRA_SENHA, SENHA)),
-  acao('sair de todos os aparelhos', usuarioComAceite, (_c, u) => u.aparelho.sairDeTodosOsAparelhos()),
+  { ...acao('entrar com senha', usuarioComSenha, (c, u) => c.aparelho().entrarComSenha(u.perfil.email, SENHA)), pendente: true },
+  { ...acao('aceitar os termos', usuarioSemAceite, (_c, u, versao) => u.aparelho.aceitarOsTermos(versao)), pendente: true },
+  { ...acao('recusar os termos', usuarioSemAceite, (_c, u) => u.aparelho.recusarOsTermos()), pendente: true },
+  { ...acao('editar o nome', usuarioComAceite, (_c, u) => u.aparelho.editarONome('Outro Nome')), pendente: true },
+  { ...acao('definir a senha', usuarioComAceite, (_c, u) => u.aparelho.definirOuTrocarASenha(SENHA)), pendente: true },
+  { ...acao('trocar a senha', usuarioComSenha, (_c, u) => u.aparelho.definirOuTrocarASenha(OUTRA_SENHA, SENHA)), pendente: true },
+  { ...acao('sair de todos os aparelhos', usuarioComAceite, (_c, u) => u.aparelho.sairDeTodosOsAparelhos()), pendente: true },
 ];
 
 describe('CA-33 sem auditoria, a ação não acontece', () => {
   test.for(ACOES)('CA-33 $nome com a auditoria falhando responde 503, sem efeito', async (caso, { skip }) => {
-    skip('pendente: CA-33');
+    skip(caso.pendente ?? false, 'pendente: CA-33');
     // Arrange
     const cenario = await cenarioLimpo();
     const { pedir, conferirSemEfeito } = await caso.preparar(cenario);
@@ -307,11 +318,10 @@ describe('CA-33 sem auditoria, a ação não acontece', () => {
   test.for([
     { nome: 'conta existente', existente: true },
     { nome: 'pessoa nova', existente: false },
-  ])('CA-33 login com o Google de $nome, com a auditoria falhando, não abre sessão nem cria conta', async (caso, { skip }) => {
-    skip('pendente: CA-33');
+  ])('CA-33 login com o Google de $nome, com a auditoria falhando, não abre sessão nem cria conta', async (caso) => {
     // Arrange
     const cenario = await cenarioLimpo();
-    const perfil = caso.existente ? (await usuarioComAceite(cenario)).perfil : perfilDoGoogle();
+    const perfil = caso.existente ? (await usuarioSemAceite(cenario)).perfil : perfilDoGoogle();
     const contas = await cenario.lerContas();
     const sessoes = await cenario.lerSessoes();
     const aparelho = cenario.aparelho();
@@ -356,10 +366,10 @@ describe('CA-33 sem auditoria, a ação não acontece', () => {
 
   test.for([
     ...ACOES,
-    acao('ver a própria conta', usuarioComAceite, (_c, u) => u.aparelho.verAPropriaConta()),
-    acao('sair', usuarioComAceite, (_c, u) => u.aparelho.sair()),
+    { ...acao('ver a própria conta', usuarioComAceite, (_c, u) => u.aparelho.verAPropriaConta()), pendente: true },
+    { ...acao('sair', usuarioComAceite, (_c, u) => u.aparelho.sair()), pendente: true },
   ])('CA-33 $nome com o banco fora do ar responde 503, sem efeito parcial', async (caso, { skip }) => {
-    skip('pendente: CA-33');
+    skip(caso.pendente ?? false, 'pendente: CA-33');
     // Arrange
     const cenario = await cenarioLimpo();
     const { pedir, conferirSemEfeito } = await caso.preparar(cenario);
@@ -375,8 +385,7 @@ describe('CA-33 sem auditoria, a ação não acontece', () => {
     await conferirSemEfeito();
   });
 
-  test('CA-33 retorno do Google com o banco fora do ar volta a Entrar, sem conta nova', async ({ skip }) => {
-    skip('pendente: CA-33');
+  test('CA-33 retorno do Google com o banco fora do ar volta a Entrar, sem conta nova', async () => {
     // Arrange
     const cenario = await cenarioLimpo();
     const iniciado = await cenario.aparelho().iniciarLoginComGoogle();
