@@ -1,5 +1,5 @@
 // Nome, sessão, saída e papel: CA-29, CA-30, CA-31 e CA-36.
-// Para ativar um teste, implemente `obterCenario` e apague a linha `skip('pendente: CA-xx')`.
+// Para ativar um teste, apague a linha `skip('pendente: CA-xx')`.
 import { describe, expect, test } from 'vitest';
 import type { CorpoDeErro } from '../suporte/contrato.js';
 import {
@@ -139,8 +139,7 @@ describe('CA-30 sessão', () => {
     expect(await cenario.lerAceites(usuario.conta.id)).toHaveLength(0);
   });
 
-  test('CA-30 a sessão nasce valendo 30 dias e não guarda IP', async ({ skip }) => {
-    skip('pendente: CA-30');
+  test('CA-30 a sessão nasce valendo 30 dias e não guarda IP', async () => {
     // Arrange
     const cenario = await cenarioLimpo();
     const aparelho = cenario.aparelho({ cabecalhos: { 'x-forwarded-for': '203.0.113.77' } });

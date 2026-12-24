@@ -1,7 +1,18 @@
 import { z } from 'zod';
 
 /** Estáveis: quem chama decide pelo código, nunca pela mensagem. */
-export const codigoDeErroSchema = z.enum(['requisicao_invalida', 'nao_encontrado', 'indisponivel', 'erro_interno']);
+export const codigoDeErroSchema = z.enum([
+  'requisicao_invalida',
+  'nao_encontrado',
+  'indisponivel',
+  'erro_interno',
+  'sem_sessao',
+  'falta_aceite',
+  'senha_nao_aceita',
+  'confirmar_identidade',
+  'versao_desatualizada',
+  'origem_recusada',
+]);
 
 /** Formato de todo erro da API. Não leva detalhe interno. */
 export const erroDaApiSchema = z.object({

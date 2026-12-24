@@ -27,6 +27,12 @@ services:
     environment:
       # A porta do armazenamento só é conhecida depois que ele sobe.
       FOTOS_URL_BASE: ${E2E_FOTOS_URL_BASE-}
+      # Fixos, para nunca virem do `.env` de quem roda os testes.
+      WEB_URL: http://localhost:3000
+      API_URL_PUBLICA: http://localhost:3001
+      GOOGLE_CLIENT_ID: ficticio.apps.googleusercontent.com
+      GOOGLE_CLIENT_SECRET: ficticio
+      SEGREDO_DA_SESSAO: valor-ficticio-so-para-os-testes-e2e
     ports: !reset []
 
   # Entre o web e a API: as páginas são montadas no servidor, fora do alcance de `page.route`.
@@ -56,6 +62,7 @@ services:
     image: lostpets-e2e-web
     environment:
       API_URL: http://proxy:3001
+      API_URL_PUBLICA: http://localhost:3001
       DEMONSTRACAO: 'true'
     depends_on: !override
       proxy:
@@ -68,6 +75,7 @@ services:
     image: lostpets-e2e-web
     environment:
       API_URL: http://proxy:3001
+      API_URL_PUBLICA: http://localhost:3001
       DEMONSTRACAO: 'false'
     depends_on: !override
       proxy:

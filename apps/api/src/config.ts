@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+/** Sem a barra final, para receber o caminho. */
+const urlBase = z.url({ protocol: /^https?$/ }).transform((url) => url.replace(/\/+$/, ''));
+
 const urlDoBanco = z.url({ protocol: /^postgres(ql)?$/ });
 
 /** Cada comando valida só as variáveis que usa. */
@@ -16,7 +19,14 @@ export const configDoSeedSchema = z.object({
 export const configDaApiSchema = z.object({
   DATABASE_URL: urlDoBanco,
   API_PORT: z.coerce.number().int().min(1).max(65_535),
-  FOTOS_URL_BASE: z.url({ protocol: /^https?$/ }).transform((url) => url.replace(/\/+$/, '')),
+  FOTOS_URL_BASE: urlBase,
+  /** Endereços do site e da API vistos pelo navegador. */
+  WEB_URL: urlBase,
+  API_URL_PUBLICA: urlBase,
+  GOOGLE_CLIENT_ID: z.string().min(1),
+  GOOGLE_CLIENT_SECRET: z.string().min(1),
+  /** Assina o cookie de sessão. */
+  SEGREDO_DA_SESSAO: z.string().min(32),
 });
 
 export type Config = z.output<typeof configDaApiSchema>;

@@ -60,6 +60,12 @@ services:
       API_PORT: '3001'
       # Quem busca as fotos é o navegador, fora da rede do Compose.
       FOTOS_URL_BASE: ${FOTOS_URL_BASE:-http://localhost:4566/lost-pets-fotos}
+      WEB_URL: ${WEB_URL:-http://localhost:3000}
+      API_URL_PUBLICA: ${API_URL_PUBLICA:-http://localhost:3001}
+      # Com os valores fictícios, só o login com o Google não funciona.
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-ficticio.apps.googleusercontent.com}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-ficticio}
+      SEGREDO_DA_SESSAO: ${SEGREDO_DA_SESSAO:-valor-ficticio-so-para-desenvolvimento-local}
       # Só para os exemplos: `docker compose --profile app exec api node dist/seed/main.js`.
       S3_ENDPOINT: http://armazenamento:4566
       S3_BUCKET: ${S3_BUCKET:-lost-pets-fotos}
@@ -87,6 +93,7 @@ services:
       dockerfile: apps/web/Dockerfile
     environment:
       API_URL: http://api:3001
+      API_URL_PUBLICA: ${API_URL_PUBLICA:-http://localhost:3001}
       DEMONSTRACAO: ${DEMONSTRACAO:-true}
     ports:
       - '127.0.0.1:3000:3000'

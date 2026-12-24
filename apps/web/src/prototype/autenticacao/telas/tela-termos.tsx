@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { BotaoDeAcao } from '../componentes/botao-de-acao';
 import { Comunicado } from '../componentes/comunicado';
 import { Moldura } from '../componentes/moldura';
-import { PaginaEmDuasPartes } from '../componentes/pagina-em-duas-partes';
+import { PaginaEmDuasPartes } from '@/identidade/componentes/pagina-em-duas-partes';
 import { SeloDeRascunho } from '../componentes/selo-de-rascunho';
 import { MARINA_SEM_ACEITE, TERMOS, TERMOS_NOVOS } from '../dados';
 import { dataPorExtenso } from '../regras';

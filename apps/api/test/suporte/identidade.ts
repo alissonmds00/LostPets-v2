@@ -1,14 +1,17 @@
 // Harness da autenticação: o ambiente de `ambiente.ts` mais aparelhos com cookies, o Google simulado,
 // o relógio controlado e a leitura do que ficou gravado.
-// TODO(walking skeleton): implementar `obterCenario`. Nenhum teste chega a chamá-la enquanto estiver
-// pendente. Os caminhos das operações e os nomes de tabela e coluna ficam só dentro dela.
+// Os caminhos das operações e os nomes de tabela e coluna ficam só aqui e em `google-simulado.ts`. O que ainda
+// lança `TODO` cita o ticket que o entrega.
 import { randomUUID } from 'node:crypto';
+import { COOKIES_DE_SESSAO, type PropriaConta } from '@lost-pets/contracts';
+import type pg from 'pg';
 import { expect } from 'vitest';
-import type { Ambiente, Resposta } from './ambiente.js';
-
-// SUPOSTOS: a spec não fixa estes nomes nem valores. O ticket que os definir ajusta aqui.
+import { criarAmbiente, lerResposta, URL_DO_SITE, type Ambiente, type Resposta } from './ambiente.js';
+import { simularGoogle, type GoogleSimulado } from './google-simulado.js';
 
 export const PAPEL = { usuario: 'usuario', administrador: 'administrador' } as const;
+
+// SUPOSTOS: a spec não fixa estes valores. O ticket que os definir ajusta aqui.
 
 export const ACAO = {
   login: 'login',
@@ -23,17 +26,9 @@ export const ACAO = {
 
 export const RESULTADO = { sucesso: 'sucesso', falha: 'falha' } as const;
 
-/** Corpo de "Ver a própria conta": a spec fixa o conteúdo, não os nomes dos campos. */
-export interface PropriaConta {
-  nome: string;
-  email: string;
-  temSenha: boolean;
-  faltaAceite: boolean;
-  /** A sessão foi aberta com o Google há até 10 minutos. */
-  loginRecenteComGoogle: boolean;
-}
-
 // Fim dos supostos.
+
+export type { PropriaConta };
 
 export const SENHA = 'uma frase longa de teste';
 export const OUTRA_SENHA = 'outra frase longa de teste';
@@ -180,9 +175,178 @@ export interface OpcoesDoCenario {
   limiteDeErrosDeSenha?: number;
 }
 
-export async function obterCenario(_opcoes?: OpcoesDoCenario): Promise<Cenario> {
-  throw new Error('TODO(walking skeleton): harness da autenticação ainda não implementado');
+function pendente(ticket: string): never {
+  throw new Error(`TODO: o harness desta operação chega no ticket #${ticket}`);
 }
+
+let cenario: Promise<Cenario> | undefined;
+
+/** Um só cenário por arquivo de teste. */
+export function obterCenario(opcoes: OpcoesDoCenario = {}): Promise<Cenario> {
+  if (opcoes.comHttps) pendente('40');
+  if (opcoes.limiteDeErrosDeSenha !== undefined) pendente('41');
+  cenario ??= criarCenario();
+  return cenario;
+}
+
+async function criarCenario(): Promise<Cenario> {
+  const { ambiente, urlDaApi, banco } = await criarAmbiente();
+  const google = simularGoogle();
+  return {
+    ...ambiente,
+    ...leiturasDaIdentidade(banco),
+    urlDoSite: URL_DO_SITE,
+    aparelho: (opcoes) => criarAparelho(urlDaApi, google, opcoes),
+    google: { codigosEmitidos: google.codigosEmitidos, chavesEmitidas: google.chavesEmitidas },
+    versaoAtualDosTermos: async () => pendente('31'),
+    publicarNovaVersaoDosTermos: async () => pendente('31'),
+    adiantarRelogio: () => pendente('33'),
+    lerAceites: async () => pendente('31'),
+    lerHashDaSenha: async () => pendente('31'),
+    concederPapelDeAdministrador: async () => pendente('38'),
+    lerRegistros: async () => pendente('30'),
+    gravarRegistroDeAuditoria: async () => pendente('30'),
+    alterarRegistro: async () => pendente('30'),
+    apagarRegistro: async () => pendente('30'),
+    impedirAuditoria: async () => pendente('30'),
+  };
+}
+
+type LeiturasDaIdentidade = Pick<Cenario, 'lerContas' | 'lerSessoes' | 'lerCredenciais' | 'despejarIdentidade'>;
+
+function leiturasDaIdentidade(banco: pg.Pool): LeiturasDaIdentidade {
+  return {
+    async lerContas() {
+      return (await banco.query<ContaGravada>('SELECT id, nome, email, papel FROM conta ORDER BY id')).rows;
+    },
+
+    async lerSessoes(contaId) {
+      const { rows } = await banco.query<SessaoGravada>(
+        `SELECT conta_id AS "contaId", meio, entrou_em AS "entrouEm", valida_ate AS "validaAte"
+           FROM sessao WHERE $1::uuid IS NULL OR conta_id = $1 ORDER BY id`,
+        [contaId ?? null],
+      );
+      return rows;
+    },
+
+    async lerCredenciais(contaId) {
+      const { rows } = await banco.query<{ meio: 'google' | 'senha' }>(
+        `SELECT CASE provedor WHEN 'credential' THEN 'senha' ELSE provedor END AS meio
+           FROM credencial WHERE conta_id = $1 ORDER BY id`,
+        [contaId],
+      );
+      return rows.map(({ meio }) => meio);
+    },
+
+    async despejarIdentidade() {
+      const { rows } = await banco.query<{ linha: string }>(
+        `SELECT to_jsonb(conta)::text AS linha FROM conta
+         UNION ALL SELECT to_jsonb(credencial)::text FROM credencial
+         UNION ALL SELECT to_jsonb(sessao)::text FROM sessao`,
+      );
+      return rows.map(({ linha }) => linha).join('\n');
+    },
+  };
+}
+
+function criarAparelho(
+  urlDaApi: string,
+  google: GoogleSimulado,
+  { origem = URL_DO_SITE, cabecalhos = {} }: OpcoesDoAparelho = {},
+  cookies = new Map<string, string>(),
+): Aparelho {
+  const recebidos: string[] = [];
+  const sessoes = new Set<string>();
+
+  function guardar(cookie: string) {
+    recebidos.push(cookie);
+    const [, nome, valor] = /^([^=]+)=([^;]*)/.exec(cookie)!;
+    if (/;\s*Max-Age=0/i.test(cookie)) {
+      cookies.delete(nome!);
+      return;
+    }
+    cookies.set(nome!, valor!);
+    if (COOKIES_DE_SESSAO.includes(nome!)) {
+      // O cookie traz a chave gravada, um ponto e a assinatura.
+      const aberto = decodeURIComponent(valor!);
+      sessoes.add(valor!).add(aberto).add(aberto.split('.')[0]!);
+    }
+  }
+
+  async function pedir(metodo: string, caminho: string, corpo?: Record<string, unknown>) {
+    const resposta = await fetch(`${urlDaApi}${caminho}`, {
+      method: metodo,
+      redirect: 'manual',
+      headers: {
+        origin: origem,
+        ...(cookies.size > 0 && { cookie: [...cookies].map(([nome, valor]) => `${nome}=${valor}`).join('; ') }),
+        ...(corpo && { 'content-type': 'application/json' }),
+        ...cabecalhos,
+      },
+      body: corpo && JSON.stringify(corpo),
+    });
+    resposta.headers.getSetCookie().forEach(guardar);
+    return lerResposta(resposta);
+  }
+
+  async function voltarDoGoogle(consulta: URLSearchParams): Promise<VoltaDoGoogle> {
+    const { status, cabecalhos: recebidos } = await pedir('GET', `/entrar/google/retorno?${consulta}`);
+    const destino = new URL(recebidos.location!);
+    const tela = destino.pathname === '/entrar' ? 'entrar' : destino.pathname === '/termos' ? 'termos' : 'origem';
+    return { status, tela, destino, motivo: destino.searchParams.get('aviso') ?? undefined };
+  }
+
+  const aparelho: Aparelho = {
+    async iniciarLoginComGoogle(paginaDeOrigem) {
+      const consulta = new URLSearchParams(paginaDeOrigem === undefined ? {} : { origem: paginaDeOrigem });
+      const { status, cabecalhos: recebidos } = await pedir('GET', `/entrar/google?${consulta}`);
+      expect(status).toBe(302);
+      const doGoogle = new URL(recebidos.location!);
+      expect(doGoogle.origin).toBe('https://accounts.google.com');
+      const code = google.emitirCodigo();
+      return {
+        async voltar(resultado, em = aparelho) {
+          if (typeof resultado === 'string') pendente('32');
+          google.confirmar(code, resultado);
+          const state = doGoogle.searchParams.get('state')!;
+          return navegadores.get(em)!(new URLSearchParams({ state, code }));
+        },
+      };
+    },
+
+    async entrarComGoogle(resultado, paginaDeOrigem) {
+      return (await aparelho.iniciarLoginComGoogle(paginaDeOrigem)).voltar(resultado);
+    },
+
+    entrarComSenha: (email, senha) => pedir('POST', '/entrar/senha', { email, senha }),
+    verAPropriaConta: () => pedir('GET', '/conta'),
+    editarONome: (nome, extras) => pedir('PATCH', '/conta', { ...extras, nome }),
+    definirOuTrocarASenha: (senhaNova, senhaAtual, extras) =>
+      pedir('PUT', '/conta/senha', { ...extras, senhaNova, senhaAtual }),
+    aceitarOsTermos: (versao, extras) => pedir('POST', '/conta/termos/aceite', { ...extras, versao }),
+    recusarOsTermos: () => pedir('POST', '/conta/termos/recusa'),
+    sair: () => pedir('POST', '/sair'),
+    sairDeTodosOsAparelhos: () => pedir('POST', '/sair/todos'),
+    get: (caminho) => pedir('GET', caminho),
+
+    copiar: (opcoes) => criarAparelho(urlDaApi, google, { origem, cabecalhos, ...opcoes }, new Map(cookies)),
+
+    adulterarSessao() {
+      const nome = COOKIES_DE_SESSAO.find((possivel) => cookies.has(possivel));
+      if (!nome) throw new Error('Este aparelho não tem sessão para adulterar');
+      const valor = cookies.get(nome)!;
+      cookies.set(nome, (valor.startsWith('A') ? 'B' : 'A') + valor.slice(1));
+    },
+
+    cookiesRecebidos: () => [...recebidos],
+    identificadoresDeSessao: () => [...sessoes],
+  };
+  navegadores.set(aparelho, voltarDoGoogle);
+  return aparelho;
+}
+
+/** O Google leva o navegador de volta: um pedido do aparelho, fora das operações do contrato. */
+const navegadores = new WeakMap<Aparelho, (consulta: URLSearchParams) => Promise<VoltaDoGoogle>>();
 
 export async function cenarioLimpo(opcoes?: OpcoesDoCenario): Promise<Cenario> {
   const cenario = await obterCenario(opcoes);

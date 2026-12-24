@@ -7,6 +7,7 @@ import { AnunciosModule } from './anuncios/anuncios.module.js';
 import { BancoModule } from './banco/banco.module.js';
 import { CONFIG, type Config } from './config.js';
 import { FiltroDeErros } from './erros/filtro-de-erros.js';
+import { IdentidadeModule } from './identidade/index.js';
 import { SaudeModule } from './saude/saude.module.js';
 
 @Module({})
@@ -26,6 +27,7 @@ export class AppModule {
         }),
         BancoModule,
         AnunciosModule,
+        IdentidadeModule,
         SaudeModule,
       ],
       providers: [

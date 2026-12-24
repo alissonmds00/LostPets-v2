@@ -1,0 +1,22 @@
+import type { CodigoDeErro } from '@lost-pets/contracts';
+import { HttpException } from '@nestjs/common';
+
+const RECUSAS = {
+  sem_sessao: [401, 'Entre na sua conta para continuar.'],
+  falta_aceite: [403, 'Aceite os termos para continuar.'],
+  senha_nao_aceita: [401, 'A senha não foi aceita.'],
+  confirmar_identidade: [403, 'Entre de novo com o Google para confirmar que é você.'],
+  versao_desatualizada: [409, 'Os termos mudaram. Leia a versão atual.'],
+  origem_recusada: [403, 'O pedido veio de outro site.'],
+} as const satisfies Partial<Record<CodigoDeErro, readonly [number, string]>>;
+
+/** Pedido entendido e recusado por uma regra: o status e o código chegam a quem chamou. */
+export class Recusa extends HttpException {
+  /** `status` só para a senha não aceita, que é 401 ao entrar e 403 ao trocar. */
+  constructor(
+    readonly codigo: keyof typeof RECUSAS,
+    status: number = RECUSAS[codigo][0],
+  ) {
+    super(RECUSAS[codigo][1], status);
+  }
+}

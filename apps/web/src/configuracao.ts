@@ -1,5 +1,9 @@
+const urlValida = (valor: string | undefined) =>
+  !!valor && URL.canParse(valor) && ['http:', 'https:'].includes(new URL(valor).protocol);
+
 const VALIDA: Record<string, (valor: string | undefined) => boolean> = {
-  API_URL: (valor) => !!valor && URL.canParse(valor) && ['http:', 'https:'].includes(new URL(valor).protocol),
+  API_URL: urlValida,
+  API_URL_PUBLICA: urlValida,
   // Ausente é desligada.
   DEMONSTRACAO: (valor) => valor === undefined || valor === 'true' || valor === 'false',
 };
