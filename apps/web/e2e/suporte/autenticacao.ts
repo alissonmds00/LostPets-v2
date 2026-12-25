@@ -1,5 +1,5 @@
 // Contas e sessões nos testes de navegador: gravadas no banco de teste, sem passar pelo Google.
-import { createHmac, randomUUID } from 'node:crypto';
+import { createHmac, randomBytes, randomUUID, scryptSync } from 'node:crypto';
 import { COOKIE_DE_SESSAO, DURACAO_DA_SESSAO_EM_SEGUNDOS, VERSAO_ATUAL_DOS_TERMOS } from '@lost-pets/contracts';
 import type { BrowserContext, Page, Route } from '@playwright/test';
 import pg from 'pg';
@@ -62,8 +62,6 @@ export async function sistemaComContas(): Promise<SistemaComContas> {
 }
 
 async function gravarConta(conexoes: pg.Pool, dados: ContaDeTeste = {}): Promise<ContaGravada> {
-  // TODO(#40): gravar a senha, com o hash do mesmo algoritmo da API.
-  if (dados.senha) throw new Error('TODO(#40): conta com senha gravada pelo E2E');
   const marca = randomUUID().slice(0, 8);
   const email = `pessoa-${marca}@exemplo.test`;
   const nome = dados.nome ?? 'Maria da Silva';
@@ -78,6 +76,13 @@ async function gravarConta(conexoes: pg.Pool, dados: ContaDeTeste = {}): Promise
      VALUES ($1, 'google', $2, now(), now())`,
     [id, `google-${marca}`],
   );
+  if (dados.senha) {
+    await conexoes.query(
+      `INSERT INTO credencial (conta_id, provedor, identificador, hash_da_senha, criada_em, atualizada_em)
+       VALUES ($1, 'credential', $2, $3, now(), now())`,
+      [id, id, hashDaSenha(dados.senha)],
+    );
+  }
   if (dados.aceitouTermos) {
     await conexoes.query('INSERT INTO aceite (conta_id, versao, aceito_em) VALUES ($1, $2, now())', [
       id,
@@ -85,6 +90,14 @@ async function gravarConta(conexoes: pg.Pool, dados: ContaDeTeste = {}): Promise
     ]);
   }
   return { id, email, nome };
+}
+
+/** Como o Better Auth grava: o sal em hexadecimal, dois-pontos e a chave do scrypt. */
+function hashDaSenha(senha: string): string {
+  const [N, r, p] = [16_384, 16, 1];
+  const sal = randomBytes(16).toString('hex');
+  const chave = scryptSync(senha.normalize('NFKC'), sal, 64, { N, r, p, maxmem: 256 * N * r });
+  return `${sal}:${chave.toString('hex')}`;
 }
 
 /** O cookie leva a chave da sessão e a assinatura dela, como o Better Auth grava. */

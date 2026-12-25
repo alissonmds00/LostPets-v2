@@ -14,7 +14,13 @@ export default async function Pagina({ searchParams }: PageProps<'/entrar'>) {
   const conta = await buscarPropriaConta();
   if (conta && conta !== 'falha') redirect(enderecoDeRetorno(primeiro(origem)));
   // Quem confere se a origem do login é do site é o retorno dele.
-  return <TelaEntrar urlDoGoogle={urlDoLoginComGoogle(primeiro(origem))} aviso={avisoDe(primeiro(aviso))} />;
+  return (
+    <TelaEntrar
+      urlDoGoogle={urlDoLoginComGoogle(primeiro(origem))}
+      origem={primeiro(origem)}
+      aviso={avisoDe(primeiro(aviso))}
+    />
+  );
 }
 
 /** Repetido na URL, vale o primeiro. */

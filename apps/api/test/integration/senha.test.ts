@@ -33,8 +33,7 @@ async function abrirSessaoComSenha(cenario: Cenario, email: string): Promise<Apa
 }
 
 describe('CA-26 definir a primeira senha', () => {
-  test('CA-26 com login recente do Google, define a senha e entra com e-mail e senha', async ({ skip }) => {
-    skip('pendente: CA-26');
+  test('CA-26 com login recente do Google, define a senha e entra com e-mail e senha', async () => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { aparelho, conta, perfil } = await usuarioComAceite(cenario);
@@ -53,11 +52,10 @@ describe('CA-26 definir a primeira senha', () => {
 
   test.for([
     { tamanho: 11, aceita: false },
-    { tamanho: 12, aceita: true, pendente: true },
-    { tamanho: 128, aceita: true, pendente: true },
+    { tamanho: 12, aceita: true },
+    { tamanho: 128, aceita: true },
     { tamanho: 129, aceita: false },
-  ])('CA-26 senha de $tamanho caracteres: aceita = $aceita', async (caso, { skip }) => {
-    skip(caso.pendente ?? false, 'pendente: CA-26');
+  ])('CA-26 senha de $tamanho caracteres: aceita = $aceita', async (caso) => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { aparelho, perfil } = await usuarioComAceite(cenario);
@@ -79,8 +77,7 @@ describe('CA-26 definir a primeira senha', () => {
     { nome: 'só letras iguais', senha: 'aaaaaaaaaaaa' },
     { nome: 'só algarismos', senha: '123456789012' },
     { nome: 'com espaços e acentos', senha: 'ção e maçã no pé' },
-  ])('CA-26 não há outra regra de composição: $nome é aceita', async (caso, { skip }) => {
-    skip('pendente: CA-26');
+  ])('CA-26 não há outra regra de composição: $nome é aceita', async (caso) => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { aparelho, perfil } = await usuarioComAceite(cenario);
@@ -111,8 +108,7 @@ describe('CA-26 definir a primeira senha', () => {
     }
   });
 
-  test('CA-26 o e-mail com maiúsculas e espaços nas pontas é o mesmo e-mail', async ({ skip }) => {
-    skip('pendente: CA-26');
+  test('CA-26 o e-mail com maiúsculas e espaços nas pontas é o mesmo e-mail', async () => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { perfil } = await usuarioComSenha(cenario);
@@ -158,8 +154,7 @@ describe('CA-27 entrar com senha não revela quem tem conta', () => {
     { nome: 'sem a senha', email: 'pessoa@exemplo.test', senha: undefined },
     { nome: 'sem o e-mail', email: undefined, senha: SENHA },
     { nome: 'com e-mail que não é e-mail', email: 'pessoa', senha: SENHA },
-  ])('CA-27 pedido $nome responde 400', async (caso, { skip }) => {
-    skip('pendente: CA-27');
+  ])('CA-27 pedido $nome responde 400', async (caso) => {
     // Arrange
     const cenario = await cenarioLimpo();
     // Act
@@ -266,8 +261,7 @@ describe('CA-27 entrar com senha não revela quem tem conta', () => {
     expect(await entra(cenario, perfil.email, SENHA)).toBe(false);
   });
 
-  test('CA-27 o tempo de resposta não separa conta existente de inexistente', async ({ skip }) => {
-    skip('pendente: CA-27');
+  test('CA-27 o tempo de resposta não separa conta existente de inexistente', async () => {
     // Arrange: 4 erros por conta, para nenhuma ficar bloqueada.
     const cenario = await cenarioLimpo();
     const emails: string[] = [];

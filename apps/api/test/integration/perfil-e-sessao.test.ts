@@ -33,7 +33,6 @@ const PROTEGIDAS = [
 
 interface PedidoDeFora {
   nome: string;
-  pendente?: boolean;
   criar(cenario: Cenario): Promise<Usuario>;
   pedir(aparelho: Aparelho, usuario: Usuario, versao: string): Promise<{ status: number }>;
 }
@@ -215,9 +214,8 @@ describe('CA-30 sessão', () => {
     { nome: 'recusar os termos', criar: usuarioSemAceite, pedir: (a) => a.recusarOsTermos() },
     { nome: 'sair', criar: usuarioComAceite, pedir: (a) => a.sair() },
     { nome: 'sair de todos os aparelhos', criar: usuarioComAceite, pedir: (a) => a.sairDeTodosOsAparelhos() },
-    { nome: 'entrar com senha', pendente: true, criar: usuarioComSenha, pedir: (a, u) => a.entrarComSenha(u.perfil.email, SENHA) },
-  ])('CA-30 $nome vindo de outro site é recusado, sem efeito', async (caso, { skip }) => {
-    skip(caso.pendente ?? false, 'pendente: CA-30');
+    { nome: 'entrar com senha', criar: usuarioComSenha, pedir: (a, u) => a.entrarComSenha(u.perfil.email, SENHA) },
+  ])('CA-30 $nome vindo de outro site é recusado, sem efeito', async (caso) => {
     // Arrange: um pedido que, do próprio site, teria efeito. Os cookies são os verdadeiros.
     const cenario = await cenarioLimpo();
     const usuario = await caso.criar(cenario);
@@ -266,8 +264,7 @@ describe('CA-31 sair', () => {
     esperarSucesso(await cenario.aparelho().sair());
   });
 
-  test('CA-31 "Sair de todos os aparelhos" derruba todos no pedido seguinte, e só os da conta', async ({ skip }) => {
-    skip('pendente: CA-31');
+  test('CA-31 "Sair de todos os aparelhos" derruba todos no pedido seguinte, e só os da conta', async () => {
     // Arrange: sessões do Google e de senha.
     const cenario = await cenarioLimpo();
     const { aparelho, conta, perfil } = await usuarioComSenha(cenario);
