@@ -165,6 +165,8 @@ export interface Cenario extends Ambiente {
   apagarRegistro(id: string): Promise<void>;
   /** Faz toda gravação de auditoria falhar, sem derrubar o banco. Devolve a função que libera. */
   impedirAuditoria(): Promise<() => Promise<void>>;
+  /** Para o próximo login depois de a pessoa ser conferida e antes de a sessão existir, até `liberar`. */
+  segurarLoginAntesDaSessao(): Promise<{ aguardarParar(): Promise<void>; liberar(): Promise<void> }>;
 }
 
 export interface OpcoesDoCenario {
@@ -193,6 +195,7 @@ async function criarCenario(opcoes: OpcoesDoCenario): Promise<Cenario> {
     ...ambiente,
     ...leiturasDaIdentidade(banco),
     ...operacoesDaAuditoria(banco),
+    ...operacoesDeCorrida(banco),
     urlDoSite,
     aparelho: (opcoes) => criarAparelho(urlDaApi, google, { origem: urlDoSite, ...opcoes }),
     google: { codigosEmitidos: google.codigosEmitidos, chavesEmitidas: google.chavesEmitidas },
@@ -314,6 +317,40 @@ function operacoesDaAuditoria(banco: pg.Pool): OperacoesDaAuditoria {
       `);
       return async () => {
         await banco.query('DROP FUNCTION impedir_auditoria_no_teste CASCADE');
+      };
+    },
+  };
+}
+
+type OperacoesDeCorrida = Pick<Cenario, 'segurarLoginAntesDaSessao'>;
+
+function operacoesDeCorrida(banco: pg.Pool): OperacoesDeCorrida {
+  return {
+    async segurarLoginAntesDaSessao() {
+      // O registro do login vem antes da sessão: parado nele, o login fica no meio do caminho.
+      const trava = await banco.connect();
+      await trava.query('SELECT pg_advisory_lock(1)');
+      await banco.query(`
+        CREATE OR REPLACE FUNCTION segurar_login_no_teste() RETURNS trigger LANGUAGE plpgsql
+          AS $$ BEGIN PERFORM pg_advisory_xact_lock(1); RETURN NEW; END $$;
+        CREATE OR REPLACE TRIGGER segurar_login_no_teste BEFORE INSERT ON registro_de_auditoria
+          FOR EACH ROW WHEN (NEW.acao = 'login') EXECUTE FUNCTION segurar_login_no_teste();
+      `);
+      return {
+        aguardarParar: () =>
+          vi.waitFor(async () => {
+            const { rows } = await banco.query(
+              `SELECT 1 FROM pg_locks
+                WHERE locktype = 'advisory' AND NOT granted
+                  AND database = (SELECT oid FROM pg_database WHERE datname = current_database())`,
+            );
+            expect(rows).toHaveLength(1);
+          }),
+        async liberar() {
+          await trava.query('SELECT pg_advisory_unlock(1)');
+          trava.release();
+          await banco.query('DROP FUNCTION segurar_login_no_teste CASCADE');
+        },
       };
     },
   };

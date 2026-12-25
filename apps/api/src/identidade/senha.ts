@@ -45,7 +45,7 @@ export class Senhas {
     const [conhecida] = await this.banco.select({ id: conta.id }).from(conta).where(eq(conta.email, email));
     // Antes de conferir a senha, para uma rajada em paralelo não passar do limite.
     if (!conhecida || (await this.limite.reservar(conhecida.id))) {
-      const cookies = await this.abrirSessao(email, senha, cabecalhos);
+      const cookies = await this.abrirSessao(conhecida?.id, email, senha, cabecalhos);
       if (cookies) {
         if (conhecida) await this.limite.zerar(conhecida.id);
         return cookies;
@@ -64,18 +64,38 @@ export class Senhas {
   }
 
   /** Os cookies da sessão nova, ou nada se a senha não foi aceita. Sem conta ou sem senha, a biblioteca calcula um hash. */
-  private async abrirSessao(email: string, senha: string, cabecalhos: Headers): Promise<string[] | undefined> {
+  private async abrirSessao(
+    contaId: string | undefined,
+    email: string,
+    senha: string,
+    cabecalhos: Headers,
+  ): Promise<string[] | undefined> {
+    const hashAnterior = contaId && (await this.hashDaConta(contaId));
     try {
-      const { headers } = await this.autenticador.api.signInEmail({
+      const { headers, response } = await this.autenticador.api.signInEmail({
         body: { email, password: senha },
         headers: cabecalhos,
         returnHeaders: true,
       });
+      if (contaId && !(await this.manterSessao(contaId, hashAnterior, response.token))) return undefined;
       return headers.getSetCookie();
     } catch (erro) {
       if (!(erro instanceof APIError) || erro.body?.code !== SENHA_NAO_ACEITA) throw erro;
       return undefined;
     }
+  }
+
+  /**
+   * A biblioteca confere o hash e só depois cria a sessão: uma troca confirmada nesse intervalo não a encerraria. Se o
+   * hash mudou, a sessão é desfeita (CA-28). A trava espera a troca em curso; a que vier depois já encontra a sessão.
+   */
+  private async manterSessao(contaId: string, hashConferido: string | undefined, chave: string): Promise<boolean> {
+    return this.banco.transaction(async (transacao) => {
+      await transacao.select({ id: conta.id }).from(conta).where(eq(conta.id, contaId)).for('share');
+      if ((await this.hashDaConta(contaId, transacao)) === hashConferido) return true;
+      await transacao.delete(sessao).where(eq(sessao.chave, chave));
+      return false;
+    });
   }
 
   /**
