@@ -1,0 +1,336 @@
+// Os cinco fluxos críticos da publicação, com o sistema inteiro no ar. O nome do arquivo termina em
+// `fluxos.spec.ts` para rodar também no projeto de desktop.
+// Para ativar: implemente o que o fluxo usa em `sistemaDePublicacao` e troque
+// `test.skip(titulo, pendente(...), corpo)` por `test(titulo, corpo)`.
+import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+import { SENHA, sistemaComContas, type SistemaComContas } from './suporte/autenticacao.js';
+import {
+  ARQUIVO_DA_FOTO,
+  dataPorExtenso,
+  diaHa,
+  type AnuncioDeTeste,
+} from './suporte/sistema.js';
+
+/** O que o harness do navegador ainda não faz. */
+interface SistemaDePublicacao extends SistemaComContas {
+  inserirAnuncioDe(contaId: string, dados?: AnuncioDeTeste): Promise<string>;
+  /** Aceite só da versão anterior dos termos, de 2026-12-23. */
+  gravarAceiteAnterior(contaId: string): Promise<void>;
+  contarAnunciosDe(contaId: string): Promise<number>;
+  /** No proxy: o próximo envio chega à API, que grava, e a resposta não volta. */
+  perderARespostaDoProximoEnvio(): Promise<void>;
+  /** No proxy: só os envios com fotos demoram. */
+  atrasarOsEnvios(ms: number): Promise<void>;
+}
+
+function aImplementar(oQue: string): never {
+  throw new Error(`A implementar pelo ticket: ${oQue}`);
+}
+
+async function sistemaDePublicacao(): Promise<SistemaDePublicacao> {
+  return {
+    ...(await sistemaComContas()),
+    inserirAnuncioDe: () => aImplementar('gravar anúncio com dono'),
+    gravarAceiteAnterior: () => aImplementar('gravar o aceite anterior'),
+    contarAnunciosDe: () => aImplementar('contar os anúncios da conta'),
+    perderARespostaDoProximoEnvio: () => aImplementar('perder a resposta no proxy'),
+    atrasarOsEnvios: () => aImplementar('atrasar envios no proxy'),
+  };
+}
+
+/** Recebe o motivo literal, para a busca textual achar cada CA pendente. */
+const pendente = (...motivos: string[]) => ({
+  annotation: motivos.map((description) => ({ type: 'skip', description })),
+});
+
+// Coordenada fictícia em Salvador, com casas suficientes para reconhecer o original.
+const AQUI = { latitude: -12.9714217, longitude: -38.5108391, accuracy: 30 };
+const WHATSAPP = '71900000001';
+const CONTATO = 'Zuleica Sentinela';
+
+// Onde a spec não dá o texto exato, os nomes acessíveis abaixo são supostos: o ticket confere com o protótipo.
+const principal = (page: Page) => page.getByRole('main');
+
+function acao(page: Page, nome: string | RegExp) {
+  const opcoes = typeof nome === 'string' ? { name: nome, exact: true } : { name: nome };
+  return page.getByRole('link', opcoes).or(page.getByRole('button', opcoes));
+}
+
+const publicarNoCabecalho = (page: Page) => acao(page, 'Publicar anúncio').first();
+const continuar = (page: Page) => acao(page, 'Continuar').click();
+
+async function escolherAsFotos(page: Page) {
+  await page.getByLabel(/fotos?/i).first().setInputFiles(ARQUIVO_DA_FOTO);
+  await expect(principal(page).getByRole('img').first()).toBeVisible();
+}
+
+async function usarALocalizacao(page: Page) {
+  await page.getByRole('radio', { name: /^sim/i }).check();
+  await acao(page, /usar (a )?minha localização/i).click();
+}
+
+async function informarOContato(page: Page) {
+  await page.getByLabel(/nome do contato/i).fill(CONTATO);
+  await page.getByLabel(/whatsapp/i).fill(WHATSAPP);
+}
+
+/** Do primeiro passo até antes de pedir a localização. */
+async function preencherAteOnde(page: Page) {
+  await page.getByRole('radio', { name: /perdido/i }).check();
+  await continuar(page);
+  await escolherAsFotos(page);
+  await continuar(page);
+  await page.getByRole('radio', { name: /cachorro/i }).check();
+  await continuar(page);
+}
+
+/** Do primeiro passo até Conferir. */
+async function preencherAteConferir(page: Page, titulo: string) {
+  await preencherAteOnde(page);
+  await usarALocalizacao(page);
+  await page.getByLabel('UF', { exact: true }).selectOption('BA');
+  await page.getByLabel('Cidade', { exact: true }).selectOption('Salvador');
+  await page.getByLabel('Bairro', { exact: true }).fill('Rio Vermelho');
+  await continuar(page);
+  // O título vem com uma sugestão.
+  await expect(page.getByLabel('Título', { exact: true })).not.toHaveValue('');
+  await page.getByLabel('Título', { exact: true }).fill(titulo);
+  await page.getByLabel('Descrição', { exact: true }).fill('Porte médio, dócil, com coleira azul.');
+  await informarOContato(page);
+  await continuar(page);
+  await expect(acao(page, 'Publicar')).toBeVisible();
+}
+
+async function permitirALocalizacao(contexto: BrowserContext) {
+  await contexto.grantPermissions(['geolocation']);
+  await contexto.setGeolocation(AQUI);
+}
+
+test.skip(
+  'CA-37 CA-38 CA-46 CA-51 CA-52 CA-53 entrar, publicar um Perdido com foto e ver o detalhe',
+  pendente(
+    'pendente: CA-37',
+    'pendente: CA-38',
+    'pendente: CA-46',
+    'pendente: CA-51',
+    'pendente: CA-52',
+    'pendente: CA-53',
+  ),
+  async ({ page, context, browser, isMobile }) => {
+    test.setTimeout(90_000);
+    // Arrange: quem aceitou só a versão anterior dos termos.
+    const sistema = await sistemaDePublicacao();
+    const conta = await sistema.gravarConta({ nome: 'Joana Prado', senha: SENHA });
+    await sistema.gravarAceiteAnterior(conta.id);
+    await permitirALocalizacao(context);
+    // O celular tem o menu de compartilhar; o desktop copia o link.
+    await context.grantPermissions(['geolocation', 'clipboard-read', 'clipboard-write']);
+    await page.addInitScript((comMenu) => {
+      Object.defineProperty(navigator, 'share', {
+        configurable: true,
+        value: comMenu
+          ? async (dados: ShareData) => void sessionStorage.setItem('compartilhado', dados.url ?? '')
+          : undefined,
+      });
+    }, isMobile);
+    const titulo = 'Sumiu o Thor no Rio Vermelho';
+
+    // Act: CA-38, o visitante vai a Entrar, passa pelos termos (CA-51) e volta ao formulário.
+    await page.goto('/');
+    await publicarNoCabecalho(page).click();
+    await expect(page).toHaveURL(/\/entrar/);
+    await page.getByLabel('E-mail', { exact: true }).fill(conta.email);
+    await page.getByLabel('Senha', { exact: true }).fill(SENHA);
+    await acao(page, 'Entrar com a senha').click();
+    await expect(page).toHaveURL(/\/termos/);
+    for (const assunto of [/telefone/i, /fotos/i, /localização aproximada/i]) {
+      await expect(principal(page)).toContainText(assunto);
+    }
+    await acao(page, 'Aceito').click();
+    await preencherAteConferir(page, titulo);
+
+    // CA-52: ao recarregar, os textos ficam; fotos, localização e WhatsApp são pedidos de novo.
+    await page.reload();
+    await expect(principal(page)).toContainText(titulo);
+    await expect(principal(page)).toContainText('Rio Vermelho');
+    await expect(principal(page)).not.toContainText(/90000-?0001/);
+    for (const falta of [/fotos?/i, /localização/i, /whatsapp/i]) {
+      await expect(principal(page)).toContainText(falta);
+    }
+    await acao(page, /alterar.*fotos/i).click();
+    await escolherAsFotos(page);
+    await continuar(page);
+    await acao(page, /alterar.*(onde|local)/i).click();
+    await usarALocalizacao(page);
+    await continuar(page);
+    await acao(page, /alterar.*contato/i).click();
+    await expect(page.getByLabel(/whatsapp/i)).toHaveValue('');
+    await informarOContato(page);
+    await continuar(page);
+    await acao(page, 'Publicar').click();
+
+    // Assert: CA-37 e CA-53.
+    await expect(page).toHaveURL(/\/anuncios\/[0-9a-f-]{36}/);
+    const endereco = new URL(page.url());
+    await expect(principal(page)).toContainText(titulo);
+    await expect(principal(page)).toContainText(/publicado/i);
+    await expect(principal(page)).toContainText('Este anúncio é seu');
+    await expect(acao(page, 'Editar anúncio')).toBeVisible();
+    await acao(page, 'Compartilhar').click();
+    const compartilhado = () =>
+      page.evaluate(
+        (comMenu) => (comMenu ? sessionStorage.getItem('compartilhado') : navigator.clipboard.readText()),
+        isMobile,
+      );
+    await expect.poll(compartilhado).toContain(endereco.pathname);
+
+    // CA-46: o contato não está no HTML de ninguém.
+    for (const caminho of ['/', endereco.pathname]) {
+      const html = await (await page.request.get(caminho)).text();
+      expect(html).not.toContain(CONTATO);
+      expect(html).not.toMatch(/90000-?0001/);
+    }
+
+    // CA-53: ninguém mais vê que é seu.
+    const visitante = await (await browser.newContext()).newPage();
+    await visitante.goto(endereco.href);
+    await expect(principal(visitante)).toContainText(titulo);
+    await expect(principal(visitante)).not.toContainText('Este anúncio é seu');
+    await expect(acao(visitante, 'Editar anúncio')).toHaveCount(0);
+    await visitante.context().close();
+
+    // CA-52: publicado, o rascunho some.
+    await publicarNoCabecalho(page).click();
+    await expect(page.getByRole('radio', { name: /perdido/i })).not.toBeChecked();
+    await expect(principal(page)).not.toContainText(titulo);
+  },
+);
+
+test.skip(
+  'CA-43 com a localização negada, a tela orienta e não deixa publicar',
+  pendente('pendente: CA-43'),
+  async ({ page, context }) => {
+    // Arrange: sem conceder a permissão, o navegador de teste a nega.
+    const sistema = await sistemaDePublicacao();
+    const conta = await sistema.gravarConta({ aceitouTermos: true });
+    await sistema.entrarPeloBanco(context, conta.id);
+    await page.goto('/');
+    await publicarNoCabecalho(page).click();
+    await preencherAteOnde(page);
+
+    // Act e assert: quem não está perto é avisado antes de qualquer pedido de permissão.
+    await page.getByRole('radio', { name: /^não/i }).check();
+    await expect(principal(page)).toContainText(/perto|no local/i);
+    await expect(acao(page, /usar (a )?minha localização/i)).toHaveCount(0);
+
+    await usarALocalizacao(page);
+    // O motivo e o próximo passo.
+    await expect(principal(page)).toContainText(/permissão|não (foi )?permiti/i);
+    await expect(principal(page)).toContainText(/configurações|permitir|liberar/i);
+    await continuar(page);
+    await expect(acao(page, 'Publicar')).toHaveCount(0);
+  },
+);
+
+test.skip(
+  'CA-47 editar o próprio anúncio',
+  pendente('pendente: CA-47'),
+  async ({ page, context }) => {
+    // Arrange: o editado é o mais antigo dos dois.
+    const sistema = await sistemaDePublicacao();
+    const conta = await sistema.gravarConta({ aceitouTermos: true });
+    const id = await sistema.inserirAnuncioDe(conta.id, {
+      titulo: 'Sumiu o Thor no Rio Vermelho',
+      fotos: 2,
+      contato: { nome: CONTATO, whatsapp: `+55${WHATSAPP}` },
+      publicadoEm: new Date(Date.now() - 2 * 86_400_000).toISOString(),
+    });
+    await sistema.inserirAnuncio({ titulo: 'Gata encontrada na Barra', tipo: 'encontrado' });
+    await sistema.entrarPeloBanco(context, conta.id);
+    await page.goto(`/anuncios/${id}`);
+    const fotoPrincipal = principal(page).getByRole('img').first();
+    const antes = await fotoPrincipal.getAttribute('src');
+
+    // Act: a edição abre em Conferir; a ordem das fotos muda sem arrastar (RNF-15).
+    await acao(page, 'Editar anúncio').click();
+    await expect(acao(page, 'Salvar')).toBeVisible();
+    await acao(page, /alterar.*título/i).click();
+    await page.getByLabel('Título', { exact: true }).fill('Thor segue sumido no Rio Vermelho');
+    await continuar(page);
+    await acao(page, /alterar.*fotos/i).click();
+    await acao(page, /principal|mover|antes/i).last().click();
+    await continuar(page);
+    await acao(page, 'Salvar').click();
+
+    // Assert
+    await expect(page).toHaveURL(new RegExp(`/anuncios/${id}$`));
+    await page.reload();
+    await expect(principal(page)).toContainText('Thor segue sumido no Rio Vermelho');
+    await expect(fotoPrincipal).not.toHaveAttribute('src', antes!);
+    await page.goto('/');
+    const titulos = principal(page).getByRole('heading', { name: /Gata encontrada|Thor segue/ });
+    await expect(titulos).toHaveText([/Gata encontrada/, /Thor segue/]);
+  },
+);
+
+test.skip(
+  'CA-41 CA-45 RNF-14 falhar no envio, tentar de novo e não duplicar',
+  pendente('pendente: CA-41', 'pendente: CA-45', 'pendente: RNF-14'),
+  async ({ page, context }) => {
+    test.setTimeout(90_000);
+    // Arrange
+    const sistema = await sistemaDePublicacao();
+    const conta = await sistema.gravarConta({ aceitouTermos: true });
+    await sistema.entrarPeloBanco(context, conta.id);
+    await permitirALocalizacao(context);
+    await page.goto('/');
+    await publicarNoCabecalho(page).click();
+    await preencherAteConferir(page, 'Sumiu o Thor no Rio Vermelho');
+
+    // Act: a API está fora.
+    await sistema.simularApi('fora');
+    await acao(page, 'Publicar').click();
+    // Assert: o formulário continua preenchido.
+    await expect(acao(page, 'Tentar de novo')).toBeVisible();
+    await expect(principal(page)).toContainText('Sumiu o Thor no Rio Vermelho');
+    await expect(principal(page).getByRole('img').first()).toBeVisible();
+
+    // Act: a API grava, e a resposta se perde.
+    await sistema.simularApi('normal');
+    await sistema.perderARespostaDoProximoEnvio();
+    await acao(page, 'Tentar de novo').click();
+    // Assert
+    await expect(acao(page, 'Tentar de novo')).toBeEnabled();
+    expect(await sistema.contarAnunciosDe(conta.id)).toBe(1);
+
+    // Act: a resposta demora mais que os 5 segundos das outras chamadas (RNF-14).
+    await sistema.atrasarOsEnvios(8_000);
+    await acao(page, 'Tentar de novo').click();
+    // Assert
+    await expect(page).toHaveURL(/\/anuncios\/[0-9a-f-]{36}/, { timeout: 20_000 });
+    expect(await sistema.contarAnunciosDe(conta.id)).toBe(1);
+  },
+);
+
+test.skip(
+  'CA-40 no limite, o aviso aparece antes do formulário',
+  pendente('pendente: CA-40'),
+  async ({ page, context }) => {
+    // Arrange: cinco anúncios de dois dias atrás.
+    const sistema = await sistemaDePublicacao();
+    const conta = await sistema.gravarConta({ aceitouTermos: true });
+    const publicadoEm = new Date(Date.now() - 2 * 86_400_000).toISOString();
+    for (let i = 0; i < 5; i++) await sistema.inserirAnuncioDe(conta.id, { publicadoEm });
+    await sistema.entrarPeloBanco(context, conta.id);
+    await page.goto('/');
+
+    // Act
+    await publicarNoCabecalho(page).click();
+
+    // Assert: a próxima vaga abre 30 dias depois, e nenhum passo é oferecido.
+    await expect(principal(page)).toContainText(/limite/i);
+    await expect(principal(page)).toContainText(dataPorExtenso(diaHa(-28)));
+    await expect(page.getByRole('radio')).toHaveCount(0);
+    await expect(acao(page, 'Continuar')).toHaveCount(0);
+  },
+);
