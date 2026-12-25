@@ -140,7 +140,7 @@ export async function gravarRecusa(): Promise<RespostaDaRecusa> {
   }
 }
 
-export type RespostaDoNome = 'gravado' | 'sem-sessao' | 'falta-aceite' | 'falha';
+export type RespostaDoNome = 'gravado' | 'sem-sessao' | 'falta-aceite' | FalhaDaGravacao;
 
 export async function gravarNome(nome: string): Promise<RespostaDoNome> {
   const cookie = await cookieDeSessao();
@@ -159,12 +159,12 @@ export async function gravarNome(nome: string): Promise<RespostaDoNome> {
     }
     throw respostaInesperada(resposta.status, '/conta');
   } catch (erro) {
-    return registrarFalha(erro);
+    return falhaDaGravacao(erro);
   }
 }
 
 export type RespostaDaSenha =
-  'gravada' | 'atual-recusada' | 'confirmar-identidade' | 'sem-sessao' | 'falta-aceite' | 'falha';
+  'gravada' | 'atual-recusada' | 'confirmar-identidade' | 'sem-sessao' | 'falta-aceite' | FalhaDaGravacao;
 
 export async function gravarSenha(senhaNova: string, senhaAtual?: string): Promise<RespostaDaSenha> {
   const cookie = await cookieDeSessao();
@@ -185,11 +185,11 @@ export async function gravarSenha(senhaNova: string, senhaAtual?: string): Promi
     }
     throw respostaInesperada(resposta.status, '/conta/senha');
   } catch (erro) {
-    return registrarFalha(erro);
+    return falhaDaGravacao(erro);
   }
 }
 
-export type RespostaDaSaida = 'saiu' | 'sem-sessao' | 'falha';
+export type RespostaDaSaida = 'saiu' | 'sem-sessao' | FalhaDaGravacao;
 
 /** Sem sessão, "Sair" também é sucesso; "Sair de todos os aparelhos", não (CA-31). */
 export async function pedirSaida(caminho: '/sair' | '/sair/todos'): Promise<RespostaDaSaida> {
@@ -204,7 +204,7 @@ export async function pedirSaida(caminho: '/sair' | '/sair/todos'): Promise<Resp
     if (resposta.status === 401) return 'sem-sessao';
     throw respostaInesperada(resposta.status, caminho);
   } catch (erro) {
-    return registrarFalha(erro);
+    return falhaDaGravacao(erro);
   }
 }
 

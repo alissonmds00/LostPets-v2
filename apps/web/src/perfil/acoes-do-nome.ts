@@ -2,11 +2,11 @@
 
 import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { gravarNome } from '@/identidade/api';
+import { gravarNome, type FalhaDaGravacao } from '@/identidade/api';
 import { ENTRAR, PERFIL, TERMOS, urlComOrigem } from '@/identidade/rotas';
 
 /** Sem sessão ou sem o aceite, leva a Entrar ou aos termos, que devolvem a pessoa ao Perfil (CA-23). */
-export async function alterarNome(nome: string): Promise<'gravado' | 'falha'> {
+export async function alterarNome(nome: string): Promise<'gravado' | FalhaDaGravacao> {
   const resposta = await gravarNome(nome);
   if (resposta === 'sem-sessao') redirect(`${urlComOrigem(ENTRAR, PERFIL)}&aviso=sessao-vencida`);
   if (resposta === 'falta-aceite') redirect(urlComOrigem(TERMOS, PERFIL));
