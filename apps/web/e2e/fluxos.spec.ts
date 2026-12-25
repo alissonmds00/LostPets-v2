@@ -11,7 +11,7 @@ import {
 const CARTOES = 'main a[href^="/anuncios/"]';
 
 test(
-  'CA-07 CA-09 CA-10 lista até o detalhe e volta, sem contato no HTML',
+  'CA-07 CA-09 CA-34 lista até o detalhe e volta, sem contato no HTML',
   async ({ page, request }) => {
     // Arrange
     const sistema = await sistemaLimpo();
@@ -47,9 +47,10 @@ test(
     await page.getByRole('button', { name: 'Anterior' }).press('Enter');
     await expect(page.getByText('1 de 3')).toBeVisible();
 
-    // CA-10: explicação do contato, sem botão.
+    // CA-34: o visitante é convidado a entrar, e o contato não tem botão.
     await expect(page.getByRole('main')).toContainText(/entr\w+ na (sua )?conta/i);
-    await expect(page.getByRole('main')).toContainText(/ainda não (está|foi) abert/i);
+    await expect(page.getByRole('main')).toContainText('Entre na sua conta para pedir o contato');
+    await expect(page.getByRole('main').getByRole('link', { name: 'Entrar', exact: true })).toBeVisible();
     for (const papel of ['button', 'link'] as const) {
       await expect(page.getByRole(papel, { name: /contato|whatsapp|ligar/i })).toHaveCount(0);
     }
