@@ -357,9 +357,8 @@ test(
   },
 );
 
-test.skip(
+test(
   'CA-40 no limite, o aviso aparece antes do formulário',
-  pendente('pendente: CA-40'),
   async ({ page, context }) => {
     // Arrange: cinco anúncios de dois dias atrás.
     const sistema = await sistemaDePublicacao();
@@ -373,7 +372,7 @@ test.skip(
     await publicarNoCabecalho(page).click();
 
     // Assert: a próxima vaga abre 30 dias depois, e nenhum passo é oferecido.
-    await expect(principal(page)).toContainText(/limite/i);
+    await expect(principal(page)).toContainText('Cada conta publica até 5 anúncios em 30 dias, e você já usou os 5.');
     await expect(principal(page)).toContainText(dataPorExtenso(diaHa(-28)));
     await expect(page.getByRole('radio')).toHaveCount(0);
     await expect(acao(page, 'Continuar')).toHaveCount(0);

@@ -189,8 +189,7 @@ describe('CA-45 na falha, nada muda', () => {
     expect(await cenario.listarArquivos()).toEqual(arquivos);
   });
 
-  test('CA-45 consultar a permissão com o banco fora do ar responde 503', async ({ skip }) => {
-    skip('pendente: CA-45');
+  test('CA-45 consultar a permissão com o banco fora do ar responde 503', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);

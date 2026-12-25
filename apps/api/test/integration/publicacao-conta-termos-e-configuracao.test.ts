@@ -110,9 +110,7 @@ const EXEMPLO = resolve(import.meta.dirname, '../../../../.env.example');
 const NOVAS = ['S3_ENDPOINT', 'S3_BUCKET', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY', ...Object.values(VARIAVEL)];
 
 describe('RNF-13 limite, período, tamanho da foto e armazenamento vêm do ambiente', () => {
-  test.for(NOVAS)('RNF-13 sem %s, a API não sobe e a mensagem cita o nome', async (nome, { skip }) => {
-    // As demais são de tickets seguintes.
-    if (nome === VARIAVEL.limite || nome === VARIAVEL.periodo) skip('pendente: RNF-13');
+  test.for(NOVAS)('RNF-13 sem %s, a API não sobe e a mensagem cita o nome', async (nome) => {
     // Arrange
     const exemplo = parseEnv(await readFile(EXEMPLO, 'utf8')) as Record<string, string>;
     expect(exemplo[nome]).toBeTruthy();
@@ -128,8 +126,7 @@ describe('RNF-13 limite, período, tamanho da foto e armazenamento vêm do ambie
     expect((erro as ErroDeConfiguracao).message).toContain(nome);
   });
 
-  test('RNF-13 o limite e o período configurados valem', async ({ skip }) => {
-    skip('pendente: RNF-13');
+  test('RNF-13 o limite e o período configurados valem', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao({ limiteDeAnuncios: 2, periodoEmDias: 7 });
     const { aparelho, conta } = await usuarioComAceite(cenario);

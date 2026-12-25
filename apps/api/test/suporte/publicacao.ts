@@ -116,7 +116,7 @@ function aImplementar(oQue: string): never {
  */
 export function anunciosDe(aparelho: Aparelho): OperacoesDeAnuncio {
   return {
-    consultarPermissao: () => aImplementar('consultar a permissão de publicar'),
+    consultarPermissao: () => aparelho.get('/publicacao/permissao'),
     listarCidades: (uf) => aparelho.get(uf === undefined ? '/cidades' : `/cidades?uf=${uf}`),
     publicar: (envio) => aparelho.enviarFormulario('POST', '/anuncios', formularioDe(envio)),
     verOProprioAnuncio: (id) => aparelho.get(`/conta/anuncios/${id}`),
@@ -179,12 +179,8 @@ afterAll(async () => {
 });
 
 /** Banco e bucket vazios. */
-export async function cenarioDePublicacao({
-  tamanhoDaFoto,
-  ...opcoes
-}: OpcoesDaPublicacao = {}): Promise<CenarioDePublicacao> {
-  if (Object.keys(opcoes).length > 0) aImplementar('limite e período pelo ambiente do cenário');
-  const base = await cenarioLimpo({ tamanhoDaFoto });
+export async function cenarioDePublicacao(opcoes: OpcoesDaPublicacao = {}): Promise<CenarioDePublicacao> {
+  const base = await cenarioLimpo(opcoes);
   const banco = (conexoes ??= new pg.Pool({ connectionString: inject('urlDoBanco') }));
   const armazenamento = inject('armazenamento');
   const s3 = criarClienteS3(armazenamento);

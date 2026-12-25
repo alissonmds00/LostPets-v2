@@ -5,6 +5,7 @@ export * from './erro.js';
 export * from './fotos.js';
 export * from './lista.js';
 export * from './localizacao.js';
+export * from './permissao.js';
 export * from './proprio-anuncio.js';
 export * from './publicacao.js';
 export * from './vocabulario.js';

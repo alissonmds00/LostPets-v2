@@ -50,7 +50,7 @@ pnpm --filter @lost-pets/api run seed
 pnpm run dev
 ```
 
-O login usa estas variáveis, todas obrigatórias na API, assim como as quatro `S3_*`, do armazenamento das fotos, e `FOTO_TAMANHO_MAXIMO_EM_BYTES`, o tamanho máximo de cada foto. Quem já tem um `.env` precisa copiá-las do `.env.example`; o Compose assume os mesmos valores quando elas faltam.
+O login usa estas variáveis, todas obrigatórias na API, assim como as quatro `S3_*`, do armazenamento das fotos, `FOTO_TAMANHO_MAXIMO_EM_BYTES`, o tamanho máximo de cada foto, e `ANUNCIOS_LIMITE` e `ANUNCIOS_PERIODO_EM_DIAS`, quantos anúncios cada conta publica e em quantos dias. Quem já tem um `.env` precisa copiá-las do `.env.example`; o Compose assume os mesmos valores quando elas faltam.
 
 | Variável | Para que serve |
 |---|---|

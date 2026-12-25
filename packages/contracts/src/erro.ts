@@ -34,6 +34,8 @@ export const erroDaApiSchema = z.object({
   campos: z.array(z.string()).optional(),
   /** Só em `foto_recusada`: a primeira que não serve, contada a partir de 1 na ordem do envio. */
   foto: z.object({ numero: z.int().min(1), motivo: motivoDaFotoSchema }).optional(),
+  /** Só em `limite_atingido`: o instante em que a conta poderá publicar de novo. */
+  proximaVaga: z.iso.datetime().optional(),
 });
 
 export type CodigoDeErro = z.infer<typeof codigoDeErroSchema>;
