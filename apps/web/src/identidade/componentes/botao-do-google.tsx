@@ -16,6 +16,8 @@ interface Props {
   tema?: keyof typeof TEMA;
   /** Outra ação da mesma tela está em curso. */
   bloqueado?: boolean;
+  /** Avisa quem divide a tela com ele, para as outras ações pararem. */
+  aoMudarAndamento?: (andamento: boolean) => void;
 }
 
 /**
@@ -25,7 +27,7 @@ interface Props {
  *
  * Depois de uma falha, o mesmo link é o "Tentar de novo", no botão principal do site.
  */
-export function BotaoDoGoogle({ href, tentarDeNovo, tema = 'escuro', bloqueado }: Props) {
+export function BotaoDoGoogle({ href, tentarDeNovo, tema = 'escuro', bloqueado, aoMudarAndamento }: Props) {
   const [andamento, setAndamento] = useState(false);
   const parado = andamento || bloqueado;
 
@@ -35,6 +37,13 @@ export function BotaoDoGoogle({ href, tentarDeNovo, tema = 'escuro', bloqueado }
     window.addEventListener('pageshow', recomecar);
     return () => window.removeEventListener('pageshow', recomecar);
   }, []);
+
+  // Só segue o andamento: a função pode ser outra a cada montagem da tela, e segui-la repetiria o aviso sem fim.
+  useEffect(() => {
+    if (!andamento) return;
+    aoMudarAndamento?.(true);
+    return () => aoMudarAndamento?.(false);
+  }, [andamento]);
 
   return (
     <>

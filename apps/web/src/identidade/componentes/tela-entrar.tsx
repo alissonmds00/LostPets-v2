@@ -1,8 +1,7 @@
 import { Moldura } from '@/anuncios/componentes/moldura';
 import type { Aviso } from '../avisos';
-import { BotaoDoGoogle } from './botao-do-google';
 import { Comunicado } from './comunicado';
-import { FormularioDeSenha } from './formulario-de-senha';
+import { FormasDeEntrar } from './formas-de-entrar';
 import { PaginaEmDuasPartes } from './pagina-em-duas-partes';
 
 interface Props {
@@ -28,8 +27,7 @@ export function TelaEntrar({ urlDoGoogle, origem, aviso }: Props) {
               </Comunicado>
             </div>
           )}
-          <BotaoDoGoogle href={urlDoGoogle} tentarDeNovo={aviso?.tentarDeNovo} />
-          <FormularioDeSenha origem={origem} />
+          <FormasDeEntrar urlDoGoogle={urlDoGoogle} tentarDeNovo={aviso?.tentarDeNovo} origem={origem} />
         </div>
       </PaginaEmDuasPartes>
     </Moldura>

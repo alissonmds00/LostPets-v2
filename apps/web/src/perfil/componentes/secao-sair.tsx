@@ -5,6 +5,7 @@ import { useState, useTransition } from 'react';
 import { BotaoDeAcao } from '@/identidade/componentes/botao-de-acao';
 import { Comunicado } from '@/identidade/componentes/comunicado';
 import { sairDesteAparelho, sairDeTodosOsAparelhos } from '../acoes-de-saida';
+import { useAcaoDaTela } from './edicao';
 import { Secao } from './secao';
 
 type Saida = 'daqui' | 'de-todos';
@@ -14,10 +15,12 @@ export function SecaoSair() {
   const [andamento, setAndamento] = useState<Saida | null>(null);
   const [falha, setFalha] = useState<Saida | null>(null);
   const [, iniciar] = useTransition();
+  const { ocupado, setEmCurso } = useAcaoDaTela();
 
   function sair(saida: Saida) {
     setFalha(null);
     setAndamento(saida);
+    setEmCurso('sair');
     // Na transição, o redirecionamento da ação chega a quem navega.
     iniciar(async () => {
       try {
@@ -27,6 +30,7 @@ export function SecaoSair() {
         unstable_rethrow(erro);
       }
       setAndamento(null);
+      setEmCurso(null);
       setFalha(saida);
     });
   }
@@ -40,7 +44,7 @@ export function SecaoSair() {
           variante="secundario"
           onClick={() => sair('daqui')}
           andamento={andamento === 'daqui' && 'Saindo…'}
-          bloqueado={andamento === 'de-todos'}
+          bloqueado={ocupado}
         >
           {falha === 'daqui' ? 'Tentar de novo' : 'Sair'}
         </BotaoDeAcao>
@@ -54,7 +58,7 @@ export function SecaoSair() {
           variante="secundario"
           onClick={() => sair('de-todos')}
           andamento={andamento === 'de-todos' && 'Saindo de todos…'}
-          bloqueado={andamento === 'daqui'}
+          bloqueado={ocupado}
           aria-describedby="saida-de-todos"
         >
           {falha === 'de-todos' ? 'Tentar de novo' : 'Sair de todos os aparelhos'}

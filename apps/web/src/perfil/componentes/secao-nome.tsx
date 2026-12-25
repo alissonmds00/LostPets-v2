@@ -13,7 +13,8 @@ import { Secao } from './secao';
 
 /** Edição no lugar: o nome vira um campo, com "Salvar nome" e "Cancelar" (CA-29). */
 export function SecaoDoNome({ nome }: { nome: string }) {
-  const { aberta, abrir: abrirEdicao, fechar, cancelar, gravando, setGravando, botaoDeAbrir } = useEdicao('nome');
+  const { aberta, abrir: abrirEdicao, fechar, cancelar, gravando, ocupado, setGravando, botaoDeAbrir } =
+    useEdicao('nome');
   const [texto, setTexto] = useState(nome);
   const [erro, setErro] = useState<string>();
   const [falhou, setFalhou] = useState(false);
@@ -23,7 +24,7 @@ export function SecaoDoNome({ nome }: { nome: string }) {
 
   function gravar(evento: FormEvent) {
     evento.preventDefault();
-    if (gravando) return;
+    if (ocupado) return;
     const problema = erroDoNome(texto);
     setErro(problema);
     setFalhou(false);
@@ -80,10 +81,10 @@ export function SecaoDoNome({ nome }: { nome: string }) {
             erro={erro}
           />
           <div className="flex flex-col gap-3 sm:flex-row sm:gap-5">
-            <BotaoDeAcao type="submit" andamento={gravando && 'Salvando…'}>
+            <BotaoDeAcao type="submit" andamento={gravando && 'Salvando…'} bloqueado={ocupado}>
               {falhou ? 'Tentar de novo' : 'Salvar nome'}
             </BotaoDeAcao>
-            <Cancelar onClick={cancelar} bloqueado={gravando} />
+            <Cancelar onClick={cancelar} bloqueado={ocupado} />
           </div>
         </form>
       ) : (
@@ -96,7 +97,7 @@ export function SecaoDoNome({ nome }: { nome: string }) {
           {/* Um nome sem espaços quebra em vez de alargar a página. */}
           <p className="font-semibold wrap-break-word">{nome}</p>
           <div className="mt-4">
-            <BotaoDeAcao ref={botaoDeAbrir} variante="secundario" bloqueado={gravando} onClick={abrir}>
+            <BotaoDeAcao ref={botaoDeAbrir} variante="secundario" bloqueado={ocupado} onClick={abrir}>
               Alterar nome
             </BotaoDeAcao>
           </div>
