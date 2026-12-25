@@ -4,7 +4,7 @@ import { unstable_rethrow } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { BotaoDeAcao } from '@/identidade/componentes/botao-de-acao';
 import { Comunicado } from '@/identidade/componentes/comunicado';
-import type { RespostaDoAceite } from '@/identidade/api';
+import type { FalhaDaGravacao, RespostaDoAceite } from '@/identidade/api';
 import { aceitarTermos, recusarTermos } from '../acoes';
 
 interface Props {
@@ -14,7 +14,7 @@ interface Props {
   /** Endereço do site, já conferido. */
   origem: string;
   /** Para onde ir conforme a resposta do aceite. Endereços do site, já conferidos. */
-  destinos: Record<Exclude<RespostaDoAceite, 'falha'>, string>;
+  destinos: Record<Exclude<RespostaDoAceite, FalhaDaGravacao>, string>;
 }
 
 type Resposta = 'aceite' | 'recusa';
@@ -23,6 +23,8 @@ type Resposta = 'aceite' | 'recusa';
 export function RespostaAosTermos({ versao, jaAceitouAntes, origem, destinos }: Props) {
   const [andamento, setAndamento] = useState<Resposta | null>(null);
   const [falha, setFalha] = useState<Resposta | null>(null);
+  // Podem ter sido gravadas, mesmo que a tentativa seguinte falhe de outro jeito.
+  const [semConfirmacao, setSemConfirmacao] = useState<Resposta[]>([]);
   const [, iniciar] = useTransition();
 
   function comecar(resposta: Resposta) {
@@ -30,16 +32,17 @@ export function RespostaAosTermos({ versao, jaAceitouAntes, origem, destinos }: 
     setAndamento(resposta);
   }
 
-  function falhar(resposta: Resposta) {
+  function falhar(resposta: Resposta, como: FalhaDaGravacao) {
     setAndamento(null);
     setFalha(resposta);
+    if (como === 'sem-resposta') setSemConfirmacao((antes) => [...antes, resposta]);
   }
 
   async function aceitar() {
     comecar('aceite');
-    // A chamada rejeita quando a conexão cai.
-    const resposta = await aceitarTermos(versao).catch(() => 'falha' as const);
-    if (resposta === 'falha') return falhar('aceite');
+    // A chamada rejeita quando a conexão cai, e o pedido pode ter chegado.
+    const resposta = await aceitarTermos(versao).catch(() => 'sem-resposta' as const);
+    if (resposta === 'falha' || resposta === 'sem-resposta') return falhar('aceite', resposta);
     // Carga completa, com o andamento até ela chegar: nenhuma página guardada fica com o cabeçalho de antes do aceite,
     // e os termos novos podem estar em outro build. No lugar da atual, para "voltar" não cair aqui.
     window.location.replace(destinos[resposta]);
@@ -47,15 +50,17 @@ export function RespostaAosTermos({ versao, jaAceitouAntes, origem, destinos }: 
 
   function recusar() {
     comecar('recusa');
+    const anterior = semConfirmacao.includes('recusa') ? { jaAceitouAntes } : undefined;
     // Na transição, o redirecionamento da ação chega a quem navega.
     iniciar(async () => {
+      let como: FalhaDaGravacao = 'sem-resposta';
       try {
-        await recusarTermos(origem);
+        como = await recusarTermos(origem, anterior);
       } catch (erro) {
         // O que não for do Next é a conexão que caiu.
         unstable_rethrow(erro);
       }
-      falhar('recusa');
+      falhar('recusa', como);
     });
   }
 
@@ -64,7 +69,7 @@ export function RespostaAosTermos({ versao, jaAceitouAntes, origem, destinos }: 
       <div className="mt-6 space-y-4">
         {falha === 'aceite' && (
           <>
-            <NaoGravou titulo="O seu aceite não foi gravado" />
+            <Falha resposta="aceite" semConfirmacao={semConfirmacao.length > 0} />
             <p id="aceite">Ao tentar de novo, você aceita os termos e declara ter 18 anos ou mais.</p>
           </>
         )}
@@ -89,7 +94,7 @@ export function RespostaAosTermos({ versao, jaAceitouAntes, origem, destinos }: 
         </p>
         {falha === 'recusa' && (
           <div className="mb-4">
-            <NaoGravou titulo="A sua recusa não foi gravada" />
+            <Falha resposta="recusa" semConfirmacao={semConfirmacao.length > 0} />
           </div>
         )}
         <BotaoDeAcao
@@ -106,10 +111,20 @@ export function RespostaAosTermos({ versao, jaAceitouAntes, origem, destinos }: 
   );
 }
 
-function NaoGravou({ titulo }: { titulo: string }) {
+const TITULOS = {
+  aceite: { naoGravou: 'O seu aceite não foi gravado', semConfirmacao: 'Não recebemos a confirmação do seu aceite' },
+  recusa: { naoGravou: 'A sua recusa não foi gravada', semConfirmacao: 'Não recebemos a confirmação da sua recusa' },
+};
+
+/** Com alguma resposta sem confirmação, a tela não afirma o que ficou gravado. */
+function Falha({ resposta, semConfirmacao }: { resposta: Resposta; semConfirmacao: boolean }) {
   return (
-    <Comunicado tipo="erro" titulo={titulo}>
-      <p>A falha é nossa ou da conexão, e nada mudou na sua conta. Espere alguns segundos e tente de novo.</p>
+    <Comunicado tipo="erro" titulo={TITULOS[resposta][semConfirmacao ? 'semConfirmacao' : 'naoGravou']}>
+      <p>
+        A falha é nossa ou da conexão, e{' '}
+        {semConfirmacao ? 'pode ser que a sua escolha tenha sido gravada assim mesmo' : 'nada mudou na sua conta'}.
+        Espere alguns segundos e tente de novo.
+      </p>
     </Comunicado>
   );
 }
