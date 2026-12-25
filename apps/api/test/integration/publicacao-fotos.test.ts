@@ -215,8 +215,7 @@ describe('CA-44 de 1 a 5 imagens, na ordem escolhida e sem metadados', () => {
       fotos: async (atuais: string[]) => [...atuais, ...(await Promise.all(Array.from({ length: 5 }, fotoValida)))],
     },
     { caso: 'com um arquivo que não é imagem', fotos: async (atuais: string[]) => [...atuais, texto('foto.jpg')] },
-  ])('CA-44 CA-47 editar $caso é recusado, sem efeito', async ({ fotos }, { skip }) => {
-    skip('pendente: CA-44');
+  ])('CA-44 CA-47 editar $caso é recusado, sem efeito', async ({ fotos }) => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);

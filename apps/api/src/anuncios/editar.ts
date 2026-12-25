@@ -1,27 +1,60 @@
-import type { DadosDaEdicao } from '@lost-pets/contracts';
+import { FOTO_NOVA, type DadosDaEdicao } from '@lost-pets/contracts';
 import { Inject, Injectable } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
 import { registrarAuditoria } from '../auditoria/index.js';
 import { BANCO, type Banco } from '../banco/banco.module.js';
+import { CamposRecusados, SemConfirmacao } from '../erros/recusa.js';
 import { conferirEditavel } from './editavel.js';
-import { anuncio, anuncioContato } from './esquema.js';
-import { emTransacao } from './transacao.js';
+import { anuncio, anuncioContato, anuncioFoto } from './esquema.js';
+import { Fotos } from './fotos.js';
+import type { FotoRecebida } from './ler-envio.js';
+import { pontoAproximado } from './ponto.js';
+import { emTransacao, type Transacao } from './transacao.js';
 
 @Injectable()
 export class Edicao {
-  constructor(@Inject(BANCO) private readonly banco: Banco) {}
+  constructor(
+    @Inject(BANCO) private readonly banco: Banco,
+    private readonly fotos: Fotos,
+  ) {}
 
   /**
    * Grava a edição inteira, com a auditoria: tudo ou nada. Tipo, estado e data de publicação não mudam (CA-47). A linha
    * travada põe em fila as edições simultâneas: vale a última, sem misturar campos.
+   * `arquivos` são as fotos novas, na ordem em que `FOTO_NOVA` aparece em `dados.fotos`.
    */
   async editar(
     anuncioId: string,
     contaId: string,
     dados: DadosDaEdicao,
+    arquivos: FotoRecebida['buffer'][],
     { codigoDaRequisicao, gastoNoBancoMs }: { codigoDaRequisicao: string; gastoNoBancoMs: number },
   ): Promise<void> {
-    await emTransacao(this.banco, gastoNoBancoMs, async (transacao, conferirPrazo) => {
+    // As novas vão antes, como na publicação. As removidas só saem depois da confirmação.
+    const lugares = dados.fotos.flatMap((foto, i) => (foto === FOTO_NOVA ? i + 1 : []));
+    const novas = await this.fotos.guardar(arquivos, lugares);
+
+    let removidas: string[];
+    try {
+      removidas = await this.gravar(anuncioId, contaId, dados, novas, codigoDaRequisicao, gastoNoBancoMs);
+    } catch (erro) {
+      // Com o `commit` já pedido, o anúncio pode apontar para as novas ou ainda para as antigas: nenhuma sai.
+      if (!(erro instanceof SemConfirmacao)) await this.fotos.apagar(novas);
+      throw erro;
+    }
+    await this.fotos.apagar(removidas);
+  }
+
+  /** Devolve as chaves das fotos que saíram do anúncio. */
+  private gravar(
+    anuncioId: string,
+    contaId: string,
+    dados: DadosDaEdicao,
+    novas: string[],
+    codigoDaRequisicao: string,
+    gastoNoBancoMs: number,
+  ): Promise<string[]> {
+    return emTransacao(this.banco, gastoNoBancoMs, async (transacao, conferirPrazo) => {
       const [atual] = await transacao
         .select({ contaId: anuncio.contaId, estado: anuncio.estado })
         .from(anuncio)
@@ -31,7 +64,11 @@ export class Edicao {
       conferirEditavel(atual, contaId);
 
       conferirPrazo();
-      // As colunas são citadas uma a uma, como na publicação. O Drizzle pula `undefined`: o opcional apagado vai como `null`.
+      const removidas = await trocarFotos(transacao, anuncioId, dados.fotos, novas, conferirPrazo);
+
+      conferirPrazo();
+      // As colunas são citadas uma a uma, como na publicação. O Drizzle pula `undefined`: o opcional apagado vai como
+      // `null`, e sem localização nova o ponto fica como está.
       await transacao
         .update(anuncio)
         .set({
@@ -47,6 +84,7 @@ export class Edicao {
           cidade: dados.cidade,
           uf: dados.uf,
           dataDoOcorrido: dados.dataDoOcorrido ?? null,
+          localizacaoAproximada: dados.localizacao && pontoAproximado(dados.localizacao),
         })
         .where(eq(anuncio.id, anuncioId));
 
@@ -65,6 +103,40 @@ export class Edicao {
         resultado: 'sucesso',
         codigoDaRequisicao,
       });
+      return removidas;
     });
   }
+}
+
+/**
+ * Deixa o anúncio com as fotos de `lista`, nessa ordem, e devolve as chaves das que saíram. Todas as linhas saem e
+ * voltam, porque a ordem única é conferida a cada linha, e uma troca de posições esbarraria nela. A foto mantida volta
+ * com o mesmo identificador, que a tela aberta e a repetição do envio ainda citam.
+ */
+async function trocarFotos(
+  transacao: Transacao,
+  anuncioId: string,
+  lista: DadosDaEdicao['fotos'],
+  novas: string[],
+  conferirPrazo: () => void,
+): Promise<string[]> {
+  const antes = await transacao
+    .delete(anuncioFoto)
+    .where(eq(anuncioFoto.anuncioId, anuncioId))
+    .returning({ id: anuncioFoto.id, chave: anuncioFoto.chave });
+  const chavePorId = new Map(antes.map(({ id, chave }) => [id, chave]));
+  const chavesNovas = novas.values();
+  const depois = lista.map((foto, i) => {
+    const linha = { anuncioId, ordem: i + 1 };
+    if (foto === FOTO_NOVA) return { ...linha, chave: chavesNovas.next().value! };
+    const chave = chavePorId.get(foto);
+    // Outra edição a removeu enquanto este envio chegava.
+    if (!chave) throw new CamposRecusados(['fotos']);
+    return { ...linha, id: foto, chave };
+  });
+
+  conferirPrazo();
+  await transacao.insert(anuncioFoto).values(depois);
+  const ficaram = new Set(depois.map(({ chave }) => chave));
+  return antes.map(({ chave }) => chave).filter((chave) => !ficaram.has(chave));
 }

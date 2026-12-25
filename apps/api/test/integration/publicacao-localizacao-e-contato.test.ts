@@ -71,8 +71,7 @@ describe('CA-42 o ponto exato não sobra em lugar algum', () => {
     expect(metrosEntre(ponto, PONTO_EXATO)).toBeLessThan(1_200);
   });
 
-  test('CA-42 ao publicar e editar, o original não aparece no banco, em resposta nem em logs', async ({ skip }) => {
-    skip('pendente: CA-42');
+  test('CA-42 ao publicar e editar, o original não aparece no banco, em resposta nem em logs', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     // Act
@@ -143,8 +142,7 @@ describe('CA-43 sem um ponto confiável no Brasil, não publica', () => {
     await esperarNadaGravado(cenario);
   });
 
-  test.for(RECUSADOS.slice(0, 4))('CA-43 ao editar, recusa $caso e mantém o ponto', async ({ local }, { skip }) => {
-    skip('pendente: CA-43');
+  test.for(RECUSADOS.slice(0, 4))('CA-43 ao editar, recusa $caso e mantém o ponto', async ({ local }) => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);

@@ -12,7 +12,7 @@ const MAIOR_LADO_EM_PIXELS = 1200;
 const MAXIMO_DE_PIXELS = 50_000_000;
 
 // Cada prazo vale para todas as fotos juntas, com as novas tentativas do SDK dentro dele. Somados ao da transação, em
-// `publicar.ts`, ficam abaixo de 30 s (CA-45).
+// `transacao.ts`, ficam abaixo de 30 s (CA-45).
 const PRAZO_PARA_GRAVAR_MS = 8_000;
 const PRAZO_PARA_APAGAR_MS = 3_000;
 
@@ -31,13 +31,14 @@ export class Fotos {
   /**
    * Recria e grava cada arquivo, e devolve as chaves na mesma ordem. `undefined` é o que passou do tamanho máximo.
    * Recusa sem gravar nada se algum não servir; se o armazenamento falhar, apaga o que gravou e responde 503.
+   * `numeros` diz o lugar de cada arquivo no anúncio, para a recusa apontar a foto certa. Sem ele, vale a ordem.
    */
-  async guardar(arquivos: (Uint8Array | undefined)[]): Promise<string[]> {
+  async guardar(arquivos: (Uint8Array | undefined)[], numeros?: number[]): Promise<string[]> {
     const recriadas: Buffer[] = [];
     // Uma por vez: cinco fotos abertas juntas ocupariam a memória de uma só cinco vezes.
     for (const [i, arquivo] of arquivos.entries()) {
       const resultado = await recriar(arquivo);
-      if (typeof resultado === 'string') throw new FotoRecusada({ numero: i + 1, motivo: resultado });
+      if (typeof resultado === 'string') throw new FotoRecusada({ numero: numeros?.[i] ?? i + 1, motivo: resultado });
       recriadas.push(resultado);
     }
     const chaves: string[] = [];
