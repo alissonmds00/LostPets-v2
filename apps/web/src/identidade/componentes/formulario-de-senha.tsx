@@ -8,20 +8,27 @@ import { BotaoDeAcao } from './botao-de-acao';
 import { Campo } from './campo';
 import { Comunicado } from './comunicado';
 
-/** `origem` é para onde a pessoa volta; quem confere se é do site é a ação. */
-export function FormularioDeSenha({ origem }: { origem?: string }) {
+interface Props {
+  /** Para onde a pessoa volta; quem confere se é do site é a ação. */
+  origem?: string;
+  entrando: boolean;
+  setEntrando: (entrando: boolean) => void;
+  /** Outra ação da mesma tela está em curso. */
+  bloqueado: boolean;
+}
+
+export function FormularioDeSenha({ origem, entrando, setEntrando, bloqueado }: Props) {
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [erros, setErros] = useState<{ email?: string; senha?: string }>({});
   const [falha, setFalha] = useState<'recusada' | 'falha' | null>(null);
-  const [entrando, setEntrando] = useState(false);
   const [, iniciar] = useTransition();
   const campoEmail = useRef<HTMLInputElement>(null);
   const campoSenha = useRef<HTMLInputElement>(null);
 
   function entrar(evento: FormEvent) {
     evento.preventDefault();
-    if (entrando) return;
+    if (entrando || bloqueado) return;
     const novos = { email: erroDoEmail(email), senha: senha ? undefined : 'Escreva a sua senha.' };
     setErros(novos);
     setFalha(null);
@@ -103,7 +110,7 @@ export function FormularioDeSenha({ origem }: { origem?: string }) {
         erroEm={recusada}
       />
       <div className="pt-1">
-        <BotaoDeAcao type="submit" variante="secundario" andamento={entrando && 'Entrando…'}>
+        <BotaoDeAcao type="submit" variante="secundario" andamento={entrando && 'Entrando…'} bloqueado={bloqueado}>
           {falha === 'falha' ? 'Tentar de novo' : 'Entrar com a senha'}
         </BotaoDeAcao>
       </div>

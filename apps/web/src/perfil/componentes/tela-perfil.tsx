@@ -37,8 +37,8 @@ export function TelaPerfil({ conta, urlDoGoogle, abrirSenha }: Props) {
               loginRecenteComGoogle={loginRecenteComGoogle}
               urlDoGoogle={urlDoGoogle}
             />
+            <SecaoSair />
           </EdicaoDoPerfil>
-          <SecaoSair />
         </div>
       </div>
     </Moldura>

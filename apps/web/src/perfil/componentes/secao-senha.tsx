@@ -10,7 +10,7 @@ import { Comunicado } from '@/identidade/componentes/comunicado';
 import { PERFIL } from '@/identidade/rotas';
 import { definirOuTrocarSenha, type RespostaDaGravacao } from '../acoes-da-senha';
 import { Cancelar } from './cancelar';
-import { useEdicao } from './edicao';
+import { useAcaoDaTela, useEdicao } from './edicao';
 import { Secao } from './secao';
 
 interface Props {
@@ -26,7 +26,9 @@ interface Props {
  * de mostrar o campo, e a troca pede a senha atual (CA-26, CA-28).
  */
 export function SecaoDaSenha({ email, temSenha, loginRecenteComGoogle, urlDoGoogle }: Props) {
-  const { aberta, abrir, fechar, cancelar, gravando, setGravando, botaoDeAbrir } = useEdicao('senha');
+  const { aberta, abrir, fechar, cancelar, gravando, ocupado, setGravando, botaoDeAbrir } = useEdicao('senha');
+  const { setEmCurso } = useAcaoDaTela();
+  const abrindoOGoogle = (abrindo: boolean) => setEmCurso(abrindo ? 'google' : null);
   const precisaConfirmar = !temSenha && !loginRecenteComGoogle;
   const pedeAtual = temSenha && !loginRecenteComGoogle;
   const [confirmar, setConfirmar] = useState(precisaConfirmar);
@@ -45,7 +47,7 @@ export function SecaoDaSenha({ email, temSenha, loginRecenteComGoogle, urlDoGoog
 
   function gravar(evento: FormEvent) {
     evento.preventDefault();
-    if (gravando) return;
+    if (ocupado) return;
     const problemaNaAtual = pedeAtual && !atual ? 'Escreva a senha atual.' : undefined;
     const problema = erroDaSenha(senha);
     setErroDaAtual(problemaNaAtual);
@@ -112,7 +114,7 @@ export function SecaoDaSenha({ email, temSenha, loginRecenteComGoogle, urlDoGoog
           <BotaoDeAcao
             ref={botaoDeAbrir}
             variante="secundario"
-            bloqueado={gravando}
+            bloqueado={ocupado}
             onClick={() => {
               limpar();
               setGravada(undefined);
@@ -143,8 +145,8 @@ export function SecaoDaSenha({ email, temSenha, loginRecenteComGoogle, urlDoGoog
             </p>
             <p>Nada foi alterado até agora.</p>
           </Comunicado>
-          <BotaoDoGoogle href={urlDoGoogle} />
-          <Cancelar onClick={desistir} />
+          <BotaoDoGoogle href={urlDoGoogle} bloqueado={ocupado} aoMudarAndamento={abrindoOGoogle} />
+          <Cancelar onClick={desistir} bloqueado={ocupado} />
         </div>
       </Secao>
     );
@@ -191,13 +193,13 @@ export function SecaoDaSenha({ email, temSenha, loginRecenteComGoogle, urlDoGoog
               erroEm={recusada ? 'atual-recusada' : undefined}
             />
             {recusada ? (
-              <BotaoDoGoogle href={urlDoGoogle} tema="claro" bloqueado={gravando} />
+              <BotaoDoGoogle href={urlDoGoogle} tema="claro" bloqueado={ocupado} aoMudarAndamento={abrindoOGoogle} />
             ) : (
               <button
                 type="button"
-                aria-disabled={gravando || undefined}
+                aria-disabled={ocupado || undefined}
                 onClick={() => {
-                  if (!gravando) setConfirmar(true);
+                  if (!ocupado) setConfirmar(true);
                 }}
                 className="min-h-11 font-bold underline underline-offset-4 hover:decoration-2 aria-disabled:cursor-default aria-disabled:text-tinta-suave aria-disabled:no-underline"
               >
@@ -223,10 +225,10 @@ export function SecaoDaSenha({ email, temSenha, loginRecenteComGoogle, urlDoGoog
           Ao {temSenha ? 'trocar' : 'definir'} a senha, os outros aparelhos são desconectados. Neste, você continua na conta.
         </p>
         <div className="flex flex-col gap-3 sm:flex-row sm:gap-5">
-          <BotaoDeAcao type="submit" andamento={gravando && 'Salvando…'}>
+          <BotaoDeAcao type="submit" andamento={gravando && 'Salvando…'} bloqueado={ocupado}>
             {falhou ? 'Tentar de novo' : temSenha ? 'Trocar senha' : 'Definir senha'}
           </BotaoDeAcao>
-          <Cancelar onClick={desistir} bloqueado={gravando} />
+          <Cancelar onClick={desistir} bloqueado={ocupado} />
         </div>
       </form>
     </Secao>
