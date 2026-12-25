@@ -15,6 +15,9 @@ export const propriaContaSchema = z.object({
 
 export type PropriaConta = z.infer<typeof propriaContaSchema>;
 
+/** A sessão vale este tempo a partir do último uso, no banco e no cookie (CA-30). */
+export const DURACAO_DA_SESSAO_EM_SEGUNDOS = 30 * 24 * 60 * 60;
+
 /**
  * Nome do cookie de sessão que a API grava no navegador e o web repassa. Com a API em `https`, o nome ganha o
  * prefixo `__Secure-`.

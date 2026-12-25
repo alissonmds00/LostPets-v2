@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { buscarPropriaConta } from '../api';
-import { ENTRAR } from '../rotas';
+import { ENTRAR, PERFIL } from '../rotas';
 import { LinkDosTermos } from './link-dos-termos';
 
 /**
@@ -32,11 +32,12 @@ export async function AcessoAConta() {
     );
   }
   return (
-    <p className="flex min-h-11 items-center gap-2 font-bold">
+    <Link href={PERFIL} className="group inline-flex min-h-11 min-w-11 items-center justify-end gap-2 font-bold">
       <Silhueta />
-      {/* Nome comprido termina em reticências. */}
-      <span className="max-w-36 truncate sm:max-w-60">{nome}</span>
-    </p>
+      {/* Nome comprido termina em reticências; inteiro, ele está no Perfil. */}
+      <span className="max-w-36 truncate underline underline-offset-4 group-hover:decoration-2 sm:max-w-60">{nome}</span>
+      <span className="sr-only">, abrir o Perfil</span>
+    </Link>
   );
 }
 

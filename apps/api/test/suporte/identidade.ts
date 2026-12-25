@@ -5,7 +5,7 @@
 import { randomUUID } from 'node:crypto';
 import { COOKIES_DE_SESSAO, type PropriaConta } from '@lost-pets/contracts';
 import type pg from 'pg';
-import { expect } from 'vitest';
+import { expect, vi } from 'vitest';
 import { criarAmbiente, lerResposta, URL_DO_SITE, type Ambiente, type Resposta } from './ambiente.js';
 import { simularGoogle, type GoogleSimulado } from './google-simulado.js';
 
@@ -204,7 +204,12 @@ async function criarCenario(): Promise<Cenario> {
       const diaSeguinte = new Date(Date.parse(versaoDosTermos.atual) + DIA);
       return (versaoDosTermos.atual = diaSeguinte.toISOString().slice(0, 10));
     },
-    adiantarRelogio: () => pendente('33'),
+    // Só a data: os temporizadores continuam reais.
+    adiantarRelogio: (ms) => void vi.setSystemTime(Date.now() + ms),
+    async limparBanco() {
+      vi.useRealTimers();
+      await ambiente.limparBanco();
+    },
     // Até #39, nenhuma conta tem senha.
     lerHashDaSenha: async () => null,
     concederPapelDeAdministrador: async () => pendente('38'),

@@ -21,14 +21,14 @@ import {
   type Usuario,
 } from '../suporte/identidade.js';
 
-/** Todas as operações que exigem sessão. */
+/** Todas as operações que exigem sessão. As `pendente` ainda não existem, e o laço as deixa de fora. */
 const PROTEGIDAS = [
   { nome: 'ver a própria conta', pedir: (a: Aparelho, _versao: string) => a.verAPropriaConta() },
-  { nome: 'editar o nome', pedir: (a: Aparelho, _versao: string) => a.editarONome('Nome Forjado') },
-  { nome: 'definir a senha', pedir: (a: Aparelho, _versao: string) => a.definirOuTrocarASenha(SENHA) },
+  { nome: 'editar o nome', pedir: (a: Aparelho, _versao: string) => a.editarONome('Nome Forjado'), pendente: true },
+  { nome: 'definir a senha', pedir: (a: Aparelho, _versao: string) => a.definirOuTrocarASenha(SENHA), pendente: true },
   { nome: 'aceitar os termos', pedir: (a: Aparelho, versao: string) => a.aceitarOsTermos(versao) },
-  { nome: 'recusar os termos', pedir: (a: Aparelho, _versao: string) => a.recusarOsTermos() },
-  { nome: 'sair de todos os aparelhos', pedir: (a: Aparelho, _versao: string) => a.sairDeTodosOsAparelhos() },
+  { nome: 'recusar os termos', pedir: (a: Aparelho, _versao: string) => a.recusarOsTermos(), pendente: true },
+  { nome: 'sair de todos os aparelhos', pedir: (a: Aparelho, _versao: string) => a.sairDeTodosOsAparelhos(), pendente: true },
 ];
 
 interface PedidoDeFora {
@@ -108,6 +108,7 @@ describe('CA-30 sessão', () => {
     },
     {
       nome: 'encerrada',
+      pendente: true,
       preparar: async (_cenario: Cenario, usuario: Usuario) => {
         const antigo = usuario.aparelho.copiar();
         esperarSucesso(await usuario.aparelho.sair());
@@ -122,13 +123,14 @@ describe('CA-30 sessão', () => {
       },
     },
   ])('CA-30 com a sessão $nome, toda operação protegida responde 401, sem efeito', async (caso, { skip }) => {
-    skip('pendente: CA-30');
+    // A sessão encerrada depende de "Sair".
+    skip(caso.pendente ?? false, 'pendente: CA-31');
     // Arrange
     const cenario = await cenarioLimpo();
     const usuario = await usuarioSemAceite(cenario);
     const versao = await cenario.versaoAtualDosTermos();
     const aparelho = await caso.preparar(cenario, usuario);
-    for (const operacao of PROTEGIDAS) {
+    for (const operacao of PROTEGIDAS.filter(({ pendente }) => !pendente)) {
       // Act
       const resposta = await operacao.pedir(aparelho.copiar(), versao);
       // Assert
@@ -159,8 +161,7 @@ describe('CA-30 sessão', () => {
   test.for([
     { nome: '1 hora antes de 30 dias', espera: 30 * DIA - HORA, status: 200 },
     { nome: '1 hora depois de 30 dias', espera: 30 * DIA + HORA, status: 401 },
-  ])('CA-30 sem uso, $nome a resposta é $status', async (caso, { skip }) => {
-    skip('pendente: CA-30');
+  ])('CA-30 sem uso, $nome a resposta é $status', async (caso) => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { aparelho } = await usuarioComAceite(cenario);
@@ -169,8 +170,7 @@ describe('CA-30 sessão', () => {
     expect((await aparelho.verAPropriaConta()).status).toBe(caso.status);
   });
 
-  test('CA-30 o uso renova a sessão', async ({ skip }) => {
-    skip('pendente: CA-30');
+  test('CA-30 o uso renova a sessão', async () => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { aparelho, conta } = await usuarioComAceite(cenario);

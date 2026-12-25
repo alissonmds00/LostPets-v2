@@ -13,6 +13,11 @@ export const buscarPropriaConta = cache(async (): Promise<PropriaConta | null | 
   return cookie ? consultar(cookie).catch(registrarFalha) : null;
 });
 
+/** Com cookie e sem conta, a sessão terminou. */
+export async function temCookieDeSessao(): Promise<boolean> {
+  return (await cookieDeSessao()) !== null;
+}
+
 /** O cookie de sessão como o navegador o mandou: o Next entrega o valor decodificado. */
 async function cookieDeSessao(): Promise<string | null> {
   const guardados = await cookies();
