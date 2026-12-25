@@ -5,6 +5,7 @@ import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { registrarAuditoria } from '../auditoria/index.js';
 import type { Banco } from '../banco/banco.module.js';
 import type { Config } from '../config.js';
+import { causaDe } from '../erros/causa.js';
 import { conta, credencial, sessao, type MeioDoLogin } from './esquema.js';
 import { nomeDaContaNova } from './nome.js';
 import { prazoDoGoogle } from './prazo-do-google.js';
@@ -156,7 +157,12 @@ export function criarAutenticador(original: Banco, config: Config) {
     // Para a volta sem um início reconhecido, que não diz de onde a pessoa veio.
     onAPIError: { errorURL: `${config.WEB_URL}/entrar` },
     telemetry: { enabled: false },
-    // Só o texto fixo: os detalhes trazem dados da pessoa e do Google (CA-35).
-    logger: { log: (nivel, texto) => logger[nivel === 'error' ? 'error' : 'warn'](texto.trim()) },
+    // Só o texto fixo e a causa do erro: os detalhes trazem dados da pessoa, do Google e da consulta (CA-35).
+    logger: {
+      log: (nivel, texto, ...detalhes) => {
+        const erro = detalhes.find((detalhe) => detalhe instanceof Error);
+        logger[nivel === 'error' ? 'error' : 'warn'](erro ? `${texto.trim()} (${causaDe(erro)})` : texto.trim());
+      },
+    },
   });
 }

@@ -1,6 +1,4 @@
 // Login com o Google: CA-20, CA-21 e CA-22. O Google é simulado na rede da API.
-// Para ativar um teste, apague a linha `skip('pendente: CA-xx')`. Em uma lista com `pendente`, apague a marca do
-// caso; quando nenhum caso a tiver, apague também o campo e a linha do `skip`.
 import { describe, expect, test } from 'vitest';
 import {
   cenarioLimpo,

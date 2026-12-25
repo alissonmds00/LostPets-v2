@@ -1,9 +1,7 @@
 // Registro de auditoria e logs: CA-32, CA-33 e CA-35.
-// Para ativar um teste, apague a linha `skip('pendente: CA-xx')`. Em uma lista com `pendente`, apague a marca do
-// caso; quando nenhum caso a tiver, apague também o campo e a linha do `skip`.
 import { randomUUID } from 'node:crypto';
 import { describe, expect, test } from 'vitest';
-import { CABECALHO_DO_CODIGO, type CorpoDeErro } from '../suporte/contrato.js';
+import { CABECALHO_DO_CODIGO, CAMPO_DO_CODIGO_NO_LOG, type CorpoDeErro } from '../suporte/contrato.js';
 import {
   ACAO,
   cenarioLimpo,
@@ -31,7 +29,6 @@ const IP = '203.0.113.77';
 
 interface Evento {
   nome: string;
-  pendente?: boolean;
   acao: string;
   resultado: string;
   preparar(cenario: Cenario): Promise<{
@@ -160,8 +157,7 @@ function seisMesesAtras(): number {
 }
 
 describe('CA-32 cada evento deixa um registro', () => {
-  test.for(EVENTOS)('CA-32 $nome é registrado uma vez, sem dado pessoal', async (evento, { skip }) => {
-    skip(evento.pendente ?? false, 'pendente: CA-32');
+  test.for(EVENTOS)('CA-32 $nome é registrado uma vez, sem dado pessoal', async (evento) => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { contaId, agir } = await evento.preparar(cenario);
@@ -236,7 +232,6 @@ describe('CA-32 cada evento deixa um registro', () => {
 /** Uma ação que altera dados, com o que deve continuar igual quando ela falha. */
 interface Acao {
   nome: string;
-  pendente?: boolean;
   preparar(cenario: Cenario): Promise<{
     pedir(): Promise<{ status: number }>;
     conferirSemEfeito(): Promise<void>;
@@ -286,8 +281,7 @@ const ACOES: Acao[] = [
 ];
 
 describe('CA-33 sem auditoria, a ação não acontece', () => {
-  test.for(ACOES)('CA-33 $nome com a auditoria falhando responde 503, sem efeito', async (caso, { skip }) => {
-    skip(caso.pendente ?? false, 'pendente: CA-33');
+  test.for(ACOES)('CA-33 $nome com a auditoria falhando responde 503, sem efeito', async (caso) => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { pedir, conferirSemEfeito } = await caso.preparar(cenario);
@@ -355,8 +349,7 @@ describe('CA-33 sem auditoria, a ação não acontece', () => {
     ...ACOES,
     acao('ver a própria conta', usuarioComAceite, (_c, u) => u.aparelho.verAPropriaConta()),
     acao('sair', usuarioComAceite, (_c, u) => u.aparelho.sair()),
-  ])('CA-33 $nome com o banco fora do ar responde 503, sem efeito parcial', async (caso, { skip }) => {
-    skip(caso.pendente ?? false, 'pendente: CA-33');
+  ])('CA-33 $nome com o banco fora do ar responde 503, sem efeito parcial', async (caso) => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { pedir, conferirSemEfeito } = await caso.preparar(cenario);
@@ -410,8 +403,7 @@ describe('CA-35 nada sensível em logs nem em URLs', () => {
     for (const trecho of proibidos) expect(texto).not.toContain(trecho);
   }
 
-  test('CA-35 os logs de todos os sucessos não trazem e-mail, senha, código nem sessão', async ({ skip }) => {
-    skip('pendente: CA-35');
+  test('CA-35 os logs de todos os sucessos não trazem e-mail, senha, código nem sessão', async () => {
     // Arrange
     const cenario = await cenarioLimpo();
     const recusante = await usuarioSemAceite(cenario);
@@ -433,8 +425,7 @@ describe('CA-35 nada sensível em logs nem em URLs', () => {
     esperarAusentes(logs, segredos(cenario, [perfil.email, recusante.perfil.email], sessoes));
   });
 
-  test('CA-35 os logs de todas as falhas não trazem e-mail, senha, código nem sessão', async ({ skip }) => {
-    skip('pendente: CA-35');
+  test('CA-35 os logs de todas as falhas não trazem e-mail, senha, código nem sessão', async () => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { aparelho, perfil } = await usuarioComSenha(cenario);
@@ -464,6 +455,36 @@ describe('CA-35 nada sensível em logs nem em URLs', () => {
     } finally {
       await cenario.restaurarBanco();
     }
+    await cenario.aparelho().entrarComGoogle('fora');
+    // As falhas do nosso lado no login: cada uma deixa a causa.
+    const causasDe = async (pedir: () => Promise<unknown>) => {
+      const anteriores = cenario.lerLogs().length;
+      await pedir();
+      const erros = cenario
+        .lerLogs()
+        .slice(anteriores)
+        .map((linha) => JSON.parse(linha) as Record<string, unknown>)
+        .filter((linha) => linha.level === 50);
+      for (const erro of erros) expect(erro[CAMPO_DO_CODIGO_NO_LOG]).toMatch(UUID);
+      return erros.map((erro) => erro.msg).join('\n');
+    };
+    const semAuditoria = await cenario.impedirAuditoria();
+    try {
+      // P0001 é a recusa do banco à auditoria.
+      expect(await causasDe(() => cenario.aparelho().entrarComGoogle(perfil))).toContain('P0001');
+      expect(await causasDe(() => cenario.aparelho().entrarComGoogle(perfilDoGoogle()))).toContain('P0001');
+      expect(await causasDe(() => cenario.aparelho().entrarComSenha(perfil.email, SENHA_ERRADA))).toContain('P0001');
+    } finally {
+      await semAuditoria();
+    }
+    const iniciado = await cenario.aparelho().iniciarLoginComGoogle();
+    await cenario.derrubarBanco();
+    try {
+      expect(await causasDe(() => iniciado.voltar(perfilDoGoogle({ email: perfil.email })))).toContain('ECONNREFUSED');
+      expect(await causasDe(() => cenario.aparelho().entrarComSenha(perfil.email, SENHA))).toContain('ECONNREFUSED');
+    } finally {
+      await cenario.restaurarBanco();
+    }
     // Assert
     const emails = [perfil.email, desconhecido.email, naoVerificado.email];
     const logs = cenario.lerLogs().join('\n');
@@ -473,8 +494,7 @@ describe('CA-35 nada sensível em logs nem em URLs', () => {
     expect(logs).not.toMatch(/Failed query|params/i);
   });
 
-  test('CA-35 os redirecionamentos não levam e-mail, senha nem sessão na URL', async ({ skip }) => {
-    skip('pendente: CA-35');
+  test('CA-35 os redirecionamentos não levam e-mail, senha nem sessão na URL', async () => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { aparelho, perfil } = await usuarioComSenha(cenario);

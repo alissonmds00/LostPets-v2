@@ -5,6 +5,7 @@ import { fromNodeHeaders } from 'better-auth/node';
 import { registrarAuditoria } from '../auditoria/index.js';
 import { BANCO, type Banco } from '../banco/banco.module.js';
 import { CONFIG, type Config } from '../config.js';
+import { causaDe } from '../erros/causa.js';
 import { AUTENTICADOR, CAMINHO_DO_GOOGLE, EMAIL_NAO_VERIFICADO, type Autenticador } from './autenticador.js';
 import { enderecoDeRetorno } from './endereco-de-retorno.js';
 import { EMAIL_DE_OUTRA_CONTA } from './reconhecer-conta.js';
@@ -112,7 +113,7 @@ export class GoogleController {
       return enderecoDeRetorno(termos.searchParams.get('origem'), this.config.WEB_URL);
     } catch (erro) {
       // O login já aconteceu. A tela dos termos confere o aceite outra vez e segue para a origem.
-      this.logger.error(`Falha ao conferir o aceite (${erro instanceof Error ? erro.name : 'desconhecida'})`);
+      this.logger.error(`Falha ao conferir o aceite (${causaDe(erro)})`);
       return termos;
     }
   }
@@ -143,7 +144,7 @@ export class GoogleController {
       if (erro) await recusou(erro, destino!.searchParams.get('error_description'));
       else if (destino) destino = await entrou(destino, cookies);
     } catch (erro) {
-      this.logger.error(`Falha no login (${erro instanceof Error ? erro.name : 'desconhecida'})`);
+      this.logger.error(`Falha no login (${causaDe(erro)})`);
       destino = undefined;
     }
 

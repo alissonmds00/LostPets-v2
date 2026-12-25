@@ -1,5 +1,4 @@
 // Termos e aceite: CA-23, CA-24 e CA-25.
-// Para ativar um teste, implemente `obterCenario` e apague a linha `skip('pendente: CA-xx')`.
 import { describe, expect, test } from 'vitest';
 import { novoAnuncio } from '../suporte/ambiente.js';
 import type { CorpoDeErro } from '../suporte/contrato.js';

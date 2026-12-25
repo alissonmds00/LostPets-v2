@@ -2,6 +2,7 @@ import type { CodigoDeErro, ErroDaApi } from '@lost-pets/contracts';
 import { Catch, HttpException, Logger, type ArgumentsHost, type ExceptionFilter } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
 import { bancoIndisponivel } from '../banco/indisponivel.js';
+import { causaDe } from './causa.js';
 import { Recusa } from './recusa.js';
 
 const ERROS = {
@@ -37,14 +38,9 @@ export class FiltroDeErros implements ExceptionFilter {
     const contexto = host.switchToHttp();
     const recusa = excecao instanceof Recusa ? excecao : undefined;
     const status = recusa ? recusa.getStatus() : statusDe(excecao);
-    // Só o nome e o código: a mensagem do banco pode repetir valores gravados.
     if (status >= 500) {
-      // O erro do banco vem embrulhado: o código está na causa mais funda.
-      let origem = excecao;
-      while (origem instanceof Error && origem.cause) origem = origem.cause;
-      const { name, code } = (origem ?? {}) as { name?: string; code?: string };
       const falha = status === 503 ? 'Serviço indisponível' : 'Falha não tratada';
-      this.logger.error(`${falha} (${code ?? name ?? 'desconhecida'})`);
+      this.logger.error(`${falha} (${causaDe(excecao)})`);
     }
     const [codigo, mensagem] = recusa ? [recusa.codigo, recusa.message] : ERROS[statusDe(excecao)];
     const corpo: ErroDaApi = {

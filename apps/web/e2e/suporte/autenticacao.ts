@@ -141,8 +141,3 @@ async function cancelarNoGoogle(page: Page): Promise<void> {
 }
 
 export const SENHA = 'uma frase longa de teste';
-
-/** Recebe o motivo literal, para a busca textual achar cada CA pendente. */
-export const pendente = (...motivos: string[]) => ({
-  annotation: motivos.map((description) => ({ type: 'skip', description })),
-});
