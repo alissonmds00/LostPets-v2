@@ -22,6 +22,9 @@ export const EMAIL_NAO_VERIFICADO = 'email_nao_verificado';
 
 const CAMINHO_DO_RETORNO = '/callback/:id';
 
+/** Toma o lugar do e-mail não verificado. `.invalid` nunca é o de uma conta. */
+const EMAIL_SEM_CONFIRMACAO = 'nao-verificado@conta.invalid';
+
 /**
  * O Better Auth com as tabelas do projeto. O tratador de rotas dele nunca é exposto: os controllers chamam só as
  * operações do contrato. Rotas prontas, como o cadastro por e-mail, contornariam as regras daqui.
@@ -59,7 +62,13 @@ export function criarAutenticador(original: Banco, config: Config) {
         clientSecret: config.GOOGLE_CLIENT_SECRET,
         redirectURI: `${config.API_URL_PUBLICA}/${CAMINHO_DO_GOOGLE}/retorno`,
         // A foto do perfil não é guardada. O nome só é levado à conta nova: o login seguinte não desfaz o editado.
-        mapProfileToUser: (perfil) => ({ image: undefined, name: nomeDaContaNova(perfil.name) }),
+        // A biblioteca procura o e-mail antes de `validateUserInfo` e recusaria o já usado como de outra conta, o que
+        // revela que há conta. O não verificado não chega a ela (CA-21).
+        mapProfileToUser: (perfil) => ({
+          image: undefined,
+          name: nomeDaContaNova(perfil.name),
+          ...(perfil.email && String(perfil.email_verified) !== 'true' && { email: EMAIL_SEM_CONFIRMACAO }),
+        }),
       },
     },
     // Quem confere o tamanho é a definição da senha: ao entrar, a comprida demais é só uma senha errada (CA-27).

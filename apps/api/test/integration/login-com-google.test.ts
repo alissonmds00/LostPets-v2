@@ -154,6 +154,25 @@ describe('CA-21 o Google não confirmou a pessoa', () => {
     expect(await cenario.lerSessoes(conta.id)).toHaveLength(1);
   });
 
+  test('CA-21 e-mail não verificado e já em uso, com identificador novo, não revela que há conta', async () => {
+    // Arrange: a recusa com um e-mail livre é a referência.
+    const cenario = await cenarioLimpo();
+    const { perfil, conta } = await usuarioComAceite(cenario);
+    const livre = await cenario.aparelho().entrarComGoogle(perfilDoGoogle({ emailVerificado: false }));
+    const registrosAntes = (await cenario.lerRegistros()).length;
+    // Act
+    const volta = await cenario
+      .aparelho()
+      .entrarComGoogle(perfilDoGoogle({ email: perfil.email, emailVerificado: false }));
+    // Assert
+    expect(volta.tela).toBe('entrar');
+    expect(volta.motivo).toBe(livre.motivo);
+    expect(await cenario.lerContas()).toEqual([conta]);
+    expect((await cenario.lerRegistros()).slice(registrosAntes)).toEqual([
+      expect.objectContaining({ acao: 'falha_de_login', contaId: null }),
+    ]);
+  });
+
   test('CA-21 um retorno repetido é recusado, sem sessão nova', async () => {
     // Arrange: o primeiro retorno deu certo.
     const cenario = await cenarioLimpo();
