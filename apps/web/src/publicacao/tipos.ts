@@ -1,0 +1,110 @@
+import type { Especie, Porte, Sexo, Tipo } from '@lost-pets/contracts';
+
+export const PASSOS = ['tipo', 'fotos', 'pet', 'local', 'textos', 'conferir'] as const;
+export type Passo = (typeof PASSOS)[number];
+
+export interface FotoDoAnuncio {
+  id: string;
+  /** Para mostrar na tela: a do arquivo preparado ou, na edição, a já publicada. */
+  url: string;
+}
+
+/** O ponto já arredondado no navegador ou, na edição, o que o anúncio já tem e a tela não recebe. */
+export type LocalizacaoDoAnuncio = { origem: 'aparelho'; latitude: number; longitude: number } | { origem: 'anuncio' };
+
+export interface Rascunho {
+  tipo?: Tipo;
+  /** Na ordem do anúncio: a primeira é a principal. */
+  fotos: FotoDoAnuncio[];
+  especie?: Especie;
+  nome: string;
+  sexo?: Sexo;
+  porte?: Porte;
+  cor: string;
+  localizacao?: LocalizacaoDoAnuncio;
+  uf: string;
+  cidade: string;
+  bairro: string;
+  pontoDeReferencia: string;
+  /** `AAAA-MM-DD`. Ignorada em Doação. */
+  dataDoOcorrido: string;
+  /** Ausente enquanto a pessoa não mexe na sugestão. */
+  titulo?: string;
+  descricao: string;
+  nomeDoContato: string;
+  whatsapp: string;
+}
+
+export type Campo =
+  | 'tipo'
+  | 'fotos'
+  | 'especie'
+  | 'nome'
+  | 'cor'
+  | 'localizacao'
+  | 'uf'
+  | 'cidade'
+  | 'bairro'
+  | 'pontoDeReferencia'
+  | 'dataDoOcorrido'
+  | 'titulo'
+  | 'descricao'
+  | 'nomeDoContato'
+  | 'whatsapp';
+
+export type Erros = Partial<Record<Campo, string>>;
+
+export type MotivoDaRecusa = 'formato' | 'tamanho' | 'ilegivel' | 'excedente';
+
+export interface FotoRecusada {
+  /** Nome do arquivo no aparelho da pessoa. */
+  arquivo: string;
+  motivo: MotivoDaRecusa;
+}
+
+export type SituacaoDaLocalizacao =
+  | { em: 'sem-resposta' }
+  | { em: 'perto' }
+  | { em: 'longe' }
+  | { em: 'buscando' }
+  | { em: 'negada' }
+  | { em: 'indisponivel' }
+  | { em: 'imprecisa'; margemEmMetros: number }
+  | { em: 'fora-do-brasil' }
+  /** Há um ponto no rascunho. */
+  | { em: 'obtida' };
+
+export type Envio =
+  | { em: 'parado' }
+  | { em: 'enviando'; porcentagem: number }
+  | { em: 'falha' }
+  /** O resultado é desconhecido: o anúncio pode ter sido gravado. */
+  | { em: 'sem-resposta' }
+  | { em: 'sessao-vencida' }
+  | { em: 'limite'; proximaVaga: string }
+  | { em: 'nao-editavel' }
+  | { em: 'campos-recusados' };
+
+export type ResultadoDoEnvio =
+  | { em: 'gravado' }
+  | { em: 'campos-recusados'; erros: Erros }
+  | Extract<Envio, { em: 'falha' | 'sem-resposta' | 'sessao-vencida' | 'limite' | 'nao-editavel' }>;
+
+export interface ArquivoEscolhido {
+  id: string;
+  nome: string;
+}
+
+/** O que a tela pede ao aparelho e à API. O protótipo entrega versões simuladas. */
+export interface ServicosDaPublicacao<A extends ArquivoEscolhido = ArquivoEscolhido> {
+  escolherFotos: (origem: 'camera' | 'galeria') => Promise<A[]>;
+  /** Reduz a foto no navegador ou diz por que ela não serve. */
+  prepararFoto: (arquivo: A) => Promise<{ foto: FotoDoAnuncio } | { recusa: MotivoDaRecusa }>;
+  localizar: () => Promise<
+    | { em: 'obtida'; latitude: number; longitude: number }
+    | Extract<SituacaoDaLocalizacao, { em: 'negada' | 'indisponivel' | 'imprecisa' | 'fora-do-brasil' }>
+  >;
+  /** Rejeita quando a lista não vem. */
+  listarCidades: (uf: string) => Promise<string[]>;
+  enviar: (rascunho: Rascunho, aoAvancar: (porcentagem: number) => void) => Promise<ResultadoDoEnvio>;
+}

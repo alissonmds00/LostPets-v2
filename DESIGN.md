@@ -129,6 +129,26 @@ components:
     textColor: "{colors.tinta}"
     rounded: "{rounded.controle}"
     padding: "16px"
+  acao-de-publicar:
+    backgroundColor: "{colors.tinta}"
+    textColor: "{colors.fundo}"
+    typography: "{typography.legenda}"
+    rounded: "{rounded.controle}"
+    padding: "0 12px"
+    height: "44px"
+  opcao:
+    backgroundColor: "{colors.fundo}"
+    textColor: "{colors.tinta}"
+    typography: "{typography.legenda}"
+    height: "48px"
+  opcao-atual:
+    backgroundColor: "{colors.tinta}"
+    textColor: "{colors.fundo}"
+  bloco-privado:
+    backgroundColor: "{colors.superficie}"
+    textColor: "{colors.tinta}"
+    rounded: "{rounded.cartaz}"
+    padding: "20px"
   botao-google:
     backgroundColor: "{colors.google-fundo}"
     textColor: "{colors.google-texto}"
@@ -145,7 +165,7 @@ components:
 
 # Design System: Lost Pets
 
-> Cores, fonte e componentes da lista e do anúncio foram aprovados na `listagem-publica`; os da conta (campo, comunicado, botão do Google, acesso no cabeçalho, seções do Perfil), na `autenticacao`.
+> Cores, fonte e componentes da lista e do anúncio foram aprovados na `listagem-publica`; os da conta (campo, comunicado, botão do Google, acesso no cabeçalho, seções do Perfil), na `autenticacao`. Os da publicação estão no protótipo da `publicar-pet`, à espera de aprovação.
 > Fonte executável dos tokens: `apps/web/src/app/globals.css`. Mude os dois juntos.
 
 ## 1. Overview
@@ -163,7 +183,7 @@ O sistema rejeita, nas palavras do `PRODUCT.md`: pet shop infantil, rede social 
 - Superfícies planas, cantos retos, sem sombra.
 - Celular primeiro: a foto vai de borda a borda em 390 px.
 
-**Grade.** Página de até 84rem. Lista com 1 coluna até 768 px, 2 até 1024 px e 3 a partir daí. Detalhe em coluna única até 1024 px; depois, galeria à esquerda (1,55) e texto à direita (1), com a galeria fixa durante a rolagem. Texto corrido de até 40rem e formulário de até 28rem. Entrar e Termos põem título e contexto à esquerda (1) e a tarefa à direita (1,2) a partir de 1024 px; antes disso, uma coluna na mesma ordem.
+**Grade.** Página de até 84rem. Lista com 1 coluna até 768 px, 2 até 1024 px e 3 a partir daí. Detalhe em coluna única até 1024 px; depois, galeria à esquerda (1,55) e texto à direita (1), com a galeria fixa durante a rolagem. Texto corrido de até 40rem e formulário de até 28rem. Entrar e Termos põem título e contexto à esquerda (1) e a tarefa à direita (1,2) a partir de 1024 px; antes disso, uma coluna na mesma ordem. Os passos da publicação seguem a mesma divisão. Conferir inverte o peso: o cartaz à esquerda (1,2) e, à direita (1), o que não é público e a ação, fixos durante a rolagem.
 
 ## 2. Colors
 
@@ -239,7 +259,7 @@ Quatro links em uma só barra com borda de 2 px em tinta. A opção atual fica e
 
 ### Botões (`botao`)
 
-48 px de altura, raio de 4 px, peso 700. **Principal:** tinta cheia, um por tela. **Secundário:** borda de 2 px em tinta. **Andamento:** fundo de superfície, "Carregando…" e barra; usa `aria-disabled` para não perder o foco. Largura total no celular.
+48 px de altura, raio de 4 px, peso 700. **Principal:** tinta cheia, um por tela, sem contar "Publicar anúncio" no cabeçalho. **Secundário:** borda de 2 px em tinta. **Andamento:** fundo de superfície, "Carregando…" e barra; usa `aria-disabled` para não perder o foco. Largura total no celular.
 
 O andamento diz o que está sendo feito ("Gravando o aceite…", "Apagando a conta…"). Enquanto uma ação corre, as outras da tela ficam paradas. Depois de uma falha do sistema, o mesmo botão passa a dizer "Tentar de novo": nunca há dois botões para a mesma ação.
 
@@ -283,6 +303,32 @@ O código está em `apps/web/src/identidade/componentes/`; a seção do Perfil, 
 
 **Consequência antes do toque.** Ação que apaga, desconecta ou encerra tem a consequência escrita acima do botão e ligada a ele por `aria-describedby`. Não há janela de confirmação.
 
+### Componentes da publicação
+
+O código está em `apps/web/src/publicacao/componentes/`.
+
+**Publicar no cabeçalho (`acao-de-publicar`).** Botão em tinta, 44 px, entre a marca e o acesso à conta. Abaixo de 640 px, letra de legenda com 88% de largura, como no filtro, e o nome da pessoa cede espaço com reticências; abaixo de 360 px, só "Publicar". Nessa largura, "Falta aceitar os termos" vira "Falta o aceite". Não aparece dentro do próprio formulário.
+
+**Faixa do passo (`faixa-do-passo`).** A faixa do cartaz que está sendo montado: o tipo à esquerda e, no lugar do tempo, "Passo 2 de 6". Logo abaixo, seis traços em tinta mostram o andamento. Antes de o tipo ser escolhido, e em Conferir, onde o cartaz inteiro já aparece, ela é cinza, com "Novo anúncio" ou "Editar anúncio".
+
+**Escolha do tipo (`escolha-do-tipo`).** Três cartazes com a palavra do tipo e uma frase em primeira pessoa. O toque escolhe e avança, sem "Continuar". Na volta, o atual diz "Escolhido".
+
+**Opções (`opcoes`).** A barra do filtro feita de botões de rádio, para até quatro respostas curtas; empilhadas e com marca redonda quando a resposta é uma frase. O opcional traz "Não informar" já marcado.
+
+**Área de texto e lista (`area-de-texto`, `lista-suspensa`).** Mesma ordem, borda e erro do `campo`. A lista é a nativa do aparelho.
+
+**Cidade (`escolha-da-cidade`).** Campo com busca sobre a lista do estado, sem diferença de acento ou maiúscula, porque um estado chega a mais de 800 cidades. Só aparece depois do estado, e só vale o que está na lista. Opções de 44 px, com setas, Enter e Esc no teclado.
+
+**Fotos (`escolha-das-fotos`).** A principal ocupa a largura toda, como na lista; as outras são linhas com miniatura. Ordem por setas de 44 px e "Usar como principal", sem arrastar; o foco acompanha a foto e a mudança é anunciada. Uma recusa cita o nome do arquivo, o motivo e a saída. "Tirar uma foto" só existe em aparelho de toque.
+
+**Localização (`localizacao-do-aparelho`).** Uma coisa por vez: a pergunta, o que será mostrado, o pedido de permissão e, só com o ponto obtido, os outros campos e "Continuar". Cada falha tem título, causa e saída, e o botão passa a "Tentar de novo".
+
+**Conferência (`conferencia`).** O público fica em um cartaz com moldura de 2 px em tinta, com as peças do detalhe e "Alterar…" sob cada parte. O que não é público fica fora dele, em superfície cinza com cadeado. O que falta aparece no lugar em que o dado estaria, com o losango de erro. "Alterar" leva ao passo e volta direto para Conferir.
+
+**Progresso do envio (`progresso-do-envio`).** Toma o lugar do botão, com a porcentagem e a barra; durante o envio, "Alterar" e "Voltar" ficam parados. Sem resposta não é falha: a tela diz que pode ter dado certo e que tentar de novo não duplica.
+
+**Anúncio publicado e seu anúncio (`anuncio-publicado`, `seu-anuncio`, `compartilhar`).** Logo depois de publicar, a confirmação e "Compartilhar" ficam acima do cartaz; nas outras visitas, "Compartilhar" vem sob "Editar anúncio", como ação secundária. "Este anúncio é seu" ocupa o bloco do contato, com "Editar anúncio", que é secundário enquanto "Compartilhar" for a ação principal.
+
 ## 6. Do's and Don'ts
 
 ### Do:
@@ -291,6 +337,7 @@ O código está em `apps/web/src/identidade/componentes/`; a seção do Perfil, 
 - **Do** usar os tokens. As cores, os textos, os raios e as sombras padrão do Tailwind estão desligados de propósito.
 - **Do** manter ação principal com pelo menos 44 px.
 - **Do** oferecer o próximo passo em toda tela sem anúncio.
+- **Do** dizer o que será público, e a quem, antes de pedir uma permissão, uma foto ou um contato.
 - **Do** manter visível o que já foi carregado enquanto algo novo chega ou falha.
 
 ### Don't:
@@ -303,4 +350,5 @@ O código está em `apps/web/src/identidade/componentes/`; a seção do Perfil, 
 - **Don't** pôr texto, selo ou botão sobre a foto.
 - **Don't** dizer, em Entrar, se o e-mail tem conta, se ela tem senha ou se está bloqueada: a senha não aceita tem uma só mensagem (CA-27).
 - **Don't** usar fundo creme, sombra ou borda lateral colorida.
+- **Don't** prometer o que ainda não existe, como o pedido de contato ou a publicação por CEP.
 - **Don't** criar `loading.tsx` acima do detalhe: com streaming, o anúncio indisponível responderia 200 em vez de 404 (CA-08).
