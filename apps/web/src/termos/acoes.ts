@@ -19,6 +19,8 @@ export async function recusarTermos(origem: string): Promise<'falha'> {
   if (resposta === 'falha') return 'falha';
   await apagarCookieDeSessao();
   const destino =
-    resposta === 'sem-sessao' ? urlComOrigem(ENTRAR, enderecoDeRetorno(origem)) : `${ENTRAR}?aviso=${resposta}`;
+    resposta === 'sem-sessao'
+      ? `${urlComOrigem(ENTRAR, enderecoDeRetorno(origem))}&aviso=sessao-vencida`
+      : `${ENTRAR}?aviso=${resposta}`;
   redirect(destino, RedirectType.replace);
 }
