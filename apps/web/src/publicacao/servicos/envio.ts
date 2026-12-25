@@ -17,6 +17,9 @@ const POR_QUE_NAO: Record<MotivoDaFoto, string> = {
   ilegivel: 'o arquivo está incompleto',
 };
 
+/** Mais que os 60 s do servidor do web: só vale quando nem ele responde, como na troca de rede do celular. */
+const ESPERA_MS = 75_000;
+
 /** Por `XMLHttpRequest`, e não `fetch`: só ele informa quanto do envio já foi. */
 export function enviar(
   rascunho: Rascunho,
@@ -26,23 +29,30 @@ export function enviar(
   return new Promise((resolver) => {
     const pedido = new XMLHttpRequest();
     pedido.open('POST', ENVIO);
+    pedido.timeout = ESPERA_MS;
     pedido.upload.addEventListener('progress', ({ loaded, total }) => aoAvancar(Math.floor((loaded / total) * 100)));
     pedido.addEventListener('load', () => resolver(resultadoDe(pedido, rascunho)));
     pedido.addEventListener('error', () => resolver({ em: 'sem-resposta' }));
+    pedido.addEventListener('timeout', () => resolver({ em: 'sem-resposta' }));
     pedido.send(formularioDe(rascunho, chave));
   });
 }
 
 function resultadoDe({ status, responseText }: XMLHttpRequest, rascunho: Rascunho): ResultadoDoEnvio {
-  if (status === 201) return { em: 'gravado', id: anuncioPublicadoSchema.parse(JSON.parse(responseText)).id };
+  const corpo = lerJson(responseText);
+  if (status === 201) {
+    const publicado = anuncioPublicadoSchema.safeParse(corpo).data;
+    return publicado ? { em: 'gravado', id: publicado.id } : { em: 'sem-resposta' };
+  }
   if (status === 401) return { em: 'sessao-vencida' };
-  // O web não recebeu a resposta da API: não se sabe se ela gravou.
-  if (status === 504) return { em: 'sem-resposta' };
   if (status === 413) {
     return { em: 'fotos-recusadas', erro: 'As fotos, juntas, passam do tamanho que aceitamos. Remova ou troque uma delas.' };
   }
+  // Só a API sabe se gravou. Sem a palavra dela, ou se nem ela sabe, não dá para dizer que nada foi publicado.
+  const recusa = erroDaApiSchema.safeParse(corpo).data;
+  if (!recusa || recusa.codigo === 'sem_confirmacao') return { em: 'sem-resposta' };
   if (status === 400) {
-    const { campos = [], foto } = erroDaApiSchema.safeParse(JSON.parse(responseText)).data ?? {};
+    const { campos = [], foto } = recusa;
     if (foto) {
       return { em: 'fotos-recusadas', erro: `A foto ${foto.numero} não foi aceita: ${POR_QUE_NAO[foto.motivo]}. Troque por outra.` };
     }
@@ -51,6 +61,15 @@ function resultadoDe({ status, responseText }: XMLHttpRequest, rascunho: Rascunh
     if (Object.keys(erros).length > 0) return { em: 'campos-recusados', erros };
   }
   return { em: 'falha' };
+}
+
+/** `undefined` para o que não é JSON, como a página de erro de um intermediário. */
+function lerJson(texto: string): unknown {
+  try {
+    return JSON.parse(texto);
+  } catch {
+    return undefined;
+  }
 }
 
 function formularioDe(rascunho: Rascunho, chave: string): FormData {

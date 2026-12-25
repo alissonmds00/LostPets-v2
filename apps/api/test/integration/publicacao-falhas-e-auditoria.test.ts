@@ -2,6 +2,7 @@
 // Para ativar um teste, complete o que ele usa em `suporte/publicacao.ts` e apague a linha
 // `skip('pendente: CA-xx')`.
 import { describe, expect, test } from 'vitest';
+import type { Resposta } from '../suporte/ambiente.js';
 import { usuarioComAceite } from '../suporte/identidade.js';
 import {
   ACAO_DO_ANUNCIO,
@@ -13,6 +14,7 @@ import {
   novoEnvio,
   publicar,
   type CenarioDePublicacao,
+  type CorpoDeRecusa,
 } from '../suporte/publicacao.js';
 
 /** Cada falha devolve a função que a desfaz. */
@@ -96,12 +98,12 @@ describe('CA-45 na falha, nada muda', () => {
     // Arrange: a tabela bloqueada segura a transação aberta.
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
-    const liberar = await cenario.bloquearLeituraDeAnuncios();
+    const liberar = await cenario.bloquearGravacaoDeAnuncios();
     // Act
     let status: number;
     try {
       const resposta = anunciosDe(aparelho).publicar(await novoEnvio());
-      await expect.poll(() => cenario.contarConsultasEmAndamento()).toBe(1);
+      await expect.poll(() => cenario.contarConsultasBloqueadas()).toBe(1);
       await cenario.derrubarBanco();
       status = (await resposta).status;
     } finally {
@@ -114,21 +116,27 @@ describe('CA-45 na falha, nada muda', () => {
     await publicar(aparelho);
   });
 
-  test('CA-45 com a confirmação do banco perdida, o anúncio que pode ter sido gravado mantém a foto', async () => {
+  test('CA-45 CA-41 com a confirmação do banco perdida, a resposta não nega a publicação, e repetir devolve o mesmo anúncio', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
+    const envio = await novoEnvio();
     await cenario.perderRespostaDoCommit();
     // Act
-    let status: number;
+    let resposta: Resposta;
     try {
-      status = (await anunciosDe(aparelho).publicar(await novoEnvio())).status;
+      resposta = await anunciosDe(aparelho).publicar(envio);
     } finally {
       await cenario.restaurarBanco();
     }
-    // Assert: aqui, o banco confirmou.
-    expect(status).toBe(503);
-    const [anuncio] = await cenario.lerAnuncios();
+    const repetido = await publicar(aparelho, envio);
+    // Assert: aqui, o banco confirmou. O código distingue da falha em que nada foi gravado.
+    expect(resposta.status).toBe(503);
+    expect(resposta.json<CorpoDeRecusa>().codigo).toBe('sem_confirmacao');
+    esperarLogSemConteudo(cenario);
+    const anuncios = await cenario.lerAnuncios();
+    expect(anuncios.map(({ id }) => id)).toEqual([repetido]);
+    const [anuncio] = anuncios;
     const fotos = await cenario.lerFotos(anuncio!.id);
     expect(fotos).toHaveLength(1);
     expect(await cenario.listarArquivos()).toEqual(fotos.map(({ chave }) => chave));
@@ -138,12 +146,12 @@ describe('CA-45 na falha, nada muda', () => {
     // Arrange: a transação falha com o armazenamento já fora do ar.
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
-    const liberar = await cenario.bloquearLeituraDeAnuncios();
+    const liberar = await cenario.bloquearGravacaoDeAnuncios();
     // Act
     let status: number;
     try {
       const resposta = anunciosDe(aparelho).publicar(await novoEnvio());
-      await expect.poll(() => cenario.contarConsultasEmAndamento()).toBe(1);
+      await expect.poll(() => cenario.contarConsultasBloqueadas()).toBe(1);
       await cenario.derrubarArmazenamento();
       status = (await resposta).status;
     } finally {
@@ -248,8 +256,7 @@ describe('CA-49 publicação e edição são auditadas, sem o conteúdo', () => 
     }
   });
 
-  test('CA-49 CA-41 um envio repetido não gera outro registro', async ({ skip }) => {
-    skip('pendente: CA-49');
+  test('CA-49 CA-41 um envio repetido não gera outro registro', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);

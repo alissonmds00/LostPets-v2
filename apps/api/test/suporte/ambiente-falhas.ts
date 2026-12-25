@@ -11,7 +11,9 @@ type OperacoesDeFalha = Pick<
   | 'perderRespostaDoCommit'
   | 'restaurarBanco'
   | 'bloquearLeituraDeAnuncios'
+  | 'bloquearGravacaoDeAnuncios'
   | 'contarConsultasEmAndamento'
+  | 'contarConsultasBloqueadas'
   | 'derrubarArmazenamento'
   | 'silenciarArmazenamento'
   | 'falharArmazenamentoDepoisDe'
@@ -112,6 +114,24 @@ export async function criarProxy(urlDoDestino: string): Promise<Proxy> {
 }
 
 export function operacoesDeFalha({ banco, proxy, proxyDoArmazenamento }: ContextoDoAmbiente): OperacoesDeFalha {
+  async function bloquearAnuncios(modo: 'ACCESS EXCLUSIVE' | 'EXCLUSIVE') {
+    const conexao = await banco.connect();
+    await conexao.query('BEGIN');
+    await conexao.query(`LOCK TABLE anuncio IN ${modo} MODE`);
+    return async () => {
+      await conexao.query('ROLLBACK');
+      conexao.release();
+    };
+  }
+
+  async function contarConsultas(condicao: string) {
+    const { rows } = await banco.query<{ total: number }>(
+      `SELECT count(*)::int AS total FROM pg_stat_activity
+       WHERE datname = current_database() AND application_name = 'lost-pets-api' AND ${condicao}`,
+    );
+    return rows[0]!.total;
+  }
+
   return {
     derrubarBanco: () => proxy.derrubar(),
     silenciarBanco: async () => proxy.silenciar(),
@@ -123,22 +143,9 @@ export function operacoesDeFalha({ banco, proxy, proxyDoArmazenamento }: Context
     falharArmazenamentoDepoisDe: async (quantas) => proxyDoArmazenamento.cortarDepoisDe(quantas, ENVIO_DE_FOTO),
     restaurarArmazenamento: () => proxyDoArmazenamento.restaurar(),
 
-    async bloquearLeituraDeAnuncios() {
-      const conexao = await banco.connect();
-      await conexao.query('BEGIN');
-      await conexao.query('LOCK TABLE anuncio IN ACCESS EXCLUSIVE MODE');
-      return async () => {
-        await conexao.query('ROLLBACK');
-        conexao.release();
-      };
-    },
-
-    async contarConsultasEmAndamento() {
-      const { rows } = await banco.query<{ total: number }>(
-        `SELECT count(*)::int AS total FROM pg_stat_activity
-         WHERE datname = current_database() AND application_name = 'lost-pets-api' AND state <> 'idle'`,
-      );
-      return rows[0]!.total;
-    },
+    bloquearLeituraDeAnuncios: () => bloquearAnuncios('ACCESS EXCLUSIVE'),
+    bloquearGravacaoDeAnuncios: () => bloquearAnuncios('EXCLUSIVE'),
+    contarConsultasEmAndamento: () => contarConsultas(`state <> 'idle'`),
+    contarConsultasBloqueadas: () => contarConsultas(`wait_event_type = 'Lock'`),
   };
 }

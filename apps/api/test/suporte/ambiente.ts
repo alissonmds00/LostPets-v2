@@ -90,8 +90,12 @@ export interface Ambiente {
   restaurarArmazenamento(): Promise<void>;
   /** `LOCK TABLE ... ACCESS EXCLUSIVE` em outra conexão. Devolve a função que libera. */
   bloquearLeituraDeAnuncios(): Promise<() => Promise<void>>;
+  /** Como a anterior, mas quem só lê passa. */
+  bloquearGravacaoDeAnuncios(): Promise<() => Promise<void>>;
   /** Consultas da API ainda em execução em `pg_stat_activity`. */
   contarConsultasEmAndamento(): Promise<number>;
+  /** Só as que esperam por um bloqueio. */
+  contarConsultasBloqueadas(): Promise<number>;
   lerLogs(): string[];
   limparLogs(): void;
 }

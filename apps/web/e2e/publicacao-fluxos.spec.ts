@@ -3,11 +3,13 @@
 // Para ativar: implemente o que o fluxo usa em `sistemaDePublicacao` e troque
 // `test.skip(titulo, pendente(...), corpo)` por `test(titulo, corpo)`.
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+import pg from 'pg';
 import { SENHA, sistemaComContas, type SistemaComContas } from './suporte/autenticacao.js';
 import {
   ARQUIVO_DA_FOTO,
   dataPorExtenso,
   diaHa,
+  endereco,
   type AnuncioDeTeste,
 } from './suporte/sistema.js';
 
@@ -27,15 +29,29 @@ function aImplementar(oQue: string): never {
   throw new Error(`A implementar pelo ticket: ${oQue}`);
 }
 
+let banco: pg.Pool | undefined;
+
+async function controlarProxy(caminho: string, corpo = '') {
+  const resposta = await fetch(`${endereco('controleDoProxy')}${caminho}`, { method: 'PUT', body: corpo });
+  if (!resposta.ok) throw new Error(`O proxy recusou ${caminho}: ${await resposta.text()}`);
+}
+
 async function sistemaDePublicacao(): Promise<SistemaDePublicacao> {
   const base = await sistemaComContas();
+  const conexoes = (banco ??= new pg.Pool({ connectionString: endereco('banco'), allowExitOnIdle: true }));
   return {
     ...base,
     inserirAnuncioDe: (contaId, dados) => base.inserirAnuncio(dados, contaId),
     gravarAceiteAnterior: () => aImplementar('gravar o aceite anterior'),
-    contarAnunciosDe: () => aImplementar('contar os anúncios da conta'),
-    perderARespostaDoProximoEnvio: () => aImplementar('perder a resposta no proxy'),
-    atrasarOsEnvios: () => aImplementar('atrasar envios no proxy'),
+    async contarAnunciosDe(contaId) {
+      const { rows } = await conexoes.query<{ total: number }>(
+        'SELECT count(*)::int AS total FROM anuncio WHERE conta_id = $1',
+        [contaId],
+      );
+      return rows[0]!.total;
+    },
+    perderARespostaDoProximoEnvio: () => controlarProxy('/perder-resposta'),
+    atrasarOsEnvios: (ms) => controlarProxy('/atrasar-envios', String(ms)),
   };
 }
 
@@ -58,6 +74,8 @@ function acao(page: Page, nome: string | RegExp) {
 }
 
 const publicarNoCabecalho = (page: Page) => acao(page, 'Publicar anúncio').first();
+/** O botão de Conferir: o cabeçalho tem um link com o mesmo nome. */
+const publicarNaConferencia = (page: Page) => principal(page).getByRole('button', { name: 'Publicar anúncio', exact: true });
 const continuar = (page: Page) => acao(page, 'Continuar').click();
 
 /** Toca no rótulo, como a pessoa: o botão de rádio em si fica escondido. */
@@ -80,7 +98,7 @@ async function usarALocalizacao(page: Page) {
 }
 
 async function informarOContato(page: Page) {
-  await page.getByLabel(/nome do contato/i).fill(CONTATO);
+  await page.getByLabel('Nome de quem vai atender', { exact: true }).fill(CONTATO);
   await page.getByLabel(/whatsapp/i).fill(WHATSAPP);
 }
 
@@ -109,7 +127,7 @@ async function preencherAteConferir(page: Page, titulo: string) {
   await page.getByLabel('Descrição', { exact: true }).fill('Porte médio, dócil, com coleira azul.');
   await informarOContato(page);
   await continuar(page);
-  await expect(acao(page, 'Publicar')).toBeVisible();
+  await expect(publicarNaConferencia(page)).toBeVisible();
 }
 
 async function permitirALocalizacao(contexto: BrowserContext) {
@@ -296,9 +314,8 @@ test.skip(
   },
 );
 
-test.skip(
+test(
   'CA-41 CA-45 RNF-14 falhar no envio, tentar de novo e não duplicar',
-  pendente('pendente: CA-41', 'pendente: CA-45', 'pendente: RNF-14'),
   async ({ page, context }) => {
     test.setTimeout(90_000);
     // Arrange
@@ -312,7 +329,7 @@ test.skip(
 
     // Act: a API está fora.
     await sistema.simularApi('fora');
-    await acao(page, 'Publicar').click();
+    await publicarNaConferencia(page).click();
     // Assert: o formulário continua preenchido.
     await expect(acao(page, 'Tentar de novo')).toBeVisible();
     await expect(principal(page)).toContainText('Sumiu o Thor no Rio Vermelho');
@@ -323,13 +340,18 @@ test.skip(
     await sistema.perderARespostaDoProximoEnvio();
     await acao(page, 'Tentar de novo').click();
     // Assert
+    await expect.poll(() => sistema.contarAnunciosDe(conta.id)).toBe(1);
     await expect(acao(page, 'Tentar de novo')).toBeEnabled();
-    expect(await sistema.contarAnunciosDe(conta.id)).toBe(1);
+    // O anúncio existe: a tela não pode negar.
+    await expect(principal(page)).toContainText('pode ser que ele tenha sido publicado');
+    await expect(principal(page)).not.toContainText('não foi publicado');
 
     // Act: a resposta demora mais que os 5 segundos das outras chamadas (RNF-14).
     await sistema.atrasarOsEnvios(8_000);
     await acao(page, 'Tentar de novo').click();
-    // Assert
+    // Assert: o andamento é dito a leitores de tela, que ficam no lugar do botão.
+    await expect(page.getByRole('progressbar', { name: 'Envio do anúncio' })).toBeFocused();
+    await expect(principal(page).getByRole('status').filter({ hasText: 'Publicando o anúncio' })).toBeAttached();
     await expect(page).toHaveURL(/\/anuncios\/[0-9a-f-]{36}/, { timeout: 20_000 });
     expect(await sistema.contarAnunciosDe(conta.id)).toBe(1);
   },
