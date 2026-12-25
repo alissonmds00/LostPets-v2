@@ -1,5 +1,4 @@
 // Nome, sessão, saída e papel: CA-29, CA-30, CA-31 e CA-36.
-// Para ativar um teste, apague a linha `skip('pendente: CA-xx')`.
 import { describe, expect, test } from 'vitest';
 import type { CorpoDeErro } from '../suporte/contrato.js';
 import {

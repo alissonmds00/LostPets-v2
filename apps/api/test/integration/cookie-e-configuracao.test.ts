@@ -1,5 +1,4 @@
 // Requisitos não funcionais testáveis: RNF-07 (cookie de sessão) e RNF-09 (configuração).
-// Para ativar um teste, apague a linha `skip('pendente: RNF-xx')`.
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { parseEnv } from 'node:util';

@@ -1,5 +1,4 @@
 // Definir, trocar e usar a senha: CA-26, CA-27 e CA-28.
-// Para ativar um teste, implemente `obterCenario` e apague a linha `skip('pendente: CA-xx')`.
 import { describe, expect, test } from 'vitest';
 import type { CorpoDeErro } from '../suporte/contrato.js';
 import {
