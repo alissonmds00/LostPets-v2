@@ -80,7 +80,7 @@ describe('CA-37 o anúncio nasce Ativo e aparece na lista e no detalhe', () => {
 
 /** `ativa` marca as operações que já existem; as outras são de tickets seguintes. */
 const PROTEGIDAS = [
-  { nome: 'consultar a permissão', ativa: false, pedir: (a: Aparelho) => anunciosDe(a).consultarPermissao() },
+  { nome: 'consultar a permissão', ativa: true, pedir: (a: Aparelho) => anunciosDe(a).consultarPermissao() },
   { nome: 'publicar', ativa: true, pedir: async (a: Aparelho) => anunciosDe(a).publicar(await novoEnvio()) },
   {
     nome: 'ver o próprio anúncio',

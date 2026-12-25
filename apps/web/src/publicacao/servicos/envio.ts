@@ -51,6 +51,9 @@ function resultadoDe({ status, responseText }: XMLHttpRequest, rascunho: Rascunh
   // Só a API sabe se gravou. Sem a palavra dela, ou se nem ela sabe, não dá para dizer que nada foi publicado.
   const recusa = erroDaApiSchema.safeParse(corpo).data;
   if (!recusa || recusa.codigo === 'sem_confirmacao') return { em: 'sem-resposta' };
+  if (recusa.codigo === 'limite_atingido' && recusa.proximaVaga) {
+    return { em: 'limite', proximaVaga: hojeEmBrasilia(new Date(recusa.proximaVaga)) };
+  }
   if (status === 400) {
     const { campos = [], foto } = recusa;
     if (foto) {

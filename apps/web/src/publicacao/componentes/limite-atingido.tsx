@@ -3,7 +3,7 @@ import { botao } from '@/anuncios/componentes/botao';
 import { Recado } from '@/anuncios/componentes/recado';
 import { dataPorExtenso } from '../regras';
 
-/** No lugar do primeiro passo, antes de a pessoa preencher qualquer coisa (CA-40). */
+/** No lugar do primeiro passo, antes de a pessoa preencher qualquer coisa (CA-40). `proximaVaga` é o dia, `AAAA-MM-DD`. */
 export function LimiteAtingido({ proximaVaga, lista }: { proximaVaga: string; lista: string }) {
   return (
     <Recado

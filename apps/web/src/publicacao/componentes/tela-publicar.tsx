@@ -1,13 +1,27 @@
 import { Moldura } from '@/anuncios/componentes/moldura';
 import { Recado } from '@/anuncios/componentes/recado';
 import { TentarDeNovo } from '@/anuncios/componentes/tentar-de-novo';
+import { RAIZ } from '@/anuncios/rotas';
+import { hojeEmBrasilia } from '../regras';
 import { PUBLICAR } from '../rotas';
+import { LimiteAtingido } from './limite-atingido';
 import { Publicar } from './publicar';
 
 export function TelaPublicar({ nomeDaConta }: { nomeDaConta: string }) {
   return (
     <Moldura semPublicar>
       <Publicar nomeDaConta={nomeDaConta} agora={new Date()} />
+    </Moldura>
+  );
+}
+
+/** `proximaVaga` é o instante que a API informa. */
+export function PublicarNoLimite({ proximaVaga }: { proximaVaga: string }) {
+  return (
+    <Moldura semPublicar>
+      <div className="margem-pagina">
+        <LimiteAtingido proximaVaga={hojeEmBrasilia(new Date(proximaVaga))} lista={RAIZ} />
+      </div>
     </Moldura>
   );
 }

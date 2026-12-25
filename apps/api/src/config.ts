@@ -37,6 +37,10 @@ export const configDaApiSchema = z.object({
   SENHA_BLOQUEIO_EM_MINUTOS: z.coerce.number().int().min(1),
   /** De cada foto enviada; o do envio inteiro é calculado a partir dele. */
   FOTO_TAMANHO_MAXIMO_EM_BYTES: z.coerce.number().int().min(1),
+  /** Quantos anúncios cada conta publica dentro do período. */
+  ANUNCIOS_LIMITE: z.coerce.number().int().min(1),
+  /** Dias de 24 horas, contados para trás a partir de cada envio. */
+  ANUNCIOS_PERIODO_EM_DIAS: z.coerce.number().int().min(1),
 });
 
 export type Config = z.output<typeof configDaApiSchema>;

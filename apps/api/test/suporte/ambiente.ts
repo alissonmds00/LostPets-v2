@@ -128,7 +128,13 @@ export function obterAmbiente(): Promise<Ambiente> {
 
 
 /** A API no ar, com o que o harness da autenticação precisa para ir além das leituras públicas. */
-export async function criarAmbiente({ comHttps = false, limiteDeErrosDeSenha = 5, tamanhoDaFoto = 3 * 1024 * 1024 } = {}): Promise<{
+export async function criarAmbiente({
+  comHttps = false,
+  limiteDeErrosDeSenha = 5,
+  tamanhoDaFoto = 3 * 1024 * 1024,
+  limiteDeAnuncios = 5,
+  periodoEmDias = 30,
+} = {}): Promise<{
   ambiente: Ambiente;
   urlDaApi: string;
   urlDoSite: string;
@@ -171,6 +177,8 @@ export async function criarAmbiente({ comHttps = false, limiteDeErrosDeSenha = 5
     SENHA_LIMITE_DE_ERROS: String(limiteDeErrosDeSenha),
     SENHA_BLOQUEIO_EM_MINUTOS: '15',
     FOTO_TAMANHO_MAXIMO_EM_BYTES: String(tamanhoDaFoto),
+    ANUNCIOS_LIMITE: String(limiteDeAnuncios),
+    ANUNCIOS_PERIODO_EM_DIAS: String(periodoEmDias),
   });
   const app = await criarApp(config, { write: (linha) => void logs.push(linha.trimEnd()) });
   await app.listen(0, '127.0.0.1');

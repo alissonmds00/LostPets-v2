@@ -39,6 +39,13 @@ export class CamposRecusados extends Recusa {
   }
 }
 
+/** A conta já publicou tudo o que podia no período: diz quando abre a próxima vaga (CA-40). */
+export class LimiteAtingido extends Recusa {
+  constructor(readonly proximaVaga: Date) {
+    super('limite_atingido');
+  }
+}
+
 /** O banco não confirmou o que já tinha sido pedido a ele: dizer que nada foi gravado pode ser falso (CA-41). */
 export class SemConfirmacao extends Recusa {
   constructor(override readonly cause: unknown) {

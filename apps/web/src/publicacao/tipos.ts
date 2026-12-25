@@ -83,6 +83,7 @@ export type Envio =
   /** O resultado é desconhecido: o anúncio pode ter sido gravado. */
   | { em: 'sem-resposta' }
   | { em: 'sessao-vencida' }
+  /** `proximaVaga` é o dia em Brasília, `AAAA-MM-DD`. */
   | { em: 'limite'; proximaVaga: string }
   | { em: 'nao-editavel' }
   | { em: 'campos-recusados' };
