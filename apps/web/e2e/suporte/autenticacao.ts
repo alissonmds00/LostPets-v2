@@ -49,7 +49,7 @@ export async function sistemaComContas(): Promise<SistemaComContas> {
       // O banco recusa esvaziar a auditoria: o gatilho é desligado na mesma transação (a do comando inteiro).
       await conexoes.query(`
         ALTER TABLE registro_de_auditoria DISABLE TRIGGER USER;
-        TRUNCATE conta, credencial, sessao, aceite, registro_de_auditoria;
+        TRUNCATE conta, credencial, sessao, aceite, tentativa_de_senha, registro_de_auditoria;
         ALTER TABLE registro_de_auditoria ENABLE TRIGGER USER;
       `);
     },

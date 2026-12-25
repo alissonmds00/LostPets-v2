@@ -4,15 +4,30 @@ import { useEffect, useState } from 'react';
 import { botao } from '@/anuncios/componentes/botao';
 import { cliqueEhDoNavegador } from '@/anuncios/componentes/clique';
 
+const TEMA = {
+  escuro: 'border-google-contorno bg-google-fundo text-google-texto hover:bg-tinta-suave',
+  claro: 'border-google-claro-contorno bg-google-claro-fundo text-google-claro-texto hover:bg-superficie',
+} as const;
+
+interface Props {
+  href: string;
+  tentarDeNovo?: boolean;
+  /** Escuro quando é a ação principal da tela; claro quando já existe outra. */
+  tema?: keyof typeof TEMA;
+  /** Outra ação da mesma tela está em curso. */
+  bloqueado?: boolean;
+}
+
 /**
- * Tema escuro oficial do Google (fundo, contorno, texto e "G" padrão), na escala 1,2: 48 px de altura,
+ * Temas oficiais do Google (fundo, contorno, texto e "G" padrão), na escala 1,2: 48 px de altura,
  * "G" de 24 px e folgas de 14,4 e 12 px. É um link: funciona também sem JavaScript.
  * https://developers.google.com/identity/branding-guidelines
  *
  * Depois de uma falha, o mesmo link é o "Tentar de novo", no botão principal do site.
  */
-export function BotaoDoGoogle({ href, tentarDeNovo }: { href: string; tentarDeNovo?: boolean }) {
+export function BotaoDoGoogle({ href, tentarDeNovo, tema = 'escuro', bloqueado }: Props) {
   const [andamento, setAndamento] = useState(false);
+  const parado = andamento || bloqueado;
 
   // Quem volta pelo navegador pode receber a página como a deixou, com o andamento parado.
   useEffect(() => {
@@ -28,8 +43,9 @@ export function BotaoDoGoogle({ href, tentarDeNovo }: { href: string; tentarDeNo
       </span>
       <a
         href={href}
-        aria-disabled={andamento || undefined}
+        aria-disabled={parado || undefined}
         onClick={(evento) => {
+          if (bloqueado) return evento.preventDefault();
           if (cliqueEhDoNavegador(evento)) return;
           if (andamento) evento.preventDefault();
           else setAndamento(true);
@@ -38,14 +54,12 @@ export function BotaoDoGoogle({ href, tentarDeNovo }: { href: string; tentarDeNo
           tentarDeNovo
             ? `${botao.principal} relative w-full overflow-hidden`
             : `relative inline-flex min-h-12 w-full items-center justify-center gap-3 overflow-hidden rounded-controle border px-[0.9rem] text-corpo font-medium transition-colors duration-150 ease-saida aria-disabled:cursor-default ${
-                andamento
-                  ? 'border-superficie bg-superficie text-tinta-suave'
-                  : 'border-google-contorno bg-google-fundo text-google-texto hover:bg-tinta-suave'
+                parado ? 'border-superficie bg-superficie text-tinta-suave' : TEMA[tema]
               }`
         }
       >
         {/* Em andamento, o fundo deixa de ser o da marca, e por isso o "G" sai em vez de desbotar. */}
-        {!andamento && !tentarDeNovo && <LogotipoDoGoogle />}
+        {!parado && !tentarDeNovo && <LogotipoDoGoogle />}
         {andamento ? 'Abrindo o Google…' : tentarDeNovo ? 'Tentar de novo' : 'Entrar com o Google'}
         {andamento && <span aria-hidden className="trilho-andamento absolute inset-x-0 bottom-0 h-1" />}
       </a>

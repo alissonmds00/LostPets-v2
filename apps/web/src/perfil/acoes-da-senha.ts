@@ -5,11 +5,11 @@ import { redirect } from 'next/navigation';
 import { gravarSenha } from '@/identidade/api';
 import { ENTRAR, PERFIL, TERMOS, urlComOrigem } from '@/identidade/rotas';
 
-export type RespostaDaDefinicao = 'gravada' | 'confirmar-identidade' | 'falha';
+export type RespostaDaGravacao = 'gravada' | 'atual-recusada' | 'confirmar-identidade' | 'falha';
 
 /** Sem sessão ou sem o aceite, leva a Entrar ou aos termos, que devolvem a pessoa ao Perfil (CA-23). */
-export async function definirSenha(senhaNova: string): Promise<RespostaDaDefinicao> {
-  const resposta = await gravarSenha(senhaNova);
+export async function definirOuTrocarSenha(senhaNova: string, senhaAtual?: string): Promise<RespostaDaGravacao> {
+  const resposta = await gravarSenha(senhaNova, senhaAtual);
   if (resposta === 'sem-sessao') redirect(`${urlComOrigem(ENTRAR, PERFIL)}&aviso=sessao-vencida`);
   if (resposta === 'falta-aceite') redirect(urlComOrigem(TERMOS, PERFIL));
   // Também na recusa: a senha pode ter sido definida em outra aba.

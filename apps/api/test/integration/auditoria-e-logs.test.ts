@@ -126,7 +126,6 @@ const EVENTOS: Evento[] = [
   },
   {
     nome: 'senha trocada',
-    pendente: true,
     acao: ACAO.senhaTrocada,
     resultado: RESULTADO.sucesso,
     async preparar(cenario) {
@@ -282,7 +281,7 @@ const ACOES: Acao[] = [
   acao('recusar os termos', usuarioSemAceite, (_c, u) => u.aparelho.recusarOsTermos()),
   acao('editar o nome', usuarioComAceite, (_c, u) => u.aparelho.editarONome('Outro Nome')),
   acao('definir a senha', usuarioComAceite, (_c, u) => u.aparelho.definirOuTrocarASenha(SENHA)),
-  { ...acao('trocar a senha', usuarioComSenha, (_c, u) => u.aparelho.definirOuTrocarASenha(OUTRA_SENHA, SENHA)), pendente: true },
+  acao('trocar a senha', usuarioComSenha, (_c, u) => u.aparelho.definirOuTrocarASenha(OUTRA_SENHA, SENHA)),
   acao('sair de todos os aparelhos', usuarioComAceite, (_c, u) => u.aparelho.sairDeTodosOsAparelhos()),
 ];
 

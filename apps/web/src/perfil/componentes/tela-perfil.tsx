@@ -12,18 +12,18 @@ import { SecaoSair } from './secao-sair';
 interface Props {
   conta: PropriaConta;
   urlDoGoogle: string;
-  /** Já abre a definição da senha: é a volta da confirmação com o Google. */
-  definirSenha: boolean;
+  /** Já abre a edição da senha: é a volta da confirmação com o Google. */
+  abrirSenha: boolean;
 }
 
-export function TelaPerfil({ conta, urlDoGoogle, definirSenha }: Props) {
+export function TelaPerfil({ conta, urlDoGoogle, abrirSenha }: Props) {
   const { nome, email, temSenha, loginRecenteComGoogle } = conta;
   return (
     <Moldura>
       <div className="margem-pagina pt-5 lg:pt-14">
         <h1 className="letra-cartaz text-titulo lg:text-titulo-grande">Perfil</h1>
         <div className="mt-6 border-t-2 border-tinta lg:mt-10">
-          <EdicaoDoPerfil inicial={definirSenha && !temSenha ? 'senha' : null}>
+          <EdicaoDoPerfil inicial={abrirSenha ? 'senha' : null}>
             <SecaoDoNome nome={nome} />
             <Secao titulo="E-mail">
               <p className="font-semibold wrap-break-word">{email}</p>

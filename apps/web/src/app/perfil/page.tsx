@@ -18,7 +18,7 @@ export default async function Pagina({ searchParams }: PageProps<'/perfil'>) {
     <TelaPerfil
       conta={conta}
       urlDoGoogle={urlDoLoginComGoogle(PERFIL_NA_SENHA)}
-      definirSenha={(await searchParams).abrir === 'senha'}
+      abrirSenha={(await searchParams).abrir === 'senha'}
     />
   );
 }

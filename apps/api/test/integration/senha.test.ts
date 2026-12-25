@@ -223,10 +223,7 @@ describe('CA-27 entrar com senha não revela quem tem conta', () => {
     expect(await entra(cenario, perfil.email, SENHA)).toBe(true);
   });
 
-  test('CA-27 outra senha, definida depois de confirmar com o Google, desfaz o bloqueio e zera a contagem', async ({
-    skip,
-  }) => {
-    skip('pendente: CA-27');
+  test('CA-27 outra senha, definida depois de confirmar com o Google, desfaz o bloqueio e zera a contagem', async () => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { perfil } = await usuarioComSenha(cenario);
@@ -280,8 +277,7 @@ describe('CA-27 entrar com senha não revela quem tem conta', () => {
 });
 
 describe('CA-28 trocar a senha', () => {
-  test('CA-28 com a senha atual, a nova passa a valer e a antiga deixa de valer', async ({ skip }) => {
-    skip('pendente: CA-28');
+  test('CA-28 com a senha atual, a nova passa a valer e a antiga deixa de valer', async () => {
     // Arrange: sessão aberta com senha.
     const cenario = await cenarioLimpo();
     const { perfil } = await usuarioComSenha(cenario);
@@ -294,8 +290,7 @@ describe('CA-28 trocar a senha', () => {
     expect(await entra(cenario, perfil.email, OUTRA_SENHA)).toBe(true);
   });
 
-  test('CA-28 com a senha atual errada, nada muda e a sessão continua', async ({ skip }) => {
-    skip('pendente: CA-28');
+  test('CA-28 com a senha atual errada, nada muda e a sessão continua', async () => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { perfil } = await usuarioComSenha(cenario);
@@ -311,8 +306,7 @@ describe('CA-28 trocar a senha', () => {
   test.for([
     { minutos: 9, aceita: true },
     { minutos: 11, aceita: false },
-  ])('CA-28 troca sem a atual $minutos minutos depois do Google: aceita = $aceita', async (caso, { skip }) => {
-    skip('pendente: CA-28');
+  ])('CA-28 troca sem a atual $minutos minutos depois do Google: aceita = $aceita', async (caso) => {
     // Arrange: a sessão do Google em que a senha foi definida.
     const cenario = await cenarioLimpo();
     const { aparelho, perfil } = await usuarioComSenha(cenario);
@@ -325,8 +319,7 @@ describe('CA-28 trocar a senha', () => {
     expect(await entra(cenario, perfil.email, OUTRA_SENHA)).toBe(caso.aceita);
   });
 
-  test('CA-28 troca sem a atual, em sessão aberta com senha, é recusada', async ({ skip }) => {
-    skip('pendente: CA-28');
+  test('CA-28 troca sem a atual, em sessão aberta com senha, é recusada', async () => {
     // Arrange: a sessão acabou de ser aberta, mas não pelo Google.
     const cenario = await cenarioLimpo();
     const { perfil } = await usuarioComSenha(cenario);
@@ -339,8 +332,7 @@ describe('CA-28 trocar a senha', () => {
     expect(await entra(cenario, perfil.email, SENHA)).toBe(true);
   });
 
-  test('CA-28 errar a senha atual conta para o mesmo limite do login', async ({ skip }) => {
-    skip('pendente: CA-28');
+  test('CA-28 errar a senha atual conta para o mesmo limite do login', async () => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { perfil } = await usuarioComSenha(cenario);
@@ -355,9 +347,8 @@ describe('CA-28 trocar a senha', () => {
 
   test.for([
     { nome: 'definir', jaTemSenha: false },
-    { nome: 'trocar', jaTemSenha: true, pendente: true },
-  ])('CA-28 $nome a senha encerra as outras sessões e mantém a atual', async (caso, { skip }) => {
-    skip(caso.pendente ?? false, 'pendente: CA-28');
+    { nome: 'trocar', jaTemSenha: true },
+  ])('CA-28 $nome a senha encerra as outras sessões e mantém a atual', async (caso) => {
     // Arrange
     const cenario = await cenarioLimpo();
     const criar = caso.jaTemSenha ? usuarioComSenha : usuarioComAceite;

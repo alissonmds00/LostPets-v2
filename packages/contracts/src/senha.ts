@@ -11,7 +11,7 @@ export const senhaValida = (senha: string): boolean =>
   tamanhoDaSenha(senha) >= SENHA_MINIMA && tamanhoDaSenha(senha) <= SENHA_MAXIMA;
 
 /** O tamanho fica com a operação, que o recusa com `senha_fora_do_tamanho`. O que vier a mais é descartado (CA-36). */
-export const definicaoDaSenhaSchema = z.object({ senhaNova: z.string() });
+export const definicaoDaSenhaSchema = z.object({ senhaNova: z.string(), senhaAtual: z.string().optional() });
 
 /** Maiúsculas e espaços nas pontas não mudam o e-mail (CA-26). */
 const emailSchema = z.string().trim().toLowerCase().pipe(z.email());
