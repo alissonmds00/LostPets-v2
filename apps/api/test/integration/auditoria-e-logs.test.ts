@@ -111,7 +111,6 @@ const EVENTOS: Evento[] = [
   },
   {
     nome: 'recusa',
-    pendente: true,
     acao: ACAO.recusa,
     resultado: RESULTADO.sucesso,
     async preparar(cenario) {
@@ -285,7 +284,7 @@ function acao(
 const ACOES: Acao[] = [
   { ...acao('entrar com senha', usuarioComSenha, (c, u) => c.aparelho().entrarComSenha(u.perfil.email, SENHA)), pendente: true },
   acao('aceitar os termos', usuarioSemAceite, (_c, u, versao) => u.aparelho.aceitarOsTermos(versao)),
-  { ...acao('recusar os termos', usuarioSemAceite, (_c, u) => u.aparelho.recusarOsTermos()), pendente: true },
+  acao('recusar os termos', usuarioSemAceite, (_c, u) => u.aparelho.recusarOsTermos()),
   { ...acao('editar o nome', usuarioComAceite, (_c, u) => u.aparelho.editarONome('Outro Nome')), pendente: true },
   { ...acao('definir a senha', usuarioComAceite, (_c, u) => u.aparelho.definirOuTrocarASenha(SENHA)), pendente: true },
   { ...acao('trocar a senha', usuarioComSenha, (_c, u) => u.aparelho.definirOuTrocarASenha(OUTRA_SENHA, SENHA)), pendente: true },

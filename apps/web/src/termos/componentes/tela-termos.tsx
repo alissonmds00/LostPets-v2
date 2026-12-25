@@ -5,7 +5,7 @@ import { Comunicado } from '@/identidade/componentes/comunicado';
 import { PaginaEmDuasPartes } from '@/identidade/componentes/pagina-em-duas-partes';
 import { ENTRAR, TERMOS, TEXTO_DOS_TERMOS, urlComOrigem } from '@/identidade/rotas';
 import { dataPorExtenso, TERMOS_ATUAIS } from '../versoes';
-import { AceiteDosTermos } from './aceite-dos-termos';
+import { RespostaAosTermos } from './resposta-aos-termos';
 import { SeloDeRascunho } from './selo-de-rascunho';
 
 interface Props {
@@ -73,7 +73,9 @@ export function TelaTermos({ jaAceitouAntes, mudouNaLeitura, origem }: Props) {
             Ler o texto completo
           </Link>
 
-          <AceiteDosTermos
+          <RespostaAosTermos
+            jaAceitouAntes={jaAceitouAntes}
+            origem={origem}
             versao={VERSAO_ATUAL_DOS_TERMOS}
             destinos={{
               aceito: origem,
