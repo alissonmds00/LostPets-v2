@@ -19,6 +19,7 @@ interface Props {
   situacao: SituacaoDaLocalizacao;
   /** O anúncio publicado já tem um ponto, e nada foi pedido ao aparelho. */
   mantida: boolean;
+  podeTrocar?: boolean;
   onResponder: (perto: boolean) => void;
   onLocalizar: () => void;
   /** Na edição: desiste da troca e fica com a que o anúncio já tem. */
@@ -28,17 +29,20 @@ interface Props {
 }
 
 /** Pergunta, explica o que será mostrado e só então pede a permissão (CA-43). */
-export function LocalizacaoDoAparelho({ tipo, situacao, mantida, onResponder, onLocalizar, onManter, erro }: Props) {
+export function LocalizacaoDoAparelho({ tipo, situacao, mantida, podeTrocar = true, onResponder, onLocalizar, onManter, erro }: Props) {
   if (mantida && situacao.em === 'obtida') {
     return (
       <div className="space-y-2">
         <p className="font-bold">Localização</p>
         <p className="text-pretty">
-          O anúncio continua com a localização que já tem. Para trocar, você precisa estar perto do lugar certo.
+          O anúncio continua com a localização que já tem.
+          {podeTrocar && ' Para trocar, você precisa estar perto do lugar certo.'}
         </p>
-        <button type="button" onClick={() => onResponder(true)} className={LINK_DE_TEXTO}>
-          Trocar a localização
-        </button>
+        {podeTrocar && (
+          <button type="button" onClick={() => onResponder(true)} className={LINK_DE_TEXTO}>
+            Trocar a localização
+          </button>
+        )}
       </div>
     );
   }

@@ -59,8 +59,8 @@ export interface EstadoDoFormulario {
 interface Props {
   inicial: Partial<EstadoDoFormulario> & Pick<EstadoDoFormulario, 'rascunho'>;
   passoInicial: Passo;
-  /** O anúncio que está sendo editado. */
-  edicao?: { publicadoEm: Date };
+  /** O anúncio que está sendo editado. `soDados` esconde a troca das fotos e da localização. */
+  edicao?: { publicadoEm: Date; soDados?: boolean };
   /** O instante do servidor, para o texto servido e o do navegador saírem iguais. */
   agora: Date;
   servicos: ServicosDaPublicacao;
@@ -91,8 +91,11 @@ const TITULO_DO_LOCAL: Record<Tipo, string> = {
 export function FormularioDePublicacao({ inicial, passoInicial, edicao, agora, servicos, enderecos, aoGravar }: Props) {
   const consulta = useSearchParams();
   const pedido = consulta.get('passo');
-  const passo = PASSOS.find((nome) => nome === pedido) ?? passoInicial;
   const editando = edicao !== undefined;
+  const soDados = edicao?.soDados ?? false;
+  // O tipo não muda depois de publicado.
+  const passosAbertos = PASSOS.filter((nome) => !(editando && nome === 'tipo') && !(soDados && nome === 'fotos'));
+  const passo = passosAbertos.find((nome) => nome === pedido) ?? passoInicial;
   const voltaAConferir = passo !== 'conferir' && (editando || consulta.get('de') === 'conferir');
 
   const [estado, setEstado] = useState<EstadoDoFormulario>(() => ({
@@ -258,7 +261,7 @@ export function FormularioDePublicacao({ inicial, passoInicial, edicao, agora, s
 
   /** Leva ao passo do primeiro campo recusado; sem um passo para ele, fica em Conferir. */
   function mostrarRecusa(recusados: Erros) {
-    const destino = PASSOS.find((nome) => CAMPOS_DO_PASSO[nome].some((campo) => recusados[campo]));
+    const destino = passosAbertos.find((nome) => CAMPOS_DO_PASSO[nome].some((campo) => recusados[campo]));
     focarNoErro.current = destino ?? passo;
     const { localizacao: pontoRecusado, ...outros } = recusados;
     if (pontoRecusado) {
@@ -300,6 +303,7 @@ export function FormularioDePublicacao({ inicial, passoInicial, edicao, agora, s
           tipo={tipo}
           situacao={estado.localizacao}
           mantida={rascunho.localizacao?.origem === 'anuncio'}
+          podeTrocar={!soDados}
           onResponder={responderSobreOLocal}
           onLocalizar={localizar}
           erro={erros.localizacao}
@@ -374,6 +378,7 @@ export function FormularioDePublicacao({ inicial, passoInicial, edicao, agora, s
               publicadoEm={edicao?.publicadoEm ?? agora}
               agora={agora}
               editando={editando}
+              soDados={soDados}
               parado={envio.em === 'enviando'}
               // O que a API recusou em uma parte continua dito dentro dela.
               onAlterar={(parte) => irPara(parte, { erros: errosDoPasso(parte, erros) })}
@@ -710,7 +715,9 @@ function RecadoDoEnvio({
             Entre de novo e você volta para cá.
           </p>
           <p>
-            Os textos continuam nesta aba. As fotos novas, o WhatsApp e a localização precisarão ser informados outra vez.
+            {editando
+              ? 'O que você mudou aqui precisará ser mudado outra vez.'
+              : 'Os textos continuam nesta aba. As fotos novas, o WhatsApp e a localização precisarão ser informados outra vez.'}
           </p>
         </Comunicado>
       );
@@ -723,7 +730,7 @@ function RecadoDoEnvio({
     case 'nao-editavel':
       return (
         <Comunicado tipo="erro" titulo="Este anúncio não pode mais ser alterado" focar>
-          <p>Ele saiu do ar enquanto você editava, e nada foi salvo.</p>
+          <p>Ele saiu do ar enquanto você editava{podeEstarPublicado ? '.' : ', e nada foi salvo.'}</p>
         </Comunicado>
       );
     case 'campos-recusados':

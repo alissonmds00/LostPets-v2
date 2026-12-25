@@ -78,25 +78,21 @@ describe('CA-37 o anúncio nasce Ativo e aparece na lista e no detalhe', () => {
   });
 });
 
-/** `ativa` marca as operações que já existem; as outras são de tickets seguintes. */
 const PROTEGIDAS = [
-  { nome: 'consultar a permissão', ativa: true, pedir: (a: Aparelho) => anunciosDe(a).consultarPermissao() },
-  { nome: 'publicar', ativa: true, pedir: async (a: Aparelho) => anunciosDe(a).publicar(await novoEnvio()) },
+  { nome: 'consultar a permissão', pedir: (a: Aparelho) => anunciosDe(a).consultarPermissao() },
+  { nome: 'publicar', pedir: async (a: Aparelho) => anunciosDe(a).publicar(await novoEnvio()) },
   {
     nome: 'ver o próprio anúncio',
-    ativa: true,
     pedir: (a: Aparelho) => anunciosDe(a).verOProprioAnuncio(ID_QUALQUER),
   },
   {
     nome: 'editar',
-    ativa: false,
     pedir: async (a: Aparelho) => anunciosDe(a).editar(ID_QUALQUER, await novoEnvio()),
   },
 ];
 
 describe('CA-38 só quem tem sessão e o aceite atual publica ou edita', () => {
-  test.for(PROTEGIDAS)('CA-38 $nome sem sessão responde 401, sem efeito', async (caso, { skip }) => {
-    if (!caso.ativa) skip('pendente: CA-38');
+  test.for(PROTEGIDAS)('CA-38 $nome sem sessão responde 401, sem efeito', async (caso) => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     // Act
@@ -106,8 +102,7 @@ describe('CA-38 só quem tem sessão e o aceite atual publica ou edita', () => {
     await esperarNadaGravado(cenario);
   });
 
-  test.for(PROTEGIDAS)('CA-38 $nome sem o aceite atual responde 403, sem efeito', async (caso, { skip }) => {
-    if (!caso.ativa) skip('pendente: CA-38');
+  test.for(PROTEGIDAS)('CA-38 $nome sem o aceite atual responde 403, sem efeito', async (caso) => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioSemAceite(cenario);
@@ -120,8 +115,7 @@ describe('CA-38 só quem tem sessão e o aceite atual publica ou edita', () => {
     await esperarNadaGravado(cenario);
   });
 
-  test('CA-38 publicar ou editar a partir de outro site é recusado, sem efeito', async ({ skip }) => {
-    skip('pendente: CA-38');
+  test('CA-38 publicar ou editar a partir de outro site é recusado, sem efeito', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);

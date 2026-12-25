@@ -233,8 +233,7 @@ describe('CA-49 publicação e edição são auditadas, sem o conteúdo', () => 
     ]);
   });
 
-  test('CA-49 cada uma grava um registro com a conta e o identificador do anúncio', async ({ skip }) => {
-    skip('pendente: CA-49');
+  test('CA-49 cada uma grava um registro com a conta e o identificador do anúncio', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho, conta } = await usuarioComAceite(cenario);
@@ -267,8 +266,7 @@ describe('CA-49 publicação e edição são auditadas, sem o conteúdo', () => 
     expect(await registrosDeAnuncio(cenario)).toHaveLength(1);
   });
 
-  test('CA-49 o que é recusado não registra publicação nem edição', async ({ skip }) => {
-    skip('pendente: CA-49');
+  test('CA-49 o que é recusado não registra publicação nem edição', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const dono = await usuarioComAceite(cenario);

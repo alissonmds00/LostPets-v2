@@ -4,25 +4,15 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { RAIZ, urlDoAnuncio } from '@/anuncios/rotas';
 import { ENTRAR, urlComOrigem } from '@/identidade/rotas';
-import { marcarRecemPublicado } from '../recem-publicado';
+import { marcarRecemGravado } from '../recem-gravado';
 import { rascunhoInicial } from '../regras';
 import { PUBLICAR } from '../rotas';
-import { listarCidades } from '../servicos/cidades';
+import { SERVICOS_DO_APARELHO } from '../servicos/do-aparelho';
 import { enviar } from '../servicos/envio';
-import { escolherFotos, prepararFoto, type ArquivoDoAparelho } from '../servicos/fotos';
-import { localizar } from '../servicos/localizacao';
 import type { ServicosDaPublicacao } from '../tipos';
 import { FormularioDePublicacao } from './formulario-de-publicacao';
 
-const doAparelho: ServicosDaPublicacao<ArquivoDoAparelho> = {
-  escolherFotos,
-  prepararFoto,
-  localizar,
-  listarCidades,
-  enviar,
-};
-// O formulário só devolve a `prepararFoto` o que recebeu de `escolherFotos`.
-const SERVICOS = doAparelho as unknown as ServicosDaPublicacao;
+const SERVICOS: ServicosDaPublicacao = { ...SERVICOS_DO_APARELHO, enviar };
 
 /** O formulário ligado ao aparelho e à API. */
 export function Publicar({ nomeDaConta, agora }: { nomeDaConta: string; agora: Date }) {
@@ -36,7 +26,7 @@ export function Publicar({ nomeDaConta, agora }: { nomeDaConta: string; agora: D
       servicos={SERVICOS}
       enderecos={{ lista: RAIZ, entrar: urlComOrigem(ENTRAR, PUBLICAR) }}
       aoGravar={(_rascunho, id) => {
-        marcarRecemPublicado(id);
+        marcarRecemGravado(id, 'publicado');
         router.push(urlDoAnuncio(id));
       }}
     />

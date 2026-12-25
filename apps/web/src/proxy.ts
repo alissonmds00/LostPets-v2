@@ -35,7 +35,7 @@ function decodifica(caminho: string): boolean {
 }
 
 /**
- * Os arquivos do próprio site ficam de fora. O envio com fotos também: aqui, o Next guarda o corpo na memória e o corta
- * em 10 MB. O valor precisa ser literal, porque o Next o lê no build.
+ * Os arquivos do próprio site ficam de fora. Os envios com fotos também: aqui, o Next guarda o corpo na memória e o
+ * corta em 10 MB. O valor precisa ser literal, porque o Next o lê no build.
  */
-export const config = { matcher: '/((?!_next/static|_next/image|favicon.ico|publicar/envio$).*)' };
+export const config = { matcher: '/((?!_next/static|_next/image|favicon.ico|publicar/envio$|anuncios/[^/]+/editar/envio$).*)' };

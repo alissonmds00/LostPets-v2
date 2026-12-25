@@ -3,7 +3,7 @@
 // `skip('pendente: CA-xx')`.
 import type { PaginaDeAnuncios } from '@lost-pets/contracts';
 import { describe, expect, test } from 'vitest';
-import { diaEmSaoPaulo, type Estado } from '../suporte/ambiente.js';
+import { diaEmSaoPaulo, type Estado, type Resposta } from '../suporte/ambiente.js';
 import { esperarSucesso, usuarioComAceite, type Aparelho } from '../suporte/identidade.js';
 import {
   anunciosDe,
@@ -43,8 +43,7 @@ async function editar(aparelho: Aparelho, id: string, dados: Record<string, unkn
 }
 
 describe('CA-47 o anunciante edita o próprio anúncio', () => {
-  test.for(['ativo', 'em_analise'] as const)('CA-47 ver e editar um anúncio %s', async (estado, { skip }) => {
-    skip('pendente: CA-47');
+  test.for(['ativo', 'em_analise'] as const)('CA-47 ver e editar um anúncio %s', async (estado) => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho, conta } = await usuarioComAceite(cenario);
@@ -58,8 +57,7 @@ describe('CA-47 o anunciante edita o próprio anúncio', () => {
     expect(await cenario.lerAnuncios()).toMatchObject([{ id, estado, titulo: 'Título corrigido' }]);
   });
 
-  test('CA-47 a mudança vale na visita seguinte, sem mexer em tipo, data e posição', async ({ skip }) => {
-    skip('pendente: CA-47');
+  test('CA-47 a mudança vale na visita seguinte, sem mexer em tipo, data e posição', async () => {
     // Arrange: o anúncio editado é o mais antigo dos dois.
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
@@ -85,8 +83,7 @@ describe('CA-47 o anunciante edita o próprio anúncio', () => {
     expect(lista.itens.map((item) => item.id)).toEqual([novo, antigo]);
   });
 
-  test('CA-47 CA-40 editar não conta no limite', async ({ skip }) => {
-    skip('pendente: CA-47');
+  test('CA-47 CA-40 editar não conta no limite', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho, conta } = await usuarioComAceite(cenario);
@@ -100,8 +97,7 @@ describe('CA-47 o anunciante edita o próprio anúncio', () => {
     esperarSucesso(await anunciosDe(aparelho).publicar(await novoEnvio()));
   });
 
-  test('CA-47 com o limite atingido, o anúncio continua editável', async ({ skip }) => {
-    skip('pendente: CA-47');
+  test('CA-47 com o limite atingido, o anúncio continua editável', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho, conta } = await usuarioComAceite(cenario);
@@ -192,8 +188,7 @@ describe('CA-47 o anunciante edita o próprio anúncio', () => {
     { caso: 'um ano e um dia antes', aceita: false, de: (dia: string) => somarDias(umAnoAntes(dia), -1) },
   ];
 
-  test.for(DATAS)('CA-47 CA-39 editar com a data do ocorrido $caso', async (caso, { skip }) => {
-    skip('pendente: CA-47');
+  test.for(DATAS)('CA-47 CA-39 editar com a data do ocorrido $caso', async (caso) => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho, conta } = await usuarioComAceite(cenario);
@@ -208,8 +203,7 @@ describe('CA-47 o anunciante edita o próprio anúncio', () => {
     else esperarCamposRecusados(resposta, 'dataDoOcorrido');
   });
 
-  test('CA-47 CA-39 campo inválido na edição é recusado, sem efeito', async ({ skip }) => {
-    skip('pendente: CA-47');
+  test('CA-47 CA-39 campo inválido na edição é recusado, sem efeito', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
@@ -222,8 +216,45 @@ describe('CA-47 o anunciante edita o próprio anúncio', () => {
     expect(await cenario.despejarAnuncios()).toBe(antes);
   });
 
-  test('CA-47 em duas edições ao mesmo tempo, vale a última, inteira', async ({ skip }) => {
-    skip('pendente: CA-47');
+  test('CA-47 campo opcional apagado fica vazio', async () => {
+    // Arrange
+    const cenario = await cenarioDePublicacao();
+    const { aparelho } = await usuarioComAceite(cenario);
+    const opcionais = { nome: 'Thor', sexo: 'macho', porte: 'medio', cor: 'Caramelo', pontoDeReferencia: 'Perto da praça' };
+    const id = await publicar(aparelho, await novoEnvio(opcionais));
+    expect(await proprioAnuncio(aparelho, id)).toMatchObject(opcionais);
+    // Act: três ausentes e dois em branco.
+    const apagados = { nome: '', sexo: undefined, porte: undefined, cor: undefined, pontoDeReferencia: '  ' };
+    esperarSucesso(await editar(aparelho, id, apagados));
+    // Assert
+    const visto = await proprioAnuncio(aparelho, id);
+    for (const campo of Object.keys(opcionais)) expect(visto).not.toHaveProperty(campo);
+  });
+
+  test('CA-47 com a confirmação do banco perdida, a resposta não nega a edição, e repetir dá no mesmo', async () => {
+    // Arrange
+    const cenario = await cenarioDePublicacao();
+    const { aparelho } = await usuarioComAceite(cenario);
+    const id = await publicar(aparelho);
+    const edicao = await edicaoDe(aparelho, id, { titulo: 'Título corrigido' });
+    await cenario.perderRespostaDoCommit();
+    // Act
+    let resposta: Resposta;
+    try {
+      resposta = await anunciosDe(aparelho).editar(id, edicao);
+    } finally {
+      await cenario.restaurarBanco();
+    }
+    // Assert: aqui, o banco confirmou.
+    expect(resposta.status).toBe(503);
+    expect(resposta.json<CorpoDeRecusa>().codigo).toBe('sem_confirmacao');
+    const gravado = await cenario.despejarAnuncios();
+    expect(gravado).toContain('Título corrigido');
+    esperarSucesso(await anunciosDe(aparelho).editar(id, edicao));
+    expect(await cenario.despejarAnuncios()).toBe(gravado);
+  });
+
+  test('CA-47 em duas edições ao mesmo tempo, vale a última, inteira', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
@@ -247,8 +278,7 @@ describe('CA-48 só o anunciante edita, e só Ativo ou Em análise', () => {
   test.for([
     { caso: 'outra conta', administrador: false },
     { caso: 'um administrador', administrador: true },
-  ])('CA-48 $caso não vê nem edita o anúncio alheio', async ({ administrador }, { skip }) => {
-    skip('pendente: CA-48');
+  ])('CA-48 $caso não vê nem edita o anúncio alheio', async ({ administrador }) => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const dono = await usuarioComAceite(cenario);
@@ -269,8 +299,7 @@ describe('CA-48 só o anunciante edita, e só Ativo ou Em análise', () => {
     expect(await cenario.listarArquivos()).toEqual(arquivos);
   });
 
-  test.for([ID_INEXISTENTE, 'nao-e-um-id'])('CA-48 o anúncio %s não existe: 404', async (id, { skip }) => {
-    skip('pendente: CA-48');
+  test.for([ID_INEXISTENTE, 'nao-e-um-id'])('CA-48 o anúncio %s não existe: 404', async (id) => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
@@ -284,8 +313,7 @@ describe('CA-48 só o anunciante edita, e só Ativo ou Em análise', () => {
 
   test.for(['encerrado', 'expirado', 'suspenso'] as const)(
     'CA-48 o próprio anúncio %s é visto, mas não editado',
-    async (estado, { skip }) => {
-      skip('pendente: CA-48');
+    async (estado) => {
       // Arrange
       const cenario = await cenarioDePublicacao();
       const { aparelho, conta } = await usuarioComAceite(cenario);
@@ -303,8 +331,28 @@ describe('CA-48 só o anunciante edita, e só Ativo ou Em análise', () => {
     },
   );
 
-  test('CA-48 anúncio que ficou sem dono não é editado por ninguém', async ({ skip }) => {
-    skip('pendente: CA-48');
+  test('CA-48 o anúncio que sai do ar com a edição em curso não é editado', async () => {
+    // Arrange
+    const cenario = await cenarioDePublicacao();
+    const { aparelho } = await usuarioComAceite(cenario);
+    const id = await publicar(aparelho);
+    const edicao = await edicaoDe(aparelho, id, { titulo: 'Título que não pode entrar' });
+    const confirmar = await cenario.mudarEstadoSemConfirmar(id, 'suspenso');
+    // Act: a edição já passou pela primeira conferência quando fica presa na linha.
+    const pedido = anunciosDe(aparelho).editar(id, edicao);
+    try {
+      await expect.poll(() => cenario.contarConsultasBloqueadas()).toBe(1);
+    } finally {
+      await confirmar();
+    }
+    const resposta = await pedido;
+    // Assert
+    expect(resposta.status).toBe(409);
+    expect(resposta.json<CorpoDeRecusa>().codigo).toBe('anuncio_nao_editavel');
+    expect(await cenario.lerAnuncios()).toMatchObject([{ estado: 'suspenso', titulo: 'Sumiu o Thor no Rio Vermelho' }]);
+  });
+
+  test('CA-48 anúncio que ficou sem dono não é editado por ninguém', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const dono = await usuarioComAceite(cenario);

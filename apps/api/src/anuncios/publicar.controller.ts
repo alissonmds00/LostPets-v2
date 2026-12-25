@@ -1,8 +1,4 @@
-import {
-  anuncioPublicadoSchema,
-  PARTE_DOS_DADOS,
-  type AnuncioPublicado,
-} from '@lost-pets/contracts';
+import { anuncioPublicadoSchema, type AnuncioPublicado } from '@lost-pets/contracts';
 import {
   Body,
   Controller,
@@ -15,24 +11,11 @@ import {
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
-import { z } from 'zod';
+import type { z } from 'zod';
 import { ConferirOrigem, ExigirAceite, type PedidoComConta } from '../identidade/index.js';
-import { LerEnvio, type FotoRecebida } from './ler-envio.js';
+import { envioSchema, LerEnvio, type FotoRecebida } from './ler-envio.js';
 import { Publicacao } from './publicar.js';
 import { validarPublicacao } from './validar.js';
-
-/** A parte dos dados chega como texto. */
-const jsonSchema = z.string().transform((texto, contexto): unknown => {
-  try {
-    return JSON.parse(texto);
-  } catch {
-    contexto.addIssue({ code: 'custom', message: 'JSON inválido' });
-    return z.NEVER;
-  }
-});
-
-/** Aqui só se abre o envio: os campos são validados juntos com as fotos, em `validarPublicacao`. */
-const envioSchema = z.object({ [PARTE_DOS_DADOS]: jsonSchema });
 
 @Controller('anuncios')
 // As guardas vêm antes de o corpo ser lido: quem não pode publicar não ocupa a memória com fotos.

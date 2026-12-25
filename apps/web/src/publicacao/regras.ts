@@ -6,6 +6,7 @@ import {
   normalizarWhatsapp,
   tamanhoDoTexto as tamanho,
   umAnoAntes,
+  type ProprioAnuncio,
   type Tipo,
 } from '@lost-pets/contracts';
 import type { Campo, Erros, Passo, Rascunho } from './tipos';
@@ -68,7 +69,11 @@ const VERBO_DA_DATA: Record<Tipo, string> = {
 function erroDaData(r: Rascunho, diaDaPublicacao: string): string | undefined {
   if (!r.tipo || r.tipo === 'doacao') return;
   if (!r.dataDoOcorrido) return `Escolha o dia em que ${VERBO_DA_DATA[r.tipo]}.`;
-  if (r.dataDoOcorrido > diaDaPublicacao) return 'Este dia ainda não chegou. Escolha hoje ou um dia anterior.';
+  if (r.dataDoOcorrido > diaDaPublicacao) {
+    return diaDaPublicacao < diaEmBrasilia(new Date())
+      ? `O anúncio foi publicado em ${dataPorExtenso(diaDaPublicacao)}. Escolha esse dia ou um anterior.`
+      : 'Este dia ainda não chegou. Escolha hoje ou um dia anterior.';
+  }
   if (r.dataDoOcorrido < umAnoAntes(diaDaPublicacao)) {
     return `A data é de mais de 1 ano atrás. Escolha a partir de ${dataPorExtenso(umAnoAntes(diaDaPublicacao))}.`;
   }
@@ -157,6 +162,29 @@ export function rascunhoInicial(nomeDaConta: string, agora: Date): Rascunho {
     descricao: '',
     nomeDoContato: nomeDaConta,
     whatsapp: '',
+  };
+}
+
+/** Como a edição abre: o anúncio como está, mesmo que algum campo já não caiba nas regras. */
+export function rascunhoDoAnuncio(a: ProprioAnuncio): Rascunho {
+  return {
+    tipo: a.tipo,
+    fotos: a.fotos,
+    especie: a.especie,
+    nome: a.nome ?? '',
+    sexo: a.sexo,
+    porte: a.porte,
+    cor: a.cor ?? '',
+    localizacao: { origem: 'anuncio' },
+    uf: a.uf,
+    cidade: a.cidade,
+    bairro: a.bairro,
+    pontoDeReferencia: a.pontoDeReferencia ?? '',
+    dataDoOcorrido: a.dataDoOcorrido ?? '',
+    titulo: a.titulo,
+    descricao: a.descricao,
+    nomeDoContato: a.contato.nome,
+    whatsapp: formatarWhatsapp(a.contato.whatsapp),
   };
 }
 

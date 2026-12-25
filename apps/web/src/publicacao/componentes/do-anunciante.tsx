@@ -4,7 +4,9 @@
 import { useEffect, useState } from 'react';
 import { urlDoAnuncio } from '@/anuncios/rotas';
 import { compartilharLink } from '../compartilhar-link';
-import { ehRecemPublicado, esquecerRecemPublicado } from '../recem-publicado';
+import { esquecerRecemGravado, recemGravado, type Gravacao } from '../recem-gravado';
+import { urlDeEditar } from '../rotas';
+import { AlteracoesSalvas } from './alteracoes-salvas';
 import { AnuncioPublicado } from './anuncio-publicado';
 import { SeuAnuncio } from './seu-anuncio';
 
@@ -14,9 +16,9 @@ interface Props {
 }
 
 /** Lido na montagem e esquecido depois dela: os dois blocos da mesma tela leem o mesmo, e a volta a ela, não. */
-function useRecemPublicado(id: string): boolean {
-  const [recem] = useState(() => ehRecemPublicado(id));
-  useEffect(esquecerRecemPublicado, []);
+function useRecemGravado(id: string): Gravacao | undefined {
+  const [recem] = useState(() => recemGravado(id));
+  useEffect(esquecerRecemGravado, []);
   return recem;
 }
 
@@ -26,18 +28,24 @@ function compartilhamentoDe({ id, titulo }: Props) {
   return { link, compartilhar: () => compartilharLink(titulo, link) };
 }
 
-/** No alto, logo depois de publicar. */
-export function AvisoDePublicacao(props: Props) {
-  if (!useRecemPublicado(props.id)) return null;
+/** No alto, logo depois de publicar ou de salvar uma edição. */
+export function AvisoDaGravacao(props: Props) {
+  const recem = useRecemGravado(props.id);
+  if (!recem) return null;
   return (
     <div className="mb-6 lg:mb-10">
-      <AnuncioPublicado {...compartilhamentoDe(props)} />
+      {recem === 'editado' ? <AlteracoesSalvas /> : <AnuncioPublicado {...compartilhamentoDe(props)} />}
     </div>
   );
 }
 
 /** No lugar da explicação do contato. */
-export function BlocoDoAnunciante(props: Props) {
-  const recem = useRecemPublicado(props.id);
-  return <SeuAnuncio compartilhamento={recem ? undefined : compartilhamentoDe(props)} />;
+export function BlocoDoAnunciante({ podeEditar, ...props }: Props & { podeEditar: boolean }) {
+  const recem = useRecemGravado(props.id);
+  return (
+    <SeuAnuncio
+      editar={podeEditar ? urlDeEditar(props.id) : undefined}
+      compartilhamento={recem === 'publicado' ? undefined : compartilhamentoDe(props)}
+    />
+  );
 }

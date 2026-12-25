@@ -14,7 +14,7 @@ const RECUSAS = {
   versao_desatualizada: [409, 'Os termos mudaram. Leia a versão atual.'],
   origem_recusada: [403, 'O pedido veio de outro site.'],
   limite_atingido: [409, 'Você chegou ao limite de anúncios.'],
-  sem_confirmacao: [503, 'Não recebemos a confirmação: o anúncio pode ter sido publicado. Tente de novo, que ele não se repete.'],
+  sem_confirmacao: [503, 'Não recebemos a confirmação: o pedido pode ter sido gravado. Tente de novo, que ele não se repete.'],
   foto_recusada: [400, 'Uma das fotos não foi aceita.'],
   envio_grande_demais: [413, 'As fotos passam do tamanho máximo.'],
   anuncio_de_outra_conta: [403, 'Este anúncio é de outra conta.'],
