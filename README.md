@@ -8,7 +8,7 @@ Quem perde ou encontra um pet precisa falar rápido com a pessoa certa, perto da
 
 ## Funcionalidades
 <!-- sd:inicio:funcionalidades -->
-Planejadas para o MVP. Do primeiro item já existe a consulta sem conta, com lista, filtro por tipo e detalhe; a distância e os demais itens ainda não:
+Planejadas para o MVP. Do primeiro item já existe a consulta sem conta, com lista, filtro por tipo e detalhe; a distância e os demais itens ainda não. Também já existe a conta: entrar com o Google ou com senha, aceitar os termos, editar o nome e sair:
 
 - Consultar anúncios sem criar conta e filtrar por distância
 - Publicar com fotos, usando a localização do aparelho ou o CEP
@@ -20,9 +20,9 @@ Planejadas para o MVP. Do primeiro item já existe a consulta sem conta, com lis
 
 ## Arquitetura
 <!-- sd:inicio:arquitetura -->
-Monólito modular: uma aplicação web em Next.js conversa com uma API em NestJS, planejada em sete módulos de domínio com dependência em um só sentido (hoje existe o de anúncios). Os dados ficam no PostgreSQL, e tarefas demoradas vão passar por uma fila.
+Monólito modular: uma aplicação web em Next.js conversa com uma API em NestJS, planejada em sete módulos de domínio com dependência em um só sentido (hoje existem os de anúncios, identidade e auditoria). Os dados ficam no PostgreSQL, e tarefas demoradas vão passar por uma fila.
 
-Stack em uso: NestJS 12 · Next.js 16 e Tailwind 4 · PostgreSQL 18 com PostGIS e Drizzle · Docker Compose. A fila (Redis com BullMQ) e a conta (Better Auth) chegam com as features que precisam delas.
+Stack em uso: NestJS 12 · Next.js 16 e Tailwind 4 · PostgreSQL 18 com PostGIS e Drizzle · Better Auth · Docker Compose. A fila (Redis com BullMQ) chega com a feature que precisa dela.
 As decisões, as alternativas consideradas e os tradeoffs estão em [`docs/adr/`](docs/adr/README.md).
 <!-- sd:fim:arquitetura -->
 
@@ -117,5 +117,5 @@ O desenvolvimento segue o workflow descrito em [`docs/workflow/GUIA.md`](docs/wo
 <!-- sd:inicio:status -->
 Concluída: `listagem-publica`, a primeira feature do [roadmap](docs/produto/roadmap.md). Falta escolher as fotos reais dos exemplos ([issue 23](https://github.com/alissonmds00/LostPets-v2/issues/23)). O histórico da entrega fica no [`ESTADO.md`](docs/specs/listagem-publica/ESTADO.md).
 
-Em andamento: `autenticacao`, com a descoberta concluída ([`ESTADO.md`](docs/specs/autenticacao/ESTADO.md)). O deploy foi adiado; por enquanto, o sistema roda só localmente.
+Concluída: `autenticacao` ([`ESTADO.md`](docs/specs/autenticacao/ESTADO.md)). Falta conferir o login com o Google real ([issue 45](https://github.com/alissonmds00/LostPets-v2/issues/45)). O deploy foi adiado; por enquanto, o sistema roda só localmente.
 <!-- sd:fim:status -->
