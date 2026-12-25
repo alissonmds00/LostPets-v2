@@ -1,4 +1,4 @@
-import { CABECALHO_DO_CODIGO, COOKIE_DE_SESSAO } from '@lost-pets/contracts';
+import { CABECALHO_DO_CODIGO, COOKIE_DE_SESSAO, DURACAO_DA_SESSAO_EM_SEGUNDOS } from '@lost-pets/contracts';
 import { Logger } from '@nestjs/common';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
@@ -18,8 +18,6 @@ export const CAMINHO_DO_GOOGLE = 'entrar/google';
 export const EMAIL_NAO_VERIFICADO = 'email_nao_verificado';
 
 const CAMINHO_DO_RETORNO = '/callback/:id';
-
-const DIA_EM_SEGUNDOS = 24 * 60 * 60;
 
 /**
  * O Better Auth com as tabelas do projeto. O tratador de rotas dele nunca é exposto: os controllers chamam só as
@@ -99,7 +97,7 @@ export function criarAutenticador(original: Banco, config: Config) {
         expiresAt: 'validaAte',
       },
       additionalFields: { meio: { type: 'string', required: true, input: false } },
-      expiresIn: 30 * DIA_EM_SEGUNDOS,
+      expiresIn: DURACAO_DA_SESSAO_EM_SEGUNDOS,
     },
     // O campo indefinido fica fora da gravação.
     databaseHooks: {

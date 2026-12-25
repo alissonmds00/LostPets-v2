@@ -1,6 +1,7 @@
 import { CABECALHO_DO_CODIGO } from '@lost-pets/contracts';
 import { NextResponse, type NextRequest } from 'next/server';
 import { escreverRegistro } from './anuncios/registro';
+import { renovarCookieDeSessao } from './identidade/renovar-cookie';
 
 /** Antes de cada página e ação: dá o código da requisição, que segue até a API, e a registra (CA-19). */
 export function proxy(pedido: NextRequest) {
@@ -13,10 +14,11 @@ export function proxy(pedido: NextRequest) {
   escreverRegistro(codigo, { metodo: pedido.method, caminho });
   const opcoes = { request: { headers: cabecalhos } };
   // O Next.js responde 500 a um id que não se decodifica; reescrito, é o mesmo 404 dos outros (CA-08).
-  if (caminho.startsWith('/anuncios/') && !decodifica(caminho)) {
-    return NextResponse.rewrite(new URL('/anuncio-indisponivel', pedido.url), opcoes);
-  }
-  return NextResponse.next(opcoes);
+  const resposta =
+    caminho.startsWith('/anuncios/') && !decodifica(caminho)
+      ? NextResponse.rewrite(new URL('/anuncio-indisponivel', pedido.url), opcoes)
+      : NextResponse.next(opcoes);
+  return renovarCookieDeSessao(pedido, resposta);
 }
 
 function decodifica(caminho: string): boolean {

@@ -20,5 +20,6 @@ import { Termos, VersaoDosTermos } from './termos.js';
     Termos,
     VersaoDosTermos,
   ],
+  exports: [Sessoes],
 })
 export class IdentidadeModule {}

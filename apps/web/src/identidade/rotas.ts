@@ -1,4 +1,5 @@
 export const ENTRAR = '/entrar';
+export const PERFIL = '/perfil';
 export const TERMOS = '/termos';
 export const TEXTO_DOS_TERMOS = '/termos/texto';
 
