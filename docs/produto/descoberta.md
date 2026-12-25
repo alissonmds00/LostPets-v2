@@ -158,7 +158,8 @@ Um módulo só chama a interface pública dos níveis abaixo e nunca lê tabelas
 |---|---|
 | Preço do servidor com memória suficiente para PostgreSQL, Redis, API e web | `deploy-producao` |
 | Contas de quem se registra durante o acesso restrito: apagar a pedido, manualmente, até existir a exclusão | `deploy-producao` |
-| Fotos HEIC do iPhone: testar em aparelho real | `publicar-pet` |
+| Fotos HEIC e localização no iPhone: testar em aparelho real, que exige HTTPS | `deploy-producao` |
+| Tirar os anúncios do ar antes de apagar a conta, e limpar fotos soltas no armazenamento | `conta-e-privacidade` |
 | Formato e precisão dos arquivos do CNEFE 2022 | `endereco-por-cep` |
 | Prompts do guia: usam caminhos `.scratch/`, mas o tracker é o GitHub Issues; o de `autenticacao` ainda cita cadastro comum | início de cada feature |
 | Revisão jurídica dos termos e da retenção, se virar serviço real | antes de divulgar |

@@ -108,6 +108,10 @@ _Avoid_: banido, bloqueado, removido
 O ponto do anúncio com precisão de cerca de 1 km. É a única localização que existe no sistema.
 _Avoid_: endereço, localização exata, coordenada do pet
 
+**Cidade**:
+Município do anúncio, com a UF, escolhido na lista do IBGE e nunca digitado livremente.
+_Avoid_: município, localidade
+
 **Ponto de referência**:
 Texto público e opcional em que o anunciante descreve o lugar, como "perto da praça da matriz".
 _Avoid_: endereço, complemento
