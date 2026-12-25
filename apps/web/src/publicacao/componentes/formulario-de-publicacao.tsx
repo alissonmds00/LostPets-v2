@@ -1,0 +1,683 @@
+'use client';
+
+import type { Tipo } from '@lost-pets/contracts';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Seta } from '@/anuncios/componentes/seta';
+import { botao } from '@/anuncios/componentes/botao';
+import { ROTULO_DA_ESPECIE, ROTULO_DO_PORTE, ROTULO_DO_SEXO } from '@/anuncios/rotulos';
+import { BotaoDeAcao } from '@/identidade/componentes/botao-de-acao';
+import { Campo } from '@/identidade/componentes/campo';
+import { Comunicado } from '@/identidade/componentes/comunicado';
+import { PaginaEmDuasPartes } from '@/identidade/componentes/pagina-em-duas-partes';
+import { ESTADOS_DO_BRASIL } from '../estados-do-brasil';
+import {
+  MAXIMO_DE_FOTOS,
+  dataPorExtenso,
+  errosDoPasso,
+  errosDoRascunho,
+  formatarWhatsapp,
+  hojeEmBrasilia,
+  tituloDoRascunho,
+  umAnoAntes,
+} from '../regras';
+import {
+  PASSOS,
+  type Envio,
+  type Erros,
+  type FotoRecusada,
+  type Passo,
+  type Rascunho,
+  type ServicosDaPublicacao,
+  type SituacaoDaLocalizacao,
+} from '../tipos';
+import { AreaDeTexto } from './area-de-texto';
+import { Conferencia } from './conferencia';
+import { EscolhaDaCidade } from './escolha-da-cidade';
+import { EscolhaDasFotos } from './escolha-das-fotos';
+import { EscolhaDoTipo } from './escolha-do-tipo';
+import { LINK_DE_TEXTO } from './estilos';
+import { FaixaDoPasso } from './faixa-do-passo';
+import { ListaSuspensa } from './lista-suspensa';
+import { LocalizacaoDoAparelho } from './localizacao-do-aparelho';
+import { Opcoes } from './opcoes';
+import { ProgressoDoEnvio } from './progresso-do-envio';
+
+export interface EstadoDoFormulario {
+  rascunho: Rascunho;
+  erros: Erros;
+  emPreparo: number;
+  recusadas: FotoRecusada[];
+  localizacao: SituacaoDaLocalizacao;
+  envio: Envio;
+  /** A página foi recarregada: voltaram os textos, mas não as fotos, o WhatsApp nem a localização (CA-52). */
+  recarregada: boolean;
+}
+
+interface Props {
+  inicial: Partial<EstadoDoFormulario> & Pick<EstadoDoFormulario, 'rascunho'>;
+  passoInicial: Passo;
+  /** O anúncio que está sendo editado. */
+  edicao?: { publicadoEm: Date };
+  /** O instante do servidor, para o texto servido e o do navegador saírem iguais. */
+  agora: Date;
+  servicos: ServicosDaPublicacao;
+  enderecos: { lista: string; entrar: string; anuncio: string };
+  aoGravar: (rascunho: Rascunho) => void;
+}
+
+const TITULOS: Record<Exclude<Passo, 'local'>, string> = {
+  tipo: 'O que você quer anunciar?',
+  fotos: 'Escolha as fotos do pet',
+  pet: 'Como é o pet?',
+  textos: 'Escreva o anúncio e o contato',
+  conferir: 'Confira antes de publicar',
+};
+
+const TITULO_DO_LOCAL: Record<Tipo, string> = {
+  perdido: 'Onde e quando o pet sumiu?',
+  encontrado: 'Onde e quando você encontrou o pet?',
+  doacao: 'Onde o pet está?',
+};
+
+/**
+ * Seis passos em um só estado: ir e voltar não perde nada. O passo fica no endereço (`passo`), e assim o "voltar" do
+ * navegador funciona; `de=conferir` marca que a pessoa saiu de Conferir e volta para lá. Na edição, tudo parte de
+ * Conferir.
+ */
+export function FormularioDePublicacao({ inicial, passoInicial, edicao, agora, servicos, enderecos, aoGravar }: Props) {
+  const consulta = useSearchParams();
+  const pedido = consulta.get('passo');
+  const passo = PASSOS.find((nome) => nome === pedido) ?? passoInicial;
+  const editando = edicao !== undefined;
+  const voltaAConferir = passo !== 'conferir' && (editando || consulta.get('de') === 'conferir');
+
+  const [estado, setEstado] = useState<EstadoDoFormulario>(() => ({
+    erros: {},
+    emPreparo: 0,
+    recusadas: [],
+    localizacao: inicial.rascunho.localizacao ? { em: 'obtida' } : { em: 'sem-resposta' },
+    envio: { em: 'parado' },
+    recarregada: false,
+    ...inicial,
+  }));
+  const { rascunho, erros, envio } = estado;
+  const tipo = rascunho.tipo ?? 'perdido';
+  const hoje = hojeEmBrasilia(agora);
+  const diaDaPublicacao = edicao ? hojeEmBrasilia(edicao.publicadoEm) : hoje;
+
+  const tela = useRef<HTMLDivElement>(null);
+  const passoVisto = useRef(passo);
+  const focarNoErro = useRef(false);
+  const ocupado = useRef(false);
+
+  const mudar = (parte: Partial<EstadoDoFormulario>) => setEstado((antes) => ({ ...antes, ...parte }));
+  /** Corrigir um campo apaga o erro dele. */
+  const escrever = (parte: Partial<Rascunho>) =>
+    setEstado((antes) => ({
+      ...antes,
+      rascunho: { ...antes.rascunho, ...parte },
+      erros: Object.fromEntries(Object.entries(antes.erros).filter(([campo]) => !(campo in parte))),
+    }));
+
+  // Passo novo: o título recebe o foco, para o leitor de tela dizer onde a pessoa está.
+  useEffect(() => {
+    if (passoVisto.current === passo) return;
+    passoVisto.current = passo;
+    const titulo = tela.current?.querySelector('h1');
+    titulo?.setAttribute('tabindex', '-1');
+    titulo?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }, [passo]);
+
+  useEffect(() => {
+    if (!focarNoErro.current) return;
+    focarNoErro.current = false;
+    const alvo = tela.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalido]');
+    const controle = alvo?.matches('[role="radiogroup"], [role="group"]')
+      ? alvo.querySelector<HTMLElement>('input, button')
+      : alvo;
+    controle?.focus();
+    // Mostra também o rótulo e o erro, que ficam acima do controle.
+    (alvo?.matches('[data-invalido]') ? alvo : alvo?.parentElement)?.scrollIntoView({ block: 'nearest' });
+  });
+
+  function irPara(destino: Passo, { voltando = false } = {}) {
+    const nova = new URLSearchParams(consulta);
+    nova.set('passo', destino);
+    if (passo === 'conferir' && !voltando) nova.set('de', 'conferir');
+    else nova.delete('de');
+    mudar({ erros: {}, recusadas: [], envio: { em: 'parado' } });
+    window.history.pushState(null, '', `?${nova}`);
+  }
+
+  const seguinte = () => (voltaAConferir ? 'conferir' : PASSOS[PASSOS.indexOf(passo) + 1]!);
+
+  function continuar(evento: FormEvent) {
+    evento.preventDefault();
+    const doPasso = errosDoPasso(passo, errosDoRascunho(rascunho, diaDaPublicacao));
+    if (Object.keys(doPasso).length > 0) {
+      focarNoErro.current = true;
+      return mudar({ erros: doPasso });
+    }
+    irPara(seguinte());
+  }
+
+  async function adicionarFotos(origem: 'camera' | 'galeria') {
+    const arquivos = await servicos.escolherFotos(origem);
+    if (arquivos.length === 0) return;
+    const vagas = MAXIMO_DE_FOTOS - rascunho.fotos.length - estado.emPreparo;
+    const aceitos = arquivos.slice(0, vagas);
+    setEstado((antes) => ({
+      ...antes,
+      emPreparo: antes.emPreparo + aceitos.length,
+      recusadas: arquivos.slice(vagas).map(({ nome }) => ({ arquivo: nome, motivo: 'excedente' })),
+    }));
+    // Uma por vez: a ordem é a da escolha, e um celular modesto não reduz cinco fotos juntas.
+    for (const arquivo of aceitos) {
+      const resultado = await servicos.prepararFoto(arquivo).catch(() => ({ recusa: 'ilegivel' as const }));
+      setEstado((antes) => ({
+        ...antes,
+        emPreparo: antes.emPreparo - 1,
+        ...('foto' in resultado
+          ? {
+              rascunho: { ...antes.rascunho, fotos: [...antes.rascunho.fotos, resultado.foto] },
+              erros: { ...antes.erros, fotos: undefined },
+            }
+          : { recusadas: [...antes.recusadas, { arquivo: arquivo.nome, motivo: resultado.recusa }] }),
+      }));
+    }
+  }
+
+  async function localizar() {
+    mudar({ localizacao: { em: 'buscando' } });
+    const resultado = await servicos.localizar();
+    if (resultado.em !== 'obtida') return mudar({ localizacao: resultado });
+    const { latitude, longitude } = resultado;
+    setEstado((antes) => ({
+      ...antes,
+      localizacao: { em: 'obtida' },
+      rascunho: { ...antes.rascunho, localizacao: { origem: 'aparelho', latitude, longitude } },
+    }));
+  }
+
+  function responderSobreOLocal(perto: boolean) {
+    setEstado((antes) => ({
+      ...antes,
+      localizacao: { em: perto ? 'perto' : 'longe' },
+      rascunho: { ...antes.rascunho, localizacao: undefined },
+          }));
+  }
+
+  // Em Tipo, quem avança é a escolha; em Onde e quando, a ação do momento é obter a localização.
+  const podeContinuar =
+    passo === 'tipo' ? Boolean(rascunho.tipo) && !voltaAConferir : passo !== 'local' || Boolean(rascunho.localizacao);
+
+  const errosDaConferencia = { ...errosDoRascunho(rascunho, diaDaPublicacao), ...erros };
+
+  async function enviar() {
+    if (ocupado.current) return;
+    if (Object.keys(errosDaConferencia).length > 0) {
+      focarNoErro.current = true;
+      return mudar({});
+    }
+    ocupado.current = true;
+    mudar({ envio: { em: 'enviando', porcentagem: 0 } });
+    const resultado = await servicos
+      .enviar({ ...rascunho, titulo: tituloDoRascunho(rascunho) }, (porcentagem) => mudar({ envio: { em: 'enviando', porcentagem } }))
+      .catch(() => ({ em: 'sem-resposta' as const }));
+    ocupado.current = false;
+    if (resultado.em === 'gravado') return aoGravar(rascunho);
+    if (resultado.em === 'campos-recusados') return mudar({ erros: resultado.erros, envio: { em: 'campos-recusados' } });
+    mudar({ envio: resultado });
+  }
+
+  const conteudo: Record<Passo, () => ReactNode> = {
+    tipo: () => (
+      <EscolhaDoTipo
+        tipo={rascunho.tipo}
+        onEscolher={(novo) => {
+          escrever({ tipo: novo });
+          irPara(seguinte());
+        }}
+      />
+    ),
+    fotos: () => (
+      <EscolhaDasFotos
+        fotos={rascunho.fotos}
+        emPreparo={estado.emPreparo}
+        recusadas={estado.recusadas}
+        erro={erros.fotos}
+        onAdicionar={adicionarFotos}
+        onMudar={(fotos) => escrever({ fotos })}
+      />
+    ),
+    pet: () => <PassoDoPet rascunho={rascunho} erros={erros} escrever={escrever} />,
+    local: () => (
+      <>
+        <LocalizacaoDoAparelho
+          tipo={tipo}
+          situacao={estado.localizacao}
+          mantida={rascunho.localizacao?.origem === 'anuncio'}
+          onResponder={responderSobreOLocal}
+          onLocalizar={localizar}
+          onManter={
+            editando
+              ? () => mudar({ localizacao: { em: 'obtida' }, rascunho: { ...rascunho, localizacao: { origem: 'anuncio' } } })
+              : undefined
+          }
+        />
+        {/* Sem o ponto não há como publicar: o resto só é pedido depois dele. */}
+        {rascunho.localizacao && (
+          <PassoDoLocal
+            rascunho={rascunho}
+            tipo={tipo}
+            editando={editando}
+            erros={erros}
+            escrever={escrever}
+            listarCidades={servicos.listarCidades}
+            ultimoDia={diaDaPublicacao}
+          />
+        )}
+      </>
+    ),
+    textos: () => <PassoDosTextos rascunho={rascunho} erros={erros} escrever={escrever} />,
+    conferir: () => null,
+  };
+
+  const introducao: Record<Exclude<Passo, 'conferir'>, ReactNode> = {
+    tipo: <p>Toque no que descreve a situação.</p>,
+    fotos: (
+      <>
+        <p>De 1 a {MAXIMO_DE_FOTOS} fotos. As melhores mostram o rosto, o corpo inteiro e as marcas do pet.</p>
+        <p>Elas são públicas. A informação de onde foram tiradas é retirada.</p>
+      </>
+    ),
+    pet: <p>Só a espécie é obrigatória. Deixe em branco o que você não sabe.</p>,
+    local: undefined,
+    textos: (
+      <p>
+        O título e a descrição são públicos. <strong className="font-bold">Não escreva endereço nem telefone neles.</strong>
+      </p>
+    ),
+  };
+
+  const faltaDepoisDaRecarga = rascunho.fotos.length === 0 || !rascunho.whatsapp || !rascunho.localizacao;
+  const avisoDaRecarga = estado.recarregada && faltaDepoisDaRecarga && (
+    <Comunicado tipo="informacao" titulo="A página foi recarregada">
+      <p>
+        Os textos continuam aqui. As fotos, o WhatsApp e a localização não ficam guardados: informe-os de novo antes de
+        publicar.
+      </p>
+    </Comunicado>
+  );
+
+  return (
+    <div ref={tela} className="[&_h1]:outline-none">
+      <div className="margem-pagina">
+        {voltar()}
+      </div>
+      <FaixaDoPasso passo={passo} tipo={passo === 'conferir' || passo === 'tipo' ? undefined : rascunho.tipo} editando={editando} />
+
+      {passo === 'conferir' ? (
+        <div className="margem-pagina pt-5 lg:pt-10">
+          <h1 className="letra-cartaz text-titulo lg:text-titulo-grande">
+            {editando ? 'Confira e altere o que precisar' : TITULOS.conferir}
+          </h1>
+          <div className="mt-6 lg:mt-8">
+            {avisoDaRecarga && <div className="mb-6 max-w-texto">{avisoDaRecarga}</div>}
+            <Conferencia
+              rascunho={rascunho}
+              erros={errosDaConferencia}
+              publicadoEm={edicao?.publicadoEm ?? agora}
+              agora={agora}
+              editando={editando}
+              parado={envio.em === 'enviando'}
+              onAlterar={irPara}
+            >
+              <div className="space-y-4">
+                <RecadoDoEnvio envio={envio} editando={editando} />
+                {acaoDoEnvio()}
+              </div>
+            </Conferencia>
+          </div>
+        </div>
+      ) : (
+        <PaginaEmDuasPartes
+          key={passo}
+          titulo={passo === 'local' ? TITULO_DO_LOCAL[tipo] : TITULOS[passo]}
+          introducao={introducao[passo]}
+        >
+          <form
+            noValidate
+            onSubmit={continuar}
+            className="max-w-formulario space-y-6"
+          >
+            {avisoDaRecarga}
+            {conteudo[passo]()}
+            {podeContinuar && (
+              <div className="pt-2">
+                <BotaoDeAcao type="submit" andamento={passo === 'fotos' && estado.emPreparo > 0 && 'Preparando as fotos…'}>
+                  {voltaAConferir ? 'Voltar a Conferir' : 'Continuar'}
+                </BotaoDeAcao>
+              </div>
+            )}
+          </form>
+        </PaginaEmDuasPartes>
+      )}
+    </div>
+  );
+
+  // Funções, e não componentes: declarados aqui, seriam remontados a cada mudança e perderiam o foco.
+  function voltar() {
+    const classe = `${LINK_DE_TEXTO} mb-2 lg:mb-4`;
+    if (editando && passo === 'conferir') {
+      return (
+        <Link href={enderecos.anuncio} className={classe}>
+          <Seta paraTras /> Sair sem salvar
+        </Link>
+      );
+    }
+    if (passo === 'tipo' && !voltaAConferir) {
+      return (
+        <Link href={enderecos.lista} className={classe}>
+          <Seta paraTras /> Todos os anúncios
+        </Link>
+      );
+    }
+    const anterior = voltaAConferir ? 'conferir' : PASSOS[PASSOS.indexOf(passo) - 1]!;
+    return (
+      <button
+        type="button"
+        aria-disabled={envio.em === 'enviando' || undefined}
+        onClick={() => envio.em !== 'enviando' && irPara(anterior, { voltando: true })}
+        className={classe}
+      >
+        <Seta paraTras /> {voltaAConferir ? 'Conferir' : 'Voltar'}
+      </button>
+    );
+  }
+
+  function acaoDoEnvio() {
+    if (envio.em === 'enviando') return <ProgressoDoEnvio porcentagem={envio.porcentagem} editando={editando} />;
+    if (envio.em === 'sessao-vencida') {
+      return (
+        <Link href={enderecos.entrar} className={`${botao.principal} w-full sm:w-auto sm:min-w-52`}>
+          Entrar de novo
+        </Link>
+      );
+    }
+    if (envio.em === 'limite' || envio.em === 'nao-editavel') {
+      return (
+        <Link href={enderecos.lista} className={`${botao.principal} w-full sm:w-auto sm:min-w-52`}>
+          Ver todos os anúncios
+        </Link>
+      );
+    }
+    const falhou = envio.em === 'falha' || envio.em === 'sem-resposta';
+    return (
+      <>
+        {!falhou && (
+          <p id="consequencia" className="text-pretty">
+            {editando
+              ? 'As mudanças aparecem no anúncio assim que você salvar. A data e a posição na lista continuam as mesmas.'
+              : 'O anúncio aparece na lista assim que você publicar. Depois, você ainda pode corrigi-lo.'}
+          </p>
+        )}
+        <BotaoDeAcao onClick={enviar} aria-describedby={falhou ? undefined : 'consequencia'}>
+          {falhou ? 'Tentar de novo' : editando ? 'Salvar alterações' : 'Publicar anúncio'}
+        </BotaoDeAcao>
+      </>
+    );
+  }
+}
+
+interface PropsDoPasso {
+  rascunho: Rascunho;
+  erros: Erros;
+  escrever: (parte: Partial<Rascunho>) => void;
+}
+
+const pares = <T extends string>(rotulos: Record<T, string>) => Object.entries(rotulos) as [T, string][];
+
+function PassoDoPet({ rascunho, erros, escrever }: PropsDoPasso) {
+  return (
+    <>
+      <Opcoes
+        id="especie"
+        rotulo="Espécie"
+        opcoes={pares(ROTULO_DA_ESPECIE)}
+        valor={rascunho.especie}
+        onEscolher={(especie) => escrever({ especie })}
+        erro={erros.especie}
+      />
+      <Campo
+        id="nome"
+        rotulo="Nome do pet (opcional)"
+        ajuda={rascunho.tipo === 'encontrado' ? 'Se estiver escrito na coleira.' : undefined}
+        autoComplete="off"
+        value={rascunho.nome}
+        onChange={(evento) => escrever({ nome: evento.target.value })}
+        erro={erros.nome}
+      />
+      <Campo
+        id="cor"
+        rotulo="Cor (opcional)"
+        ajuda="Inclua as marcas que ajudam a reconhecer, como “caramelo, peito branco”."
+        autoComplete="off"
+        value={rascunho.cor}
+        onChange={(evento) => escrever({ cor: evento.target.value })}
+        erro={erros.cor}
+      />
+      <Opcoes
+        id="sexo"
+        rotulo="Sexo (opcional)"
+        opcoes={[...pares(ROTULO_DO_SEXO), NAO_INFORMAR]}
+        valor={rascunho.sexo ?? ''}
+        onEscolher={(sexo) => escrever({ sexo: sexo || undefined })}
+      />
+      <Opcoes
+        id="porte"
+        rotulo="Porte (opcional)"
+        opcoes={[...pares(ROTULO_DO_PORTE), NAO_INFORMAR]}
+        valor={rascunho.porte ?? ''}
+        onEscolher={(porte) => escrever({ porte: porte || undefined })}
+      />
+    </>
+  );
+}
+
+const NAO_INFORMAR: ['', string] = ['', 'Não informar'];
+
+const ROTULO_DA_DATA: Record<Tipo, string> = {
+  perdido: 'Dia em que o pet sumiu',
+  encontrado: 'Dia em que você encontrou o pet',
+  doacao: '',
+};
+
+interface PropsDoLocal extends PropsDoPasso {
+  tipo: Tipo;
+  editando: boolean;
+  listarCidades: (uf: string) => Promise<string[]>;
+  ultimoDia: string;
+}
+
+function PassoDoLocal({ rascunho, tipo, editando, erros, escrever, listarCidades, ultimoDia }: PropsDoLocal) {
+  return (
+    <div className="space-y-6 border-t-2 border-tinta pt-6">
+      <p className="text-pretty">
+        O que você escrever daqui para baixo é público. <strong className="font-bold">Não ponha a rua nem o número.</strong>
+      </p>
+      <ListaSuspensa
+        id="uf"
+        rotulo="Estado"
+        opcoes={ESTADOS_DO_BRASIL}
+        value={rascunho.uf}
+        onChange={(evento) => escrever({ uf: evento.target.value, cidade: '' })}
+        erro={erros.uf}
+      />
+      {rascunho.uf && (
+        <EscolhaDaCidade
+          uf={rascunho.uf}
+          cidade={rascunho.cidade}
+          onEscolher={(cidade) => escrever({ cidade })}
+          listarCidades={listarCidades}
+          erro={erros.cidade}
+        />
+      )}
+      <Campo
+        id="bairro"
+        rotulo="Bairro"
+        autoComplete="off"
+        value={rascunho.bairro}
+        onChange={(evento) => escrever({ bairro: evento.target.value })}
+        erro={erros.bairro}
+      />
+      <Campo
+        id="ponto-de-referencia"
+        rotulo="Ponto de referência (opcional)"
+        ajuda="Como “perto da praça” ou “atrás da rodoviária”."
+        autoComplete="off"
+        value={rascunho.pontoDeReferencia}
+        onChange={(evento) => escrever({ pontoDeReferencia: evento.target.value })}
+        erro={erros.pontoDeReferencia}
+      />
+      {tipo !== 'doacao' && (
+        <Campo
+          id="data"
+          rotulo={ROTULO_DA_DATA[tipo]}
+          ajuda={editando ? 'Até o dia em que o anúncio foi publicado.' : 'Já vem com hoje. Troque se foi em outro dia.'}
+          type="date"
+          min={umAnoAntes(ultimoDia)}
+          max={ultimoDia}
+          value={rascunho.dataDoOcorrido}
+          onChange={(evento) => escrever({ dataDoOcorrido: evento.target.value })}
+          erro={erros.dataDoOcorrido}
+        />
+      )}
+    </div>
+  );
+}
+
+const AJUDA_DA_DESCRICAO: Record<Tipo, string> = {
+  perdido: 'Conte como o pet sumiu, se usa coleira e como ele reage a estranhos.',
+  encontrado: 'Conte onde o pet estava, se usa coleira e como ele está agora.',
+  doacao: 'Conte a idade, o temperamento, as vacinas e de que casa o pet precisa.',
+};
+
+function PassoDosTextos({ rascunho, erros, escrever }: PropsDoPasso) {
+  return (
+    <>
+      <Campo
+        id="titulo"
+        rotulo="Título"
+        ajuda={rascunho.titulo === undefined ? 'Esta é uma sugestão com o que você já contou. Mude como quiser.' : 'De 5 a 80 caracteres.'}
+        autoComplete="off"
+        value={tituloDoRascunho(rascunho)}
+        onChange={(evento) => escrever({ titulo: evento.target.value })}
+        erro={erros.titulo}
+      />
+      <AreaDeTexto
+        id="descricao"
+        rotulo="Descrição"
+        ajuda={AJUDA_DA_DESCRICAO[rascunho.tipo ?? 'perdido']}
+        value={rascunho.descricao}
+        onChange={(evento) => escrever({ descricao: evento.target.value })}
+        erro={erros.descricao}
+      />
+      <section aria-labelledby="contato" className="space-y-6 border-t-2 border-tinta pt-6">
+        <div>
+          <h2 id="contato" className="text-titulo-cartao font-bold">
+            Contato
+          </h2>
+          <p className="mt-1 text-pretty">
+            Não aparece no anúncio. Só quem tiver conta e pedir o contato poderá vê-lo, e cada pedido ficará registrado.
+          </p>
+          <p className="mt-2 text-pretty text-tinta-suave">
+            Esse pedido ainda não está disponível: por enquanto, ninguém vê o seu contato.
+          </p>
+        </div>
+        <Campo
+          id="nome-do-contato"
+          rotulo="Nome de quem vai atender"
+          ajuda="Pode ser o de outra pessoa, como um parente."
+          autoComplete="off"
+          value={rascunho.nomeDoContato}
+          onChange={(evento) => escrever({ nomeDoContato: evento.target.value })}
+          erro={erros.nomeDoContato}
+        />
+        <Campo
+          id="whatsapp"
+          rotulo="WhatsApp"
+          ajuda="Celular ou fixo, com DDD."
+          type="tel"
+          autoComplete="tel-national"
+          value={rascunho.whatsapp}
+          onChange={(evento) => escrever({ whatsapp: evento.target.value })}
+          onBlur={() => rascunho.whatsapp && escreverSemApagarOErro()}
+          erro={erros.whatsapp}
+        />
+      </section>
+    </>
+  );
+
+  /** Formatado ao sair do campo, e só se o número estiver inteiro. */
+  function escreverSemApagarOErro() {
+    const formatado = formatarWhatsapp(rascunho.whatsapp);
+    if (formatado !== rascunho.whatsapp) escrever({ whatsapp: formatado });
+  }
+}
+
+/** O que houve com o envio. A saída é o botão logo abaixo. */
+function RecadoDoEnvio({ envio, editando }: { envio: Envio; editando: boolean }) {
+  switch (envio.em) {
+    case 'falha':
+      return (
+        <Comunicado tipo="erro" titulo={editando ? 'As alterações não foram salvas' : 'O anúncio não foi publicado'} focar>
+          <p>A falha é nossa ou da conexão. Tudo o que você preencheu continua aqui. Espere alguns segundos e tente de novo.</p>
+        </Comunicado>
+      );
+    case 'sem-resposta':
+      return (
+        <Comunicado tipo="erro" titulo={editando ? 'Não recebemos a confirmação das alterações' : 'Não recebemos a confirmação do anúncio'} focar>
+          <p>
+            {editando
+              ? 'A conexão caiu, e pode ser que elas tenham sido salvas assim mesmo. Tente de novo: o resultado é o mesmo.'
+              : 'A conexão caiu, e pode ser que ele tenha sido publicado assim mesmo. Tente de novo: ele não será publicado duas vezes.'}
+          </p>
+        </Comunicado>
+      );
+    case 'sessao-vencida':
+      return (
+        <Comunicado tipo="informacao" titulo="A sua sessão terminou" focar>
+          <p>
+            {editando ? 'Nada foi salvo.' : 'O anúncio não foi publicado.'} Entre de novo e você volta para cá.
+          </p>
+          <p>
+            Os textos continuam nesta aba. As fotos novas, o WhatsApp e a localização precisarão ser informados outra vez.
+          </p>
+        </Comunicado>
+      );
+    case 'limite':
+      return (
+        <Comunicado tipo="erro" titulo="Você chegou ao limite de 5 anúncios em 30 dias" focar>
+          <p>Este não foi publicado. Você poderá publicar de novo em {dataPorExtenso(envio.proximaVaga)}.</p>
+        </Comunicado>
+      );
+    case 'nao-editavel':
+      return (
+        <Comunicado tipo="erro" titulo="Este anúncio não pode mais ser alterado" focar>
+          <p>Ele saiu do ar enquanto você editava, e nada foi salvo.</p>
+        </Comunicado>
+      );
+    case 'campos-recusados':
+      return (
+        <Comunicado tipo="erro" titulo={editando ? 'As alterações não foram salvas' : 'O anúncio não foi publicado'} focar>
+          <p>Há algo para corrigir. O motivo está ao lado de cada parte.</p>
+        </Comunicado>
+      );
+    default:
+      return null;
+  }
+}
