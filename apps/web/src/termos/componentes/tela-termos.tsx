@@ -50,7 +50,7 @@ export function TelaTermos({ jaAceitouAntes, mudouNaLeitura, origem }: Props) {
                 O que mudou
               </h2>
               {mudancas.map((mudanca) => (
-                <p key={mudanca} className="mt-2">
+                <p key={mudanca} className="mt-2 text-pretty">
                   {mudanca}
                 </p>
               ))}
