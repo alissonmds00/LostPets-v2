@@ -28,9 +28,10 @@ function aImplementar(oQue: string): never {
 }
 
 async function sistemaDePublicacao(): Promise<SistemaDePublicacao> {
+  const base = await sistemaComContas();
   return {
-    ...(await sistemaComContas()),
-    inserirAnuncioDe: () => aImplementar('gravar anúncio com dono'),
+    ...base,
+    inserirAnuncioDe: (contaId, dados) => base.inserirAnuncio(dados, contaId),
     gravarAceiteAnterior: () => aImplementar('gravar o aceite anterior'),
     contarAnunciosDe: () => aImplementar('contar os anúncios da conta'),
     perderARespostaDoProximoEnvio: () => aImplementar('perder a resposta no proxy'),

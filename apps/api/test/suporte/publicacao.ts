@@ -11,7 +11,7 @@ import { resolve } from 'node:path';
 import pg from 'pg';
 import { afterAll, expect, inject } from 'vitest';
 import { criarClienteS3 } from '../../src/seed/armazenamento.js';
-import { diaEmSaoPaulo, type Contato, type NovoAnuncio, type Resposta } from './ambiente.js';
+import { diaEmSaoPaulo, novoAnuncio, type Contato, type NovoAnuncio, type Resposta } from './ambiente.js';
 import type { CorpoDeErro } from './contrato.js';
 import { cenarioLimpo, DIA, esperarSucesso, type Aparelho, type Cenario } from './identidade.js';
 
@@ -251,7 +251,7 @@ export async function cenarioDePublicacao(opcoes: OpcoesDaPublicacao = {}): Prom
       await banco.query('INSERT INTO aceite (conta_id, versao, aceito_em) VALUES ($1, $2, now())', [contaId, versao]);
     },
 
-    inserirAnuncioDe: () => aImplementar('gravar anúncio com dono'),
+    inserirAnuncioDe: (contaId, parcial) => base.inserirAnuncio(novoAnuncio(parcial), contaId),
     derrubarArmazenamento: () => aImplementar('derrubar o armazenamento'),
     silenciarArmazenamento: () => aImplementar('silenciar o armazenamento'),
     falharArmazenamentoDepoisDe: () => aImplementar('falhar o armazenamento no meio do envio'),

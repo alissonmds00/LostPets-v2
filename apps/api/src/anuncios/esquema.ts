@@ -21,6 +21,9 @@ const id = () =>
     .primaryKey()
     .default(sql`uuidv7()`);
 
+// A tabela é de `identidade`, e nada aqui a lê: este recorte, não exportado, só declara a chave estrangeira.
+const conta = pgTable('conta', { id: uuid().primaryKey() });
+
 // As regras de domínio valem no banco (CA-18): nenhum caminho de gravação as contorna.
 export const anuncio = pgTable(
   'anuncio',
@@ -43,6 +46,8 @@ export const anuncio = pgTable(
     localizacaoAproximada: geometry('localizacao_aproximada', { type: 'point', mode: 'xy', srid: 4326 }).notNull(),
     dataDoOcorrido: date('data_do_ocorrido', { mode: 'string' }),
     publicadoEm: timestamp('publicado_em', { withTimezone: true }).notNull(),
+    /** Vazio só fora do ar, depois que a conta é apagada (CA-50). */
+    contaId: uuid('conta_id').references(() => conta.id, { onDelete: 'set null' }),
   },
   // `nullsFirst` é a ordem do `ORDER BY ... DESC`; sem ela, o PostgreSQL não usa o índice.
   (t) => [
@@ -52,6 +57,8 @@ export const anuncio = pgTable(
     index('anuncio_lista_por_tipo_idx')
       .on(t.tipo, t.publicadoEm.desc().nullsFirst(), t.id.desc().nullsFirst())
       .where(sql`${t.estado} = 'ativo'`),
+    index('anuncio_conta_idx').on(t.contaId, t.publicadoEm),
+    check('anuncio_dono_obrigatorio', sql`${t.contaId} is not null or ${t.estado} not in ('ativo', 'em_analise')`),
     check('anuncio_tipo_valido', sql`${t.tipo} in ('perdido', 'encontrado', 'doacao')`),
     check(
       'anuncio_estado_valido',

@@ -25,8 +25,7 @@ const VERSAO_ANTERIOR_DOS_TERMOS = '2026-12-23';
 const FORA_DO_AR = ESTADOS_NAO_ATIVOS.filter((estado) => estado !== 'em_analise');
 
 describe('CA-50 o anúncio pertence a uma conta, e o vínculo se desfaz quando ela é apagada', () => {
-  test('CA-50 apagar a conta com anúncios fora do ar os deixa sem dono', async ({ skip }) => {
-    skip('pendente: CA-50');
+  test('CA-50 apagar a conta com anúncios fora do ar os deixa sem dono', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { conta } = await usuarioComAceite(cenario);
@@ -43,8 +42,7 @@ describe('CA-50 o anúncio pertence a uma conta, e o vínculo se desfaz quando e
 
   test.for(['ativo', 'em_analise'] as const)(
     'CA-50 o banco recusa apagar a conta com anúncio %s',
-    async (estado, { skip }) => {
-      skip('pendente: CA-50');
+    async (estado) => {
       // Arrange
       const cenario = await cenarioDePublicacao();
       const { conta } = await usuarioComAceite(cenario);
@@ -60,8 +58,7 @@ describe('CA-50 o anúncio pertence a uma conta, e o vínculo se desfaz quando e
 
   test.for(['ativo', 'em_analise'] as const)(
     'CA-50 o banco recusa que um anúncio sem dono volte a %s',
-    async (estado, { skip }) => {
-      skip('pendente: CA-50');
+    async (estado) => {
       // Arrange
       const cenario = await cenarioDePublicacao();
       const { conta } = await usuarioComAceite(cenario);
@@ -72,8 +69,7 @@ describe('CA-50 o anúncio pertence a uma conta, e o vínculo se desfaz quando e
     },
   );
 
-  test('CA-50 os exemplos pertencem a uma só conta, sem credencial', async ({ skip }) => {
-    skip('pendente: CA-50');
+  test('CA-50 os exemplos pertencem a uma só conta, sem credencial', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     // Act
@@ -82,7 +78,7 @@ describe('CA-50 o anúncio pertence a uma conta, e o vínculo se desfaz quando e
     const donos = new Set((await cenario.lerAnuncios()).map((anuncio) => anuncio.conta_id));
     expect(donos.size).toBe(1);
     const [dono] = donos;
-    expect(dono).not.toBeNull();
+    expect(dono).toEqual(expect.any(String));
     expect(await cenario.lerCredenciais(dono!)).toEqual([]);
   });
 });

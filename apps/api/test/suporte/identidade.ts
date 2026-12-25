@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { COOKIES_DE_SESSAO, type PropriaConta } from '@lost-pets/contracts';
 import type pg from 'pg';
 import { expect, vi } from 'vitest';
+import { CONTA_DOS_EXEMPLOS } from '../../src/seed/conta-dos-exemplos.js';
 import { criarAmbiente, lerResposta, type Ambiente, type Resposta } from './ambiente.js';
 import { simularGoogle, type GoogleSimulado } from './google-simulado.js';
 
@@ -225,8 +226,13 @@ type LeiturasDaIdentidade = Pick<
 
 function leiturasDaIdentidade(banco: pg.Pool): LeiturasDaIdentidade {
   return {
+    // Sem a conta fictícia dos exemplos, que existe antes de qualquer fluxo: os testes contam as que eles criam.
     async lerContas() {
-      return (await banco.query<ContaGravada>('SELECT id, nome, email, papel FROM conta ORDER BY id')).rows;
+      const { rows } = await banco.query<ContaGravada>(
+        'SELECT id, nome, email, papel FROM conta WHERE id <> $1 ORDER BY id',
+        [CONTA_DOS_EXEMPLOS.id],
+      );
+      return rows;
     },
 
     async lerSessoes(contaId) {

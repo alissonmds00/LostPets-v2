@@ -45,13 +45,15 @@ export async function sistemaComContas(): Promise<SistemaComContas> {
   const sistema: SistemaComContas = {
     ...base,
     async limpar() {
-      await base.limpar();
       // O banco recusa esvaziar a auditoria: o gatilho é desligado na mesma transação (a do comando inteiro).
       await conexoes.query(`
         ALTER TABLE registro_de_auditoria DISABLE TRIGGER USER;
-        TRUNCATE conta, credencial, sessao, aceite, tentativa_de_senha, registro_de_auditoria;
+        TRUNCATE anuncio, anuncio_foto, anuncio_contato, conta, credencial, sessao, aceite, tentativa_de_senha,
+          registro_de_auditoria;
         ALTER TABLE registro_de_auditoria ENABLE TRIGGER USER;
       `);
+      // Depois das contas: recria a dos exemplos.
+      await base.limpar();
     },
     gravarConta: (dados) => gravarConta(conexoes, dados),
     entrarPeloBanco: (contexto, contaId) => entrarPeloBanco(conexoes, contexto, contaId),
