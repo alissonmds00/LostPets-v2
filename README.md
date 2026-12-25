@@ -118,4 +118,6 @@ O desenvolvimento segue o workflow descrito em [`docs/workflow/GUIA.md`](docs/wo
 Concluída: `listagem-publica`, a primeira feature do [roadmap](docs/produto/roadmap.md). Falta escolher as fotos reais dos exemplos ([issue 23](https://github.com/alissonmds00/LostPets-v2/issues/23)). O histórico da entrega fica no [`ESTADO.md`](docs/specs/listagem-publica/ESTADO.md).
 
 Concluída: `autenticacao` ([`ESTADO.md`](docs/specs/autenticacao/ESTADO.md)). Falta conferir o login com o Google real ([issue 45](https://github.com/alissonmds00/LostPets-v2/issues/45)). O deploy foi adiado; por enquanto, o sistema roda só localmente.
+
+Em andamento: `publicar-pet`, publicação e edição de anúncios, ainda em planejamento ([`ESTADO.md`](docs/specs/publicar-pet/ESTADO.md)).
 <!-- sd:fim:status -->
