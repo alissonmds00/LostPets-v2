@@ -9,7 +9,7 @@ import { causaDe } from '../erros/causa.js';
 import { conta, credencial, sessao, type MeioDoLogin } from './esquema.js';
 import { nomeDaContaNova } from './nome.js';
 import { prazoDoGoogle } from './prazo-do-google.js';
-import { atualizarEmail } from './reconhecer-conta.js';
+import { atualizarEmail, EMAIL_DE_OUTRA_CONTA, emailDeOutraPessoa } from './reconhecer-conta.js';
 import { acompanharTransacao } from './transacao.js';
 
 export const AUTENTICADOR = Symbol('AUTENTICADOR');
@@ -79,9 +79,13 @@ export function criarAutenticador(original: Banco, config: Config) {
       // Vale para a conta nova e para a existente, antes de qualquer gravação e da sessão (CA-21). A descrição leva ao
       // retorno a conta, se o identificador do Google for conhecido: quem audita é ele, fora da transação da conta
       // nova, que esta recusa desfaz. Ela nunca chega ao navegador.
-      validateUserInfo: ({ user, source }, contexto) => {
+      validateUserInfo: async ({ user, source }, contexto) => {
         if (source.method !== 'oauth') return;
         if (user.emailVerified) {
+          const identificador = String(source.oauth?.profile?.sub);
+          if (source.action === 'create-user' && (await emailDeOutraPessoa(atual(), user.email!, identificador))) {
+            return { error: EMAIL_DE_OUTRA_CONTA };
+          }
           // Só guarda: a troca acontece junto com o registro do login.
           if (source.action === 'sign-in' && contexto.headers && user.email) {
             emailsDoGoogle.set(contexto.headers, user.email);

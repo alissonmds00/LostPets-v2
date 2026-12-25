@@ -270,6 +270,31 @@ describe('CA-22 a conta é reconhecida pelo identificador do Google', () => {
     expect((await intruso.verAPropriaConta()).status).toBe(401);
   });
 
+  test('CA-22 CA-32 dois primeiros logins simultâneos com o mesmo e-mail: o segundo é recusado e auditado', async () => {
+    // Arrange: identificadores diferentes, os dois já iniciados.
+    const cenario = await cenarioLimpo();
+    const perfil = perfilDoGoogle();
+    const outro = perfilDoGoogle({ email: perfil.email });
+    const iniciados = [
+      await cenario.aparelho().iniciarLoginComGoogle(),
+      await cenario.aparelho().iniciarLoginComGoogle(),
+    ];
+    const desfazer = await cenario.atrasarContasNovas();
+    let voltas: VoltaDoGoogle[];
+    try {
+      // Act
+      voltas = await Promise.all([iniciados[0]!.voltar(perfil), iniciados[1]!.voltar(outro)]);
+    } finally {
+      await desfazer();
+    }
+    // Assert: um entra, e o outro lê o mesmo que leria depois.
+    expect(voltas.map((volta) => volta.tela).sort()).toEqual(['entrar', 'termos']);
+    const depois = await cenario.aparelho().entrarComGoogle(perfilDoGoogle({ email: perfil.email }));
+    expect(voltas.find((volta) => volta.tela === 'entrar')!.motivo).toBe(depois.motivo);
+    expect(await cenario.lerContas()).toHaveLength(1);
+    expect((await cenario.lerRegistros()).filter((r) => r.acao === 'falha_de_login')).toHaveLength(2);
+  });
+
   test('CA-22 o mesmo identificador com e-mail novo atualiza o e-mail da mesma conta', async () => {
     // Arrange
     const cenario = await cenarioLimpo();

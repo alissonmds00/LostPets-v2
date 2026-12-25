@@ -167,6 +167,8 @@ export interface Cenario extends Ambiente {
   impedirAuditoria(): Promise<() => Promise<void>>;
   /** Para o próximo login depois de a pessoa ser conferida e antes de a sessão existir, até `liberar`. */
   segurarLoginAntesDaSessao(): Promise<{ aguardarParar(): Promise<void>; liberar(): Promise<void> }>;
+  /** Faz cada conta nova demorar a ser gravada, para dois primeiros logins se cruzarem. Devolve a que desfaz. */
+  atrasarContasNovas(): Promise<() => Promise<void>>;
 }
 
 export interface OpcoesDoCenario {
@@ -322,7 +324,7 @@ function operacoesDaAuditoria(banco: pg.Pool): OperacoesDaAuditoria {
   };
 }
 
-type OperacoesDeCorrida = Pick<Cenario, 'segurarLoginAntesDaSessao'>;
+type OperacoesDeCorrida = Pick<Cenario, 'segurarLoginAntesDaSessao' | 'atrasarContasNovas'>;
 
 function operacoesDeCorrida(banco: pg.Pool): OperacoesDeCorrida {
   return {
@@ -351,6 +353,18 @@ function operacoesDeCorrida(banco: pg.Pool): OperacoesDeCorrida {
           trava.release();
           await banco.query('DROP FUNCTION segurar_login_no_teste CASCADE');
         },
+      };
+    },
+
+    async atrasarContasNovas() {
+      await banco.query(`
+        CREATE OR REPLACE FUNCTION atrasar_conta_no_teste() RETURNS trigger LANGUAGE plpgsql
+          AS $$ BEGIN PERFORM pg_sleep(0.5); RETURN NEW; END $$;
+        CREATE OR REPLACE TRIGGER atrasar_conta_no_teste BEFORE INSERT ON conta
+          FOR EACH ROW EXECUTE FUNCTION atrasar_conta_no_teste();
+      `);
+      return async () => {
+        await banco.query('DROP FUNCTION atrasar_conta_no_teste CASCADE');
       };
     },
   };
