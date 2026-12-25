@@ -7,6 +7,7 @@ import { resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import pg from 'pg';
+import { CONTA_DOS_EXEMPLOS } from '../../../api/src/seed/conta-dos-exemplos.js';
 
 export interface AnuncioDeTeste {
   tipo?: 'perdido' | 'encontrado' | 'doacao';
@@ -37,7 +38,8 @@ export type ModoDaApi =
 
 export interface Sistema {
   limpar(): Promise<void>;
-  inserirAnuncio(dados?: AnuncioDeTeste): Promise<string>;
+  /** Sem `contaId`, o anúncio é da conta fictícia dos exemplos. */
+  inserirAnuncio(dados?: AnuncioDeTeste, contaId?: string): Promise<string>;
   simularApi(modo: ModoDaApi): Promise<void>;
   /** Tudo o que o servidor web escreveu em stdout e stderr desde a última limpeza. */
   lerLogsDoWeb(): Promise<string[]>;
@@ -86,9 +88,15 @@ function criarSistema(): Sistema {
   return {
     async limpar() {
       await banco.query('TRUNCATE anuncio, anuncio_foto, anuncio_contato');
+      // `sistemaComContas` apaga as contas, inclusive a dos exemplos.
+      await banco.query(
+        `INSERT INTO conta (id, nome, email, email_verificado, criada_em, atualizada_em)
+         VALUES ($1, $2, $3, false, now(), now()) ON CONFLICT (id) DO NOTHING`,
+        [CONTA_DOS_EXEMPLOS.id, CONTA_DOS_EXEMPLOS.nome, CONTA_DOS_EXEMPLOS.email],
+      );
     },
 
-    async inserirAnuncio(dados = {}) {
+    async inserirAnuncio(dados = {}, contaId = CONTA_DOS_EXEMPLOS.id) {
       const tipo = dados.tipo ?? 'perdido';
       const publicadoEm = dados.publicadoEm ?? new Date().toISOString();
       const dataDoOcorrido = dados.dataDoOcorrido ?? (tipo === 'doacao' ? null : diaEmSaoPaulo(new Date(publicadoEm)));
@@ -107,10 +115,10 @@ function criarSistema(): Sistema {
         const { rows } = await conexao.query<{ id: string }>(
           `INSERT INTO anuncio (
              tipo, estado, titulo, descricao, especie, nome, sexo, cor, bairro, cidade, uf,
-             localizacao_aproximada, data_do_ocorrido, publicado_em
+             localizacao_aproximada, data_do_ocorrido, publicado_em, conta_id
            ) VALUES (
              $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'BA',
-             ST_SetSRID(ST_MakePoint(-38.51, -12.97), 4326), $11, $12
+             ST_SetSRID(ST_MakePoint(-38.51, -12.97), 4326), $11, $12, $13
            ) RETURNING id`,
           [
             tipo,
@@ -125,6 +133,7 @@ function criarSistema(): Sistema {
             dados.cidade ?? 'Salvador',
             dataDoOcorrido,
             publicadoEm,
+            contaId,
           ],
         );
         const { id } = rows[0]!;

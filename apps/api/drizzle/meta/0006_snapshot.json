@@ -1,0 +1,848 @@
+{
+  "id": "c9c306cc-587a-40c9-b684-1cf7892050e4",
+  "prevId": "87ffe4b9-7464-4078-80b2-f9a85fc3b385",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.anuncio": {
+      "name": "anuncio",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "tipo": {
+          "name": "tipo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "estado": {
+          "name": "estado",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "titulo": {
+          "name": "titulo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "descricao": {
+          "name": "descricao",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "especie": {
+          "name": "especie",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nome": {
+          "name": "nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sexo": {
+          "name": "sexo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "porte": {
+          "name": "porte",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cor": {
+          "name": "cor",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ponto_de_referencia": {
+          "name": "ponto_de_referencia",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "bairro": {
+          "name": "bairro",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cidade": {
+          "name": "cidade",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "uf": {
+          "name": "uf",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "localizacao_aproximada": {
+          "name": "localizacao_aproximada",
+          "type": "geometry(point)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "data_do_ocorrido": {
+          "name": "data_do_ocorrido",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "publicado_em": {
+          "name": "publicado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "conta_id": {
+          "name": "conta_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "anuncio_lista_idx": {
+          "name": "anuncio_lista_idx",
+          "columns": [
+            {
+              "expression": "publicado_em",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "first"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "first"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"anuncio\".\"estado\" = 'ativo'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "anuncio_lista_por_tipo_idx": {
+          "name": "anuncio_lista_por_tipo_idx",
+          "columns": [
+            {
+              "expression": "tipo",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "publicado_em",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "first"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "first"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"anuncio\".\"estado\" = 'ativo'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "anuncio_conta_idx": {
+          "name": "anuncio_conta_idx",
+          "columns": [
+            {
+              "expression": "conta_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "publicado_em",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "anuncio_conta_id_conta_id_fk": {
+          "name": "anuncio_conta_id_conta_id_fk",
+          "tableFrom": "anuncio",
+          "tableTo": "conta",
+          "columnsFrom": [
+            "conta_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "anuncio_dono_obrigatorio": {
+          "name": "anuncio_dono_obrigatorio",
+          "value": "\"anuncio\".\"conta_id\" is not null or \"anuncio\".\"estado\" not in ('ativo', 'em_analise')"
+        },
+        "anuncio_tipo_valido": {
+          "name": "anuncio_tipo_valido",
+          "value": "\"anuncio\".\"tipo\" in ('perdido', 'encontrado', 'doacao')"
+        },
+        "anuncio_estado_valido": {
+          "name": "anuncio_estado_valido",
+          "value": "\"anuncio\".\"estado\" in ('em_analise', 'ativo', 'encerrado', 'expirado', 'suspenso')"
+        },
+        "anuncio_especie_valida": {
+          "name": "anuncio_especie_valida",
+          "value": "\"anuncio\".\"especie\" in ('cachorro', 'gato', 'outro')"
+        },
+        "anuncio_sexo_valido": {
+          "name": "anuncio_sexo_valido",
+          "value": "\"anuncio\".\"sexo\" in ('macho', 'femea')"
+        },
+        "anuncio_porte_valido": {
+          "name": "anuncio_porte_valido",
+          "value": "\"anuncio\".\"porte\" in ('pequeno', 'medio', 'grande')"
+        },
+        "anuncio_titulo_tamanho": {
+          "name": "anuncio_titulo_tamanho",
+          "value": "char_length(\"anuncio\".\"titulo\") <= 80"
+        },
+        "anuncio_descricao_tamanho": {
+          "name": "anuncio_descricao_tamanho",
+          "value": "char_length(\"anuncio\".\"descricao\") <= 1000"
+        },
+        "anuncio_ponto_de_referencia_tamanho": {
+          "name": "anuncio_ponto_de_referencia_tamanho",
+          "value": "char_length(\"anuncio\".\"ponto_de_referencia\") <= 120"
+        },
+        "anuncio_data_do_ocorrido_conforme_tipo": {
+          "name": "anuncio_data_do_ocorrido_conforme_tipo",
+          "value": "(\"anuncio\".\"tipo\" = 'doacao') = (\"anuncio\".\"data_do_ocorrido\" is null)"
+        },
+        "anuncio_data_do_ocorrido_ate_a_publicacao": {
+          "name": "anuncio_data_do_ocorrido_ate_a_publicacao",
+          "value": "\"anuncio\".\"data_do_ocorrido\" <= (\"anuncio\".\"publicado_em\" at time zone 'America/Sao_Paulo')::date"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.anuncio_contato": {
+      "name": "anuncio_contato",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "anuncio_id": {
+          "name": "anuncio_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nome": {
+          "name": "nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "whatsapp": {
+          "name": "whatsapp",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "anuncio_contato_anuncio_id_anuncio_id_fk": {
+          "name": "anuncio_contato_anuncio_id_anuncio_id_fk",
+          "tableFrom": "anuncio_contato",
+          "tableTo": "anuncio",
+          "columnsFrom": [
+            "anuncio_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "anuncio_contato_anuncio_unico": {
+          "name": "anuncio_contato_anuncio_unico",
+          "nullsNotDistinct": false,
+          "columns": [
+            "anuncio_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.anuncio_foto": {
+      "name": "anuncio_foto",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "anuncio_id": {
+          "name": "anuncio_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ordem": {
+          "name": "ordem",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "chave": {
+          "name": "chave",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "anuncio_foto_anuncio_id_anuncio_id_fk": {
+          "name": "anuncio_foto_anuncio_id_anuncio_id_fk",
+          "tableFrom": "anuncio_foto",
+          "tableTo": "anuncio",
+          "columnsFrom": [
+            "anuncio_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "anuncio_foto_ordem_unica": {
+          "name": "anuncio_foto_ordem_unica",
+          "nullsNotDistinct": false,
+          "columns": [
+            "anuncio_id",
+            "ordem"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "anuncio_foto_ordem_valida": {
+          "name": "anuncio_foto_ordem_valida",
+          "value": "\"anuncio_foto\".\"ordem\" between 1 and 5"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.registro_de_auditoria": {
+      "name": "registro_de_auditoria",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "conta_id": {
+          "name": "conta_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "acao": {
+          "name": "acao",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "momento": {
+          "name": "momento",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "resultado": {
+          "name": "resultado",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "codigo_da_requisicao": {
+          "name": "codigo_da_requisicao",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "registro_de_auditoria_acao_valida": {
+          "name": "registro_de_auditoria_acao_valida",
+          "value": "\"registro_de_auditoria\".\"acao\" in ('login', 'falha_de_login', 'aceite', 'recusa', 'senha_definida', 'senha_trocada', 'nome_alterado', 'saida_de_todos_os_aparelhos')"
+        },
+        "registro_de_auditoria_resultado_valido": {
+          "name": "registro_de_auditoria_resultado_valido",
+          "value": "\"registro_de_auditoria\".\"resultado\" in ('sucesso', 'falha')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.aceite": {
+      "name": "aceite",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "conta_id": {
+          "name": "conta_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "versao": {
+          "name": "versao",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "aceito_em": {
+          "name": "aceito_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "aceite_conta_id_conta_id_fk": {
+          "name": "aceite_conta_id_conta_id_fk",
+          "tableFrom": "aceite",
+          "tableTo": "conta",
+          "columnsFrom": [
+            "conta_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "aceite_unico_por_versao": {
+          "name": "aceite_unico_por_versao",
+          "nullsNotDistinct": false,
+          "columns": [
+            "conta_id",
+            "versao"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.conta": {
+      "name": "conta",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "nome": {
+          "name": "nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email_verificado": {
+          "name": "email_verificado",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "papel": {
+          "name": "papel",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'usuario'"
+        },
+        "criada_em": {
+          "name": "criada_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "atualizada_em": {
+          "name": "atualizada_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "conta_email_unico": {
+          "name": "conta_email_unico",
+          "nullsNotDistinct": false,
+          "columns": [
+            "email"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "conta_email_em_minusculas": {
+          "name": "conta_email_em_minusculas",
+          "value": "\"conta\".\"email\" = lower(\"conta\".\"email\")"
+        },
+        "conta_papel_valido": {
+          "name": "conta_papel_valido",
+          "value": "\"conta\".\"papel\" in ('usuario', 'administrador')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.credencial": {
+      "name": "credencial",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "conta_id": {
+          "name": "conta_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "provedor": {
+          "name": "provedor",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "identificador": {
+          "name": "identificador",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "hash_da_senha": {
+          "name": "hash_da_senha",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "criada_em": {
+          "name": "criada_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "atualizada_em": {
+          "name": "atualizada_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "credencial_conta_idx": {
+          "name": "credencial_conta_idx",
+          "columns": [
+            {
+              "expression": "conta_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "credencial_conta_id_conta_id_fk": {
+          "name": "credencial_conta_id_conta_id_fk",
+          "tableFrom": "credencial",
+          "tableTo": "conta",
+          "columnsFrom": [
+            "conta_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "credencial_identificador_unico": {
+          "name": "credencial_identificador_unico",
+          "nullsNotDistinct": false,
+          "columns": [
+            "provedor",
+            "identificador"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.sessao": {
+      "name": "sessao",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "conta_id": {
+          "name": "conta_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "chave": {
+          "name": "chave",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "meio": {
+          "name": "meio",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "entrou_em": {
+          "name": "entrou_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "valida_ate": {
+          "name": "valida_ate",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "atualizada_em": {
+          "name": "atualizada_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "sessao_conta_idx": {
+          "name": "sessao_conta_idx",
+          "columns": [
+            {
+              "expression": "conta_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "sessao_conta_id_conta_id_fk": {
+          "name": "sessao_conta_id_conta_id_fk",
+          "tableFrom": "sessao",
+          "tableTo": "conta",
+          "columnsFrom": [
+            "conta_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "sessao_chave_unica": {
+          "name": "sessao_chave_unica",
+          "nullsNotDistinct": false,
+          "columns": [
+            "chave"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "sessao_meio_valido": {
+          "name": "sessao_meio_valido",
+          "value": "\"sessao\".\"meio\" in ('google', 'senha')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.tentativa_de_senha": {
+      "name": "tentativa_de_senha",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "conta_id": {
+          "name": "conta_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "momento": {
+          "name": "momento",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "tentativa_de_senha_conta_idx": {
+          "name": "tentativa_de_senha_conta_idx",
+          "columns": [
+            {
+              "expression": "conta_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "tentativa_de_senha_conta_id_conta_id_fk": {
+          "name": "tentativa_de_senha_conta_id_conta_id_fk",
+          "tableFrom": "tentativa_de_senha",
+          "tableTo": "conta",
+          "columnsFrom": [
+            "conta_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

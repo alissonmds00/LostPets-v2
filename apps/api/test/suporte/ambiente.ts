@@ -6,6 +6,7 @@ import type { Estado } from '../../src/anuncios/esquema.js';
 import { criarApp } from '../../src/app.js';
 import { configDaApiSchema, lerConfig } from '../../src/config.js';
 import { VersaoDosTermos } from '../../src/identidade/termos.js';
+import { CONTA_DOS_EXEMPLOS } from '../../src/seed/conta-dos-exemplos.js';
 import { criarProxyDoBanco, operacoesDeFalha, type ProxyDoBanco } from './ambiente-falhas.js';
 import { operacoesDoSeed } from './ambiente-seed.js';
 import type { Especie, Porte, Sexo, Tipo } from './contrato.js';
@@ -60,8 +61,9 @@ export interface Ambiente {
   /**
    * Grava com SQL direto, sem validação da aplicação (o CA-18 depende disso) e devolve o id.
    * Em recusa, propaga o erro do PostgreSQL com o `code` (SQLSTATE).
+   * Sem `contaId`, o anúncio é da conta fictícia dos exemplos.
    */
-  inserirAnuncio(dados: NovoAnuncio): Promise<string>;
+  inserirAnuncio(dados: NovoAnuncio, contaId?: string): Promise<string>;
   inserirContato(anuncioId: string, contato: Contato): Promise<void>;
   inserirFoto(anuncioId: string, foto: NovaFoto): Promise<void>;
   mudarEstado(anuncioId: string, estado: Estado): Promise<void>;
@@ -166,25 +168,31 @@ export async function criarAmbiente({ comHttps = false, limiteDeErrosDeSenha = 5
           registro_de_auditoria;
         ALTER TABLE registro_de_auditoria ENABLE TRIGGER USER;
       `);
+      // Como a migration a deixa em um banco novo.
+      await banco.query(
+        `INSERT INTO conta (id, nome, email, email_verificado, criada_em, atualizada_em)
+         VALUES ($1, $2, $3, false, now(), now())`,
+        [CONTA_DOS_EXEMPLOS.id, CONTA_DOS_EXEMPLOS.nome, CONTA_DOS_EXEMPLOS.email],
+      );
     },
 
-    async inserirAnuncio(dados) {
+    async inserirAnuncio(dados, contaId = CONTA_DOS_EXEMPLOS.id) {
       const conexao = await banco.connect();
       try {
         await conexao.query('BEGIN');
         const { rows } = await conexao.query<{ id: string }>(
           `INSERT INTO anuncio (
              tipo, estado, titulo, descricao, especie, nome, sexo, porte, cor, ponto_de_referencia,
-             bairro, cidade, uf, localizacao_aproximada, publicado_em, data_do_ocorrido
+             bairro, cidade, uf, localizacao_aproximada, publicado_em, data_do_ocorrido, conta_id
            ) VALUES (
              $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
-             $11, $12, $13, ST_SetSRID(ST_MakePoint($14::float8, $15::float8), 4326), $16, $17
+             $11, $12, $13, ST_SetSRID(ST_MakePoint($14::float8, $15::float8), 4326), $16, $17, $18
            ) RETURNING id`,
           [
             dados.tipo, dados.estado, dados.titulo, dados.descricao, dados.especie,
             dados.nome, dados.sexo, dados.porte, dados.cor, dados.pontoDeReferencia,
             dados.bairro, dados.cidade, dados.uf, dados.longitude, dados.latitude,
-            dados.publicadoEm, dados.dataDoOcorrido,
+            dados.publicadoEm, dados.dataDoOcorrido, contaId,
           ],
         );
         const { id } = rows[0]!;

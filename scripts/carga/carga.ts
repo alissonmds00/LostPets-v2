@@ -6,6 +6,8 @@ import { createServer, type AddressInfo } from 'node:net';
 import { cpus, release, totalmem, type as sistema } from 'node:os';
 import { resolve } from 'node:path';
 import { setTimeout as esperar } from 'node:timers/promises';
+// Compilado junto com a API, como o que o script executa dela.
+import { CONTA_DOS_EXEMPLOS } from '../../apps/api/dist/seed/conta-dos-exemplos.js';
 
 const ANUNCIOS = 10_000;
 const CONEXOES = 10;
@@ -82,12 +84,13 @@ async function subirBanco(): Promise<string> {
 function criarAnuncios(): void {
   sql(`
     INSERT INTO anuncio (tipo, estado, titulo, descricao, especie, bairro, cidade, uf,
-                         localizacao_aproximada, publicado_em, data_do_ocorrido)
+                         localizacao_aproximada, publicado_em, data_do_ocorrido, conta_id)
     SELECT tipo, 'ativo', 'Anúncio sintético ' || n, repeat('Texto sintético. ', 30),
            (ARRAY['cachorro', 'gato', 'outro'])[1 + n / 3 % 3], 'Bairro ' || n % 200, 'Salvador', 'BA',
            ST_SetSRID(ST_MakePoint(-38.5 + n % 100 / 100.0, -13 + n / 100 % 100 / 100.0), 4326),
            publicado_em,
-           CASE WHEN tipo <> 'doacao' THEN (publicado_em AT TIME ZONE 'America/Sao_Paulo')::date END
+           CASE WHEN tipo <> 'doacao' THEN (publicado_em AT TIME ZONE 'America/Sao_Paulo')::date END,
+           '${CONTA_DOS_EXEMPLOS.id}'
       FROM (SELECT n, (ARRAY['perdido', 'encontrado', 'doacao'])[1 + n % 3] AS tipo,
                    now() - n * interval '7 minutes' AS publicado_em
               FROM generate_series(1, ${ANUNCIOS}) AS n) AS sinteticos

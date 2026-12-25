@@ -43,6 +43,13 @@
       "when": 1798164283826,
       "tag": "0005_tentativas_de_senha",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798230872107,
+      "tag": "0006_dono_do_anuncio",
+      "breakpoints": true
     }
   ]
 }
