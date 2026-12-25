@@ -1,5 +1,5 @@
 import type { DetalheDoAnuncio } from '@lost-pets/contracts';
-import { tituloDoRascunho, hojeEmBrasilia } from '../regras';
+import { tituloDoRascunho, hojeEmBrasilia, rascunhoInicial } from '../regras';
 import type { FotoDoAnuncio, Rascunho } from '../tipos';
 import filhotes1 from './fotos/filhotes-1.jpg';
 import filhotes2 from './fotos/filhotes-2.jpg';
@@ -33,22 +33,7 @@ export const FOTOS_DO_REX = [foto('rex-1', rex1), foto('rex-2', rex2), foto('rex
 const DIA = 86_400_000;
 export const diasAntes = (agora: Date, dias: number) => new Date(agora.getTime() - dias * DIA);
 
-/** Como o formulário abre: data de hoje e nome da conta (CA-39). */
-export function rascunhoVazio(agora: Date): Rascunho {
-  return {
-    fotos: [],
-    nome: '',
-    cor: '',
-    uf: '',
-    cidade: '',
-    bairro: '',
-    pontoDeReferencia: '',
-    dataDoOcorrido: hojeEmBrasilia(agora),
-    descricao: '',
-    nomeDoContato: MARINA.nome,
-    whatsapp: '',
-  };
-}
+export const rascunhoVazio = (agora: Date) => rascunhoInicial(MARINA.nome, agora);
 
 export function rascunhoDoRex(agora: Date): Rascunho {
   return {
@@ -59,7 +44,7 @@ export function rascunhoDoRex(agora: Date): Rascunho {
     sexo: 'macho',
     porte: 'medio',
     cor: 'Caramelo, peito claro',
-    localizacao: { origem: 'aparelho', latitude: -19.94, longitude: -43.93 },
+    localizacao: { origem: 'aparelho', latitude: -19.94, longitude: -43.93, margemEmMetros: 30 },
     uf: 'MG',
     cidade: 'Belo Horizonte',
     bairro: 'Savassi',

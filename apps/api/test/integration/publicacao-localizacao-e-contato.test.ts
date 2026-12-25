@@ -58,8 +58,7 @@ async function publicarEEditarComPontoExato(cenario: CenarioDePublicacao): Promi
 }
 
 describe('CA-42 o ponto exato não sobra em lugar algum', () => {
-  test('CA-42 publicar grava um ponto a até cerca de 1 km, e não o original', async ({ skip }) => {
-    skip('pendente: CA-42');
+  test('CA-42 publicar grava um ponto a até cerca de 1 km, e não o original', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);

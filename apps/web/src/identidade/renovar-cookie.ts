@@ -4,10 +4,9 @@ import type { NextRequest, NextResponse } from 'next/server';
 /**
  * O uso empurra o vencimento do cookie (CA-30). A API renova a sessão no banco, mas o `Set-Cookie` dela não chega ao
  * navegador: as páginas são montadas no servidor, que não grava cookies. Quem diz se a sessão vale continua sendo a
- * API. Só em leituras, para não desfazer o cookie que uma ação apague.
+ * API.
  */
 export function renovarCookieDeSessao(pedido: NextRequest, resposta: NextResponse): NextResponse {
-  if (pedido.method !== 'GET') return resposta;
   for (const nome of COOKIES_DE_SESSAO) {
     const valor = pedido.cookies.get(nome)?.value;
     if (!valor) continue;

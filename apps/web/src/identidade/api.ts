@@ -27,7 +27,7 @@ export async function temCookieDeSessao(): Promise<boolean> {
 }
 
 /** O cookie de sessão como o navegador o mandou: o Next entrega o valor decodificado. */
-async function cookieDeSessao(): Promise<string | null> {
+export async function cookieDeSessao(): Promise<string | null> {
   const guardados = await cookies();
   const sessao = COOKIES_DE_SESSAO.map((nome) => guardados.get(nome)).find((cookie) => cookie?.value);
   return sessao ? `${sessao.name}=${encodeURIComponent(sessao.value)}` : null;
@@ -37,7 +37,7 @@ async function cookieDeSessao(): Promise<string | null> {
  * A API só altera dados com o `Origin` do site (CA-30). Vai o que o navegador mandou, e nunca um fixo: é ele que diz de
  * onde o pedido partiu.
  */
-async function origemDoNavegador(): Promise<Record<string, string>> {
+export async function origemDoNavegador(): Promise<Record<string, string>> {
   const origin = (await headers()).get('origin');
   return origin ? { origin } : {};
 }

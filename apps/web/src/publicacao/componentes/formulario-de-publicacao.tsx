@@ -63,8 +63,9 @@ interface Props {
   /** O instante do servidor, para o texto servido e o do navegador saírem iguais. */
   agora: Date;
   servicos: ServicosDaPublicacao;
-  enderecos: { lista: string; entrar: string; anuncio: string };
-  aoGravar: (rascunho: Rascunho) => void;
+  /** `anuncio` só na edição. */
+  enderecos: { lista: string; entrar: string; anuncio?: string };
+  aoGravar: (rascunho: Rascunho, id: string) => void;
 }
 
 const TITULOS: Record<Exclude<Passo, 'local'>, string> = {
@@ -194,11 +195,11 @@ export function FormularioDePublicacao({ inicial, passoInicial, edicao, agora, s
     mudar({ localizacao: { em: 'buscando' } });
     const resultado = await servicos.localizar();
     if (resultado.em !== 'obtida') return mudar({ localizacao: resultado });
-    const { latitude, longitude } = resultado;
+    const { latitude, longitude, margemEmMetros } = resultado;
     setEstado((antes) => ({
       ...antes,
       localizacao: { em: 'obtida' },
-      rascunho: { ...antes.rascunho, localizacao: { origem: 'aparelho', latitude, longitude } },
+      rascunho: { ...antes.rascunho, localizacao: { origem: 'aparelho', latitude, longitude, margemEmMetros } },
     }));
   }
 
@@ -228,7 +229,7 @@ export function FormularioDePublicacao({ inicial, passoInicial, edicao, agora, s
       .enviar({ ...rascunho, titulo: tituloDoRascunho(rascunho) }, (porcentagem) => mudar({ envio: { em: 'enviando', porcentagem } }))
       .catch(() => ({ em: 'sem-resposta' as const }));
     ocupado.current = false;
-    if (resultado.em === 'gravado') return aoGravar(rascunho);
+    if (resultado.em === 'gravado') return aoGravar(rascunho, resultado.id);
     if (resultado.em === 'campos-recusados') return mudar({ erros: resultado.erros, envio: { em: 'campos-recusados' } });
     mudar({ envio: resultado });
   }
@@ -372,7 +373,7 @@ export function FormularioDePublicacao({ inicial, passoInicial, edicao, agora, s
   // Funções, e não componentes: declarados aqui, seriam remontados a cada mudança e perderiam o foco.
   function voltar() {
     const classe = `${LINK_DE_TEXTO} mb-2 lg:mb-4`;
-    if (editando && passo === 'conferir') {
+    if (enderecos.anuncio && editando && passo === 'conferir') {
       return (
         <Link href={enderecos.anuncio} className={classe}>
           <Seta paraTras /> Sair sem salvar

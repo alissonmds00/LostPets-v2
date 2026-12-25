@@ -14,7 +14,7 @@ export async function AcessoAConta() {
     return (
       <Link
         href={urlDeEntrarVoltandoA((await headers()).get(CABECALHO_DO_CAMINHO))}
-        className="inline-flex min-h-11 items-center rounded-controle border-2 border-tinta px-4 font-bold transition-colors duration-150 ease-saida hover:bg-superficie active:bg-linha"
+        className="inline-flex min-h-11 shrink-0 items-center rounded-controle border-2 border-tinta px-3 text-legenda font-bold transition-colors duration-150 ease-saida hover:bg-superficie active:bg-linha sm:px-4 sm:text-corpo"
       >
         Entrar
       </Link>
@@ -26,17 +26,20 @@ export async function AcessoAConta() {
       <LinkDosTermos className="group inline-flex min-h-11 min-w-11 flex-col items-end justify-center leading-tight">
         <span className="flex max-w-full items-center gap-2 font-bold">
           <Silhueta />
-          <span className="max-w-36 truncate underline underline-offset-4 group-hover:decoration-2 sm:max-w-60">{nome}</span>
+          <span className="min-w-0 truncate underline underline-offset-4 group-hover:decoration-2 sm:max-w-60">{nome}</span>
         </span>
-        <span className="text-legenda text-tinta-suave">Falta aceitar os termos</span>
+        <span className="text-legenda text-tinta-suave">
+          <span className="sm:hidden">Falta o aceite</span>
+          <span className="hidden sm:inline">Falta aceitar os termos</span>
+        </span>
       </LinkDosTermos>
     );
   }
   return (
-    <Link href={PERFIL} className="group inline-flex min-h-11 min-w-11 items-center justify-end gap-2 font-bold">
+    <Link href={PERFIL} className="group flex min-h-11 min-w-11 items-center justify-end gap-2 font-bold">
       <Silhueta />
       {/* Nome comprido termina em reticências; inteiro, ele está no Perfil. */}
-      <span className="max-w-36 truncate underline underline-offset-4 group-hover:decoration-2 sm:max-w-60">{nome}</span>
+      <span className="min-w-0 truncate underline underline-offset-4 group-hover:decoration-2 sm:max-w-60">{nome}</span>
       <span className="sr-only">, abrir o Perfil</span>
     </Link>
   );

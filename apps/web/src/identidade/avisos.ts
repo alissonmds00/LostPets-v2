@@ -45,6 +45,11 @@ export const AVISOS = {
     titulo: 'A sua sessão terminou',
     texto: 'Entre de novo para continuar. Você volta para a página onde estava.',
   },
+  'para-publicar': {
+    tipo: 'informacao',
+    titulo: 'Para publicar, entre na sua conta',
+    texto: 'Depois de entrar, você vai direto para o formulário.',
+  },
   saiu: { tipo: 'confirmacao', titulo: 'Você saiu deste aparelho', texto: 'Nos outros aparelhos, a sua conta continua aberta.' },
   'saiu-de-todos': {
     tipo: 'confirmacao',

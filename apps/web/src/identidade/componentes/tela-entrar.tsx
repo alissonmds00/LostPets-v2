@@ -13,7 +13,7 @@ interface Props {
 
 export function TelaEntrar({ urlDoGoogle, origem, aviso }: Props) {
   return (
-    <Moldura>
+    <Moldura semPublicar>
       <PaginaEmDuasPartes
         titulo="Entrar"
         introducao={<p>A sua conta é criada no primeiro login com o Google. Não há cadastro para preencher.</p>}

@@ -111,7 +111,8 @@ const NOVAS = ['S3_ENDPOINT', 'S3_BUCKET', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS
 
 describe('RNF-13 limite, período, tamanho da foto e armazenamento vêm do ambiente', () => {
   test.for(NOVAS)('RNF-13 sem %s, a API não sobe e a mensagem cita o nome', async (nome, { skip }) => {
-    skip('pendente: RNF-13');
+    // As demais são de tickets seguintes.
+    if (!nome.startsWith('S3_')) skip('pendente: RNF-13');
     // Arrange
     const exemplo = parseEnv(await readFile(EXEMPLO, 'utf8')) as Record<string, string>;
     expect(exemplo[nome]).toBeTruthy();

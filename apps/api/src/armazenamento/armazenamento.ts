@@ -1,4 +1,5 @@
 import { S3Client } from '@aws-sdk/client-s3';
+import type { ConfigDoArmazenamento } from '../config.js';
 
 /** Bucket das fotos: LocalStack em desenvolvimento e nos testes, R2 em produção. */
 export interface Armazenamento {
@@ -6,6 +7,15 @@ export interface Armazenamento {
   bucket: string;
   accessKeyId: string;
   secretAccessKey: string;
+}
+
+export function armazenamentoDe(config: ConfigDoArmazenamento): Armazenamento {
+  return {
+    endpoint: config.S3_ENDPOINT,
+    bucket: config.S3_BUCKET,
+    accessKeyId: config.S3_ACCESS_KEY_ID,
+    secretAccessKey: config.S3_SECRET_ACCESS_KEY,
+  };
 }
 
 export function criarClienteS3({ endpoint, accessKeyId, secretAccessKey }: Armazenamento): S3Client {

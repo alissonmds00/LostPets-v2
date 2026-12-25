@@ -1,7 +1,7 @@
 // Operações do harness ligadas ao seed (CA-15).
 import { ListObjectsV2Command } from '@aws-sdk/client-s3';
 import { inject } from 'vitest';
-import { criarClienteS3 } from '../../src/seed/armazenamento.js';
+import { criarClienteS3 } from '../../src/armazenamento/armazenamento.js';
 import { semear } from '../../src/seed/semear.js';
 import type { Ambiente, ContextoDoAmbiente } from './ambiente.js';
 

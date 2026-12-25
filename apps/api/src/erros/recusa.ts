@@ -12,6 +12,11 @@ const RECUSAS = {
   confirmar_identidade: [403, 'Entre de novo com o Google para confirmar que é você.'],
   versao_desatualizada: [409, 'Os termos mudaram. Leia a versão atual.'],
   origem_recusada: [403, 'O pedido veio de outro site.'],
+  limite_atingido: [409, 'Você chegou ao limite de anúncios.'],
+  foto_recusada: [400, 'Uma das fotos não foi aceita.'],
+  envio_grande_demais: [413, 'As fotos passam do tamanho máximo.'],
+  anuncio_de_outra_conta: [403, 'Este anúncio é de outra conta.'],
+  anuncio_nao_editavel: [409, 'Este anúncio não pode mais ser alterado.'],
 } as const satisfies Partial<Record<CodigoDeErro, readonly [number, string]>>;
 
 /** Pedido entendido e recusado por uma regra: o status e o código chegam a quem chamou. */

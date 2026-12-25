@@ -21,7 +21,8 @@ export function proxy(pedido: NextRequest) {
     caminho.startsWith('/anuncios/') && !decodifica(caminho)
       ? NextResponse.rewrite(new URL('/anuncio-indisponivel', pedido.url), opcoes)
       : NextResponse.next(opcoes);
-  return renovarCookieDeSessao(pedido, resposta);
+  // Só em leituras, para não desfazer o cookie que uma ação apague.
+  return pedido.method === 'GET' ? renovarCookieDeSessao(pedido, resposta) : resposta;
 }
 
 function decodifica(caminho: string): boolean {
@@ -33,5 +34,8 @@ function decodifica(caminho: string): boolean {
   }
 }
 
-/** Os arquivos do próprio site ficam de fora. */
-export const config = { matcher: '/((?!_next/static|_next/image|favicon.ico).*)' };
+/**
+ * Os arquivos do próprio site ficam de fora. O envio com fotos também: aqui, o Next guarda o corpo na memória e o corta
+ * em 10 MB. O valor precisa ser literal, porque o Next o lê no build.
+ */
+export const config = { matcher: '/((?!_next/static|_next/image|favicon.ico|publicar/envio$).*)' };

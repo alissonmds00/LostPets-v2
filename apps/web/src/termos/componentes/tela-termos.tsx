@@ -20,7 +20,7 @@ interface Props {
 export function TelaTermos({ jaAceitouAntes, mudouNaLeitura, origem }: Props) {
   const { mudancas, resumo } = TERMOS_ATUAIS;
   return (
-    <Moldura>
+    <Moldura semPublicar>
       <PaginaEmDuasPartes
         titulo={jaAceitouAntes ? 'Os termos mudaram' : 'Leia os termos para usar a conta'}
         introducao={

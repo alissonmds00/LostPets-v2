@@ -6,11 +6,7 @@ import { urlDePublicar, type EstadoDeEntrar } from '../rotas';
 import { Moldura } from './moldura';
 
 const AVISO: Record<EstadoDeEntrar, Aviso> = {
-  'para-publicar': {
-    tipo: 'informacao',
-    titulo: 'Para publicar, entre na sua conta',
-    texto: 'Depois de entrar, você vai direto para o formulário.',
-  },
+  'para-publicar': AVISOS['para-publicar'],
   'sessao-vencida': AVISOS['sessao-vencida'],
 };
 
