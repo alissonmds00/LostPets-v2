@@ -91,7 +91,6 @@ const EVENTOS: Evento[] = [
   {
     // A conta dona do e-mail não é a de quem tentou entrar.
     nome: 'login com o Google com e-mail de outra conta',
-    pendente: true,
     acao: ACAO.falhaDeLogin,
     resultado: RESULTADO.falha,
     async preparar(cenario) {

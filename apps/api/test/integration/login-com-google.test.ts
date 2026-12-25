@@ -237,8 +237,7 @@ describe('CA-22 a conta é reconhecida pelo identificador do Google', () => {
   test.for([
     { nome: 'igual', mudar: (email: string) => email },
     { nome: 'com outras maiúsculas', mudar: (email: string) => email.toUpperCase() },
-  ])('CA-22 e-mail $nome com outro identificador é recusado, sem ligar as contas', async (caso, { skip }) => {
-    skip('pendente: CA-22');
+  ])('CA-22 e-mail $nome com outro identificador é recusado, sem ligar as contas', async (caso) => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { perfil, conta } = await usuarioComAceite(cenario);
@@ -255,8 +254,7 @@ describe('CA-22 a conta é reconhecida pelo identificador do Google', () => {
     expect((await intruso.verAPropriaConta()).status).toBe(401);
   });
 
-  test('CA-22 o mesmo identificador com e-mail novo atualiza o e-mail da mesma conta', async ({ skip }) => {
-    skip('pendente: CA-22');
+  test('CA-22 o mesmo identificador com e-mail novo atualiza o e-mail da mesma conta', async () => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { perfil, conta } = await usuarioComAceite(cenario);
@@ -268,8 +266,7 @@ describe('CA-22 a conta é reconhecida pelo identificador do Google', () => {
     expect(await cenario.lerContas()).toEqual([{ ...conta, email: novo }]);
   });
 
-  test('CA-22 e-mail novo já usado por outra conta é recusado, sem alterar nenhuma das duas', async ({ skip }) => {
-    skip('pendente: CA-22');
+  test('CA-22 e-mail novo já usado por outra conta é recusado, sem alterar nenhuma das duas', async () => {
     // Arrange
     const cenario = await cenarioLimpo();
     const uma = await usuarioComAceite(cenario);
