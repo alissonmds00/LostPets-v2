@@ -83,7 +83,24 @@ async function repassarCookieDeSessao(resposta: Response): Promise<void> {
   throw new Error('A API abriu a sessão sem o cookie dela');
 }
 
-export type RespostaDoAceite = 'aceito' | 'versao-mudou' | 'sem-sessao' | 'falha';
+/** `'sem-resposta'`: o web não sabe o resultado, e a API pode ter gravado ou vir a gravar. */
+export type FalhaDaGravacao = 'falha' | 'sem-resposta';
+
+/** Os erros de rede em que a conexão nem abriu. */
+const SEM_CONEXAO = ['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN'];
+
+/**
+ * Para o `catch` de uma gravação. `'falha'` só quando é certo que nada foi gravado: a API respondeu com erro, ou a
+ * conexão com ela nem abriu. No estouro do prazo ou na queda no meio do pedido, não há essa certeza.
+ */
+async function falhaDaGravacao(erro: unknown): Promise<FalhaDaGravacao> {
+  await registrarFalha(erro);
+  const { code, cause } = erro as { code?: unknown; cause?: { code?: unknown } };
+  const codigo = String(cause?.code ?? code);
+  return codigo.startsWith('HTTP_') || SEM_CONEXAO.includes(codigo) ? 'falha' : 'sem-resposta';
+}
+
+export type RespostaDoAceite = 'aceito' | 'versao-mudou' | 'sem-sessao' | FalhaDaGravacao;
 
 export async function gravarAceite(versao: string): Promise<RespostaDoAceite> {
   const cookie = await cookieDeSessao();
@@ -99,11 +116,11 @@ export async function gravarAceite(versao: string): Promise<RespostaDoAceite> {
     if (resposta.status === 409) return 'versao-mudou';
     throw respostaInesperada(resposta.status, '/conta/termos/aceite');
   } catch (erro) {
-    return registrarFalha(erro);
+    return falhaDaGravacao(erro);
   }
 }
 
-export type RespostaDaRecusa = 'conta-apagada' | 'recusou-versao-nova' | 'sem-sessao' | 'falha';
+export type RespostaDaRecusa = 'conta-apagada' | 'recusou-versao-nova' | 'sem-sessao' | FalhaDaGravacao;
 
 /** Quem decide entre apagar a conta e só sair é a API (CA-25). */
 export async function gravarRecusa(): Promise<RespostaDaRecusa> {
@@ -119,7 +136,7 @@ export async function gravarRecusa(): Promise<RespostaDaRecusa> {
     const { contaApagada } = recusaDosTermosSchema.parse(await resposta.json());
     return contaApagada ? 'conta-apagada' : 'recusou-versao-nova';
   } catch (erro) {
-    return registrarFalha(erro);
+    return falhaDaGravacao(erro);
   }
 }
 
