@@ -28,11 +28,12 @@ const PROTEGIDAS = [
   { nome: 'definir a senha', pedir: (a: Aparelho, _versao: string) => a.definirOuTrocarASenha(SENHA), pendente: true },
   { nome: 'aceitar os termos', pedir: (a: Aparelho, versao: string) => a.aceitarOsTermos(versao) },
   { nome: 'recusar os termos', pedir: (a: Aparelho, _versao: string) => a.recusarOsTermos(), pendente: true },
-  { nome: 'sair de todos os aparelhos', pedir: (a: Aparelho, _versao: string) => a.sairDeTodosOsAparelhos(), pendente: true },
+  { nome: 'sair de todos os aparelhos', pedir: (a: Aparelho, _versao: string) => a.sairDeTodosOsAparelhos() },
 ];
 
 interface PedidoDeFora {
   nome: string;
+  pendente?: boolean;
   criar(cenario: Cenario): Promise<Usuario>;
   pedir(aparelho: Aparelho, usuario: Usuario, versao: string): Promise<{ status: number }>;
 }
@@ -108,7 +109,6 @@ describe('CA-30 sessão', () => {
     },
     {
       nome: 'encerrada',
-      pendente: true,
       preparar: async (_cenario: Cenario, usuario: Usuario) => {
         const antigo = usuario.aparelho.copiar();
         esperarSucesso(await usuario.aparelho.sair());
@@ -122,9 +122,7 @@ describe('CA-30 sessão', () => {
         return usuario.aparelho;
       },
     },
-  ])('CA-30 com a sessão $nome, toda operação protegida responde 401, sem efeito', async (caso, { skip }) => {
-    // A sessão encerrada depende de "Sair".
-    skip(caso.pendente ?? false, 'pendente: CA-31');
+  ])('CA-30 com a sessão $nome, toda operação protegida responde 401, sem efeito', async (caso) => {
     // Arrange
     const cenario = await cenarioLimpo();
     const usuario = await usuarioSemAceite(cenario);
@@ -215,15 +213,15 @@ describe('CA-30 sessão', () => {
   });
 
   test.for<PedidoDeFora>([
-    { nome: 'editar o nome', criar: usuarioComAceite, pedir: (a) => a.editarONome('Nome Forjado') },
-    { nome: 'definir a senha', criar: usuarioComAceite, pedir: (a) => a.definirOuTrocarASenha(SENHA) },
+    { nome: 'editar o nome', pendente: true, criar: usuarioComAceite, pedir: (a) => a.editarONome('Nome Forjado') },
+    { nome: 'definir a senha', pendente: true, criar: usuarioComAceite, pedir: (a) => a.definirOuTrocarASenha(SENHA) },
     { nome: 'aceitar os termos', criar: usuarioSemAceite, pedir: (a, _u, versao) => a.aceitarOsTermos(versao) },
-    { nome: 'recusar os termos', criar: usuarioSemAceite, pedir: (a) => a.recusarOsTermos() },
+    { nome: 'recusar os termos', pendente: true, criar: usuarioSemAceite, pedir: (a) => a.recusarOsTermos() },
     { nome: 'sair', criar: usuarioComAceite, pedir: (a) => a.sair() },
     { nome: 'sair de todos os aparelhos', criar: usuarioComAceite, pedir: (a) => a.sairDeTodosOsAparelhos() },
-    { nome: 'entrar com senha', criar: usuarioComSenha, pedir: (a, u) => a.entrarComSenha(u.perfil.email, SENHA) },
+    { nome: 'entrar com senha', pendente: true, criar: usuarioComSenha, pedir: (a, u) => a.entrarComSenha(u.perfil.email, SENHA) },
   ])('CA-30 $nome vindo de outro site é recusado, sem efeito', async (caso, { skip }) => {
-    skip('pendente: CA-30');
+    skip(caso.pendente ?? false, 'pendente: CA-30');
     // Arrange: um pedido que, do próprio site, teria efeito. Os cookies são os verdadeiros.
     const cenario = await cenarioLimpo();
     const usuario = await caso.criar(cenario);
@@ -247,8 +245,7 @@ describe('CA-30 sessão', () => {
 });
 
 describe('CA-31 sair', () => {
-  test('CA-31 "Sair" encerra só a sessão atual', async ({ skip }) => {
-    skip('pendente: CA-31');
+  test('CA-31 "Sair" encerra só a sessão atual', async () => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { aparelho, conta, perfil } = await usuarioComAceite(cenario);
@@ -263,8 +260,7 @@ describe('CA-31 sair', () => {
     expect(await cenario.lerSessoes(conta.id)).toHaveLength(1);
   });
 
-  test('CA-31 "Sair" sem sessão também é sucesso', async ({ skip }) => {
-    skip('pendente: CA-31');
+  test('CA-31 "Sair" sem sessão também é sucesso', async () => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { aparelho } = await usuarioComAceite(cenario);

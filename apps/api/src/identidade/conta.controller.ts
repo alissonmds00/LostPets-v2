@@ -6,14 +6,17 @@ import {
   Headers,
   SerializeOptions,
   StandardSchemaSerializerInterceptor,
+  UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
+import { ConferirOrigem } from './conferir-origem.js';
 import { Sessoes } from './sessao.js';
 import { Termos } from './termos.js';
 
 const LOGIN_RECENTE_MS = 10 * 60_000;
 
 @Controller('conta')
+@UseGuards(ConferirOrigem)
 export class ContaController {
   constructor(
     private readonly sessoes: Sessoes,

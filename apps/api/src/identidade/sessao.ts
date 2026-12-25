@@ -10,12 +10,19 @@ export class Sessoes {
 
   /** A conta e a sessão de quem pede, conferidas no banco a cada pedido (RNF-08). Sem sessão válida, recusa. */
   async exigir(cabecalhos: IncomingHttpHeaders) {
-    const atual = await this.autenticador.api.getSession({ headers: fromNodeHeaders(cabecalhos) });
+    const atual = await this.atual(cabecalhos);
     if (!atual) throw new Recusa('sem_sessao');
+    return atual;
+  }
+
+  /** Como `exigir`, para o que também vale sem sessão: `null` sem uma válida. */
+  async atual(cabecalhos: IncomingHttpHeaders) {
+    const atual = await this.autenticador.api.getSession({ headers: fromNodeHeaders(cabecalhos) });
+    if (!atual) return null;
     const { user, session } = atual;
     return {
       conta: { id: user.id, nome: user.name, email: user.email },
-      sessao: { meio: session.meio, entrouEm: session.createdAt },
+      sessao: { id: session.id, meio: session.meio, entrouEm: session.createdAt },
     };
   }
 }
