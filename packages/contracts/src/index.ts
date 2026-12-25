@@ -2,6 +2,7 @@ export * from './cidades.js';
 export * from './conta.js';
 export * from './detalhe.js';
 export * from './erro.js';
+export * from './fotos.js';
 export * from './lista.js';
 export * from './localizacao.js';
 export * from './proprio-anuncio.js';

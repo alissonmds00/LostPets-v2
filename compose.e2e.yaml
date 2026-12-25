@@ -36,6 +36,7 @@ services:
       SEGREDO_DA_SESSAO: valor-ficticio-so-para-os-testes-e2e
       SENHA_LIMITE_DE_ERROS: '5'
       SENHA_BLOQUEIO_EM_MINUTOS: '15'
+      FOTO_TAMANHO_MAXIMO_EM_BYTES: '3145728'
     # O login com o Google vai do navegador direto à API, no endereço público dela.
     ports: !override ['127.0.0.1:3001:3001']
     # A API não sai para o Google real.
@@ -73,6 +74,7 @@ services:
       API_URL: http://proxy:3001
       API_URL_PUBLICA: http://localhost:3001
       DEMONSTRACAO: 'true'
+      FOTO_TAMANHO_MAXIMO_EM_BYTES: '3145728'
     depends_on: !override
       proxy:
         condition: service_healthy
@@ -86,6 +88,7 @@ services:
       API_URL: http://proxy:3001
       API_URL_PUBLICA: http://localhost:3001
       DEMONSTRACAO: 'false'
+      FOTO_TAMANHO_MAXIMO_EM_BYTES: '3145728'
     depends_on: !override
       proxy:
         condition: service_healthy

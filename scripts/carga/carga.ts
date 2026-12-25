@@ -133,6 +133,7 @@ async function subirApi(urlDoBanco: string): Promise<string> {
       SEGREDO_DA_SESSAO: 'valor-ficticio-so-para-o-teste-de-carga',
       SENHA_LIMITE_DE_ERROS: '5',
       SENHA_BLOQUEIO_EM_MINUTOS: '15',
+      FOTO_TAMANHO_MAXIMO_EM_BYTES: '3145728',
     },
     stdio: ['ignore', 'ignore', 'inherit'],
   });

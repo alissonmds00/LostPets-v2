@@ -1,4 +1,4 @@
-import { SENHA_MAXIMA, SENHA_MINIMA, type CodigoDeErro } from '@lost-pets/contracts';
+import { SENHA_MAXIMA, SENHA_MINIMA, type CodigoDeErro, type MotivoDaFoto } from '@lost-pets/contracts';
 import { HttpException } from '@nestjs/common';
 
 const RECUSAS = {
@@ -35,5 +35,12 @@ export class Recusa extends HttpException {
 export class CamposRecusados extends Recusa {
   constructor(readonly campos: string[]) {
     super('requisicao_invalida');
+  }
+}
+
+/** Uma foto que não serve, com o motivo: a tela diz qual trocar (CA-44). */
+export class FotoRecusada extends Recusa {
+  constructor(readonly foto: { numero: number; motivo: MotivoDaFoto }) {
+    super('foto_recusada');
   }
 }

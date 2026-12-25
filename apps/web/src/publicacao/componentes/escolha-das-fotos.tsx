@@ -70,8 +70,9 @@ export function EscolhaDasFotos({ fotos, emPreparo, recusadas, erro, onAdicionar
       {recusadas.length > 0 && (
         <Comunicado tipo="erro" titulo={recusadas.length === 1 ? '1 foto não entrou' : `${recusadas.length} fotos não entraram`}>
           <ul className="space-y-2">
-            {recusadas.map(({ arquivo, motivo }) => (
-              <li key={arquivo} className="wrap-anywhere">
+            {recusadas.map(({ arquivo, motivo }, i) => (
+              // O nome se repete: a câmera dá o mesmo a todas.
+              <li key={i} className="wrap-anywhere">
                 <strong className="font-bold">{arquivo}</strong> {MOTIVO[motivo]}
               </li>
             ))}

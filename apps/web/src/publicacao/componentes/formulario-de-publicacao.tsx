@@ -241,6 +241,10 @@ export function FormularioDePublicacao({ inicial, passoInicial, edicao, agora, s
     ocupado.current = false;
     if (resultado.em === 'gravado') return aoGravar(rascunho, resultado.id);
     if (resultado.em === 'campos-recusados') return mostrarRecusa(resultado.erros);
+    if (resultado.em === 'fotos-recusadas') {
+      focarNoErro.current = passo;
+      return mudar({ erros: { fotos: resultado.erro }, envio: { em: 'campos-recusados' } });
+    }
     mudar({ envio: resultado });
   }
 
@@ -354,7 +358,8 @@ export function FormularioDePublicacao({ inicial, passoInicial, edicao, agora, s
               agora={agora}
               editando={editando}
               parado={envio.em === 'enviando'}
-              onAlterar={irPara}
+              // O que a API recusou em uma parte continua dito dentro dela.
+              onAlterar={(parte) => irPara(parte, { erros: errosDoPasso(parte, erros) })}
             >
               <div className="space-y-4">
                 <RecadoDoEnvio envio={envio} editando={editando} />

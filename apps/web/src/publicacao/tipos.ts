@@ -1,4 +1,4 @@
-import type { Especie, Localizacao, Porte, Sexo, Tipo } from '@lost-pets/contracts';
+import type { Especie, Localizacao, MotivoDaFoto, Porte, Sexo, Tipo } from '@lost-pets/contracts';
 
 export const PASSOS = ['tipo', 'fotos', 'pet', 'local', 'textos', 'conferir'] as const;
 export type Passo = (typeof PASSOS)[number];
@@ -56,7 +56,7 @@ export type Campo =
 
 export type Erros = Partial<Record<Campo, string>>;
 
-export type MotivoDaRecusa = 'formato' | 'tamanho' | 'ilegivel' | 'excedente';
+export type MotivoDaRecusa = MotivoDaFoto | 'excedente';
 
 export interface FotoRecusada {
   /** Nome do arquivo no aparelho da pessoa. */
@@ -90,6 +90,8 @@ export type Envio =
 export type ResultadoDoEnvio =
   | { em: 'gravado'; id: string }
   | { em: 'campos-recusados'; erros: Erros }
+  /** A pessoa fica em Conferir, onde vê a foto que precisa trocar. */
+  | { em: 'fotos-recusadas'; erro: string }
   | Extract<Envio, { em: 'falha' | 'sem-resposta' | 'sessao-vencida' | 'limite' | 'nao-editavel' }>;
 
 export interface ArquivoEscolhido {

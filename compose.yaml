@@ -73,6 +73,7 @@ services:
       S3_BUCKET: ${S3_BUCKET:-lost-pets-fotos}
       S3_ACCESS_KEY_ID: test
       S3_SECRET_ACCESS_KEY: test
+      FOTO_TAMANHO_MAXIMO_EM_BYTES: ${FOTO_TAMANHO_MAXIMO_EM_BYTES:-3145728}
     ports:
       - '127.0.0.1:3001:3001'
     depends_on:
@@ -97,6 +98,7 @@ services:
       API_URL: http://api:3001
       API_URL_PUBLICA: ${API_URL_PUBLICA:-http://localhost:3001}
       DEMONSTRACAO: ${DEMONSTRACAO:-true}
+      FOTO_TAMANHO_MAXIMO_EM_BYTES: ${FOTO_TAMANHO_MAXIMO_EM_BYTES:-3145728}
     ports:
       - '127.0.0.1:3000:3000'
     depends_on:
