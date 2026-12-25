@@ -1,7 +1,9 @@
 import {
   MAXIMO_DE_FOTOS,
   TAMANHOS_DO_ANUNCIO,
+  dddExiste,
   diaEmBrasilia,
+  normalizarWhatsapp,
   tamanhoDoTexto as tamanho,
   umAnoAntes,
   type Tipo,
@@ -22,13 +24,6 @@ const NOMES: Record<keyof typeof TAMANHOS_DO_ANUNCIO, string> = {
   nomeDoContato: 'O nome',
 };
 
-const DDDS = new Set(
-  (
-    '11 12 13 14 15 16 17 18 19 21 22 24 27 28 31 32 33 34 35 37 38 41 42 43 44 45 46 47 48 49 51 53 54 55 ' +
-    '61 62 63 64 65 66 67 68 69 71 73 74 75 77 79 81 82 83 84 85 86 87 88 89 91 92 93 94 95 96 97 98 99'
-  ).split(' '),
-);
-
 const caracteres = (n: number) => (n === 1 ? '1 caractere' : `${n} caracteres`);
 
 function erroDoTamanho(campo: keyof typeof TAMANHOS_DO_ANUNCIO, texto: string, vazio?: string): string | undefined {
@@ -46,29 +41,23 @@ export function dataPorExtenso(dia: string): string {
   return new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(dia));
 }
 
-/** Só os dígitos do número nacional, sem o +55. */
-function digitosDoWhatsapp(texto: string): string {
-  const digitos = texto.replace(/\D/g, '');
-  return digitos.length > 11 && digitos.startsWith('55') ? digitos.slice(2) : digitos;
-}
-
-/** Para o envio, com o número já conferido por `errosDoRascunho`. */
-export const whatsappEmE164 = (texto: string): string => `+55${digitosDoWhatsapp(texto)}`;
-
+/** Com máscara, o número que o contrato aceita; o recusado fica como foi escrito. */
 export function formatarWhatsapp(texto: string): string {
-  const d = digitosDoWhatsapp(texto);
-  if (d.length !== 10 && d.length !== 11) return texto;
+  const d = normalizarWhatsapp(texto)?.slice(3);
+  if (!d) return texto;
   return `(${d.slice(0, 2)}) ${d.slice(2, -4)}-${d.slice(-4)}`;
 }
 
 function erroDoWhatsapp(texto: string): string | undefined {
   if (!texto.trim()) return 'Escreva o número do WhatsApp, com DDD.';
-  const d = digitosDoWhatsapp(texto);
+  if (normalizarWhatsapp(texto)) return;
+  // Quem decide é o contrato; daqui em diante, só se escolhe a mensagem.
+  const digitos = texto.replace(/\D/g, '');
+  const d = digitos.length > 11 && digitos.startsWith('55') ? digitos.slice(2) : digitos;
   if (d.length < 10) return 'Faltam dígitos. Escreva o DDD e o número inteiro.';
   if (d.length > 11) return 'Há dígitos demais. Escreva só o DDD e o número.';
-  if (!DDDS.has(d.slice(0, 2))) return `O DDD ${d.slice(0, 2)} não existe. Confira os dois primeiros dígitos.`;
-  const valido = d.length === 11 ? d[2] === '9' : /[2-5]/.test(d[2]!);
-  if (!valido) return 'Confira o número. Celular tem 9 dígitos e começa com 9; fixo tem 8.';
+  if (!dddExiste(d.slice(0, 2))) return `O DDD ${d.slice(0, 2)} não existe. Confira os dois primeiros dígitos.`;
+  return 'Confira o número. Celular tem 9 dígitos e começa com 9; fixo tem 8.';
 }
 
 const VERBO_DA_DATA: Record<Tipo, string> = {

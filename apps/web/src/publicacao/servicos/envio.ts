@@ -7,7 +7,7 @@ import {
   type MotivoDaFoto,
   type Uf,
 } from '@lost-pets/contracts';
-import { errosDaRecusa, hojeEmBrasilia, whatsappEmE164 } from '../regras';
+import { errosDaRecusa, hojeEmBrasilia } from '../regras';
 import { ENVIO } from '../rotas';
 import type { Rascunho, ResultadoDoEnvio } from '../tipos';
 
@@ -80,6 +80,6 @@ function dadosDe(r: Rascunho, chave: string): DadosDaPublicacao {
     uf: r.uf as Uf,
     dataDoOcorrido: r.tipo === 'doacao' ? undefined : r.dataDoOcorrido,
     localizacao: { latitude, longitude, margemEmMetros },
-    contato: { nome: r.nomeDoContato.trim(), whatsapp: whatsappEmE164(r.whatsapp) },
+    contato: { nome: r.nomeDoContato.trim(), whatsapp: r.whatsapp },
   };
 }
