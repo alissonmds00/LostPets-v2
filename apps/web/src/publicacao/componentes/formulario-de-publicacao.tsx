@@ -59,8 +59,8 @@ export interface EstadoDoFormulario {
 interface Props {
   inicial: Partial<EstadoDoFormulario> & Pick<EstadoDoFormulario, 'rascunho'>;
   passoInicial: Passo;
-  /** O anúncio que está sendo editado. `soDados` esconde a troca das fotos e da localização. */
-  edicao?: { publicadoEm: Date; soDados?: boolean };
+  /** O anúncio que está sendo editado. */
+  edicao?: { publicadoEm: Date };
   /** O instante do servidor, para o texto servido e o do navegador saírem iguais. */
   agora: Date;
   servicos: ServicosDaPublicacao;
@@ -92,9 +92,8 @@ export function FormularioDePublicacao({ inicial, passoInicial, edicao, agora, s
   const consulta = useSearchParams();
   const pedido = consulta.get('passo');
   const editando = edicao !== undefined;
-  const soDados = edicao?.soDados ?? false;
   // O tipo não muda depois de publicado.
-  const passosAbertos = PASSOS.filter((nome) => !(editando && nome === 'tipo') && !(soDados && nome === 'fotos'));
+  const passosAbertos = PASSOS.filter((nome) => !(editando && nome === 'tipo'));
   const passo = passosAbertos.find((nome) => nome === pedido) ?? passoInicial;
   const voltaAConferir = passo !== 'conferir' && (editando || consulta.get('de') === 'conferir');
 
@@ -303,7 +302,6 @@ export function FormularioDePublicacao({ inicial, passoInicial, edicao, agora, s
           tipo={tipo}
           situacao={estado.localizacao}
           mantida={rascunho.localizacao?.origem === 'anuncio'}
-          podeTrocar={!soDados}
           onResponder={responderSobreOLocal}
           onLocalizar={localizar}
           erro={erros.localizacao}
@@ -378,7 +376,6 @@ export function FormularioDePublicacao({ inicial, passoInicial, edicao, agora, s
               publicadoEm={edicao?.publicadoEm ?? agora}
               agora={agora}
               editando={editando}
-              soDados={soDados}
               parado={envio.em === 'enviando'}
               // O que a API recusou em uma parte continua dito dentro dela.
               onAlterar={(parte) => irPara(parte, { erros: errosDoPasso(parte, erros) })}

@@ -273,9 +273,8 @@ test(
   },
 );
 
-test.skip(
+test(
   'CA-47 editar o próprio anúncio',
-  pendente('pendente: CA-47'),
   async ({ page, context }) => {
     // Arrange: o editado é o mais antigo dos dois.
     const sistema = await sistemaDePublicacao();
@@ -288,26 +287,39 @@ test.skip(
     });
     await sistema.inserirAnuncio({ titulo: 'Gata encontrada na Barra', tipo: 'encontrado' });
     await sistema.entrarPeloBanco(context, conta.id);
+    await permitirALocalizacao(context);
     await page.goto(`/anuncios/${id}`);
     const fotoPrincipal = principal(page).getByRole('img').first();
     const antes = await fotoPrincipal.getAttribute('src');
 
     // Act: a edição abre em Conferir; a ordem das fotos muda sem arrastar (RNF-15).
     await acao(page, 'Editar anúncio').click();
-    await expect(acao(page, 'Salvar')).toBeVisible();
+    await expect(acao(page, 'Salvar alterações')).toBeVisible();
     await acao(page, /alterar.*título/i).click();
     await page.getByLabel('Título', { exact: true }).fill('Thor segue sumido no Rio Vermelho');
-    await continuar(page);
+    await acao(page, 'Voltar a Conferir').click();
     await acao(page, /alterar.*fotos/i).click();
-    await acao(page, /principal|mover|antes/i).last().click();
-    await continuar(page);
-    await acao(page, 'Salvar').click();
+    await acao(page, /^usar como principal/i).last().click();
+    // Uma foto nova entra no fim, junto das que ficam.
+    await escolherAsFotos(page);
+    await expect(principal(page).getByRole('listitem', { name: 'Foto 3', exact: true })).toBeVisible();
+    await acao(page, 'Voltar a Conferir').click();
+    // A localização é mantida até a pessoa pedir a troca.
+    await expect(principal(page)).toContainText('Continua a mesma, de cerca de 1 km.');
+    await acao(page, 'Trocar a localização').click();
+    await expect(principal(page)).toContainText('O anúncio continua com a localização que já tem.');
+    await acao(page, 'Trocar a localização').click();
+    await usarALocalizacao(page);
+    await acao(page, 'Voltar a Conferir').click();
+    await expect(principal(page)).toContainText('Obtida deste aparelho');
+    await acao(page, 'Salvar alterações').click();
 
     // Assert
     await expect(page).toHaveURL(new RegExp(`/anuncios/${id}$`));
     await page.reload();
     await expect(principal(page)).toContainText('Thor segue sumido no Rio Vermelho');
     await expect(fotoPrincipal).not.toHaveAttribute('src', antes!);
+    await expect(principal(page)).toContainText('1 de 3');
     await page.goto('/');
     const titulos = principal(page).getByRole('heading', { name: /Gata encontrada|Thor segue/ });
     await expect(titulos).toHaveText([/Gata encontrada/, /Thor segue/]);

@@ -19,7 +19,6 @@ interface Props {
   situacao: SituacaoDaLocalizacao;
   /** O anúncio publicado já tem um ponto, e nada foi pedido ao aparelho. */
   mantida: boolean;
-  podeTrocar?: boolean;
   onResponder: (perto: boolean) => void;
   onLocalizar: () => void;
   /** Na edição: desiste da troca e fica com a que o anúncio já tem. */
@@ -29,20 +28,17 @@ interface Props {
 }
 
 /** Pergunta, explica o que será mostrado e só então pede a permissão (CA-43). */
-export function LocalizacaoDoAparelho({ tipo, situacao, mantida, podeTrocar = true, onResponder, onLocalizar, onManter, erro }: Props) {
+export function LocalizacaoDoAparelho({ tipo, situacao, mantida, onResponder, onLocalizar, onManter, erro }: Props) {
   if (mantida && situacao.em === 'obtida') {
     return (
       <div className="space-y-2">
         <p className="font-bold">Localização</p>
         <p className="text-pretty">
-          O anúncio continua com a localização que já tem.
-          {podeTrocar && ' Para trocar, você precisa estar perto do lugar certo.'}
+          O anúncio continua com a localização que já tem. Para trocar, você precisa estar perto do lugar certo.
         </p>
-        {podeTrocar && (
-          <button type="button" onClick={() => onResponder(true)} className={LINK_DE_TEXTO}>
-            Trocar a localização
-          </button>
-        )}
+        <button type="button" onClick={() => onResponder(true)} className={LINK_DE_TEXTO}>
+          Trocar a localização
+        </button>
       </div>
     );
   }
@@ -92,7 +88,7 @@ export function LocalizacaoDoAparelho({ tipo, situacao, mantida, podeTrocar = tr
         <>
           {falha ? (
             <Comunicado tipo="erro" titulo={falha.titulo}>
-              {falha.texto(situacao)}
+              {falha.texto(situacao, onManter !== undefined)}
             </Comunicado>
           ) : (
             <div className="space-y-2">
@@ -124,13 +120,13 @@ const quilometros = (metros: number) => `${new Intl.NumberFormat('pt-BR').format
 
 const FALHAS: Record<
   'negada' | 'indisponivel' | 'imprecisa' | 'fora-do-brasil',
-  { titulo: string; texto: (situacao: SituacaoDaLocalizacao) => ReactNode }
+  { titulo: string; texto: (situacao: SituacaoDaLocalizacao, editando: boolean) => ReactNode }
 > = {
   negada: {
     titulo: 'A localização está bloqueada',
-    texto: () => (
+    texto: (_situacao, editando) => (
       <>
-        <p>Sem ela, não dá para publicar. Para liberar:</p>
+        <p>Sem ela, não dá para {editando ? 'trocar o ponto do anúncio' : 'publicar'}. Para liberar:</p>
         <ul className="list-disc space-y-1 pl-5">
           <li>
             <strong className="font-bold">Android ou computador:</strong> toque no ícone ao lado do endereço do site, abra

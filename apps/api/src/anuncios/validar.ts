@@ -1,6 +1,7 @@
 import {
   dadosDaEdicaoSchema,
   dadosDaPublicacaoSchema,
+  FOTO_NOVA,
   localizacaoSchema,
   MAXIMO_DE_FOTOS,
   type DadosDaEdicao,
@@ -15,19 +16,23 @@ export function validarPublicacao(dados: unknown, quantasFotos: number): DadosDa
   return validar(dadosDaPublicacaoSchema, dados, quantasFotos >= 1 && quantasFotos <= MAXIMO_DE_FOTOS);
 }
 
-/** Por enquanto, só valem as fotos atuais, na mesma ordem, e nenhuma localização nova. */
 export function validarEdicao(dados: unknown, quantosArquivos: number, atual: AnuncioEditavel): DadosDaEdicao {
-  const { fotos, localizacao } = (dados ?? {}) as { fotos?: unknown; localizacao?: unknown };
-  const mesmasFotos =
-    quantosArquivos === 0 &&
-    Array.isArray(fotos) &&
-    fotos.length === atual.fotos.length &&
-    fotos.every((id, i) => id === atual.fotos[i]);
-  return validar(dadosDaEdicaoSchema(atual), dados, mesmasFotos, localizacao === undefined);
+  const { fotos } = (dados ?? {}) as { fotos?: unknown };
+  return validar(dadosDaEdicaoSchema(atual), dados, Array.isArray(fotos) && fotosBatem(fotos, quantosArquivos, atual.fotos));
+}
+
+/** Um arquivo para cada foto nova, e as outras, sem repetir, são deste anúncio. Quantas cabem, quem diz é o contrato. */
+function fotosBatem(lista: unknown[], quantosArquivos: number, atuais: string[]): boolean {
+  const mantidas = lista.filter((foto) => foto !== FOTO_NOVA);
+  return (
+    lista.length - mantidas.length === quantosArquivos &&
+    new Set(mantidas).size === mantidas.length &&
+    mantidas.every((id) => atuais.some((atual) => atual === id))
+  );
 }
 
 /** Junta o que o contrato recusa com o que só a API confere, para a resposta citar todos os campos de uma vez. */
-function validar<T>(esquema: z.ZodType<T>, dados: unknown, fotosCertas: boolean, localizacaoCabe = true): T {
+function validar<T>(esquema: z.ZodType<T>, dados: unknown, fotosCertas: boolean): T {
   const lidos = esquema.safeParse(dados);
   const campos = new Set(lidos.error?.issues.map(({ path }) => nomeDoCampo(path)));
   const { cidade, uf, localizacao } = (dados ?? {}) as { cidade?: unknown; uf?: unknown; localizacao?: unknown };
@@ -36,7 +41,7 @@ function validar<T>(esquema: z.ZodType<T>, dados: unknown, fotosCertas: boolean,
     campos.add('cidade');
   }
   const ponto = localizacaoSchema.safeParse(localizacao);
-  if (!localizacaoCabe || (ponto.success && !ficaNoBrasil(ponto.data))) campos.add('localizacao');
+  if (ponto.success && !ficaNoBrasil(ponto.data)) campos.add('localizacao');
   if (!fotosCertas) campos.add('fotos');
   // O caminho vazio é o do corpo que nem é um objeto: não há campo a citar.
   campos.delete('');

@@ -33,10 +33,13 @@ export class EditarController {
     { dados }: z.infer<typeof envioSchema>,
     @UploadedFiles() fotos: FotoRecebida[],
   ): Promise<AnuncioPublicado> {
-    await this.edicao.editar(anuncio.id, conta.id, validarEdicao(dados, fotos.length, anuncio), {
-      codigoDaRequisicao,
-      gastoNoBancoMs,
-    });
+    await this.edicao.editar(
+      anuncio.id,
+      conta.id,
+      validarEdicao(dados, fotos.length, anuncio),
+      fotos.map(({ buffer }) => buffer),
+      { codigoDaRequisicao, gastoNoBancoMs },
+    );
     return { id: anuncio.id };
   }
 }

@@ -25,7 +25,7 @@ export function Editar({ anuncio, agora }: { anuncio: ProprioAnuncio; agora: Dat
     <FormularioDePublicacao
       inicial={{ rascunho }}
       passoInicial="conferir"
-      edicao={{ publicadoEm, soDados: true }}
+      edicao={{ publicadoEm }}
       agora={agora}
       servicos={servicos}
       enderecos={{ lista: RAIZ, entrar: urlComOrigem(ENTRAR, urlDeEditar(anuncio.id)), anuncio: urlDoAnuncio(anuncio.id) }}

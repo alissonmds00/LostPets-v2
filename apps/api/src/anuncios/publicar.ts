@@ -4,11 +4,11 @@ import { and, eq, sql } from 'drizzle-orm';
 import { registrarAuditoria } from '../auditoria/index.js';
 import { BANCO, type Banco } from '../banco/banco.module.js';
 import { LimiteAtingido, SemConfirmacao } from '../erros/recusa.js';
-import { aproximar } from '../localizacao/index.js';
 import { anuncio, anuncioContato, anuncioFoto, type Estado } from './esquema.js';
 import { Fotos } from './fotos.js';
 import type { FotoRecebida } from './ler-envio.js';
 import { LimiteDeAnuncios } from './limite.js';
+import { pontoAproximado } from './ponto.js';
 import { emTransacao, type Transacao } from './transacao.js';
 
 /** O único ponto que escolhe o estado de um anúncio novo: `moderacao-fotos` o troca por Em análise. */
@@ -111,7 +111,6 @@ async function gravar(
   chaves: string[],
   conferirPrazo: () => void,
 ): Promise<string> {
-  const { latitude, longitude } = aproximar(dados.localizacao);
   conferirPrazo();
   // As colunas são citadas uma a uma: o ponto recebido e o contato não podem ir junto.
   const [gravado] = await transacao
@@ -133,8 +132,7 @@ async function gravar(
       bairro: dados.bairro,
       cidade: dados.cidade,
       uf: dados.uf,
-      // O Drizzle não manda o SRID, e a coluna o exige.
-      localizacaoAproximada: sql`ST_SetSRID(ST_MakePoint(${longitude}::float8, ${latitude}::float8), 4326)`,
+      localizacaoAproximada: pontoAproximado(dados.localizacao),
       dataDoOcorrido: dados.dataDoOcorrido,
     })
     .returning({ id: anuncio.id });

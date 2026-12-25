@@ -19,8 +19,6 @@ interface Props {
   publicadoEm: Date;
   agora: Date;
   editando: boolean;
-  /** Na edição, sem a troca das fotos e da localização. */
-  soDados?: boolean;
   /** Há um envio em curso: nada pode mudar. */
   parado: boolean;
   onAlterar: (parte: Parte) => void;
@@ -29,7 +27,7 @@ interface Props {
 }
 
 /** O cartaz como vai ficar, com "Alterar" em cada parte, e à parte o que não é público. */
-export function Conferencia({ rascunho, erros, publicadoEm, agora, editando, soDados = false, parado, onAlterar, children }: Props) {
+export function Conferencia({ rascunho, erros, publicadoEm, agora, editando, parado, onAlterar, children }: Props) {
   const anuncio = comoFicara(rascunho, publicadoEm);
   const doContato = apenas(erros, ['nomeDoContato', 'whatsapp']);
   const dosTextos = apenas(erros, ['titulo', 'descricao']);
@@ -67,15 +65,13 @@ export function Conferencia({ rascunho, erros, publicadoEm, agora, editando, soD
               <Galeria key={anuncio.fotos.join()} fotos={anuncio.fotos} descricao={descricaoDaFoto(anuncio)} especie={anuncio.especie} />
             </div>
           )}
-          {(erros.fotos || !soDados) && (
-            <div className="border-b border-linha px-4 py-1">
-              {erros.fotos ? (
-                <Pendencia erros={[erros.fotos]}>{!soDados && alterar('fotos', 'Escolher fotos')}</Pendencia>
-              ) : (
-                alterar('fotos', 'Alterar as fotos')
-              )}
-            </div>
-          )}
+          <div className="border-b border-linha px-4 py-1">
+            {erros.fotos ? (
+              <Pendencia erros={[erros.fotos]}>{alterar('fotos', 'Escolher fotos')}</Pendencia>
+            ) : (
+              alterar('fotos', 'Alterar as fotos')
+            )}
+          </div>
 
           <div className="px-4 pt-5 pb-1">
             <h3 className="letra-cartaz text-titulo wrap-anywhere">{anuncio.titulo}</h3>
@@ -123,7 +119,7 @@ export function Conferencia({ rascunho, erros, publicadoEm, agora, editando, soD
                   ? 'Continua a mesma, de cerca de 1 km.'
                   : 'Obtida deste aparelho, de cerca de 1 km. O ponto exato foi descartado.'}
               </p>
-              {!soDados && alterar('local', editando ? 'Trocar a localização' : 'Obter de novo')}
+              {alterar('local', editando ? 'Trocar a localização' : 'Obter de novo')}
             </>
           )}
         </section>

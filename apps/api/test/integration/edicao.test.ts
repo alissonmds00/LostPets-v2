@@ -1,7 +1,7 @@
 // Editar o próprio anúncio (CA-47) e quem não pode editar (CA-48).
 // Para ativar um teste, complete o que ele usa em `suporte/publicacao.ts` e apague a linha
 // `skip('pendente: CA-xx')`.
-import type { PaginaDeAnuncios } from '@lost-pets/contracts';
+import { FOTO_NOVA, PARTE_DAS_FOTOS, PARTE_DOS_DADOS, type PaginaDeAnuncios } from '@lost-pets/contracts';
 import { describe, expect, test } from 'vitest';
 import { diaEmSaoPaulo, type Estado, type Resposta } from '../suporte/ambiente.js';
 import { esperarSucesso, usuarioComAceite, type Aparelho } from '../suporte/identidade.js';
@@ -10,6 +10,7 @@ import {
   cenarioDePublicacao,
   edicaoDe,
   esperarCamposRecusados,
+  fotoValida,
   imagem,
   inspecionarImagem,
   novoEnvio,
@@ -109,8 +110,7 @@ describe('CA-47 o anunciante edita o próprio anúncio', () => {
     esperarSucesso(resposta);
   });
 
-  test('CA-47 as fotos podem ser trocadas, removidas e reordenadas', async ({ skip }) => {
-    skip('pendente: CA-47');
+  test('CA-47 as fotos podem ser trocadas, removidas e reordenadas', async () => {
     // Arrange: a largura identifica cada foto.
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
@@ -137,8 +137,7 @@ describe('CA-47 o anunciante edita o próprio anúncio', () => {
     expect(arquivos).not.toContain(chavesAntigas[1]);
   });
 
-  test('CA-47 citar a foto de outro anúncio é recusado, sem efeito', async ({ skip }) => {
-    skip('pendente: CA-47');
+  test('CA-47 citar a foto de outro anúncio é recusado, sem efeito', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
@@ -155,8 +154,99 @@ describe('CA-47 o anunciante edita o próprio anúncio', () => {
     expect(await cenario.listarArquivos()).toHaveLength(2);
   });
 
-  test('CA-47 sem localização nova, o ponto fica; com uma, muda para o aproximado dela', async ({ skip }) => {
-    skip('pendente: CA-47');
+  test('CA-47 em duas edições ao mesmo tempo, a que cita uma foto já removida é recusada, sem efeito', async () => {
+    // Arrange
+    const cenario = await cenarioDePublicacao();
+    const { aparelho } = await usuarioComAceite(cenario);
+    const id = await publicar(aparelho, await novoEnvio({}, { fotos: [await fotoValida(), await fotoValida()] }));
+    const edicao = await edicaoDe(aparelho, id);
+    const [primeira, segunda] = edicao.fotos as [string, string];
+    const [ficou] = await cenario.lerFotos(id);
+    const confirmar = await cenario.mudarEstadoSemConfirmar(id, 'ativo');
+    // Act: as duas já passaram pela primeira conferência quando ficam presas na linha, e a que remove chegou antes.
+    const pedidos: Promise<Resposta>[] = [];
+    try {
+      pedidos.push(anunciosDe(aparelho).editar(id, { ...edicao, fotos: [primeira] }));
+      await expect.poll(() => cenario.contarConsultasBloqueadas()).toBe(1);
+      pedidos.push(anunciosDe(aparelho).editar(id, { ...edicao, fotos: [segunda, await fotoValida(), primeira] }));
+      await expect.poll(() => cenario.contarConsultasBloqueadas()).toBe(2);
+    } finally {
+      await confirmar();
+    }
+    const [remocao, atrasada] = await Promise.all(pedidos);
+    // Assert: a que ficou continua no armazenamento, e a nova da recusada não sobra.
+    esperarSucesso(remocao!);
+    esperarCamposRecusados(atrasada!, 'fotos');
+    expect(await cenario.lerFotos(id)).toEqual([ficou]);
+    expect(await cenario.listarArquivos()).toEqual([ficou!.chave]);
+  });
+
+  test('CA-47 sem a confirmação do banco, nenhuma foto é apagada, e repetir deixa o anúncio inteiro', async () => {
+    // Arrange
+    const cenario = await cenarioDePublicacao();
+    const { aparelho } = await usuarioComAceite(cenario);
+    const id = await publicar(aparelho, await novoEnvio({}, { fotos: [await fotoValida(), await fotoValida()] }));
+    const [removida] = await cenario.lerFotos(id);
+    const atual = await edicaoDe(aparelho, id);
+    const edicao = { ...atual, fotos: [await fotoValida(), atual.fotos[1]!] };
+    await cenario.perderRespostaDoCommit();
+    // Act
+    let resposta: Resposta;
+    try {
+      resposta = await anunciosDe(aparelho).editar(id, edicao);
+    } finally {
+      await cenario.restaurarBanco();
+    }
+    // Assert: a removida, as que ficaram e a nova.
+    expect(resposta.status).toBe(503);
+    expect(await cenario.listarArquivos()).toHaveLength(3);
+    expect(await cenario.listarArquivos()).toContain(removida!.chave);
+    esperarSucesso(await anunciosDe(aparelho).editar(id, edicao));
+    const gravadas = await cenario.lerFotos(id);
+    expect(gravadas).toHaveLength(2);
+    expect(await cenario.listarArquivos()).toEqual(expect.arrayContaining(gravadas.map((foto) => foto.chave)));
+  });
+
+  test.for([
+    { caso: 'uma foto repetida', lista: (id: string) => [id, id], arquivos: 0 },
+    { caso: 'mais fotos novas que arquivos', lista: (id: string) => [id, FOTO_NOVA], arquivos: 0 },
+    { caso: 'menos fotos novas que arquivos', lista: (id: string) => [id, FOTO_NOVA], arquivos: 2 },
+  ])('CA-47 citar $caso é recusado, sem efeito', async ({ lista, arquivos }) => {
+    // Arrange
+    const cenario = await cenarioDePublicacao();
+    const { aparelho } = await usuarioComAceite(cenario);
+    const id = await publicar(aparelho);
+    const { dados, fotos } = await edicaoDe(aparelho, id);
+    const antes = await cenario.despejarAnuncios();
+    // Act: a lista vai à mão, porque `editar` a monta sempre certa.
+    const formulario = new FormData();
+    formulario.append(PARTE_DOS_DADOS, JSON.stringify({ ...dados, fotos: lista(fotos[0] as string) }));
+    for (let i = 0; i < arquivos; i++) {
+      formulario.append(PARTE_DAS_FOTOS, new Blob([Buffer.from((await fotoValida()).bytes)]), 'foto.jpg');
+    }
+    const resposta = await aparelho.enviarFormulario('PUT', `/conta/anuncios/${id}`, formulario);
+    // Assert
+    esperarCamposRecusados(resposta, 'fotos');
+    expect(await cenario.despejarAnuncios()).toBe(antes);
+    expect(await cenario.listarArquivos()).toHaveLength(1);
+  });
+
+  test('CA-47 CA-44 a recusa de uma foto nova diz o lugar dela na ordem final', async () => {
+    // Arrange
+    const cenario = await cenarioDePublicacao();
+    const { aparelho } = await usuarioComAceite(cenario);
+    const id = await publicar(aparelho);
+    const edicao = await edicaoDe(aparelho, id);
+    const ruim = { nome: 'foto.jpg', tipoDeclarado: 'image/jpeg', bytes: new TextEncoder().encode('não é imagem') };
+    // Act: é o segundo arquivo e a terceira foto.
+    const resposta = await anunciosDe(aparelho).editar(id, { ...edicao, fotos: [await fotoValida(), ...edicao.fotos, ruim] });
+    // Assert
+    expect(resposta.status).toBe(400);
+    expect(resposta.json()).toMatchObject({ codigo: 'foto_recusada', foto: { numero: 3, motivo: 'formato' } });
+    expect(await cenario.listarArquivos()).toHaveLength(1);
+  });
+
+  test('CA-47 sem localização nova, o ponto fica; com uma, muda para o aproximado dela', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
