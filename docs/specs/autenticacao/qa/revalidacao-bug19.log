@@ -1,0 +1,108 @@
+## nome pause (390px)
+  [pause] 6.0s: Não recebemos a confirmação do seu nome A falha é nossa ou da conexão, e pode ser que o nome novo tenha sido gravado assim mesmo. Espere alguns segundos e tente de novo. | 
+  gravado após soltar: Joana Teste
+  tentar de novo: Nome alterado; banco = Joana Teste
+## senha definir pause (390px)
+  [pause] 6.0s: Não recebemos a confirmação da sua senha A falha é nossa ou da conexão, e pode ser que a senha nova tenha sido gravada assim mesmo. Espere alguns segundos e tente de novo. | 
+  gravada após soltar: true
+  tentar de novo: Senha definida Os outros aparelhos foram desconectados. Neste, você continua na conta. |  ; banco tem senha: true
+## senha trocar com a atual pause (390px)
+  [pause] 5.9s: Não recebemos a confirmação da sua senha A falha é nossa ou da conexão, e pode ser que a senha nova tenha sido gravada assim mesmo. Espere alguns segundos e tente de novo. | 
+  gravada após soltar: true
+  tentar de novo: A senha atual não foi aceita Há um limite de tentativas: depois de vários erros, é preciso esperar alguns minutos. Se a troca anterior foi gravada, a senha atual agora é a nova que você escolheu. Se você não lembra a senha, entre com o Google e escolha outra. | | 
+  FALHOU NO ROTEIRO locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('section').filter({ has: getByRole('heading', { name: 'Senha', exact: true }) }).getByRole('button', { name: 'Não lembro a senha atual', exact: true })[22m
+
+## sair pause (390px)
+  [pause] 6.0s: Não recebemos a confirmação da sua saída A falha é nossa ou da conexão, e pode ser que a saída tenha sido feita assim mesmo. Espere alguns segundos e tente de novo. | | 
+  sessões antes/depois de soltar: 1 0
+  tentar de novo: url /entrar?aviso=saiu | Você saiu deste aparelho Nos outros aparelhos, a sua conta continua aberta. | |  | sessões 0
+## sair-todos pause (390px)
+  [pause] 6.0s:  | Não recebemos a confirmação da sua saída A falha é nossa ou da conexão, e pode ser que a saída tenha sido feita assim mesmo. Espere alguns segundos e tente de novo. | 
+  sessões antes/depois de soltar: 1 0
+  tentar de novo: url /entrar?aviso=saiu-de-todos | Você saiu de todos os aparelhos Para usar a conta de novo, entre em cada um deles. | |  | sessões 0
+## nome stop (390px)
+  [stop] 4.4s: Não foi possível salvar agora O seu nome continua sendo Maria da Silva. A falha é nossa ou da conexão. Espere alguns segundos e tente de novo. | 
+  gravado após soltar: Maria da Silva
+  tentar de novo: Nome alterado; banco = Joana Teste
+## senha definir stop (390px)
+  [stop] 4.4s: Não foi possível salvar agora A sua conta continua sem senha. A falha é nossa ou da conexão. Espere alguns segundos e tente de novo. | 
+  gravada após soltar: false
+  tentar de novo: Senha definida Os outros aparelhos foram desconectados. Neste, você continua na conta. |  ; banco tem senha: true
+## senha trocar com a atual stop (390px)
+  [stop] 4.4s: Não foi possível salvar agora A senha atual continua valendo. A falha é nossa ou da conexão. Espere alguns segundos e tente de novo. | 
+  gravada após soltar: false
+  tentar de novo: Senha trocada
+## sair stop (390px)
+  [stop] 4.5s: Não foi possível sair agora A sua conta continua aberta neste aparelho. Espere alguns segundos e tente de novo. | | 
+  sessões antes/depois de soltar: 1 1
+  tentar de novo: url /entrar?aviso=saiu | Você saiu deste aparelho Nos outros aparelhos, a sua conta continua aberta. | |  | sessões 0
+## sair-todos stop (390px)
+  [stop] 4.5s:  | Não foi possível sair agora A sua conta continua aberta em todos os aparelhos. Espere alguns segundos e tente de novo. | 
+  sessões antes/depois de soltar: 1 1
+  tentar de novo: url /entrar?aviso=saiu-de-todos | Você saiu de todos os aparelhos Para usar a conta de novo, entre em cada um deles. | |  | sessões 0
+## fluxo 3 (390px)
+  senha definida
+  saiu: /entrar?aviso=saiu
+  abrir /perfil: /entrar?origem=%2Fperfil
+  voltou: /perfil
+  logs do web com senha/e-mail: false
+  lista pública com e-mail: false
+## nome pause (1440px)
+  [pause] 6.0s: Não recebemos a confirmação do seu nome A falha é nossa ou da conexão, e pode ser que o nome novo tenha sido gravado assim mesmo. Espere alguns segundos e tente de novo. | 
+  gravado após soltar: Joana Teste
+  tentar de novo: Nome alterado; banco = Joana Teste
+## senha definir pause (1440px)
+  [pause] 6.0s: Não recebemos a confirmação da sua senha A falha é nossa ou da conexão, e pode ser que a senha nova tenha sido gravada assim mesmo. Espere alguns segundos e tente de novo. | 
+  gravada após soltar: true
+  tentar de novo: Senha definida Os outros aparelhos foram desconectados. Neste, você continua na conta. |  ; banco tem senha: true
+## senha trocar com a atual pause (1440px)
+  [pause] 6.0s: Não recebemos a confirmação da sua senha A falha é nossa ou da conexão, e pode ser que a senha nova tenha sido gravada assim mesmo. Espere alguns segundos e tente de novo. | 
+  gravada após soltar: true
+  tentar de novo: A senha atual não foi aceita Há um limite de tentativas: depois de vários erros, é preciso esperar alguns minutos. Se a troca anterior foi gravada, a senha atual agora é a nova que você escolheu. Se você não lembra a senha, entre com o Google e escolha outra. | | 
+  FALHOU NO ROTEIRO locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('section').filter({ has: getByRole('heading', { name: 'Senha', exact: true }) }).getByRole('button', { name: 'Não lembro a senha atual', exact: true })[22m
+
+## sair pause (1440px)
+  [pause] 5.5s: Não recebemos a confirmação da sua saída A falha é nossa ou da conexão, e pode ser que a saída tenha sido feita assim mesmo. Espere alguns segundos e tente de novo. | | 
+  sessões antes/depois de soltar: 1 0
+  tentar de novo: url /entrar?aviso=saiu | Você saiu deste aparelho Nos outros aparelhos, a sua conta continua aberta. | |  | sessões 0
+## sair-todos pause (1440px)
+  [pause] 6.0s:  | Não recebemos a confirmação da sua saída A falha é nossa ou da conexão, e pode ser que a saída tenha sido feita assim mesmo. Espere alguns segundos e tente de novo. | 
+  sessões antes/depois de soltar: 1 0
+  tentar de novo: url /entrar?aviso=saiu-de-todos | Você saiu de todos os aparelhos Para usar a conta de novo, entre em cada um deles. | |  | sessões 0
+## nome stop (1440px)
+  [stop] 5.5s: Não recebemos a confirmação do seu nome A falha é nossa ou da conexão, e pode ser que o nome novo tenha sido gravado assim mesmo. Espere alguns segundos e tente de novo. | 
+  gravado após soltar: Maria da Silva
+  tentar de novo: Nome alterado; banco = Joana Teste
+## senha definir stop (1440px)
+  [stop] 4.4s: Não foi possível salvar agora A sua conta continua sem senha. A falha é nossa ou da conexão. Espere alguns segundos e tente de novo. | 
+  gravada após soltar: false
+  tentar de novo: Senha definida Os outros aparelhos foram desconectados. Neste, você continua na conta. |  ; banco tem senha: true
+## senha trocar com a atual stop (1440px)
+  [stop] 4.4s: Não foi possível salvar agora A senha atual continua valendo. A falha é nossa ou da conexão. Espere alguns segundos e tente de novo. | 
+  gravada após soltar: false
+  tentar de novo: Senha trocada
+## sair stop (1440px)
+  [stop] 5.5s: Não recebemos a confirmação da sua saída A falha é nossa ou da conexão, e pode ser que a saída tenha sido feita assim mesmo. Espere alguns segundos e tente de novo. | | 
+  sessões antes/depois de soltar: 1 1
+  tentar de novo: url /entrar?aviso=saiu | Você saiu deste aparelho Nos outros aparelhos, a sua conta continua aberta. | |  | sessões 0
+## sair-todos stop (1440px)
+  [stop] 4.5s:  | Não foi possível sair agora A sua conta continua aberta em todos os aparelhos. Espere alguns segundos e tente de novo. | 
+  sessões antes/depois de soltar: 1 1
+  tentar de novo: url /entrar?aviso=saiu-de-todos | Você saiu de todos os aparelhos Para usar a conta de novo, entre em cada um deles. | |  | sessões 0
+## fluxo 3 (1440px)
+  senha definida
+  saiu: /entrar?aviso=saiu
+  abrir /perfil: /entrar?origem=%2Fperfil
+  voltou: /perfil
+  logs do web com senha/e-mail: false
+  lista pública com e-mail: false
+## senha: confirmar identidade depois de sem resposta (390px)
+  [pause] 6.0s: Não recebemos a confirmação da sua senha A falha é nossa ou da conexão, e pode ser que a senha nova tenha sido gravada assim mesmo. Espere alguns segundos e tente de novo. | 
+   Senha Confirme que é você Para trocar a senha sem a atual, entre com o Google de novo. Você volta para cá e tem 10 minutos para escolher a senha. Pode ser que a senha nova já tenha sido gravada. Entrar com o GoogleCancelar
+## senha: confirmar identidade depois de sem resposta (1440px)
+  [pause] 5.4s: Não recebemos a confirmação da sua senha A falha é nossa ou da conexão, e pode ser que a senha nova tenha sido gravada assim mesmo. Espere alguns segundos e tente de novo. | 
+   Senha Confirme que é você Para trocar a senha sem a atual, entre com o Google de novo. Você volta para cá e tem 10 minutos para escolher a senha. Pode ser que a senha nova já tenha sido gravada. Entrar com o GoogleCancelar

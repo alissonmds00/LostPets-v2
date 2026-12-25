@@ -1,0 +1,17 @@
+Revalidação no navegador, 2026-12-25, SHA 37d24b5, projeto Compose lost-pets-gates, Chromium (Playwright), 390 e 1440 px.
+Transcrição resumida da saída das verificações; contas e sessões de teste gravadas no banco gates.
+
+fluxo 2 (390, 1440): anúncio -> nome no cabeçalho -> /termos?origem=<anúncio> -> Aceito -> <anúncio>; aceite 2026-12-23 gravado; nome leva ao Perfil com o e-mail
+BUG-17 (390, 1440): link "Voltar e responder" 172x44, foco 3px, Enter -> /termos?origem=<anúncio> -> Aceito -> <anúncio>
+BUG-17 sem link: conta que já aceitou; visitante
+BUG-17 origem externa -> "/"; sem origem -> "/"; repetida -> a primeira
+
+BUG-18, API pausada (mensagem em 5,5 a 6,0 s), em 390 e 1440:
+  recusa, nunca aceitou: "Não recebemos a confirmação da sua recusa" / "pode ser que ... tenha sido gravada"; após unpause conta=0; "Tentar de novo" -> /entrar?aviso=conta-apagada ("A sua conta foi apagada")
+  recusa, aceitou versão anterior: mesma mensagem; após unpause conta=1 sessoes=0; "Tentar de novo" -> /entrar?aviso=recusou-versao-nova
+  aceite: "Não recebemos a confirmação do seu aceite"; após unpause aceite gravado; "Tentar de novo" -> <anúncio>, 1 aceite
+  duas tentativas sem resposta (390): mensagem mantida; depois -> /entrar?aviso=conta-apagada
+BUG-18, API parada (390, 4,4 s): "A sua recusa não foi gravada" e "O seu aceite não foi gravado", "nada mudou"; conta=1, nenhum aceite
+
+Console (erros e avisos), exceções de página e respostas >= 400 no navegador: 0.
+Ao fim: lost-pets-gates-api-1 ativa e saudável.
