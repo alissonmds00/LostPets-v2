@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { Moldura } from '@/anuncios/componentes/moldura';
 import { Recado } from '@/anuncios/componentes/recado';
 import { TentarDeNovo } from '@/anuncios/componentes/tentar-de-novo';
-import { buscarPropriaConta } from '@/identidade/api';
+import { buscarPropriaConta, temCookieDeSessao } from '@/identidade/api';
 import { enderecoDeRetorno } from '@/identidade/endereco-de-retorno';
 import { ENTRAR, TERMOS, urlComOrigem } from '@/identidade/rotas';
 import { TelaTermos } from '@/termos/componentes/tela-termos';
@@ -28,7 +28,10 @@ export default async function Pagina({ searchParams }: PageProps<'/termos'>) {
       </Moldura>
     );
   }
-  if (!conta) redirect(urlComOrigem(ENTRAR, origem));
+  if (!conta) {
+    const entrar = urlComOrigem(ENTRAR, origem);
+    redirect((await temCookieDeSessao()) ? `${entrar}&aviso=sessao-vencida` : entrar);
+  }
   if (!conta.faltaAceite) redirect(origem);
   return (
     <TelaTermos jaAceitouAntes={conta.jaAceitouAntes} mudouNaLeitura={aviso === 'versao-mudou'} origem={origem} />

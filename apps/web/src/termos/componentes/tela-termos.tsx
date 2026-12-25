@@ -80,7 +80,7 @@ export function TelaTermos({ jaAceitouAntes, mudouNaLeitura, origem }: Props) {
             destinos={{
               aceito: origem,
               'versao-mudou': `${urlComOrigem(TERMOS, origem)}&aviso=versao-mudou`,
-              'sem-sessao': urlComOrigem(ENTRAR, origem),
+              'sem-sessao': `${urlComOrigem(ENTRAR, origem)}&aviso=sessao-vencida`,
             }}
           />
         </div>
