@@ -113,10 +113,10 @@ function aImplementar(oQue: string): never {
  * As operações do contrato da spec, com os cookies e a origem do aparelho. Os caminhos são definidos nos
  * tickets; os envios com fotos são `multipart/form-data`, e `Aparelho` precisa passar a mandá-los.
  */
-export function anunciosDe(_aparelho: Aparelho): OperacoesDeAnuncio {
+export function anunciosDe(aparelho: Aparelho): OperacoesDeAnuncio {
   return {
     consultarPermissao: () => aImplementar('consultar a permissão de publicar'),
-    listarCidades: () => aImplementar('listar cidades'),
+    listarCidades: (uf) => aparelho.get(uf === undefined ? '/cidades' : `/cidades?uf=${uf}`),
     publicar: () => aImplementar('publicar'),
     verOProprioAnuncio: () => aImplementar('ver o próprio anúncio'),
     editar: () => aImplementar('editar'),

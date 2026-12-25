@@ -336,8 +336,7 @@ describe('CA-39 campo ausente ou inválido: nada é gravado, e a resposta diz qu
     },
   );
 
-  test('CA-39 a lista de cidades traz os municípios da UF', async ({ skip }) => {
-    skip('pendente: CA-39');
+  test('CA-39 a lista de cidades traz os municípios da UF', async () => {
     // Arrange: o contrato não exige sessão para listar.
     const cenario = await cenarioDePublicacao();
     const visitante = anunciosDe(cenario.aparelho());
@@ -351,8 +350,7 @@ describe('CA-39 campo ausente ou inválido: nada é gravado, e a resposta diz qu
     expect(distritoFederal.json<string[]>()).toEqual(['Brasília']);
   });
 
-  test.for([undefined, 'XX', 'BAHIA'])('CA-39 listar cidades com a UF %s responde 400', async (uf, { skip }) => {
-    skip('pendente: CA-39');
+  test.for([undefined, 'XX', 'BAHIA'])('CA-39 listar cidades com a UF %s responde 400', async (uf) => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     // Act

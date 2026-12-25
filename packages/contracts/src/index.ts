@@ -1,3 +1,4 @@
+export * from './cidades.js';
 export * from './conta.js';
 export * from './detalhe.js';
 export * from './erro.js';
