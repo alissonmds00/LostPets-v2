@@ -27,6 +27,10 @@ export const configDaApiSchema = z.object({
   GOOGLE_CLIENT_SECRET: z.string().min(1),
   /** Assina o cookie de sessão. */
   SEGREDO_DA_SESSAO: z.string().min(32),
+  /** Erros de senha na mesma conta que a bloqueiam. */
+  SENHA_LIMITE_DE_ERROS: z.coerce.number().int().min(1),
+  /** Vale para a janela em que os erros somam e para a duração do bloqueio. */
+  SENHA_BLOQUEIO_EM_MINUTOS: z.coerce.number().int().min(1),
 });
 
 export type Config = z.output<typeof configDaApiSchema>;

@@ -1,7 +1,6 @@
 // Harness da autenticação: o ambiente de `ambiente.ts` mais aparelhos com cookies, o Google simulado,
 // o relógio controlado e a leitura do que ficou gravado.
-// Os caminhos das operações e os nomes de tabela e coluna ficam só aqui e em `google-simulado.ts`. O que ainda
-// lança `TODO` cita o ticket que o entrega.
+// Os caminhos das operações e os nomes de tabela e coluna ficam só aqui e em `google-simulado.ts`.
 import { randomUUID } from 'node:crypto';
 import { COOKIES_DE_SESSAO, type PropriaConta } from '@lost-pets/contracts';
 import type pg from 'pg';
@@ -175,24 +174,20 @@ export interface OpcoesDoCenario {
   limiteDeErrosDeSenha?: number;
 }
 
-function pendente(ticket: string): never {
-  throw new Error(`TODO: o harness desta operação chega no ticket #${ticket}`);
-}
-
-const cenarios = new Map<boolean, Promise<Cenario>>();
+const cenarios = new Map<string, Promise<Cenario>>();
 /** Um só para todos os cenários: ele troca o `fetch` do processo. */
 let googleSimulado: GoogleSimulado | undefined;
 
 /** Um só cenário por arquivo de teste e combinação de opções. */
-export function obterCenario({ comHttps = false, limiteDeErrosDeSenha }: OpcoesDoCenario = {}): Promise<Cenario> {
-  if (limiteDeErrosDeSenha !== undefined) pendente('41');
-  const cenario = cenarios.get(comHttps) ?? criarCenario(comHttps);
-  cenarios.set(comHttps, cenario);
+export function obterCenario(opcoes: OpcoesDoCenario = {}): Promise<Cenario> {
+  const chave = [opcoes.comHttps, opcoes.limiteDeErrosDeSenha].join();
+  const cenario = cenarios.get(chave) ?? criarCenario(opcoes);
+  cenarios.set(chave, cenario);
   return cenario;
 }
 
-async function criarCenario(comHttps: boolean): Promise<Cenario> {
-  const { ambiente, urlDaApi, urlDoSite, banco, versaoDosTermos } = await criarAmbiente({ comHttps });
+async function criarCenario(opcoes: OpcoesDoCenario): Promise<Cenario> {
+  const { ambiente, urlDaApi, urlDoSite, banco, versaoDosTermos } = await criarAmbiente(opcoes);
   const google = (googleSimulado ??= simularGoogle());
   return {
     ...ambiente,
@@ -269,7 +264,8 @@ function leiturasDaIdentidade(banco: pg.Pool): LeiturasDaIdentidade {
         `SELECT to_jsonb(conta)::text AS linha FROM conta
          UNION ALL SELECT to_jsonb(credencial)::text FROM credencial
          UNION ALL SELECT to_jsonb(sessao)::text FROM sessao
-         UNION ALL SELECT to_jsonb(aceite)::text FROM aceite`,
+         UNION ALL SELECT to_jsonb(aceite)::text FROM aceite
+         UNION ALL SELECT to_jsonb(tentativa_de_senha)::text FROM tentativa_de_senha`,
       );
       return rows.map(({ linha }) => linha).join('\n');
     },

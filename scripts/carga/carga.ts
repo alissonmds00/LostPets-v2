@@ -123,6 +123,8 @@ async function subirApi(urlDoBanco: string): Promise<string> {
       GOOGLE_CLIENT_ID: 'ficticio',
       GOOGLE_CLIENT_SECRET: 'ficticio',
       SEGREDO_DA_SESSAO: 'valor-ficticio-so-para-o-teste-de-carga',
+      SENHA_LIMITE_DE_ERROS: '5',
+      SENHA_BLOQUEIO_EM_MINUTOS: '15',
     },
     stdio: ['ignore', 'ignore', 'inherit'],
   });
