@@ -13,6 +13,7 @@ import { Comunicado } from '@/identidade/componentes/comunicado';
 import { PaginaEmDuasPartes } from '@/identidade/componentes/pagina-em-duas-partes';
 import { ESTADOS_DO_BRASIL } from '../estados-do-brasil';
 import {
+  CAMPOS_DO_PASSO,
   MAXIMO_DE_FOTOS,
   dataPorExtenso,
   errosDoPasso,
@@ -110,7 +111,9 @@ export function FormularioDePublicacao({ inicial, passoInicial, edicao, agora, s
 
   const tela = useRef<HTMLDivElement>(null);
   const passoVisto = useRef(passo);
-  const focarNoErro = useRef(false);
+  /** O passo cujo primeiro erro deve receber o foco assim que aparecer. */
+  const focarNoErro = useRef<Passo | null>(null);
+  const chave = useRef<string>(undefined);
   const ocupado = useRef(false);
 
   const mudar = (parte: Partial<EstadoDoFormulario>) => setEstado((antes) => ({ ...antes, ...parte }));
@@ -133,23 +136,24 @@ export function FormularioDePublicacao({ inicial, passoInicial, edicao, agora, s
   }, [passo]);
 
   useEffect(() => {
-    if (!focarNoErro.current) return;
-    focarNoErro.current = false;
+    if (focarNoErro.current !== passo) return;
+    focarNoErro.current = null;
     const alvo = tela.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalido]');
     const controle = alvo?.matches('[role="radiogroup"], [role="group"]')
-      ? alvo.querySelector<HTMLElement>('input, button')
+      ? // O primeiro à vista: no computador, o botão da câmera está escondido.
+        [...alvo.querySelectorAll<HTMLElement>('input, button')].find((item) => item.offsetParent)
       : alvo;
     controle?.focus();
     // Mostra também o rótulo e o erro, que ficam acima do controle.
     (alvo?.matches('[data-invalido]') ? alvo : alvo?.parentElement)?.scrollIntoView({ block: 'nearest' });
   });
 
-  function irPara(destino: Passo, { voltando = false } = {}) {
+  function irPara(destino: Passo, { voltando = false, erros = {} as Erros } = {}) {
     const nova = new URLSearchParams(consulta);
     nova.set('passo', destino);
     if (passo === 'conferir' && !voltando) nova.set('de', 'conferir');
     else nova.delete('de');
-    mudar({ erros: {}, recusadas: [], envio: { em: 'parado' } });
+    mudar({ erros, recusadas: [], envio: { em: 'parado' } });
     window.history.pushState(null, '', `?${nova}`);
   }
 
@@ -159,7 +163,7 @@ export function FormularioDePublicacao({ inicial, passoInicial, edicao, agora, s
     evento.preventDefault();
     const doPasso = errosDoPasso(passo, errosDoRascunho(rascunho, diaDaPublicacao));
     if (Object.keys(doPasso).length > 0) {
-      focarNoErro.current = true;
+      focarNoErro.current = passo;
       return mudar({ erros: doPasso });
     }
     irPara(seguinte());
@@ -198,6 +202,7 @@ export function FormularioDePublicacao({ inicial, passoInicial, edicao, agora, s
     const { latitude, longitude, margemEmMetros } = resultado;
     setEstado((antes) => ({
       ...antes,
+      erros: { ...antes.erros, localizacao: undefined },
       localizacao: { em: 'obtida' },
       rascunho: { ...antes.rascunho, localizacao: { origem: 'aparelho', latitude, longitude, margemEmMetros } },
     }));
@@ -220,18 +225,31 @@ export function FormularioDePublicacao({ inicial, passoInicial, edicao, agora, s
   async function enviar() {
     if (ocupado.current) return;
     if (Object.keys(errosDaConferencia).length > 0) {
-      focarNoErro.current = true;
+      focarNoErro.current = passo;
       return mudar({});
     }
     ocupado.current = true;
     mudar({ envio: { em: 'enviando', porcentagem: 0 } });
+    chave.current ??= crypto.randomUUID();
     const resultado = await servicos
-      .enviar({ ...rascunho, titulo: tituloDoRascunho(rascunho) }, (porcentagem) => mudar({ envio: { em: 'enviando', porcentagem } }))
+      .enviar(
+        { ...rascunho, titulo: tituloDoRascunho(rascunho) },
+        (porcentagem) => mudar({ envio: { em: 'enviando', porcentagem } }),
+        chave.current,
+      )
       .catch(() => ({ em: 'sem-resposta' as const }));
     ocupado.current = false;
     if (resultado.em === 'gravado') return aoGravar(rascunho, resultado.id);
-    if (resultado.em === 'campos-recusados') return mudar({ erros: resultado.erros, envio: { em: 'campos-recusados' } });
+    if (resultado.em === 'campos-recusados') return mostrarRecusa(resultado.erros);
     mudar({ envio: resultado });
+  }
+
+  /** Leva ao passo do primeiro campo recusado; sem um passo para ele, fica em Conferir. */
+  function mostrarRecusa(recusados: Erros) {
+    const destino = PASSOS.find((nome) => CAMPOS_DO_PASSO[nome].some((campo) => recusados[campo]));
+    focarNoErro.current = destino ?? passo;
+    if (destino) return irPara(destino, { erros: recusados });
+    mudar({ erros: recusados, envio: { em: 'campos-recusados' } });
   }
 
   const conteudo: Record<Passo, () => ReactNode> = {
@@ -263,6 +281,7 @@ export function FormularioDePublicacao({ inicial, passoInicial, edicao, agora, s
           mantida={rascunho.localizacao?.origem === 'anuncio'}
           onResponder={responderSobreOLocal}
           onLocalizar={localizar}
+          erro={erros.localizacao}
           onManter={
             editando
               ? () => mudar({ localizacao: { em: 'obtida' }, rascunho: { ...rascunho, localizacao: { origem: 'anuncio' } } })

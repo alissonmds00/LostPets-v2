@@ -1,46 +1,61 @@
 import {
   anuncioPublicadoSchema,
+  erroDaApiSchema,
   PARTE_DAS_FOTOS,
   PARTE_DOS_DADOS,
   type DadosDaPublicacao,
   type Uf,
 } from '@lost-pets/contracts';
-import { whatsappEmE164 } from '../regras';
+import { errosDaRecusa, hojeEmBrasilia, whatsappEmE164 } from '../regras';
 import { ENVIO } from '../rotas';
 import type { Rascunho, ResultadoDoEnvio } from '../tipos';
 
 /** Por `XMLHttpRequest`, e não `fetch`: só ele informa quanto do envio já foi. */
-export function enviar(rascunho: Rascunho, aoAvancar: (porcentagem: number) => void): Promise<ResultadoDoEnvio> {
+export function enviar(
+  rascunho: Rascunho,
+  aoAvancar: (porcentagem: number) => void,
+  chave: string,
+): Promise<ResultadoDoEnvio> {
   return new Promise((resolver) => {
     const pedido = new XMLHttpRequest();
     pedido.open('POST', ENVIO);
     pedido.upload.addEventListener('progress', ({ loaded, total }) => aoAvancar(Math.floor((loaded / total) * 100)));
-    pedido.addEventListener('load', () => resolver(resultadoDe(pedido)));
+    pedido.addEventListener('load', () => resolver(resultadoDe(pedido, rascunho)));
     pedido.addEventListener('error', () => resolver({ em: 'sem-resposta' }));
-    pedido.send(formularioDe(rascunho));
+    pedido.send(formularioDe(rascunho, chave));
   });
 }
 
-function resultadoDe({ status, responseText }: XMLHttpRequest): ResultadoDoEnvio {
+function resultadoDe({ status, responseText }: XMLHttpRequest, rascunho: Rascunho): ResultadoDoEnvio {
   if (status === 201) return { em: 'gravado', id: anuncioPublicadoSchema.parse(JSON.parse(responseText)).id };
   if (status === 401) return { em: 'sessao-vencida' };
   // O web não recebeu a resposta da API: não se sabe se ela gravou.
   if (status === 504) return { em: 'sem-resposta' };
+  if (status === 400) {
+    const erros = errosDaRecusa(camposRecusados(responseText), rascunho, hojeEmBrasilia(new Date()));
+    // Sem um campo para apontar, resta dizer que não deu certo.
+    if (Object.keys(erros).length > 0) return { em: 'campos-recusados', erros };
+  }
   return { em: 'falha' };
 }
 
-function formularioDe(rascunho: Rascunho): FormData {
+function camposRecusados(corpo: string): string[] {
+  return erroDaApiSchema.safeParse(JSON.parse(corpo)).data?.campos ?? [];
+}
+
+function formularioDe(rascunho: Rascunho, chave: string): FormData {
   const formulario = new FormData();
-  formulario.append(PARTE_DOS_DADOS, JSON.stringify(dadosDe(rascunho)));
+  formulario.append(PARTE_DOS_DADOS, JSON.stringify(dadosDe(rascunho, chave)));
   for (const { arquivo } of rascunho.fotos) if (arquivo) formulario.append(PARTE_DAS_FOTOS, arquivo);
   return formulario;
 }
 
 /** Conferir só envia o rascunho completo: o que é obrigatório está lá. O opcional em branco fica de fora. */
-function dadosDe(r: Rascunho): DadosDaPublicacao {
+function dadosDe(r: Rascunho, chave: string): DadosDaPublicacao {
   if (r.localizacao?.origem !== 'aparelho') throw new Error('Publicação sem a localização do aparelho');
   const { latitude, longitude, margemEmMetros } = r.localizacao;
   return {
+    chave,
     tipo: r.tipo!,
     especie: r.especie!,
     titulo: r.titulo!.trim(),

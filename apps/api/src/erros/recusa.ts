@@ -2,6 +2,7 @@ import { SENHA_MAXIMA, SENHA_MINIMA, type CodigoDeErro } from '@lost-pets/contra
 import { HttpException } from '@nestjs/common';
 
 const RECUSAS = {
+  requisicao_invalida: [400, 'Há campos para corrigir.'],
   sem_sessao: [401, 'Entre na sua conta para continuar.'],
   falta_aceite: [403, 'Aceite os termos para continuar.'],
   senha_nao_aceita: [
@@ -27,5 +28,12 @@ export class Recusa extends HttpException {
     status: number = RECUSAS[codigo][0],
   ) {
     super(RECUSAS[codigo][1], status);
+  }
+}
+
+/** Validação que falhou: diz quais campos, sem repetir o que veio neles (CA-39). */
+export class CamposRecusados extends Recusa {
+  constructor(readonly campos: string[]) {
+    super('requisicao_invalida');
   }
 }

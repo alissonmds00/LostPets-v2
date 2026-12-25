@@ -108,5 +108,6 @@ export interface ServicosDaPublicacao<A extends ArquivoEscolhido = ArquivoEscolh
   >;
   /** Rejeita quando a lista não vem. */
   listarCidades: (uf: string) => Promise<string[]>;
-  enviar: (rascunho: Rascunho, aoAvancar: (porcentagem: number) => void) => Promise<ResultadoDoEnvio>;
+  /** A `chave` é a mesma a cada envio do mesmo formulário (CA-41). */
+  enviar: (rascunho: Rascunho, aoAvancar: (porcentagem: number) => void, chave: string) => Promise<ResultadoDoEnvio>;
 }

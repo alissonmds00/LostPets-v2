@@ -23,10 +23,12 @@ interface Props {
   onLocalizar: () => void;
   /** Na edição: desiste da troca e fica com a que o anúncio já tem. */
   onManter?: () => void;
+  /** A API recusou o ponto. */
+  erro?: string;
 }
 
 /** Pergunta, explica o que será mostrado e só então pede a permissão (CA-43). */
-export function LocalizacaoDoAparelho({ tipo, situacao, mantida, onResponder, onLocalizar, onManter }: Props) {
+export function LocalizacaoDoAparelho({ tipo, situacao, mantida, onResponder, onLocalizar, onManter, erro }: Props) {
   if (mantida && situacao.em === 'obtida') {
     return (
       <div className="space-y-2">
@@ -47,6 +49,7 @@ export function LocalizacaoDoAparelho({ tipo, situacao, mantida, onResponder, on
     <div className="space-y-5">
       <Opcoes
         id="localizacao"
+        erro={erro}
         rotulo={PERGUNTA[tipo]}
         ajuda="O local do anúncio vem do aparelho que você está usando."
         empilhadas
