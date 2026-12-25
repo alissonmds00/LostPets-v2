@@ -269,9 +269,9 @@ Primeira linha da página, superfície cinza e texto em tinta. Não usa amarelo,
 
 ### Componentes da conta
 
-O código está em `apps/web/src/prototype/autenticacao/componentes/` até os tickets o levarem para as telas reais.
+O código está em `apps/web/src/identidade/componentes/`; a seção do Perfil, em `apps/web/src/perfil/componentes/`.
 
-**Acesso no cabeçalho (`moldura`).** À direita, na mesma linha da marca. Visitante: "Entrar" com borda de 2 px e 44 px de altura. Quem entrou: silhueta e primeiro nome sublinhado, que leva ao Perfil; nome comprido termina em reticências, com 9rem no celular e 15rem a partir de 640 px. Sem o aceite, a linha "Falta aceitar os termos" aparece sob o nome, porque nesse caso ele leva aos termos.
+**Acesso no cabeçalho (`acesso-a-conta`).** À direita, na mesma linha da marca. Visitante: "Entrar" com borda de 2 px e 44 px de altura. Quem entrou: silhueta e primeiro nome sublinhado, que leva ao Perfil; nome comprido termina em reticências, com 9rem no celular e 15rem a partir de 640 px. Sem o aceite, a linha "Falta aceitar os termos" aparece sob o nome, porque nesse caso ele leva aos termos.
 
 **Campo (`campo`).** Nesta ordem: rótulo em negrito sempre visível, regra em legenda, erro e campo. O erro fica acima do campo para o teclado do celular não o cobrir. Borda de 2 px em contorno; ao passar o cursor, em tinta; com erro, 4 px em tinta, sem mudar a altura. O erro diz o que houve e o que fazer: "A senha tem 11 caracteres. Use pelo menos 12." Sem texto de exemplo dentro do campo e sem `maxlength`, que cortaria em silêncio uma senha colada. O campo de senha traz "Mostrar" ao lado. Ao enviar com erro, o foco vai ao primeiro campo com problema.
 
@@ -279,7 +279,7 @@ O código está em `apps/web/src/prototype/autenticacao/componentes/` até os ti
 
 **Botão do Google (`botao-do-google`).** Segue as [regras de marca](https://developers.google.com/identity/branding-guidelines): "G" nas cores padrão, texto "Entrar com o Google" e cores oficiais, na escala 1,2 (48 px de altura, "G" de 24 px). Tema escuro quando é a ação principal da tela, por ser igual em peso ao botão em tinta; tema claro quando já existe outra. Parado ou em andamento, o "G" sai em vez de desbotar. Desvio conhecido: a regra pede a fonte Google Sans, e o botão usa Archivo 500; aceito por ora, a rever na `deploy-producao`.
 
-**Seção do Perfil.** Título à esquerda (16rem) e conteúdo à direita, com linha de 2 px no topo e divisórias finas, como os dados do anúncio. A edição abre no lugar, uma por vez, sem janela sobreposta. "Cancelar" é texto sublinhado e devolve o foco ao botão que abriu a edição.
+**Seção do Perfil (`secao`).** Título à esquerda (16rem) e conteúdo à direita, com linha de 2 px no topo e divisórias finas, como os dados do anúncio. A edição abre no lugar, uma por vez, sem janela sobreposta. "Cancelar" é texto sublinhado e devolve o foco ao botão que abriu a edição.
 
 **Consequência antes do toque.** Ação que apaga, desconecta ou encerra tem a consequência escrita acima do botão e ligada a ele por `aria-describedby`. Não há janela de confirmação.
 
