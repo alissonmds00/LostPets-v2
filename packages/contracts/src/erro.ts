@@ -9,6 +9,7 @@ export const codigoDeErroSchema = z.enum([
   'sem_sessao',
   'falta_aceite',
   'senha_nao_aceita',
+  'senha_fora_do_tamanho',
   'confirmar_identidade',
   'versao_desatualizada',
   'origem_recusada',

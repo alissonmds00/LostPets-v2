@@ -53,11 +53,11 @@ describe('CA-26 definir a primeira senha', () => {
 
   test.for([
     { tamanho: 11, aceita: false },
-    { tamanho: 12, aceita: true },
-    { tamanho: 128, aceita: true },
+    { tamanho: 12, aceita: true, pendente: true },
+    { tamanho: 128, aceita: true, pendente: true },
     { tamanho: 129, aceita: false },
   ])('CA-26 senha de $tamanho caracteres: aceita = $aceita', async (caso, { skip }) => {
-    skip('pendente: CA-26');
+    skip(caso.pendente ?? false, 'pendente: CA-26');
     // Arrange
     const cenario = await cenarioLimpo();
     const { aparelho, perfil } = await usuarioComAceite(cenario);
@@ -94,8 +94,7 @@ describe('CA-26 definir a primeira senha', () => {
   test.for([
     { minutos: 9, aceita: true },
     { minutos: 11, aceita: false },
-  ])('CA-26 primeira senha $minutos minutos depois do login: aceita = $aceita', async (caso, { skip }) => {
-    skip('pendente: CA-26');
+  ])('CA-26 primeira senha $minutos minutos depois do login: aceita = $aceita', async (caso) => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { aparelho } = await usuarioComAceite(cenario);
@@ -369,9 +368,9 @@ describe('CA-28 trocar a senha', () => {
 
   test.for([
     { nome: 'definir', jaTemSenha: false },
-    { nome: 'trocar', jaTemSenha: true },
+    { nome: 'trocar', jaTemSenha: true, pendente: true },
   ])('CA-28 $nome a senha encerra as outras sessões e mantém a atual', async (caso, { skip }) => {
-    skip('pendente: CA-28');
+    skip(caso.pendente ?? false, 'pendente: CA-28');
     // Arrange
     const cenario = await cenarioLimpo();
     const criar = caso.jaTemSenha ? usuarioComSenha : usuarioComAceite;

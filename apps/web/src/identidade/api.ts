@@ -111,6 +111,30 @@ export async function gravarNome(nome: string): Promise<RespostaDoNome> {
   }
 }
 
+export type RespostaDaSenha = 'gravada' | 'confirmar-identidade' | 'sem-sessao' | 'falta-aceite' | 'falha';
+
+export async function gravarSenha(senhaNova: string): Promise<RespostaDaSenha> {
+  const cookie = await cookieDeSessao();
+  if (!cookie) return 'sem-sessao';
+  try {
+    const resposta = await pedirAApi('/conta/senha', {
+      metodo: 'PUT',
+      cabecalhos: { cookie, ...(await origemDoNavegador()) },
+      corpo: { senhaNova },
+    });
+    if (resposta.ok) return 'gravada';
+    if (resposta.status === 401) return 'sem-sessao';
+    if (resposta.status === 403) {
+      const { codigo } = erroDaApiSchema.parse(await resposta.json());
+      if (codigo === 'falta_aceite') return 'falta-aceite';
+      if (codigo === 'confirmar_identidade') return 'confirmar-identidade';
+    }
+    throw respostaInesperada(resposta.status, '/conta/senha');
+  } catch (erro) {
+    return registrarFalha(erro);
+  }
+}
+
 export type RespostaDaSaida = 'saiu' | 'sem-sessao' | 'falha';
 
 /** Sem sessão, "Sair" também é sucesso; "Sair de todos os aparelhos", não (CA-31). */

@@ -1,5 +1,7 @@
 export const ENTRAR = '/entrar';
 export const PERFIL = '/perfil';
+/** A volta ao Perfil com a definição da senha aberta. */
+export const PERFIL_NA_SENHA = `${PERFIL}?abrir=senha`;
 export const TERMOS = '/termos';
 export const TEXTO_DOS_TERMOS = '/termos/texto';
 

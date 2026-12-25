@@ -210,8 +210,6 @@ async function criarCenario(): Promise<Cenario> {
       vi.useRealTimers();
       await ambiente.limparBanco();
     },
-    // Até #39, nenhuma conta tem senha.
-    lerHashDaSenha: async () => null,
     async concederPapelDeAdministrador(contaId) {
       await banco.query('UPDATE conta SET papel = $2 WHERE id = $1', [contaId, PAPEL.administrador]);
     },
@@ -220,7 +218,7 @@ async function criarCenario(): Promise<Cenario> {
 
 type LeiturasDaIdentidade = Pick<
   Cenario,
-  'lerContas' | 'lerSessoes' | 'lerAceites' | 'lerCredenciais' | 'despejarIdentidade'
+  'lerContas' | 'lerSessoes' | 'lerAceites' | 'lerCredenciais' | 'lerHashDaSenha' | 'despejarIdentidade'
 >;
 
 function leiturasDaIdentidade(banco: pg.Pool): LeiturasDaIdentidade {
@@ -254,6 +252,14 @@ function leiturasDaIdentidade(banco: pg.Pool): LeiturasDaIdentidade {
         [contaId],
       );
       return rows.map(({ meio }) => meio);
+    },
+
+    async lerHashDaSenha(contaId) {
+      const { rows } = await banco.query<{ hash: string }>(
+        `SELECT hash_da_senha AS hash FROM credencial WHERE conta_id = $1 AND provedor = 'credential'`,
+        [contaId],
+      );
+      return rows[0]?.hash ?? null;
     },
 
     async despejarIdentidade() {

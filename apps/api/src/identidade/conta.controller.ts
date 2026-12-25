@@ -18,10 +18,9 @@ import type { z } from 'zod';
 import { ConferirOrigem } from './conferir-origem.js';
 import { SessoesComAceite } from './exigir-aceite.js';
 import { Nomes } from './nome.js';
-import { Sessoes } from './sessao.js';
+import { Senhas } from './senha.js';
+import { loginRecenteComGoogle, Sessoes } from './sessao.js';
 import { Termos } from './termos.js';
-
-const LOGIN_RECENTE_MS = 10 * 60_000;
 
 @Controller('conta')
 @UseGuards(ConferirOrigem)
@@ -31,6 +30,7 @@ export class ContaController {
     private readonly termos: Termos,
     private readonly comAceite: SessoesComAceite,
     private readonly nomes: Nomes,
+    private readonly senhas: Senhas,
   ) {}
 
   @Patch()
@@ -52,11 +52,9 @@ export class ContaController {
     return {
       nome: conta.nome,
       email: conta.email,
-      // Ainda não há como definir senha.
-      temSenha: false,
+      temSenha: await this.senhas.existe(conta.id),
       ...(await this.termos.situacao(conta.id)),
-      loginRecenteComGoogle:
-        sessao.meio === 'google' && Date.now() - sessao.entrouEm.getTime() <= LOGIN_RECENTE_MS,
+      loginRecenteComGoogle: loginRecenteComGoogle(sessao),
     };
   }
 }
