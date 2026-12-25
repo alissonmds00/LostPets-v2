@@ -1,19 +1,25 @@
-import type { Tipo } from '@lost-pets/contracts';
+import {
+  TAMANHOS_DO_ANUNCIO,
+  diaEmBrasilia,
+  tamanhoDoTexto as tamanho,
+  umAnoAntes,
+  type Tipo,
+} from '@lost-pets/contracts';
 import type { Campo, Erros, Passo, Rascunho } from './tipos';
 
 export const MAXIMO_DE_FOTOS = 5;
 export const MARGEM_MAXIMA_EM_METROS = 2_000;
 
-/** Limites da spec, sem contar espaços nas pontas. */
-const TAMANHOS = {
-  titulo: { nome: 'O título', minimo: 5, maximo: 80 },
-  descricao: { nome: 'A descrição', minimo: 10, maximo: 1000 },
-  bairro: { nome: 'O bairro', minimo: 1, maximo: 80 },
-  pontoDeReferencia: { nome: 'O ponto de referência', minimo: 0, maximo: 120 },
-  nome: { nome: 'O nome', minimo: 0, maximo: 60 },
-  cor: { nome: 'A cor', minimo: 0, maximo: 60 },
-  nomeDoContato: { nome: 'O nome', minimo: 2, maximo: 60 },
-} as const;
+/** Como cada campo é chamado na mensagem. Os limites são os do contrato. */
+const NOMES: Record<keyof typeof TAMANHOS_DO_ANUNCIO, string> = {
+  titulo: 'O título',
+  descricao: 'A descrição',
+  bairro: 'O bairro',
+  pontoDeReferencia: 'O ponto de referência',
+  nome: 'O nome',
+  cor: 'A cor',
+  nomeDoContato: 'O nome',
+};
 
 const DDDS = new Set(
   (
@@ -22,28 +28,18 @@ const DDDS = new Set(
   ).split(' '),
 );
 
-// Por caractere, e não por unidade UTF-16, como nos nomes da conta.
-const tamanho = (texto: string) => [...texto.trim()].length;
 const caracteres = (n: number) => (n === 1 ? '1 caractere' : `${n} caracteres`);
 
-function erroDoTamanho(campo: keyof typeof TAMANHOS, texto: string, vazio?: string): string | undefined {
-  const { nome, minimo, maximo } = TAMANHOS[campo];
+function erroDoTamanho(campo: keyof typeof TAMANHOS_DO_ANUNCIO, texto: string, vazio?: string): string | undefined {
+  const { minimo, maximo } = TAMANHOS_DO_ANUNCIO[campo];
+  const nome = NOMES[campo];
   const n = tamanho(texto);
   if (n === 0) return minimo > 0 ? vazio : undefined;
   if (n < minimo) return `${nome} tem ${caracteres(n)}. Use pelo menos ${minimo}.`;
   if (n > maximo) return `${nome} tem ${caracteres(n)}. Use no máximo ${maximo}.`;
 }
 
-/** O dia em Brasília, `AAAA-MM-DD`, qualquer que seja o fuso do aparelho. */
-export function hojeEmBrasilia(agora: Date): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(agora);
-}
-
-export function umAnoAntes(dia: string): string {
-  const data = new Date(dia);
-  data.setUTCFullYear(data.getUTCFullYear() - 1);
-  return data.toISOString().slice(0, 10);
-}
+export { diaEmBrasilia as hojeEmBrasilia, umAnoAntes };
 
 export function dataPorExtenso(dia: string): string {
   return new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(dia));
@@ -129,6 +125,35 @@ export function errosDoPasso(passo: Passo, erros: Erros): Erros {
   return Object.fromEntries(CAMPOS_DO_PASSO[passo].filter((campo) => erros[campo]).map((campo) => [campo, erros[campo]]));
 }
 
+/** O nome que a API dá a cada campo que a tela mostra. O que não está aqui não tem onde aparecer. */
+const CAMPO_DA_API: Partial<Record<string, Campo>> = {
+  fotos: 'fotos',
+  especie: 'especie',
+  nome: 'nome',
+  cor: 'cor',
+  uf: 'uf',
+  cidade: 'cidade',
+  bairro: 'bairro',
+  pontoDeReferencia: 'pontoDeReferencia',
+  dataDoOcorrido: 'dataDoOcorrido',
+  titulo: 'titulo',
+  descricao: 'descricao',
+  'contato.nome': 'nomeDoContato',
+  'contato.whatsapp': 'whatsapp',
+};
+
+/** Os campos que a API recusou, com a mensagem da regra da tela, se ela também os recusa. */
+export function errosDaRecusa(campos: string[], r: Rascunho, diaDaPublicacao: string): Erros {
+  const daTela = errosDoRascunho(r, diaDaPublicacao);
+  const erros: Erros = {};
+  for (const nome of campos) {
+    // A localização vem com o caminho de dentro, como `localizacao.margemEmMetros`.
+    const campo = nome.split('.')[0] === 'localizacao' ? 'localizacao' : CAMPO_DA_API[nome];
+    if (campo) erros[campo] = daTela[campo] ?? 'Não foi aceito. Confira e informe de novo.';
+  }
+  return erros;
+}
+
 /** Como o formulário abre: a data de hoje e o nome da conta no contato. */
 export function rascunhoInicial(nomeDaConta: string, agora: Date): Rascunho {
   return {
@@ -139,7 +164,7 @@ export function rascunhoInicial(nomeDaConta: string, agora: Date): Rascunho {
     cidade: '',
     bairro: '',
     pontoDeReferencia: '',
-    dataDoOcorrido: hojeEmBrasilia(agora),
+    dataDoOcorrido: diaEmBrasilia(agora),
     descricao: '',
     nomeDoContato: nomeDaConta,
     whatsapp: '',
@@ -161,7 +186,7 @@ export function sugestaoDeTitulo(r: Rascunho): string {
   const base = `${nome ? `${nome}, ` : ''}${especie} ${SITUACAO[r.tipo][femea ? 1 : 0]}`;
   const bairro = r.bairro.trim().replace(/^bairro\s+/i, '');
   const inteiro = bairro ? `${base} no bairro ${bairro}` : base;
-  const titulo = tamanho(inteiro) <= TAMANHOS.titulo.maximo ? inteiro : base;
+  const titulo = tamanho(inteiro) <= TAMANHOS_DO_ANUNCIO.titulo.maximo ? inteiro : base;
   return titulo.charAt(0).toUpperCase() + titulo.slice(1);
 }
 

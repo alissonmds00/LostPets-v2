@@ -181,8 +181,7 @@ const RECUSADOS = TAMANHOS.flatMap(({ campo, minimo, maximo }) => [
 ]);
 
 describe('CA-39 campo ausente ou inválido: nada é gravado, e a resposta diz quais', () => {
-  test.for(OBRIGATORIOS)('CA-39 sem %s', async (campo, { skip }) => {
-    skip('pendente: CA-39');
+  test.for(OBRIGATORIOS)('CA-39 sem %s', async (campo) => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
@@ -193,8 +192,7 @@ describe('CA-39 campo ausente ou inválido: nada é gravado, e a resposta diz qu
     await esperarNadaGravado(cenario);
   });
 
-  test('CA-39 sem fotos e sem a chave do envio', async ({ skip }) => {
-    skip('pendente: CA-39');
+  test('CA-39 sem fotos e sem a chave do envio', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
@@ -207,8 +205,7 @@ describe('CA-39 campo ausente ou inválido: nada é gravado, e a resposta diz qu
     await esperarNadaGravado(cenario);
   });
 
-  test.for(['tipo', 'especie', 'sexo', 'porte'])('CA-39 %s fora das opções', async (campo, { skip }) => {
-    skip('pendente: CA-39');
+  test.for(['tipo', 'especie', 'sexo', 'porte'])('CA-39 %s fora das opções', async (campo) => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
@@ -220,8 +217,7 @@ describe('CA-39 campo ausente ou inválido: nada é gravado, e a resposta diz qu
     await esperarNadaGravado(cenario);
   });
 
-  test.for(ACEITOS)('CA-39 aceita $campo com $tamanho caracteres e espaços nas pontas', async (caso, { skip }) => {
-    skip('pendente: CA-39');
+  test.for(ACEITOS)('CA-39 aceita $campo com $tamanho caracteres e espaços nas pontas', async (caso) => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
@@ -233,8 +229,7 @@ describe('CA-39 campo ausente ou inválido: nada é gravado, e a resposta diz qu
     esperarSucesso(resposta);
   });
 
-  test.for(RECUSADOS)('CA-39 recusa $campo com $caso', async (caso, { skip }) => {
-    skip('pendente: CA-39');
+  test.for(RECUSADOS)('CA-39 recusa $campo com $caso', async (caso) => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
@@ -246,8 +241,7 @@ describe('CA-39 campo ausente ou inválido: nada é gravado, e a resposta diz qu
     await esperarNadaGravado(cenario);
   });
 
-  test('CA-39 vários campos errados vêm todos na mesma resposta', async ({ skip }) => {
-    skip('pendente: CA-39');
+  test('CA-39 vários campos errados vêm todos na mesma resposta', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
@@ -260,8 +254,7 @@ describe('CA-39 campo ausente ou inválido: nada é gravado, e a resposta diz qu
     await esperarNadaGravado(cenario);
   });
 
-  test('CA-39 Doação com data do ocorrido é recusada', async ({ skip }) => {
-    skip('pendente: CA-39');
+  test('CA-39 Doação com data do ocorrido é recusada', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
@@ -282,8 +275,7 @@ describe('CA-39 campo ausente ou inválido: nada é gravado, e a resposta diz qu
     { caso: 'que não existe', aceita: false, de: () => '2026-02-30' },
   ];
 
-  test.for(DATAS)('CA-39 data do ocorrido $caso', async (caso, { skip }) => {
-    skip('pendente: CA-39');
+  test.for(DATAS)('CA-39 data do ocorrido $caso', async (caso) => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
@@ -302,8 +294,7 @@ describe('CA-39 campo ausente ou inválido: nada é gravado, e a resposta diz qu
   test.for([
     { caso: '23h30', horaUtc: 2 },
     { caso: '00h30', horaUtc: 3 },
-  ])('CA-39 às $caso de Brasília, o dia que vale é o de Brasília', async ({ horaUtc }, { skip }) => {
-    skip('pendente: CA-39');
+  ])('CA-39 às $caso de Brasília, o dia que vale é o de Brasília', async ({ horaUtc }) => {
     // Arrange: o relógio vai à próxima ocorrência do horário.
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
@@ -326,8 +317,7 @@ describe('CA-39 campo ausente ou inválido: nada é gravado, e a resposta diz qu
     { caso: 'UF que não existe', local: { cidade: 'Salvador', uf: 'XX' }, campo: 'uf' },
   ] satisfies { caso: string; local: Partial<DadosDoAnuncio>; campo: string }[])(
     'CA-39 recusa $caso',
-    async ({ local, campo }, { skip }) => {
-      skip('pendente: CA-39');
+    async ({ local, campo }) => {
       // Arrange
       const cenario = await cenarioDePublicacao();
       const { aparelho } = await usuarioComAceite(cenario);

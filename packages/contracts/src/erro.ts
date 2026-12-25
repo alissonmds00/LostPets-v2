@@ -27,6 +27,8 @@ export const erroDaApiSchema = z.object({
   mensagem: z.string(),
   /** O mesmo que aparece no log da requisição. */
   codigoDaRequisicao: z.string(),
+  /** Só na recusa por validação: os campos errados, com ponto nos aninhados (`contato.nome`), sem os valores. */
+  campos: z.array(z.string()).optional(),
 });
 
 export type CodigoDeErro = z.infer<typeof codigoDeErroSchema>;

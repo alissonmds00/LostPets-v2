@@ -1,6 +1,5 @@
 import {
   anuncioPublicadoSchema,
-  dadosDaPublicacaoSchema,
   PARTE_DAS_FOTOS,
   PARTE_DOS_DADOS,
   type AnuncioPublicado,
@@ -21,6 +20,7 @@ import { AnyFilesInterceptor } from '@nestjs/platform-express';
 import { z } from 'zod';
 import { ConferirOrigem, ExigirAceite, type PedidoComConta } from '../identidade/index.js';
 import { Publicacao } from './publicar.js';
+import { validarPublicacao } from './validar.js';
 
 /** A parte dos dados chega como texto. */
 const jsonSchema = z.string().transform((texto, contexto): unknown => {
@@ -32,7 +32,8 @@ const jsonSchema = z.string().transform((texto, contexto): unknown => {
   }
 });
 
-const envioSchema = z.object({ [PARTE_DOS_DADOS]: jsonSchema.pipe(dadosDaPublicacaoSchema) });
+/** Aqui só se abre o envio: os campos são validados juntos com as fotos, em `validarPublicacao`. */
+const envioSchema = z.object({ [PARTE_DOS_DADOS]: jsonSchema });
 
 @Controller('anuncios')
 // As guardas vêm antes de o corpo ser lido: quem não pode publicar não ocupa a memória com fotos.
@@ -55,7 +56,7 @@ export class PublicarController {
   ): Promise<AnuncioPublicado> {
     const id = await this.publicacao.publicar(
       conta.id,
-      dados,
+      validarPublicacao(dados, fotos.length),
       fotos.map(({ buffer }) => buffer),
     );
     return { id };
