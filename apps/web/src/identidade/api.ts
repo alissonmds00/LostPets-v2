@@ -1,5 +1,10 @@
 import 'server-only';
-import { COOKIES_DE_SESSAO, propriaContaSchema, type PropriaConta } from '@lost-pets/contracts';
+import {
+  COOKIES_DE_SESSAO,
+  propriaContaSchema,
+  recusaDosTermosSchema,
+  type PropriaConta,
+} from '@lost-pets/contracts';
 import { cookies, headers } from 'next/headers';
 import { cache } from 'react';
 import { pedirAApi, registrarFalha, respostaInesperada } from '@/anuncios/api';
@@ -57,6 +62,26 @@ export async function gravarAceite(versao: string): Promise<RespostaDoAceite> {
     if (resposta.status === 401) return 'sem-sessao';
     if (resposta.status === 409) return 'versao-mudou';
     throw respostaInesperada(resposta.status, '/conta/termos/aceite');
+  } catch (erro) {
+    return registrarFalha(erro);
+  }
+}
+
+export type RespostaDaRecusa = 'conta-apagada' | 'recusou-versao-nova' | 'sem-sessao' | 'falha';
+
+/** Quem decide entre apagar a conta e só sair é a API (CA-25). */
+export async function gravarRecusa(): Promise<RespostaDaRecusa> {
+  const cookie = await cookieDeSessao();
+  if (!cookie) return 'sem-sessao';
+  try {
+    const resposta = await pedirAApi('/conta/termos/recusa', {
+      metodo: 'POST',
+      cabecalhos: { cookie, ...(await origemDoNavegador()) },
+    });
+    if (resposta.status === 401) return 'sem-sessao';
+    if (!resposta.ok) throw respostaInesperada(resposta.status, '/conta/termos/recusa');
+    const { contaApagada } = recusaDosTermosSchema.parse(await resposta.json());
+    return contaApagada ? 'conta-apagada' : 'recusou-versao-nova';
   } catch (erro) {
     return registrarFalha(erro);
   }

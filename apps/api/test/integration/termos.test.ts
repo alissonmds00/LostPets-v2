@@ -184,8 +184,7 @@ describe('CA-24 aceite dos termos', () => {
 });
 
 describe('CA-25 recusa dos termos', () => {
-  test('CA-25 quem nunca aceitou tem a conta apagada na hora e todas as sessões terminam', async ({ skip }) => {
-    skip('pendente: CA-25');
+  test('CA-25 quem nunca aceitou tem a conta apagada na hora e todas as sessões terminam', async () => {
     // Arrange: a mesma pessoa em dois aparelhos.
     const cenario = await cenarioLimpo();
     const { aparelho, conta, perfil } = await usuarioSemAceite(cenario);
@@ -205,8 +204,7 @@ describe('CA-25 recusa dos termos', () => {
     expect(JSON.stringify(recusas)).not.toContain(perfil.email);
   });
 
-  test('CA-25 quem recusou na primeira vez pode entrar de novo, como pessoa nova', async ({ skip }) => {
-    skip('pendente: CA-25');
+  test('CA-25 quem recusou na primeira vez pode entrar de novo, como pessoa nova', async () => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { aparelho, conta, perfil } = await usuarioSemAceite(cenario);
@@ -218,8 +216,7 @@ describe('CA-25 recusa dos termos', () => {
     expect((await contaPorEmail(cenario, perfil.email)).id).not.toBe(conta.id);
   });
 
-  test('CA-25 quem já aceitou uma versão anterior só perde a sessão atual', async ({ skip }) => {
-    skip('pendente: CA-25');
+  test('CA-25 quem já aceitou uma versão anterior só perde a sessão atual', async () => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { aparelho, conta, perfil } = await usuarioComAceite(cenario);
@@ -233,5 +230,21 @@ describe('CA-25 recusa dos termos', () => {
     expect((await segundo.verAPropriaConta()).status).toBe(200);
     expect(await cenario.lerContas()).toEqual([conta]);
     expect(await cenario.lerAceites(conta.id)).toHaveLength(1);
+  });
+
+  test('CA-25 um aceite simultâneo à recusa não é apagado', async () => {
+    // Arrange: várias pessoas, porque a ordem de chegada muda a cada vez.
+    const cenario = await cenarioLimpo();
+    const versao = await cenario.versaoAtualDosTermos();
+    for (let i = 0; i < 10; i++) {
+      const { aparelho, conta } = await usuarioSemAceite(cenario);
+      // Act
+      const [aceite, recusa] = await Promise.all([aparelho.copiar().aceitarOsTermos(versao), aparelho.recusarOsTermos()]);
+      // Assert: aceito, a conta fica; apagada antes, o aceite é recusado por falta de sessão.
+      const existe = (await cenario.lerContas()).some(({ id }) => id === conta.id);
+      esperarSucesso(recusa);
+      expect([204, 401]).toContain(aceite.status);
+      expect(existe).toBe(aceite.status === 204);
+    }
   });
 });

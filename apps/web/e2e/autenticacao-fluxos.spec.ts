@@ -74,9 +74,8 @@ test.skip(
   },
 );
 
-test.skip(
+test(
   'CA-23 CA-24 primeiro acesso, aceite dos termos e volta à origem',
-  pendente('pendente: CA-23', 'pendente: CA-24'),
   async ({ page, context }) => {
     // Arrange: entrou, mas não respondeu aos termos.
     const sistema = await sistemaComContas();

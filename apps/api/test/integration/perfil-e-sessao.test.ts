@@ -27,7 +27,7 @@ const PROTEGIDAS = [
   { nome: 'editar o nome', pedir: (a: Aparelho, _versao: string) => a.editarONome('Nome Forjado'), pendente: true },
   { nome: 'definir a senha', pedir: (a: Aparelho, _versao: string) => a.definirOuTrocarASenha(SENHA), pendente: true },
   { nome: 'aceitar os termos', pedir: (a: Aparelho, versao: string) => a.aceitarOsTermos(versao) },
-  { nome: 'recusar os termos', pedir: (a: Aparelho, _versao: string) => a.recusarOsTermos(), pendente: true },
+  { nome: 'recusar os termos', pedir: (a: Aparelho, _versao: string) => a.recusarOsTermos() },
   { nome: 'sair de todos os aparelhos', pedir: (a: Aparelho, _versao: string) => a.sairDeTodosOsAparelhos() },
 ];
 
@@ -216,7 +216,7 @@ describe('CA-30 sessão', () => {
     { nome: 'editar o nome', pendente: true, criar: usuarioComAceite, pedir: (a) => a.editarONome('Nome Forjado') },
     { nome: 'definir a senha', pendente: true, criar: usuarioComAceite, pedir: (a) => a.definirOuTrocarASenha(SENHA) },
     { nome: 'aceitar os termos', criar: usuarioSemAceite, pedir: (a, _u, versao) => a.aceitarOsTermos(versao) },
-    { nome: 'recusar os termos', pendente: true, criar: usuarioSemAceite, pedir: (a) => a.recusarOsTermos() },
+    { nome: 'recusar os termos', criar: usuarioSemAceite, pedir: (a) => a.recusarOsTermos() },
     { nome: 'sair', criar: usuarioComAceite, pedir: (a) => a.sair() },
     { nome: 'sair de todos os aparelhos', criar: usuarioComAceite, pedir: (a) => a.sairDeTodosOsAparelhos() },
     { nome: 'entrar com senha', pendente: true, criar: usuarioComSenha, pedir: (a, u) => a.entrarComSenha(u.perfil.email, SENHA) },
