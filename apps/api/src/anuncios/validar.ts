@@ -1,4 +1,4 @@
-import { dadosDaPublicacaoSchema, type DadosDaPublicacao } from '@lost-pets/contracts';
+import { dadosDaPublicacaoSchema, MAXIMO_DE_FOTOS, type DadosDaPublicacao } from '@lost-pets/contracts';
 import { CamposRecusados } from '../erros/recusa.js';
 import { cidadeExiste } from '../localizacao/index.js';
 
@@ -11,7 +11,7 @@ export function validarPublicacao(dados: unknown, quantasFotos: number): DadosDa
   if (!campos.has('uf') && typeof cidade === 'string' && typeof uf === 'string' && !cidadeExiste(cidade, uf)) {
     campos.add('cidade');
   }
-  if (quantasFotos === 0) campos.add('fotos');
+  if (quantasFotos === 0 || quantasFotos > MAXIMO_DE_FOTOS) campos.add('fotos');
   // O caminho vazio é o do corpo que nem é um objeto: não há campo a citar.
   campos.delete('');
   if (lidos.success && campos.size === 0) return lidos.data;

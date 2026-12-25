@@ -9,6 +9,7 @@ import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import pg from 'pg';
+import sharp from 'sharp';
 import { afterAll, expect, inject } from 'vitest';
 import { criarClienteS3 } from '../../src/armazenamento/armazenamento.js';
 import { diaEmSaoPaulo, novoAnuncio, type Contato, type NovoAnuncio, type Resposta } from './ambiente.js';
@@ -185,9 +186,12 @@ afterAll(async () => {
 });
 
 /** Banco e bucket vazios. */
-export async function cenarioDePublicacao(opcoes: OpcoesDaPublicacao = {}): Promise<CenarioDePublicacao> {
-  if (Object.keys(opcoes).length > 0) aImplementar('limite, período e tamanho da foto pelo ambiente do cenário');
-  const base = await cenarioLimpo();
+export async function cenarioDePublicacao({
+  tamanhoDaFoto,
+  ...opcoes
+}: OpcoesDaPublicacao = {}): Promise<CenarioDePublicacao> {
+  if (Object.keys(opcoes).length > 0) aImplementar('limite e período pelo ambiente do cenário');
+  const base = await cenarioLimpo({ tamanhoDaFoto });
   const banco = (conexoes ??= new pg.Pool({ connectionString: inject('urlDoBanco') }));
   const armazenamento = inject('armazenamento');
   const s3 = criarClienteS3(armazenamento);
@@ -279,20 +283,41 @@ export interface OpcoesDaImagem {
   tamanhoEmBytes?: number;
 }
 
-/** Gera com `sharp`, que entra como dependência junto com o processamento das fotos. */
-export async function imagem(_opcoes: OpcoesDaImagem = {}): Promise<Arquivo> {
-  return aImplementar('gerar imagens de teste');
+/** Uma cor só. Os metadados só existem nos formatos aceitos. */
+export async function imagem({
+  formato = 'jpeg',
+  largura = 800,
+  altura = 600,
+  comGps = false,
+  orientacao,
+  tamanhoEmBytes,
+}: OpcoesDaImagem = {}): Promise<Arquivo> {
+  let desenho = sharp({ create: { width: largura, height: altura, channels: 3, background: '#b5651d' } });
+  if (orientacao) desenho = desenho.withMetadata({ orientation: orientacao });
+  // O IFD3 é o do GPS: 12° 58' 17" S, 38° 30' 39" O.
+  if (comGps) {
+    desenho = desenho.withExifMerge({
+      IFD3: { GPSLatitudeRef: 'S', GPSLatitude: '12/1 58/1 17/1', GPSLongitudeRef: 'W', GPSLongitude: '38/1 30/1 39/1' },
+    });
+  }
+  let bytes = await desenho.toFormat(formato).toBuffer();
+  if (tamanhoEmBytes) {
+    // Depois do fim da imagem, onde os leitores não olham.
+    bytes = Buffer.concat([bytes, Buffer.alloc(tamanhoEmBytes - bytes.length)]);
+  }
+  return { nome: `foto.${formato}`, tipoDeclarado: `image/${formato}`, bytes };
 }
 
 /** Lê com `sharp` o que foi gravado. */
-export async function inspecionarImagem(_bytes: Uint8Array): Promise<{
+export async function inspecionarImagem(bytes: Uint8Array): Promise<{
   formato: string;
   largura: number;
   altura: number;
   /** EXIF, XMP ou IPTC. */
   temMetadados: boolean;
 }> {
-  return aImplementar('inspecionar a imagem gravada');
+  const { format, width, height, exif, xmp, iptc } = await sharp(bytes).metadata();
+  return { formato: format, largura: width, altura: height, temMetadados: Boolean(exif ?? xmp ?? iptc) };
 }
 
 /** A mesma imagem pequena dos testes de navegador. */

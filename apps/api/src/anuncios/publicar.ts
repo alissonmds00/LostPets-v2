@@ -5,6 +5,7 @@ import { BANCO, type Banco } from '../banco/banco.module.js';
 import { aproximar } from '../localizacao/index.js';
 import { anuncio, anuncioContato, anuncioFoto, type Estado } from './esquema.js';
 import { Fotos } from './fotos.js';
+import type { FotoRecebida } from './ler-envio.js';
 
 /** O único ponto que escolhe o estado de um anúncio novo: `moderacao-fotos` o troca por Em análise. */
 const ESTADO_INICIAL: Estado = 'ativo';
@@ -17,7 +18,7 @@ export class Publicacao {
   ) {}
 
   /** Devolve o id do anúncio. */
-  async publicar(contaId: string, dados: DadosDaPublicacao, arquivos: Uint8Array[]): Promise<string> {
+  async publicar(contaId: string, dados: DadosDaPublicacao, arquivos: FotoRecebida['buffer'][]): Promise<string> {
     const { latitude, longitude } = aproximar(dados.localizacao);
     // As fotos vão antes: nenhum anúncio gravado aponta para um arquivo que não existe.
     const chaves = await this.fotos.guardar(arquivos);

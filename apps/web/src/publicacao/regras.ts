@@ -1,4 +1,5 @@
 import {
+  MAXIMO_DE_FOTOS,
   TAMANHOS_DO_ANUNCIO,
   diaEmBrasilia,
   tamanhoDoTexto as tamanho,
@@ -7,7 +8,7 @@ import {
 } from '@lost-pets/contracts';
 import type { Campo, Erros, Passo, Rascunho } from './tipos';
 
-export const MAXIMO_DE_FOTOS = 5;
+export { MAXIMO_DE_FOTOS };
 export const MARGEM_MAXIMA_EM_METROS = 2_000;
 
 /** Como cada campo é chamado na mensagem. Os limites são os do contrato. */

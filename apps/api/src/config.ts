@@ -35,6 +35,8 @@ export const configDaApiSchema = z.object({
   SENHA_LIMITE_DE_ERROS: z.coerce.number().int().min(1),
   /** Vale para a janela em que os erros somam e para a duração do bloqueio. */
   SENHA_BLOQUEIO_EM_MINUTOS: z.coerce.number().int().min(1),
+  /** De cada foto enviada; o do envio inteiro é calculado a partir dele. */
+  FOTO_TAMANHO_MAXIMO_EM_BYTES: z.coerce.number().int().min(1),
 });
 
 export type Config = z.output<typeof configDaApiSchema>;

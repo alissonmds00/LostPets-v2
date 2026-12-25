@@ -112,7 +112,7 @@ const NOVAS = ['S3_ENDPOINT', 'S3_BUCKET', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS
 describe('RNF-13 limite, período, tamanho da foto e armazenamento vêm do ambiente', () => {
   test.for(NOVAS)('RNF-13 sem %s, a API não sobe e a mensagem cita o nome', async (nome, { skip }) => {
     // As demais são de tickets seguintes.
-    if (!nome.startsWith('S3_')) skip('pendente: RNF-13');
+    if (nome === VARIAVEL.limite || nome === VARIAVEL.periodo) skip('pendente: RNF-13');
     // Arrange
     const exemplo = parseEnv(await readFile(EXEMPLO, 'utf8')) as Record<string, string>;
     expect(exemplo[nome]).toBeTruthy();
@@ -143,8 +143,7 @@ describe('RNF-13 limite, período, tamanho da foto e armazenamento vêm do ambie
     expect(terceira.status).toBe(409);
   });
 
-  test('RNF-13 o tamanho da foto configurado vale', async ({ skip }) => {
-    skip('pendente: RNF-13');
+  test('RNF-13 o tamanho da foto configurado vale', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao({ tamanhoDaFoto: 50_000 });
     const { aparelho } = await usuarioComAceite(cenario);

@@ -179,6 +179,8 @@ export interface OpcoesDoCenario {
   comHttps?: boolean;
   /** Vai para a variável de ambiente do limite de erros de senha. */
   limiteDeErrosDeSenha?: number;
+  /** Em bytes, para a variável de ambiente do tamanho máximo da foto. */
+  tamanhoDaFoto?: number;
 }
 
 const cenarios = new Map<string, Promise<Cenario>>();
@@ -187,7 +189,7 @@ let googleSimulado: GoogleSimulado | undefined;
 
 /** Um só cenário por arquivo de teste e combinação de opções. */
 export function obterCenario(opcoes: OpcoesDoCenario = {}): Promise<Cenario> {
-  const chave = [opcoes.comHttps, opcoes.limiteDeErrosDeSenha].join();
+  const chave = [opcoes.comHttps, opcoes.limiteDeErrosDeSenha, opcoes.tamanhoDaFoto].join();
   const cenario = cenarios.get(chave) ?? criarCenario(opcoes);
   cenarios.set(chave, cenario);
   return cenario;

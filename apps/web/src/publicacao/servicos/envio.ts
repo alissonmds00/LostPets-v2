@@ -4,11 +4,18 @@ import {
   PARTE_DAS_FOTOS,
   PARTE_DOS_DADOS,
   type DadosDaPublicacao,
+  type MotivoDaFoto,
   type Uf,
 } from '@lost-pets/contracts';
 import { errosDaRecusa, hojeEmBrasilia, whatsappEmE164 } from '../regras';
 import { ENVIO } from '../rotas';
 import type { Rascunho, ResultadoDoEnvio } from '../tipos';
+
+const POR_QUE_NAO: Record<MotivoDaFoto, string> = {
+  formato: 'o arquivo não é JPEG, PNG nem WebP',
+  tamanho: 'ela é grande demais',
+  ilegivel: 'o arquivo está incompleto',
+};
 
 /** Por `XMLHttpRequest`, e não `fetch`: só ele informa quanto do envio já foi. */
 export function enviar(
@@ -31,16 +38,19 @@ function resultadoDe({ status, responseText }: XMLHttpRequest, rascunho: Rascunh
   if (status === 401) return { em: 'sessao-vencida' };
   // O web não recebeu a resposta da API: não se sabe se ela gravou.
   if (status === 504) return { em: 'sem-resposta' };
+  if (status === 413) {
+    return { em: 'fotos-recusadas', erro: 'As fotos, juntas, passam do tamanho que aceitamos. Remova ou troque uma delas.' };
+  }
   if (status === 400) {
-    const erros = errosDaRecusa(camposRecusados(responseText), rascunho, hojeEmBrasilia(new Date()));
+    const { campos = [], foto } = erroDaApiSchema.safeParse(JSON.parse(responseText)).data ?? {};
+    if (foto) {
+      return { em: 'fotos-recusadas', erro: `A foto ${foto.numero} não foi aceita: ${POR_QUE_NAO[foto.motivo]}. Troque por outra.` };
+    }
+    const erros = errosDaRecusa(campos, rascunho, hojeEmBrasilia(new Date()));
     // Sem um campo para apontar, resta dizer que não deu certo.
     if (Object.keys(erros).length > 0) return { em: 'campos-recusados', erros };
   }
   return { em: 'falha' };
-}
-
-function camposRecusados(corpo: string): string[] {
-  return erroDaApiSchema.safeParse(JSON.parse(corpo)).data?.campos ?? [];
 }
 
 function formularioDe(rascunho: Rascunho, chave: string): FormData {

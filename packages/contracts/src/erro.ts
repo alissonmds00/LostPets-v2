@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { motivoDaFotoSchema } from './fotos.js';
 
 /** Estáveis: quem chama decide pelo código, nunca pela mensagem. */
 export const codigoDeErroSchema = z.enum([
@@ -29,6 +30,8 @@ export const erroDaApiSchema = z.object({
   codigoDaRequisicao: z.string(),
   /** Só na recusa por validação: os campos errados, com ponto nos aninhados (`contato.nome`), sem os valores. */
   campos: z.array(z.string()).optional(),
+  /** Só em `foto_recusada`: a primeira que não serve, contada a partir de 1 na ordem do envio. */
+  foto: z.object({ numero: z.int().min(1), motivo: motivoDaFotoSchema }).optional(),
 });
 
 export type CodigoDeErro = z.infer<typeof codigoDeErroSchema>;

@@ -37,8 +37,7 @@ async function enviar(aparelho: Aparelho, fotos: Arquivo[]) {
 }
 
 describe('CA-44 de 1 a 5 imagens, na ordem escolhida e sem metadados', () => {
-  test.for([1, 5])('CA-44 aceita %i foto(s)', async (quantas, { skip }) => {
-    skip('pendente: CA-44');
+  test.for([1, 5])('CA-44 aceita %i foto(s)', async (quantas) => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const fotos = await Promise.all(Array.from({ length: quantas }, fotoValida));
@@ -49,8 +48,7 @@ describe('CA-44 de 1 a 5 imagens, na ordem escolhida e sem metadados', () => {
     expect(await cenario.listarArquivos()).toHaveLength(quantas);
   });
 
-  test.for([0, 6])('CA-44 recusa %i foto(s), sem gravar', async (quantas, { skip }) => {
-    skip('pendente: CA-44');
+  test.for([0, 6])('CA-44 recusa %i foto(s), sem gravar', async (quantas) => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
@@ -61,8 +59,7 @@ describe('CA-44 de 1 a 5 imagens, na ordem escolhida e sem metadados', () => {
     await esperarNadaGravado(cenario);
   });
 
-  test.for(['jpeg', 'png', 'webp'] as const)('CA-44 %s é gravado em JPEG', async (formato, { skip }) => {
-    skip('pendente: CA-44');
+  test.for(['jpeg', 'png', 'webp'] as const)('CA-44 %s é gravado em JPEG', async (formato) => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     // Act
@@ -71,8 +68,7 @@ describe('CA-44 de 1 a 5 imagens, na ordem escolhida e sem metadados', () => {
     expect(imagens).toMatchObject([{ formato: 'jpeg' }]);
   });
 
-  test('CA-44 as fotos ficam na ordem escolhida', async ({ skip }) => {
-    skip('pendente: CA-44');
+  test('CA-44 as fotos ficam na ordem escolhida', async () => {
     // Arrange: a largura identifica cada uma.
     const cenario = await cenarioDePublicacao();
     const larguras = [300, 100, 500, 200, 400];
@@ -87,8 +83,7 @@ describe('CA-44 de 1 a 5 imagens, na ordem escolhida e sem metadados', () => {
     { caso: 'deitada', de: [3000, 2000], para: [1200, 800] },
     { caso: 'em pé', de: [1000, 3000], para: [400, 1200] },
     { caso: 'menor que o limite não é ampliada', de: [800, 600], para: [800, 600] },
-  ])('CA-44 foto $caso fica com até 1200 px no maior lado', async ({ de, para }, { skip }) => {
-    skip('pendente: CA-44');
+  ])('CA-44 foto $caso fica com até 1200 px no maior lado', async ({ de, para }) => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     // Act
@@ -97,18 +92,18 @@ describe('CA-44 de 1 a 5 imagens, na ordem escolhida e sem metadados', () => {
     expect([imagens[0]!.largura, imagens[0]!.altura]).toEqual(para);
   });
 
-  test('CA-44 foto com GPS é gravada sem metadados', async ({ skip }) => {
-    skip('pendente: CA-44');
+  test('CA-44 foto com GPS é gravada sem metadados', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
+    const comGps = await imagem({ comGps: true });
+    expect((await inspecionarImagem(comGps.bytes)).temMetadados).toBe(true);
     // Act
-    const { imagens } = await publicarFotos(cenario, [await imagem({ comGps: true })]);
+    const { imagens } = await publicarFotos(cenario, [comGps]);
     // Assert
     expect(imagens[0]!.temMetadados).toBe(false);
   });
 
-  test('CA-44 foto girada pelo metadado é gravada na posição correta', async ({ skip }) => {
-    skip('pendente: CA-44');
+  test('CA-44 foto girada pelo metadado é gravada na posição correta', async () => {
     // Arrange: 400 x 200 com orientação 6 é uma foto em pé.
     const cenario = await cenarioDePublicacao();
     // Act
@@ -117,8 +112,7 @@ describe('CA-44 de 1 a 5 imagens, na ordem escolhida e sem metadados', () => {
     expect(imagens[0]).toMatchObject({ largura: 200, altura: 400, temMetadados: false });
   });
 
-  test('CA-44 aceita uma foto de exatamente 3 MB', async ({ skip }) => {
-    skip('pendente: CA-44');
+  test('CA-44 aceita uma foto de exatamente 3 MB', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
@@ -128,8 +122,7 @@ describe('CA-44 de 1 a 5 imagens, na ordem escolhida e sem metadados', () => {
     esperarSucesso(resposta);
   });
 
-  test('CA-44 cinco fotos de 3 MB cabem em um só envio', async ({ skip }) => {
-    skip('pendente: CA-44');
+  test('CA-44 cinco fotos de 3 MB cabem em um só envio', async () => {
     // Arrange: acima dos 10 MB que o proxy do Next cortaria.
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
@@ -140,8 +133,7 @@ describe('CA-44 de 1 a 5 imagens, na ordem escolhida e sem metadados', () => {
     esperarSucesso(resposta);
   });
 
-  test('CA-44 recusa uma foto acima de 3 MB, sem gravar', async ({ skip }) => {
-    skip('pendente: CA-44');
+  test('CA-44 recusa uma foto acima de 3 MB, sem gravar', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
@@ -149,7 +141,24 @@ describe('CA-44 de 1 a 5 imagens, na ordem escolhida e sem metadados', () => {
     const resposta = await enviar(aparelho, [await imagem({ tamanhoEmBytes: MAXIMO_DA_FOTO + 1 })]);
     // Assert: 413 é só para o envio inteiro.
     expect(resposta.status).toBe(400);
-    expect(resposta.json<CorpoDeRecusa>().codigo).not.toBe('requisicao_invalida');
+    expect(resposta.json<CorpoDeRecusa>()).toMatchObject({ codigo: 'foto_recusada', foto: { numero: 1, motivo: 'tamanho' } });
+    await esperarNadaGravado(cenario);
+  });
+
+  test.for([
+    { caso: 'com fotos que juntas não cabem', fotos: 6, titulo: 'Sumiu o Thor' },
+    { caso: 'com dados que não cabem', fotos: 1, titulo: 'x'.repeat(16 * 1024 * 1024) },
+  ])('CA-44 envio inteiro acima do limite, $caso, responde 413', async ({ fotos, titulo }) => {
+    // Arrange
+    const cenario = await cenarioDePublicacao();
+    const { aparelho } = await usuarioComAceite(cenario);
+    const foto = await imagem({ tamanhoEmBytes: MAXIMO_DA_FOTO });
+    // Act
+    const envio = await novoEnvio({ titulo }, { fotos: Array.from({ length: fotos }, () => foto) });
+    const resposta = await anunciosDe(aparelho).publicar(envio);
+    // Assert
+    expect(resposta.status).toBe(413);
+    expect(resposta.json<CorpoDeRecusa>().codigo).toBe('envio_grande_demais');
     await esperarNadaGravado(cenario);
   });
 
@@ -160,10 +169,11 @@ describe('CA-44 de 1 a 5 imagens, na ordem escolhida e sem metadados', () => {
   });
 
   test.for([
-    { caso: 'texto com extensão de imagem', arquivo: async () => texto('foto.jpg') },
-    { caso: 'arquivo vazio', arquivo: async () => ({ ...texto('foto.jpg'), bytes: new Uint8Array() }) },
+    { caso: 'texto com extensão de imagem', motivo: 'formato', arquivo: async () => texto('foto.jpg') },
+    { caso: 'arquivo vazio', motivo: 'formato', arquivo: async () => ({ ...texto('foto.jpg'), bytes: new Uint8Array() }) },
     {
       caso: 'imagem truncada',
+      motivo: 'ilegivel',
       arquivo: async () => {
         const inteira = await fotoValida();
         return { ...inteira, bytes: inteira.bytes.slice(0, Math.floor(inteira.bytes.length / 2)) };
@@ -171,25 +181,24 @@ describe('CA-44 de 1 a 5 imagens, na ordem escolhida e sem metadados', () => {
     },
     {
       caso: 'GIF renomeado para .jpg',
+      motivo: 'formato',
       arquivo: async () => ({ ...(await imagem({ formato: 'gif' })), nome: 'foto.jpg', tipoDeclarado: 'image/jpeg' }),
     },
-    { caso: 'imagem acima de 50 megapixels', arquivo: () => imagem({ formato: 'png', largura: 10_001, altura: 5_000 }) },
-  ])('CA-44 recusa $caso, sem gravar e sem derrubar a API', async ({ arquivo }, { skip }) => {
-    skip('pendente: CA-44');
+    { caso: 'imagem acima de 50 megapixels', motivo: 'tamanho', arquivo: () => imagem({ formato: 'png', largura: 10_001, altura: 5_000 }) },
+  ])('CA-44 recusa $caso, sem gravar e sem derrubar a API', async ({ arquivo, motivo }) => {
     // Arrange: a primeira foto é boa, e nada dela pode sobrar.
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
     // Act
     const resposta = await enviar(aparelho, [await fotoValida(), await arquivo()]);
-    // Assert: o código é o de foto recusada, diferente do de validação.
+    // Assert
     expect(resposta.status).toBe(400);
-    expect(resposta.json<CorpoDeRecusa>().codigo).not.toBe('requisicao_invalida');
+    expect(resposta.json<CorpoDeRecusa>()).toMatchObject({ codigo: 'foto_recusada', foto: { numero: 2, motivo } });
     await esperarNadaGravado(cenario);
     expect((await cenario.get('/anuncios')).status).toBe(200);
   });
 
-  test('CA-44 o conteúdo decide, e não o nome nem o tipo declarado', async ({ skip }) => {
-    skip('pendente: CA-44');
+  test('CA-44 o conteúdo decide, e não o nome nem o tipo declarado', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const png = await imagem({ formato: 'png' });
