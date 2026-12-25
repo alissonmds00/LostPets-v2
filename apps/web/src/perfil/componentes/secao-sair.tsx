@@ -37,7 +37,7 @@ export function SecaoSair() {
 
   return (
     <Secao titulo="Sair da conta">
-      <p>Ao sair daqui, a conta continua aberta nos outros aparelhos.</p>
+      <p id="saida-daqui">Ao sair daqui, a conta continua aberta nos outros aparelhos.</p>
       <div className="mt-4 space-y-4">
         {falha === 'daqui' && <NaoSaiu>A sua conta continua aberta neste aparelho.</NaoSaiu>}
         <BotaoDeAcao
@@ -45,6 +45,7 @@ export function SecaoSair() {
           onClick={() => sair('daqui')}
           andamento={andamento === 'daqui' && 'Saindo…'}
           bloqueado={ocupado}
+          aria-describedby="saida-daqui"
         >
           {falha === 'daqui' ? 'Tentar de novo' : 'Sair'}
         </BotaoDeAcao>

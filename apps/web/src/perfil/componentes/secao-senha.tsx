@@ -221,11 +221,16 @@ export function SecaoDaSenha({ email, temSenha, loginRecenteComGoogle, urlDoGoog
           onChange={(evento) => setSenha(evento.target.value)}
           erro={erro}
         />
-        <p className="text-pretty">
+        <p id="consequencia-da-senha" className="text-pretty">
           Ao {temSenha ? 'trocar' : 'definir'} a senha, os outros aparelhos são desconectados. Neste, você continua na conta.
         </p>
         <div className="flex flex-col gap-3 sm:flex-row sm:gap-5">
-          <BotaoDeAcao type="submit" andamento={gravando && 'Salvando…'} bloqueado={ocupado}>
+          <BotaoDeAcao
+            type="submit"
+            andamento={gravando && 'Salvando…'}
+            bloqueado={ocupado}
+            aria-describedby="consequencia-da-senha"
+          >
             {falhou ? 'Tentar de novo' : temSenha ? 'Trocar senha' : 'Definir senha'}
           </BotaoDeAcao>
           <Cancelar onClick={desistir} bloqueado={ocupado} />
