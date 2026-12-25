@@ -6,7 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { COOKIES_DE_SESSAO, type PropriaConta } from '@lost-pets/contracts';
 import type pg from 'pg';
 import { expect, vi } from 'vitest';
-import { criarAmbiente, lerResposta, URL_DO_SITE, type Ambiente, type Resposta } from './ambiente.js';
+import { criarAmbiente, lerResposta, type Ambiente, type Resposta } from './ambiente.js';
 import { simularGoogle, type GoogleSimulado } from './google-simulado.js';
 
 export const PAPEL = { usuario: 'usuario', administrador: 'administrador' } as const;
@@ -179,25 +179,27 @@ function pendente(ticket: string): never {
   throw new Error(`TODO: o harness desta operação chega no ticket #${ticket}`);
 }
 
-let cenario: Promise<Cenario> | undefined;
+const cenarios = new Map<boolean, Promise<Cenario>>();
+/** Um só para todos os cenários: ele troca o `fetch` do processo. */
+let googleSimulado: GoogleSimulado | undefined;
 
-/** Um só cenário por arquivo de teste. */
-export function obterCenario(opcoes: OpcoesDoCenario = {}): Promise<Cenario> {
-  if (opcoes.comHttps) pendente('40');
-  if (opcoes.limiteDeErrosDeSenha !== undefined) pendente('41');
-  cenario ??= criarCenario();
+/** Um só cenário por arquivo de teste e combinação de opções. */
+export function obterCenario({ comHttps = false, limiteDeErrosDeSenha }: OpcoesDoCenario = {}): Promise<Cenario> {
+  if (limiteDeErrosDeSenha !== undefined) pendente('41');
+  const cenario = cenarios.get(comHttps) ?? criarCenario(comHttps);
+  cenarios.set(comHttps, cenario);
   return cenario;
 }
 
-async function criarCenario(): Promise<Cenario> {
-  const { ambiente, urlDaApi, banco, versaoDosTermos } = await criarAmbiente();
-  const google = simularGoogle();
+async function criarCenario(comHttps: boolean): Promise<Cenario> {
+  const { ambiente, urlDaApi, urlDoSite, banco, versaoDosTermos } = await criarAmbiente({ comHttps });
+  const google = (googleSimulado ??= simularGoogle());
   return {
     ...ambiente,
     ...leiturasDaIdentidade(banco),
     ...operacoesDaAuditoria(banco),
-    urlDoSite: URL_DO_SITE,
-    aparelho: (opcoes) => criarAparelho(urlDaApi, google, opcoes),
+    urlDoSite,
+    aparelho: (opcoes) => criarAparelho(urlDaApi, google, { origem: urlDoSite, ...opcoes }),
     google: { codigosEmitidos: google.codigosEmitidos, chavesEmitidas: google.chavesEmitidas },
     versaoAtualDosTermos: async () => versaoDosTermos.atual,
     async publicarNovaVersaoDosTermos() {
@@ -324,7 +326,7 @@ function operacoesDaAuditoria(banco: pg.Pool): OperacoesDaAuditoria {
 function criarAparelho(
   urlDaApi: string,
   google: GoogleSimulado,
-  { origem = URL_DO_SITE, cabecalhos = {} }: OpcoesDoAparelho = {},
+  { origem, cabecalhos = {} }: OpcoesDoAparelho & { origem: string },
   cookies = new Map<string, string>(),
 ): Aparelho {
   const recebidos: string[] = [];

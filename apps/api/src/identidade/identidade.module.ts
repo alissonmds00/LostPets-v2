@@ -3,6 +3,7 @@ import { BANCO, type Banco } from '../banco/banco.module.js';
 import { CONFIG, type Config } from '../config.js';
 import { AUTENTICADOR, criarAutenticador } from './autenticador.js';
 import { ContaController } from './conta.controller.js';
+import { EntrarComSenhaController } from './entrar-com-senha.controller.js';
 import { SessoesComAceite } from './exigir-aceite.js';
 import { GoogleController } from './google.controller.js';
 import { Nomes } from './nome.js';
@@ -14,7 +15,7 @@ import { TermosController } from './termos.controller.js';
 import { Termos, VersaoDosTermos } from './termos.js';
 
 @Module({
-  controllers: [GoogleController, ContaController, SenhaController, TermosController, SairController],
+  controllers: [GoogleController, EntrarComSenhaController, ContaController, SenhaController, TermosController, SairController],
   providers: [
     {
       provide: AUTENTICADOR,

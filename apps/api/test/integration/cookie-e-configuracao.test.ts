@@ -32,8 +32,7 @@ function cookiesDeSessao(aparelho: Aparelho): string[] {
 }
 
 describe('RNF-07 cookie de sessão', () => {
-  test.for(LOGINS)('RNF-07 ao entrar $nome, o cookie é HttpOnly e restrito ao próprio site', async (caso, { skip }) => {
-    skip('pendente: RNF-07');
+  test.for(LOGINS)('RNF-07 ao entrar $nome, o cookie é HttpOnly e restrito ao próprio site', async (caso) => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { perfil } = await usuarioComSenha(cenario);
@@ -49,8 +48,7 @@ describe('RNF-07 cookie de sessão', () => {
     }
   });
 
-  test.for(LOGINS)('RNF-07 ao entrar $nome sobre HTTPS, o cookie só vai por HTTPS', async (caso, { skip }) => {
-    skip('pendente: RNF-07');
+  test.for(LOGINS)('RNF-07 ao entrar $nome sobre HTTPS, o cookie só vai por HTTPS', async (caso) => {
     // Arrange
     const cenario = await cenarioLimpo({ comHttps: true });
     const { perfil } = await usuarioComSenha(cenario);

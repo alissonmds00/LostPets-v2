@@ -61,6 +61,8 @@ export function criarAutenticador(original: Banco, config: Config) {
         mapProfileToUser: (perfil) => ({ image: undefined, name: nomeDaContaNova(perfil.name) }),
       },
     },
+    // Quem confere o tamanho é a definição da senha: ao entrar, a comprida demais é só uma senha errada (CA-27).
+    emailAndPassword: { enabled: true, disableSignUp: true, maxPasswordLength: Infinity },
     plugins: [prazoDoGoogle],
     user: {
       modelName: 'conta',

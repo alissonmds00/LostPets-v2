@@ -27,9 +27,8 @@ async function entrarComSenha(page: Page, email: string) {
   await principal(page).getByRole('button', { name: 'Entrar com a senha', exact: true }).click();
 }
 
-test.skip(
+test(
   'CA-26 CA-30 CA-34 CA-35 RNF-07 do anúncio, "Entrar" com e-mail e senha, e volta ao mesmo anúncio',
-  pendente('pendente: CA-26', 'pendente: CA-30', 'pendente: CA-34', 'pendente: CA-35', 'pendente: RNF-07'),
   async ({ page, context }) => {
     // Arrange
     const sistema = await sistemaComContas();

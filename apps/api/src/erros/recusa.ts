@@ -4,7 +4,10 @@ import { HttpException } from '@nestjs/common';
 const RECUSAS = {
   sem_sessao: [401, 'Entre na sua conta para continuar.'],
   falta_aceite: [403, 'Aceite os termos para continuar.'],
-  senha_nao_aceita: [401, 'A senha não foi aceita.'],
+  senha_nao_aceita: [
+    401,
+    'A senha não foi aceita. Confira o e-mail e a senha. Há um limite de tentativas: depois de vários erros, é preciso esperar alguns minutos. Você também pode entrar com o Google.',
+  ],
   senha_fora_do_tamanho: [400, `A senha precisa ter de ${SENHA_MINIMA} a ${SENHA_MAXIMA} caracteres.`],
   confirmar_identidade: [403, 'Entre de novo com o Google para confirmar que é você.'],
   versao_desatualizada: [409, 'Os termos mudaram. Leia a versão atual.'],

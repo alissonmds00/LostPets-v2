@@ -107,14 +107,12 @@ export function obterAmbiente(): Promise<Ambiente> {
   return ambiente;
 }
 
-/** Endereços públicos fictícios: só aparecem em redirecionamentos, que os testes não seguem. */
-export const URL_DO_SITE = 'http://web.test';
-export const URL_PUBLICA_DA_API = 'http://api.test';
 
 /** A API no ar, com o que o harness da autenticação precisa para ir além das leituras públicas. */
-export async function criarAmbiente(): Promise<{
+export async function criarAmbiente({ comHttps = false } = {}): Promise<{
   ambiente: Ambiente;
   urlDaApi: string;
+  urlDoSite: string;
   banco: pg.Pool;
   versaoDosTermos: VersaoDosTermos;
 }> {
@@ -127,13 +125,17 @@ export async function criarAmbiente(): Promise<{
   const proxy = await criarProxyDoBanco(urlDoBanco);
   encerramentos.push(() => proxy.fechar());
 
+  // Endereços públicos fictícios: só aparecem em redirecionamentos, que os testes não seguem.
+  const protocolo = comHttps ? 'https' : 'http';
+  const urlDoSite = `${protocolo}://web.test`;
+
   const logs: string[] = [];
   const config = lerConfig(configDaApiSchema, {
     DATABASE_URL: proxy.url,
     API_PORT: '3001', // Só para validar: a escuta abaixo usa uma porta livre.
     FOTOS_URL_BASE: 'http://fotos.test/lost-pets-fotos',
-    WEB_URL: URL_DO_SITE,
-    API_URL_PUBLICA: URL_PUBLICA_DA_API,
+    WEB_URL: urlDoSite,
+    API_URL_PUBLICA: `${protocolo}://api.test`,
     GOOGLE_CLIENT_ID: 'cliente-de-teste',
     GOOGLE_CLIENT_SECRET: 'ficticio',
     SEGREDO_DA_SESSAO: 'valor-ficticio-dos-testes-de-integracao',
@@ -215,7 +217,7 @@ export async function criarAmbiente(): Promise<{
       logs.length = 0;
     },
   };
-  return { ambiente, urlDaApi, banco, versaoDosTermos: app.get(VersaoDosTermos, { strict: false }) };
+  return { ambiente, urlDaApi, urlDoSite, banco, versaoDosTermos: app.get(VersaoDosTermos, { strict: false }) };
 }
 
 export async function lerResposta(resposta: Response): Promise<Resposta> {

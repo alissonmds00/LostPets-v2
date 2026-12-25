@@ -1,6 +1,7 @@
 import 'server-only';
 import {
   COOKIES_DE_SESSAO,
+  DURACAO_DA_SESSAO_EM_SEGUNDOS,
   erroDaApiSchema,
   propriaContaSchema,
   recusaDosTermosSchema,
@@ -46,6 +47,40 @@ async function consultar(cookie: string): Promise<PropriaConta | null> {
   if (resposta.status === 401) return null;
   if (!resposta.ok) throw respostaInesperada(resposta.status, '/conta');
   return propriaContaSchema.parse(await resposta.json());
+}
+
+export type RespostaDaEntrada = 'entrou' | 'recusada' | 'falha';
+
+/** Abre a sessão e a leva ao navegador. A recusa é uma só, sem o motivo (CA-27). */
+export async function abrirSessaoComSenha(email: string, senha: string): Promise<RespostaDaEntrada> {
+  try {
+    const resposta = await pedirAApi('/entrar/senha', {
+      metodo: 'POST',
+      cabecalhos: await origemDoNavegador(),
+      corpo: { email, senha },
+    });
+    if (resposta.status === 401) return 'recusada';
+    if (!resposta.ok) throw respostaInesperada(resposta.status, '/entrar/senha');
+    await repassarCookieDeSessao(resposta);
+    return 'entrou';
+  } catch (erro) {
+    return registrarFalha(erro);
+  }
+}
+
+/** O `Set-Cookie` da API para no servidor do web: quem o grava no navegador é ele, e só em uma ação. */
+async function repassarCookieDeSessao(resposta: Response): Promise<void> {
+  for (const cookie of resposta.headers.getSetCookie()) {
+    const [, nome, valor] = /^([^=]+)=([^;]*)/.exec(cookie) ?? [];
+    if (!nome || !valor || !COOKIES_DE_SESSAO.includes(nome)) continue;
+    // O Next codifica o valor de novo.
+    (await cookies()).set(nome, decodeURIComponent(valor), {
+      ...atributosDoCookie(nome),
+      maxAge: DURACAO_DA_SESSAO_EM_SEGUNDOS,
+    });
+    return;
+  }
+  throw new Error('A API abriu a sessão sem o cookie dela');
 }
 
 export type RespostaDoAceite = 'aceito' | 'versao-mudou' | 'sem-sessao' | 'falha';

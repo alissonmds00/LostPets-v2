@@ -1,5 +1,6 @@
 import { senhaValida } from '@lost-pets/contracts';
 import { Inject, Injectable } from '@nestjs/common';
+import { APIError } from 'better-auth/api';
 import { and, eq, ne } from 'drizzle-orm';
 import { registrarAuditoria } from '../auditoria/index.js';
 import { BANCO, type Banco } from '../banco/banco.module.js';
@@ -10,6 +11,9 @@ import { loginRecenteComGoogle, type SessaoAtual } from './sessao.js';
 
 /** O nome que o Better Auth dá ao meio "e-mail e senha", e com que ele a procura ao entrar. */
 const PROVEDOR_DA_SENHA = 'credential';
+
+/** O erro único da biblioteca para e-mail sem conta, conta sem senha e senha errada. */
+const SENHA_NAO_ACEITA = 'INVALID_EMAIL_OR_PASSWORD';
 
 @Injectable()
 export class Senhas {
@@ -24,6 +28,31 @@ export class Senhas {
       .from(credencial)
       .where(and(eq(credencial.contaId, contaId), eq(credencial.provedor, PROVEDOR_DA_SENHA)));
     return senhas.length > 0;
+  }
+
+  /**
+   * Abre a sessão e devolve os cookies dela. A biblioteca calcula um hash mesmo sem conta ou sem senha, e daqui em
+   * diante todas as recusas fazem o mesmo: nem o tempo as separa (CA-27). Os cabeçalhos levam o código da requisição.
+   */
+  async entrar(email: string, senha: string, cabecalhos: Headers, codigoDaRequisicao: string): Promise<string[]> {
+    try {
+      const { headers } = await this.autenticador.api.signInEmail({
+        body: { email, password: senha },
+        headers: cabecalhos,
+        returnHeaders: true,
+      });
+      return headers.getSetCookie();
+    } catch (erro) {
+      if (!(erro instanceof APIError) || erro.body?.code !== SENHA_NAO_ACEITA) throw erro;
+    }
+    const [conhecida] = await this.banco.select({ id: conta.id }).from(conta).where(eq(conta.email, email));
+    await registrarAuditoria(this.banco, {
+      contaId: conhecida?.id ?? null,
+      acao: 'falha_de_login',
+      resultado: 'falha',
+      codigoDaRequisicao,
+    });
+    throw new Recusa('senha_nao_aceita');
   }
 
   /**

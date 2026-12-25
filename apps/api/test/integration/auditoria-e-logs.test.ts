@@ -52,7 +52,6 @@ const EVENTOS: Evento[] = [
   },
   {
     nome: 'login com senha',
-    pendente: true,
     acao: ACAO.login,
     resultado: RESULTADO.sucesso,
     async preparar(cenario) {
@@ -62,7 +61,6 @@ const EVENTOS: Evento[] = [
   },
   {
     nome: 'falha de login com e-mail conhecido',
-    pendente: true,
     acao: ACAO.falhaDeLogin,
     resultado: RESULTADO.falha,
     async preparar(cenario) {
@@ -72,7 +70,6 @@ const EVENTOS: Evento[] = [
   },
   {
     nome: 'falha de login com e-mail desconhecido',
-    pendente: true,
     acao: ACAO.falhaDeLogin,
     resultado: RESULTADO.falha,
     async preparar(cenario) {
@@ -280,7 +277,7 @@ function acao(
 }
 
 const ACOES: Acao[] = [
-  { ...acao('entrar com senha', usuarioComSenha, (c, u) => c.aparelho().entrarComSenha(u.perfil.email, SENHA)), pendente: true },
+  acao('entrar com senha', usuarioComSenha, (c, u) => c.aparelho().entrarComSenha(u.perfil.email, SENHA)),
   acao('aceitar os termos', usuarioSemAceite, (_c, u, versao) => u.aparelho.aceitarOsTermos(versao)),
   acao('recusar os termos', usuarioSemAceite, (_c, u) => u.aparelho.recusarOsTermos()),
   acao('editar o nome', usuarioComAceite, (_c, u) => u.aparelho.editarONome('Outro Nome')),
@@ -332,8 +329,7 @@ describe('CA-33 sem auditoria, a ação não acontece', () => {
     expect((await aparelho.verAPropriaConta()).status).toBe(401);
   });
 
-  test('CA-33 senha errada com a auditoria falhando responde 503, igual para qualquer e-mail', async ({ skip }) => {
-    skip('pendente: CA-33');
+  test('CA-33 senha errada com a auditoria falhando responde 503, igual para qualquer e-mail', async () => {
     // Arrange
     const cenario = await cenarioLimpo();
     const comSenha = await usuarioComSenha(cenario);
