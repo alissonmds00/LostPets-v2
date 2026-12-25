@@ -10,6 +10,7 @@ import {
   edicaoDe,
   esperarCamposRecusados,
   esperarNadaGravado,
+  fotoValida,
   novoEnvio,
   PONTO_EXATO,
   proprioAnuncio,
@@ -225,22 +226,46 @@ describe('CA-46 o contato é um WhatsApp brasileiro e nunca é público', () => 
     }
   });
 
-  test('CA-42 CA-46 os logs de sucesso e de falha não têm coordenada, contato nem textos', async ({ skip }) => {
-    skip('pendente: CA-46');
-    // Arrange
+  test('CA-42 CA-46 os logs de sucesso e de falha não têm coordenada, contato nem textos', async () => {
+    // Arrange: o nome do arquivo e a chave do envio também não podem ir para o log.
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
     const dados = { ...TEXTOS, contato: CONTATO_SENTINELA };
-    // Act: sucesso, recusa e falha do armazenamento.
-    await publicar(aparelho, await novoEnvio(dados));
-    await anunciosDe(aparelho).publicar(await novoEnvio({ ...dados, bairro: '' }));
+    const fotos = [{ ...(await fotoValida()), nome: 'arquivo-sentinela.jpg' }];
+    const certo = await novoEnvio(dados, { fotos });
+    const recusado = await novoEnvio({ ...dados, bairro: '' }, { fotos });
+    const semArmazenamento = await novoEnvio(dados, { fotos });
+    // Act: sucesso, recusa e falha do armazenamento, ao publicar e ao editar.
+    const id = await publicar(aparelho, certo);
+    const edicao = await edicaoDe(aparelho, id, { localizacao: OUTRO_PONTO_EXATO });
+    edicao.fotos = fotos;
+    const respostas = [await anunciosDe(aparelho).editar(id, edicao)];
+    // Depois da primeira edição: a foto citada é a que entrou.
+    const seguinte = await edicaoDe(aparelho, id, { localizacao: OUTRO_PONTO_EXATO });
+    seguinte.fotos.push(...fotos);
+    respostas.push(
+      await anunciosDe(aparelho).publicar(recusado),
+      await anunciosDe(aparelho).editar(id, { ...seguinte, dados: { ...seguinte.dados, bairro: '' } }),
+    );
     await cenario.derrubarArmazenamento();
-    await anunciosDe(aparelho).publicar(await novoEnvio(dados));
+    respostas.push(
+      await anunciosDe(aparelho).publicar(semArmazenamento),
+      await anunciosDe(aparelho).editar(id, seguinte),
+    );
     await cenario.restaurarArmazenamento();
     // Assert
+    expect(respostas.map(({ status }) => status)).toEqual([200, 400, 400, 503, 503]);
     const logs = cenario.lerLogs().join('\n');
-    for (const trecho of ['Zuleica', '987650123', ...COORDENADAS_EXATAS, ...Object.values(TEXTOS)]) {
-      expect(logs).not.toContain(trecho);
-    }
+    const proibidos = [
+      'Zuleica',
+      '987650123',
+      ...COORDENADAS_EXATAS,
+      ...Object.values(TEXTOS),
+      'arquivo-sentinela',
+      certo.chave!,
+      recusado.chave!,
+      semArmazenamento.chave!,
+    ];
+    for (const trecho of proibidos) expect(logs).not.toContain(trecho);
   });
 });

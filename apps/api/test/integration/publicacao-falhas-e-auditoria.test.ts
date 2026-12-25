@@ -12,6 +12,7 @@ import {
   esperarNadaGravado,
   fotoValida,
   novoEnvio,
+  proprioAnuncio,
   publicar,
   type CenarioDePublicacao,
   type CorpoDeRecusa,
@@ -63,7 +64,7 @@ async function tresFotos() {
 }
 
 /** Do que `novoEnvio` manda, do ponto e do SQL que os levaria. */
-const CONTEUDO = ['Sumiu o Thor', 'coleira', 'Rio Vermelho', 'Joana', '900000001', '12.97', '38.51', 'insert into'];
+const CONTEUDO = ['Sumiu o Thor', 'Título corrigido', 'coleira', 'Rio Vermelho', 'Joana', '900000001', '12.97', '38.51', 'insert into'];
 
 function esperarLogSemConteudo(cenario: CenarioDePublicacao) {
   const log = cenario.lerLogs().join('\n');
@@ -165,8 +166,7 @@ describe('CA-45 na falha, nada muda', () => {
     expect(await cenario.contarGravados()).toEqual({ anuncios: 0, contatos: 0, fotos: 0, arquivos: 1 });
   });
 
-  test.for(FALHAS)('CA-45 editar com $nome responde 503, com o anúncio e as fotos intactos', async (falha, { skip }) => {
-    skip('pendente: CA-45');
+  test.for(FALHAS)('CA-45 editar com $nome responde 503, com o anúncio e as fotos intactos; depois, salva', async (falha) => {
     // Arrange: a edição remove a foto atual e manda três novas.
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
@@ -187,6 +187,36 @@ describe('CA-45 na falha, nada muda', () => {
     expect(status).toBe(503);
     expect(await cenario.despejarAnuncios()).toBe(antes);
     expect(await cenario.listarArquivos()).toEqual(arquivos);
+    esperarLogSemConteudo(cenario);
+    expect((await anunciosDe(aparelho).editar(id, edicao)).status).toBe(200);
+    expect((await proprioAnuncio(aparelho, id)).titulo).toBe('Título corrigido');
+    expect(await cenario.listarArquivos()).toHaveLength(3);
+  });
+
+  test('CA-45 sem conseguir apagar a foto removida, a edição confirmada não vira erro', async () => {
+    // Arrange: o armazenamento cai com a foto nova já gravada e a transação à espera da linha.
+    const cenario = await cenarioDePublicacao();
+    const { aparelho } = await usuarioComAceite(cenario);
+    const id = await publicar(aparelho);
+    const edicao = await edicaoDe(aparelho, id);
+    edicao.fotos = [await fotoValida()];
+    const liberar = await cenario.bloquearGravacaoDeAnuncios();
+    // Act
+    let status: number;
+    try {
+      const resposta = anunciosDe(aparelho).editar(id, edicao);
+      await expect.poll(() => cenario.contarConsultasBloqueadas()).toBe(1);
+      await cenario.derrubarArmazenamento();
+      await liberar();
+      status = (await resposta).status;
+    } finally {
+      await cenario.restaurarArmazenamento();
+    }
+    // Assert: a removida fica no armazenamento, sem anúncio.
+    expect(status).toBe(200);
+    expect(await cenario.lerFotos(id)).toHaveLength(1);
+    expect(await cenario.listarArquivos()).toHaveLength(2);
+    expect(cenario.lerLogs().join('\n')).toContain('Fotos soltas no armazenamento: até 1');
   });
 
   test('CA-45 consultar a permissão com o banco fora do ar responde 503', async () => {
