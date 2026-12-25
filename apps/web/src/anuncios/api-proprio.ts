@@ -1,11 +1,11 @@
 import 'server-only';
-import { proprioAnuncioSchema } from '@lost-pets/contracts';
+import { erroDaApiSchema, idDoAnuncioSchema, proprioAnuncioSchema, type ProprioAnuncio } from '@lost-pets/contracts';
 import { cookieDeSessao } from '@/identidade/api';
 import { pedirAApi, registrarFalha, respostaInesperada } from './api';
 
 /**
- * O esquema é a lista do que sai daqui: a resposta traz o contato, que não pode ir ao navegador nem para o anunciante
- * (CA-53), e é descartada no servidor.
+ * O que o detalhe usa. O esquema é a lista do que sai daqui: a resposta traz o contato, que no detalhe não pode ir ao
+ * navegador nem para o anunciante (CA-53), e é descartada no servidor.
  */
 const paraATela = proprioAnuncioSchema.pick({ podeEditar: true });
 
@@ -26,5 +26,23 @@ export async function buscarSeuAnuncio(id: string): Promise<SeuProprioAnuncio | 
   } catch (erro) {
     await registrarFalha(erro);
     return null;
+  }
+}
+
+/** Para a página de edição, de quem já tem sessão e aceite: só ela recebe o contato. Na falha, a causa fica no registro. */
+export async function buscarParaEditar(id: string): Promise<ProprioAnuncio | 'nao-existe' | 'de-outra-conta' | 'falha'> {
+  // Um id malformado nem vira endereço: poderia apontar para outro caminho da API.
+  if (!idDoAnuncioSchema.safeParse(id).success) return 'nao-existe';
+  try {
+    const cookie = await cookieDeSessao();
+    const resposta = await pedirAApi(`/conta/anuncios/${id}`, { cabecalhos: cookie ? { cookie } : {} });
+    if (resposta.status === 404) return 'nao-existe';
+    if (resposta.status === 403 && erroDaApiSchema.parse(await resposta.json()).codigo === 'anuncio_de_outra_conta') {
+      return 'de-outra-conta';
+    }
+    if (!resposta.ok) throw respostaInesperada(resposta.status, '/conta/anuncios/{id}');
+    return proprioAnuncioSchema.parse(await resposta.json());
+  } catch (erro) {
+    return registrarFalha(erro);
   }
 }

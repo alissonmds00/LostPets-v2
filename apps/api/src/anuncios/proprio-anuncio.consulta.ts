@@ -4,10 +4,9 @@ import { asc, eq } from 'drizzle-orm';
 import { BANCO, type Banco } from '../banco/banco.module.js';
 import { CONFIG, type Config } from '../config.js';
 import { Recusa } from '../erros/recusa.js';
-import { anuncio, anuncioContato, anuncioFoto, type Estado } from './esquema.js';
+import { podeEditar } from './editavel.js';
+import { anuncio, anuncioContato, anuncioFoto } from './esquema.js';
 import { urlDaFoto } from './foto.js';
-
-const EDITAVEIS: Estado[] = ['ativo', 'em_analise'];
 
 @Injectable()
 export class ProprioAnuncioConsulta {
@@ -40,6 +39,7 @@ export class ProprioAnuncioConsulta {
         cidade: anuncio.cidade,
         uf: anuncio.uf,
         dataDoOcorrido: anuncio.dataDoOcorrido,
+        publicadoEm: anuncio.publicadoEm,
         estado: anuncio.estado,
         contaId: anuncio.contaId,
       })
@@ -63,9 +63,10 @@ export class ProprioAnuncioConsulta {
     const informados = Object.fromEntries(Object.entries(linha).filter(([, valor]) => valor !== null));
     return {
       ...(informados as Partial<ProprioAnuncio>),
+      publicadoEm: linha.publicadoEm.toISOString(),
       contato,
       fotos: fotos.map(({ id: fotoId, chave }) => ({ id: fotoId, url: urlDaFoto(this.config.FOTOS_URL_BASE, chave) })),
-      podeEditar: EDITAVEIS.includes(linha.estado),
+      podeEditar: podeEditar(linha.estado),
     };
   }
 }

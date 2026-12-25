@@ -8,7 +8,7 @@ import { PalavraDoTipo } from '@/anuncios/componentes/palavra-do-tipo';
 import { Seta } from '@/anuncios/componentes/seta';
 import { descricaoDaFoto } from '@/anuncios/rotulos';
 import { tempoDecorrido } from '@/anuncios/tempo-decorrido';
-import { Comunicado } from '@/identidade/componentes/comunicado';
+import { AlteracoesSalvas } from '../../componentes/alteracoes-salvas';
 import { AnuncioPublicado } from '../../componentes/anuncio-publicado';
 import { DadosDoAnuncio, linhasDoLocal, linhasDoPet } from '../../componentes/dados-do-anuncio';
 import { LINK_DE_TEXTO } from '../../componentes/estilos';
@@ -64,10 +64,8 @@ export function TelaAnuncio({ estado, agora }: { estado: EstadoDoAnuncio; agora:
           </div>
         )}
         {estado === 'editado' && (
-          <div className="mb-6 max-w-texto lg:mb-10">
-            <Comunicado tipo="confirmacao" titulo="Alterações salvas" focar>
-              <p>É assim que o anúncio aparece agora.</p>
-            </Comunicado>
+          <div className="mb-6 lg:mb-10">
+            <AlteracoesSalvas />
           </div>
         )}
       </div>

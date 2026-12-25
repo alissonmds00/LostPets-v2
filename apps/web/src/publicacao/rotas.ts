@@ -1,3 +1,9 @@
+import { urlDoAnuncio } from '@/anuncios/rotas';
+
 export const PUBLICAR = '/publicar';
 /** Recebe o envio do navegador e o repassa à API. Fica fora do `matcher` do `proxy.ts`. */
 export const ENVIO = `${PUBLICAR}/envio`;
+
+export const urlDeEditar = (id: string): string => `${urlDoAnuncio(id)}/editar`;
+/** Como `ENVIO`, para a edição. */
+export const urlDoEnvioDaEdicao = (id: string): string => `${urlDeEditar(id)}/envio`;

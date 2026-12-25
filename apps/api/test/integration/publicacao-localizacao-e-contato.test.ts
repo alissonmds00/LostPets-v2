@@ -200,8 +200,7 @@ describe('CA-46 o contato é um WhatsApp brasileiro e nunca é público', () => 
 
   test.for(gravar.flatMap((operacao) => NUMEROS_RECUSADOS.map((numero) => ({ ...operacao, ...numero }))))(
     'CA-46 $nome recusa $caso, sem efeito',
-    async ({ nome, pedir, entrada }, { skip }) => {
-      skip(nome === 'editar', 'pendente: CA-46');
+    async ({ pedir, entrada }) => {
       // Arrange
       const cenario = await cenarioDePublicacao();
       const { aparelho } = await usuarioComAceite(cenario);

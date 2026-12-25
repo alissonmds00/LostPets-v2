@@ -9,17 +9,10 @@ import { anuncio, anuncioContato, anuncioFoto, type Estado } from './esquema.js'
 import { Fotos } from './fotos.js';
 import type { FotoRecebida } from './ler-envio.js';
 import { LimiteDeAnuncios } from './limite.js';
+import { emTransacao, type Transacao } from './transacao.js';
 
 /** O único ponto que escolhe o estado de um anúncio novo: `moderacao-fotos` o troca por Em análise. */
 const ESTADO_INICIAL: Estado = 'ativo';
-
-/**
- * Soma as consultas de antes das fotos e a transação. Depois dele nenhuma consulta começa, nem o `commit`. Cada uma tem o
- * próprio limite, mas várias lentas em sequência somariam mais que os 30 s de uma resposta (CA-45).
- */
-const PRAZO_DO_BANCO_MS = 6_000;
-
-type Transacao = Parameters<Parameters<Banco['transaction']>[0]>[0];
 
 @Injectable()
 export class Publicacao {
@@ -51,51 +44,35 @@ export class Publicacao {
     // As fotos vão antes: nenhum anúncio gravado aponta para um arquivo que não existe.
     const chaves = await this.fotos.guardar(arquivos);
 
-    const fim = performance.now() + PRAZO_DO_BANCO_MS - gasto;
-    const conferirPrazo = () => {
-      if (performance.now() > fim) throw new ServiceUnavailableException();
-    };
-    let confirmando = false;
     let vencedor: string | undefined;
-    let falha: unknown;
     try {
-      const novo = await this.banco.transaction(async (transacao) => {
-        try {
-          conferirPrazo();
-          await umEnvioPorVez(transacao, contaId);
-          // Com a trava, o que os outros envios da conta publicaram já está à vista.
-          conferirPrazo();
-          vencedor = await this.procurar(contaId, dados.chave, transacao);
-          if (vencedor) return;
-          conferirPrazo();
-          const vaga = await this.limite.proximaVaga(contaId, transacao);
-          if (vaga) throw new LimiteAtingido(vaga);
+      const novo = await emTransacao(this.banco, gasto, async (transacao, conferirPrazo) => {
+        await umEnvioPorVez(transacao, contaId);
+        // Com a trava, o que os outros envios da conta publicaram já está à vista.
+        conferirPrazo();
+        vencedor = await this.procurar(contaId, dados.chave, transacao);
+        if (vencedor) return;
+        conferirPrazo();
+        const vaga = await this.limite.proximaVaga(contaId, transacao);
+        if (vaga) throw new LimiteAtingido(vaga);
 
-          const anuncioId = await gravar(transacao, contaId, dados, chaves, conferirPrazo);
-          await registrarAuditoria(transacao, {
-            contaId,
-            anuncioId,
-            acao: 'anuncio_publicado',
-            resultado: 'sucesso',
-            codigoDaRequisicao,
-          });
-          conferirPrazo();
-          confirmando = true;
-          return anuncioId;
-        } catch (erro) {
-          falha = erro;
-          throw erro;
-        }
+        const anuncioId = await gravar(transacao, contaId, dados, chaves, conferirPrazo);
+        await registrarAuditoria(transacao, {
+          contaId,
+          anuncioId,
+          acao: 'anuncio_publicado',
+          resultado: 'sucesso',
+          codigoDaRequisicao,
+        });
+        return anuncioId;
       });
       if (novo) return novo;
     } catch (erro) {
-      // Com o `commit` já pedido, o anúncio pode existir: melhor sobrar uma foto solta que um anúncio sem foto.
-      if (confirmando) throw new SemConfirmacao(erro);
       // Quem perdeu a corrida não tem o que confirmar: segue para o anúncio do outro envio.
       if (!vencedor) {
-        await this.fotos.apagar(chaves);
-        // Com a conexão perdida, o `rollback` também falha, e o Drizzle lança o erro dele no lugar do original.
-        throw falha ?? erro;
+        // Com o `commit` já pedido, o anúncio pode existir: melhor sobrar uma foto solta que um anúncio sem foto.
+        if (!(erro instanceof SemConfirmacao)) await this.fotos.apagar(chaves);
+        throw erro;
       }
     }
 

@@ -1,10 +1,30 @@
-import { MAXIMO_DE_FOTOS, MAXIMO_DOS_DADOS_EM_BYTES, maximoDoEnvio, PARTE_DAS_FOTOS } from '@lost-pets/contracts';
+import {
+  MAXIMO_DE_FOTOS,
+  MAXIMO_DOS_DADOS_EM_BYTES,
+  maximoDoEnvio,
+  PARTE_DAS_FOTOS,
+  PARTE_DOS_DADOS,
+} from '@lost-pets/contracts';
 import { Inject, Injectable, type CallHandler, type ExecutionContext, type NestInterceptor } from '@nestjs/common';
 import { AnyFilesInterceptor } from '@nestjs/platform-express';
 import type { IncomingMessage } from 'node:http';
 import type { Readable } from 'node:stream';
+import { z } from 'zod';
 import { CONFIG, type Config } from '../config.js';
 import { Recusa } from '../erros/recusa.js';
+
+/** A parte dos dados chega como texto. */
+const jsonSchema = z.string().transform((texto, contexto): unknown => {
+  try {
+    return JSON.parse(texto);
+  } catch {
+    contexto.addIssue({ code: 'custom', message: 'JSON inválido' });
+    return z.NEVER;
+  }
+});
+
+/** Aqui só se abre o envio: os campos são validados juntos com as fotos, em `validar.ts`. */
+export const envioSchema = z.object({ [PARTE_DOS_DADOS]: jsonSchema });
 
 /** Um arquivo da parte das fotos. Sem `buffer`, passou do tamanho máximo e foi descartado durante a leitura. */
 export interface FotoRecebida {

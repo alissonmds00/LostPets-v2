@@ -1,10 +1,8 @@
 // Harness da publicação: o cenário de `identidade.ts` mais as operações de anúncio e a leitura do que ficou
 // gravado.
-// O que já dá para fazer com o banco e o bucket de hoje está implementado. O resto chama `aImplementar`, e o
-// walking skeleton completa aqui: nenhum teste chega lá enquanto estiver pendente.
 // Os caminhos das operações, os nomes de campo e coluna e as variáveis de ambiente novas ficam só neste arquivo.
 import { GetObjectCommand, ListObjectsV2Command } from '@aws-sdk/client-s3';
-import { PARTE_DAS_FOTOS, PARTE_DOS_DADOS, type Especie, type Porte, type Sexo, type Tipo } from '@lost-pets/contracts';
+import { FOTO_NOVA, PARTE_DAS_FOTOS, PARTE_DOS_DADOS, type Especie, type Porte, type Sexo, type Tipo } from '@lost-pets/contracts';
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -12,7 +10,7 @@ import pg from 'pg';
 import sharp from 'sharp';
 import { afterAll, expect, inject } from 'vitest';
 import { criarClienteS3 } from '../../src/armazenamento/armazenamento.js';
-import { diaEmSaoPaulo, novoAnuncio, type Contato, type NovoAnuncio, type Resposta } from './ambiente.js';
+import { diaEmSaoPaulo, novoAnuncio, type Contato, type Estado, type NovoAnuncio, type Resposta } from './ambiente.js';
 import type { CorpoDeErro } from './contrato.js';
 import { cenarioLimpo, DIA, esperarSucesso, type Aparelho, type Cenario } from './identidade.js';
 
@@ -72,6 +70,8 @@ export interface Permissao {
 export interface ProprioAnuncio extends Omit<DadosDoAnuncio, 'localizacao'> {
   id: string;
   fotos: { id: string; url: string }[];
+  publicadoEm: string;
+  estado: Estado;
   podeEditar: boolean;
 }
 
@@ -106,10 +106,6 @@ export interface OperacoesDeAnuncio {
   editar(id: string, edicao: Edicao): Promise<Resposta>;
 }
 
-function aImplementar(oQue: string): never {
-  throw new Error(`A implementar pelo ticket: ${oQue}`);
-}
-
 /**
  * As operações do contrato da spec, com os cookies e a origem do aparelho. Os caminhos são definidos nos
  * tickets; os envios com fotos são `multipart/form-data`.
@@ -120,7 +116,7 @@ export function anunciosDe(aparelho: Aparelho): OperacoesDeAnuncio {
     listarCidades: (uf) => aparelho.get(uf === undefined ? '/cidades' : `/cidades?uf=${uf}`),
     publicar: (envio) => aparelho.enviarFormulario('POST', '/anuncios', formularioDe(envio)),
     verOProprioAnuncio: (id) => aparelho.get(`/conta/anuncios/${id}`),
-    editar: () => aImplementar('editar'),
+    editar: (id, edicao) => aparelho.enviarFormulario('PUT', `/conta/anuncios/${id}`, formularioDaEdicao(edicao)),
   };
 }
 
@@ -132,6 +128,12 @@ function formularioDe({ chave, dados, fotos }: Envio): FormData {
     formulario.append(PARTE_DAS_FOTOS, new Blob([Buffer.from(bytes)], { type: tipoDeclarado }), nome);
   }
   return formulario;
+}
+
+/** A lista vai junto dos dados, e os arquivos novos, à parte, na ordem em que aparecem nela. */
+function formularioDaEdicao({ dados, fotos }: Edicao): FormData {
+  const lista = fotos.map((foto) => (typeof foto === 'string' ? foto : FOTO_NOVA));
+  return formularioDe({ dados: { ...dados, fotos: lista }, fotos: fotos.filter((foto) => typeof foto !== 'string') });
 }
 
 export interface AnuncioGravado {
@@ -161,6 +163,8 @@ export interface CenarioDePublicacao extends Cenario {
   /** SQL direto. `inserirAnuncio` passa a aceitar a conta; sem ela, usa a conta fictícia dos exemplos. */
   inserirAnuncioDe(contaId: string, parcial?: Partial<NovoAnuncio>): Promise<string>;
   apagarConta(contaId: string): Promise<void>;
+  /** SQL direto: muda o estado em uma transação aberta, que segura a linha até a função devolvida confirmar. */
+  mudarEstadoSemConfirmar(anuncioId: string, estado: Estado): Promise<() => Promise<void>>;
   /** SQL direto, para quem aceitou só uma versão antiga (CA-51). */
   gravarAceite(contaId: string, versao: string): Promise<void>;
 }
@@ -246,6 +250,16 @@ export async function cenarioDePublicacao(opcoes: OpcoesDaPublicacao = {}): Prom
 
     async apagarConta(contaId) {
       await banco.query('DELETE FROM conta WHERE id = $1', [contaId]);
+    },
+
+    async mudarEstadoSemConfirmar(anuncioId, estado) {
+      const conexao = await banco.connect();
+      await conexao.query('BEGIN');
+      await conexao.query('UPDATE anuncio SET estado = $2 WHERE id = $1', [anuncioId, estado]);
+      return async () => {
+        await conexao.query('COMMIT');
+        conexao.release();
+      };
     },
 
     async gravarAceite(contaId, versao) {
@@ -366,7 +380,7 @@ export async function edicaoDe(
   id: string,
   dados: Record<string, unknown> = {},
 ): Promise<Edicao> {
-  const { id: _id, fotos, podeEditar: _podeEditar, ...atuais } = await proprioAnuncio(aparelho, id);
+  const { id: _id, fotos, publicadoEm: _publicadoEm, estado: _estado, podeEditar: _podeEditar, ...atuais } = await proprioAnuncio(aparelho, id);
   return { dados: { ...atuais, ...dados }, fotos: fotos.map((foto) => foto.id) };
 }
 
