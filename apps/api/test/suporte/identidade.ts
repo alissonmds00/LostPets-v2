@@ -365,10 +365,14 @@ function criarAparelho(
       const code = google.emitirCodigo();
       return {
         async voltar(resultado, em = aparelho) {
-          if (typeof resultado === 'string') pendente('32');
-          google.confirmar(code, resultado);
           const state = doGoogle.searchParams.get('state')!;
-          return navegadores.get(em)!(new URLSearchParams({ state, code }));
+          const voltarCom = (consulta: Record<string, string>) =>
+            navegadores.get(em)!(new URLSearchParams({ state, ...consulta }));
+          // Cancelando, o Google não manda código.
+          if (resultado === 'cancelado') return voltarCom({ error: 'access_denied' });
+          if (typeof resultado === 'string') google.falhar(code, resultado);
+          else google.confirmar(code, resultado);
+          return voltarCom({ code });
         },
       };
     },

@@ -146,9 +146,8 @@ test.skip(
   },
 );
 
-test.skip(
+test(
   'CA-21 a volta do Google com erro mostra o motivo e "Tentar de novo"',
-  pendente('pendente: CA-21'),
   async ({ page, context }) => {
     // Arrange
     const sistema = await sistemaComContas();

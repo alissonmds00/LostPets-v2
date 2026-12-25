@@ -8,7 +8,7 @@ const RAIZ = resolve(import.meta.dirname, '../../../..');
 const COMPOSE = ['compose', '-f', 'compose.e2e.yaml'];
 
 export default async function preparar() {
-  await exigirPortasLivres([3000, 3002]);
+  await exigirPortasLivres([3000, 3001, 3002]);
   // Sobras de uma execução interrompida.
   derrubar();
   try {

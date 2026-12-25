@@ -1,8 +1,8 @@
 // Contas e sessões nos testes de navegador: gravadas no banco de teste, sem passar pelo Google.
-// TODO(walking skeleton): implementar `sistemaComContas`. Nenhum teste chega a chamá-la enquanto
-// estiver pendente.
-import type { BrowserContext, Page } from '@playwright/test';
-import type { Sistema } from './sistema.js';
+// TODO(#36): `gravarConta` e `entrarPeloBanco`. Nenhum teste chega a chamá-las enquanto estiver pendente.
+import type { BrowserContext, Page, Route } from '@playwright/test';
+import pg from 'pg';
+import { endereco, sistemaLimpo, type Sistema } from './sistema.js';
 
 export interface ContaDeTeste {
   nome?: string;
@@ -28,9 +28,55 @@ export interface SistemaComContas extends Sistema {
   cancelarNoGoogle(page: Page): Promise<void>;
 }
 
+/** O endereço público da API, o mesmo do `compose.e2e.yaml`. */
+const URL_DA_API = 'http://localhost:3001';
+
+let banco: pg.Pool | undefined;
+
 /** Banco vazio, inclusive contas e sessões, e API normal. */
 export async function sistemaComContas(): Promise<SistemaComContas> {
-  throw new Error('TODO(walking skeleton): harness de contas do E2E ainda não implementado');
+  const base = await sistemaLimpo();
+  banco ??= new pg.Pool({ connectionString: endereco('banco'), allowExitOnIdle: true });
+  const conexoes = banco;
+  const semEsseTanto = async () => {
+    throw new Error('TODO(#36): contas e sessões gravadas pelo E2E');
+  };
+  const sistema: SistemaComContas = {
+    ...base,
+    async limpar() {
+      await base.limpar();
+      // O banco recusa esvaziar a auditoria: o gatilho é desligado na mesma transação (a do comando inteiro).
+      await conexoes.query(`
+        ALTER TABLE registro_de_auditoria DISABLE TRIGGER USER;
+        TRUNCATE conta, credencial, sessao, aceite, registro_de_auditoria;
+        ALTER TABLE registro_de_auditoria ENABLE TRIGGER USER;
+      `);
+    },
+    gravarConta: semEsseTanto,
+    entrarPeloBanco: semEsseTanto,
+    cancelarNoGoogle,
+  };
+  await sistema.limpar();
+  return sistema;
+}
+
+/**
+ * A ida ao Google é respondida pela API de verdade, e só o redirecionamento é trocado: em vez do Google, o navegador
+ * vai direto ao retorno, como quando a pessoa cancela. Redirecionamentos não passam por `page.route`, por isso a troca
+ * é feita no pedido que os origina.
+ */
+async function cancelarNoGoogle(page: Page): Promise<void> {
+  await page.route(`${URL_DA_API}/entrar/google?**`, ida);
+  await page.route(`${URL_DA_API}/entrar/google`, ida);
+  await page.getByRole('link', { name: 'Entrar com o Google', exact: true }).click();
+  await page.waitForURL(/[?&]aviso=/);
+
+  async function ida(rota: Route) {
+    const resposta = await rota.fetch({ maxRedirects: 0 });
+    const estado = new URL(resposta.headers().location!).searchParams.get('state')!;
+    const retorno = `${URL_DA_API}/entrar/google/retorno?${new URLSearchParams({ state: estado, error: 'access_denied' })}`;
+    await rota.fulfill({ response: resposta, headers: { ...resposta.headers(), location: retorno } });
+  }
 }
 
 export const SENHA = 'uma frase longa de teste';

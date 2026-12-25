@@ -1,14 +1,17 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { botao } from '@/anuncios/componentes/botao';
 import { cliqueEhDoNavegador } from '@/anuncios/componentes/clique';
 
 /**
  * Tema escuro oficial do Google (fundo, contorno, texto e "G" padrão), na escala 1,2: 48 px de altura,
  * "G" de 24 px e folgas de 14,4 e 12 px. É um link: funciona também sem JavaScript.
  * https://developers.google.com/identity/branding-guidelines
+ *
+ * Depois de uma falha, o mesmo link é o "Tentar de novo", no botão principal do site.
  */
-export function BotaoDoGoogle({ href }: { href: string }) {
+export function BotaoDoGoogle({ href, tentarDeNovo }: { href: string; tentarDeNovo?: boolean }) {
   const [andamento, setAndamento] = useState(false);
 
   // Quem volta pelo navegador pode receber a página como a deixou, com o andamento parado.
@@ -31,15 +34,19 @@ export function BotaoDoGoogle({ href }: { href: string }) {
           if (andamento) evento.preventDefault();
           else setAndamento(true);
         }}
-        className={`relative inline-flex min-h-12 w-full items-center justify-center gap-3 overflow-hidden rounded-controle border px-[0.9rem] text-corpo font-medium transition-colors duration-150 ease-saida aria-disabled:cursor-default ${
-          andamento
-            ? 'border-superficie bg-superficie text-tinta-suave'
-            : 'border-google-contorno bg-google-fundo text-google-texto hover:bg-tinta-suave'
-        }`}
+        className={
+          tentarDeNovo
+            ? `${botao.principal} relative w-full overflow-hidden`
+            : `relative inline-flex min-h-12 w-full items-center justify-center gap-3 overflow-hidden rounded-controle border px-[0.9rem] text-corpo font-medium transition-colors duration-150 ease-saida aria-disabled:cursor-default ${
+                andamento
+                  ? 'border-superficie bg-superficie text-tinta-suave'
+                  : 'border-google-contorno bg-google-fundo text-google-texto hover:bg-tinta-suave'
+              }`
+        }
       >
         {/* Em andamento, o fundo deixa de ser o da marca, e por isso o "G" sai em vez de desbotar. */}
-        {!andamento && <LogotipoDoGoogle />}
-        {andamento ? 'Abrindo o Google…' : 'Entrar com o Google'}
+        {!andamento && !tentarDeNovo && <LogotipoDoGoogle />}
+        {andamento ? 'Abrindo o Google…' : tentarDeNovo ? 'Tentar de novo' : 'Entrar com o Google'}
         {andamento && <span aria-hidden className="trilho-andamento absolute inset-x-0 bottom-0 h-1" />}
       </a>
     </>

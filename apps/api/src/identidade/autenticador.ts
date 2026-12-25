@@ -6,12 +6,16 @@ import { registrarAuditoria } from '../auditoria/index.js';
 import type { Banco } from '../banco/banco.module.js';
 import type { Config } from '../config.js';
 import { conta, credencial, sessao, type MeioDoLogin } from './esquema.js';
+import { prazoDoGoogle } from './prazo-do-google.js';
 import { acompanharTransacao } from './transacao.js';
 
 export const AUTENTICADOR = Symbol('AUTENTICADOR');
 export type Autenticador = ReturnType<typeof criarAutenticador>;
 
 export const CAMINHO_DO_GOOGLE = 'entrar/google';
+
+/** O erro que a biblioteca leva a Entrar quando o Google não confirmou o e-mail da pessoa. */
+export const EMAIL_NAO_VERIFICADO = 'email_nao_verificado';
 
 const CAMINHO_DO_RETORNO = '/callback/:id';
 
@@ -50,8 +54,16 @@ export function criarAutenticador(original: Banco, config: Config) {
         mapProfileToUser: () => ({ image: undefined }),
       },
     },
+    plugins: [prazoDoGoogle],
     user: {
       modelName: 'conta',
+      // Vale para a conta nova e para a existente, antes de qualquer gravação e da sessão (CA-21). A descrição leva ao
+      // retorno a conta, se o identificador do Google for conhecido: quem audita é ele, fora da transação da conta
+      // nova, que esta recusa desfaz. Ela nunca chega ao navegador.
+      validateUserInfo: ({ user, source }) => {
+        if (source.method !== 'oauth' || user.emailVerified) return;
+        return { error: EMAIL_NAO_VERIFICADO, errorDescription: source.action === 'sign-in' ? user.id : undefined };
+      },
       fields: {
         name: 'nome',
         email: 'email',
