@@ -84,8 +84,7 @@ describe('CA-50 o anúncio pertence a uma conta, e o vínculo se desfaz quando e
 });
 
 describe('CA-51 quem aceitou a versão anterior precisa aceitar a nova para publicar', () => {
-  test('CA-51 recusa até o aceite da versão atual, e depois publica', async ({ skip }) => {
-    skip('pendente: CA-51');
+  test('CA-51 recusa até o aceite da versão atual, e depois publica', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const atual = await cenario.versaoAtualDosTermos();
