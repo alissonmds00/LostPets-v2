@@ -363,3 +363,26 @@ describe('CA-28 trocar a senha', () => {
     expect(await cenario.lerSessoes(conta.id)).toHaveLength(1);
   });
 });
+
+describe('CA-28 a troca vale para o login que já está em curso', () => {
+  test('CA-28 um login com a senha antiga não deixa sessão aberta depois da troca', async () => {
+    // Arrange: o login conferiu a senha antiga e ainda não criou a sessão.
+    const cenario = await cenarioLimpo();
+    const { aparelho, perfil, conta } = await usuarioComSenha(cenario);
+    const intruso = cenario.aparelho();
+    const parada = await cenario.segurarLoginAntesDaSessao();
+    const login = intruso.entrarComSenha(perfil.email, SENHA);
+    try {
+      await parada.aguardarParar();
+      // Act: a troca confirma nesse intervalo.
+      esperarSucesso(await aparelho.definirOuTrocarASenha(OUTRA_SENHA));
+    } finally {
+      await parada.liberar();
+    }
+    // Assert: só a sessão de quem trocou continua.
+    expect((await login).status).toBe(401);
+    expect((await intruso.verAPropriaConta()).status).toBe(401);
+    expect(await cenario.lerSessoes(conta.id)).toHaveLength(1);
+    expect((await aparelho.verAPropriaConta()).status).toBe(200);
+  });
+});
