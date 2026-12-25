@@ -7,6 +7,7 @@ import { BANCO, type Banco } from '../banco/banco.module.js';
 import { CONFIG, type Config } from '../config.js';
 import { AUTENTICADOR, CAMINHO_DO_GOOGLE, EMAIL_NAO_VERIFICADO, type Autenticador } from './autenticador.js';
 import { enderecoDeRetorno } from './endereco-de-retorno.js';
+import { EMAIL_DE_OUTRA_CONTA } from './reconhecer-conta.js';
 import { Sessoes } from './sessao.js';
 import { Termos } from './termos.js';
 
@@ -14,7 +15,14 @@ import { Termos } from './termos.js';
 const FALHAS_DO_SISTEMA = ['internal_server_error', 'unable_to_create_user', 'unable_to_create_session', 'validation_failed'];
 
 /** As chaves dos avisos de Entrar que não são falha do Google nem nossa. `access_denied` é o cancelamento. */
-const AVISOS: Record<string, string> = { access_denied: 'cancelado', [EMAIL_NAO_VERIFICADO]: 'email-nao-verificado' };
+const AVISOS: Record<string, string> = {
+  access_denied: 'cancelado',
+  [EMAIL_NAO_VERIFICADO]: 'email-nao-verificado',
+  [EMAIL_DE_OUTRA_CONTA]: 'email-de-outra-conta',
+};
+
+/** As recusas que são nossas, e não do Google: só elas geram "falha de login" (CA-32). */
+const RECUSAS_AUDITADAS = [EMAIL_NAO_VERIFICADO, EMAIL_DE_OUTRA_CONTA];
 
 /**
  * A biblioteca perde a origem quando ela mesma falha ou não reconhece o retorno. Este cookie a guarda para a volta
@@ -81,7 +89,8 @@ export class GoogleController {
       entrou: (termos, cookies) => this.depoisDeEntrar(termos, cookies),
       // Cancelamento e problema do Google não geram registro (CA-32).
       recusou: async (erro, descricao) => {
-        if (erro !== EMAIL_NAO_VERIFICADO) return;
+        // Com `error` no pedido, o erro e a conta vêm de quem chamou, e não de uma recusa daqui.
+        if (error !== undefined || !RECUSAS_AUDITADAS.includes(erro)) return;
         await registrarAuditoria(this.banco, {
           // Sem descrição, a biblioteca repete o código do erro: a conta não é conhecida.
           contaId: descricao === erro ? null : descricao,

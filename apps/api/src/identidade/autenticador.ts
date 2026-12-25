@@ -7,6 +7,7 @@ import type { Banco } from '../banco/banco.module.js';
 import type { Config } from '../config.js';
 import { conta, credencial, sessao, type MeioDoLogin } from './esquema.js';
 import { prazoDoGoogle } from './prazo-do-google.js';
+import { atualizarEmail } from './reconhecer-conta.js';
 import { acompanharTransacao } from './transacao.js';
 
 export const AUTENTICADOR = Symbol('AUTENTICADOR');
@@ -29,12 +30,19 @@ export function criarAutenticador(original: Banco, config: Config) {
 
   // Pedidos cujo login já foi registrado, junto com a conta nova.
   const registrados = new WeakSet<object>();
+  // O e-mail que o Google informa no login de uma conta existente, pelos cabeçalhos do pedido.
+  const emailsDoGoogle = new WeakMap<Headers, string>();
   /** Todo login passa por aqui antes de a sessão existir: se o registro falha, não há sessão nem conta nova (CA-33). */
   async function registrarLogin(contaId: string, contexto: { headers?: Headers } | null) {
     const codigoDaRequisicao = contexto?.headers?.get(CABECALHO_DO_CODIGO);
     if (!contexto || !codigoDaRequisicao) throw new Error('Login sem o código da requisição');
     if (registrados.has(contexto)) return;
-    await registrarAuditoria(atual(), { contaId, acao: 'login', resultado: 'sucesso', codigoDaRequisicao });
+    const email = contexto.headers && emailsDoGoogle.get(contexto.headers);
+    // Juntos: sem o registro o e-mail não muda, e com o e-mail recusado não há registro de login.
+    await atual().transaction(async (transacao) => {
+      if (email) await atualizarEmail(transacao, contaId, email);
+      await registrarAuditoria(transacao, { contaId, acao: 'login', resultado: 'sucesso', codigoDaRequisicao });
+    });
     registrados.add(contexto);
   }
 
@@ -58,8 +66,15 @@ export function criarAutenticador(original: Banco, config: Config) {
       // Vale para a conta nova e para a existente, antes de qualquer gravação e da sessão (CA-21). A descrição leva ao
       // retorno a conta, se o identificador do Google for conhecido: quem audita é ele, fora da transação da conta
       // nova, que esta recusa desfaz. Ela nunca chega ao navegador.
-      validateUserInfo: ({ user, source }) => {
-        if (source.method !== 'oauth' || user.emailVerified) return;
+      validateUserInfo: ({ user, source }, contexto) => {
+        if (source.method !== 'oauth') return;
+        if (user.emailVerified) {
+          // Só guarda: a troca acontece junto com o registro do login.
+          if (source.action === 'sign-in' && contexto.headers && user.email) {
+            emailsDoGoogle.set(contexto.headers, user.email);
+          }
+          return;
+        }
         return { error: EMAIL_NAO_VERIFICADO, errorDescription: source.action === 'sign-in' ? user.id : undefined };
       },
       fields: {
