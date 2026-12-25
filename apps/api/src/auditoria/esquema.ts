@@ -9,7 +9,9 @@ export type Acao =
   | 'senha_definida'
   | 'senha_trocada'
   | 'nome_alterado'
-  | 'saida_de_todos_os_aparelhos';
+  | 'saida_de_todos_os_aparelhos'
+  | 'anuncio_publicado'
+  | 'anuncio_editado';
 
 export type Resultado = 'sucesso' | 'falha';
 
@@ -25,6 +27,8 @@ export const registroDeAuditoria = pgTable(
       .default(sql`uuidv7()`),
     /** Sem chave estrangeira: o registro sobrevive à conta. Vazio quando a conta não é conhecida. */
     contaId: uuid('conta_id'),
+    /** Também sem chave estrangeira. Só nas ações sobre um anúncio, e nunca com o conteúdo dele (CA-49). */
+    anuncioId: uuid('anuncio_id'),
     acao: text().$type<Acao>().notNull(),
     /** Do relógio da API. */
     momento: timestamp({ withTimezone: true }).notNull(),
@@ -35,7 +39,7 @@ export const registroDeAuditoria = pgTable(
   (t) => [
     check(
       'registro_de_auditoria_acao_valida',
-      sql`${t.acao} in ('login', 'falha_de_login', 'aceite', 'recusa', 'senha_definida', 'senha_trocada', 'nome_alterado', 'saida_de_todos_os_aparelhos')`,
+      sql`${t.acao} in ('login', 'falha_de_login', 'aceite', 'recusa', 'senha_definida', 'senha_trocada', 'nome_alterado', 'saida_de_todos_os_aparelhos', 'anuncio_publicado', 'anuncio_editado')`,
     ),
     check('registro_de_auditoria_resultado_valido', sql`${t.resultado} in ('sucesso', 'falha')`),
   ],

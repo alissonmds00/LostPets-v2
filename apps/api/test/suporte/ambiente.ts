@@ -9,7 +9,7 @@ import { criarClienteS3 } from '../../src/armazenamento/armazenamento.js';
 import { configDaApiSchema, lerConfig } from '../../src/config.js';
 import { VersaoDosTermos } from '../../src/identidade/termos.js';
 import { CONTA_DOS_EXEMPLOS } from '../../src/seed/conta-dos-exemplos.js';
-import { criarProxyDoBanco, operacoesDeFalha, type ProxyDoBanco } from './ambiente-falhas.js';
+import { criarProxy, operacoesDeFalha, type Proxy } from './ambiente-falhas.js';
 import { operacoesDoSeed } from './ambiente-seed.js';
 import type { Especie, Porte, Sexo, Tipo } from './contrato.js';
 
@@ -79,7 +79,15 @@ export interface Ambiente {
   derrubarBanco(): Promise<void>;
   /** O banco mantém a conexão e não responde. */
   silenciarBanco(): Promise<void>;
+  /** O banco confirma a próxima transação, e a API não fica sabendo. */
+  perderRespostaDoCommit(): Promise<void>;
   restaurarBanco(): Promise<void>;
+  derrubarArmazenamento(): Promise<void>;
+  /** Mantém a conexão e não responde. */
+  silenciarArmazenamento(): Promise<void>;
+  /** Grava `quantas` fotos e falha nas seguintes. */
+  falharArmazenamentoDepoisDe(quantas: number): Promise<void>;
+  restaurarArmazenamento(): Promise<void>;
   /** `LOCK TABLE ... ACCESS EXCLUSIVE` em outra conexão. Devolve a função que libera. */
   bloquearLeituraDeAnuncios(): Promise<() => Promise<void>>;
   /** Consultas da API ainda em execução em `pg_stat_activity`. */
@@ -94,7 +102,9 @@ export interface ContextoDoAmbiente {
   /** Conexões próprias dos testes, separadas das da API. */
   banco: pg.Pool;
   /** Caminho da API até o banco, que as simulações de falha controlam. */
-  proxy: ProxyDoBanco;
+  proxy: Proxy;
+  /** O mesmo, até o armazenamento. */
+  proxyDoArmazenamento: Proxy;
 }
 
 const encerramentos: (() => Promise<void>)[] = [];
@@ -127,7 +137,7 @@ export async function criarAmbiente({ comHttps = false, limiteDeErrosDeSenha = 5
   banco.on('error', () => {});
   encerramentos.push(() => banco.end());
 
-  const proxy = await criarProxyDoBanco(urlDoBanco);
+  const proxy = await criarProxy(urlDoBanco);
   encerramentos.push(() => proxy.fechar());
 
   // Endereços públicos fictícios: só aparecem em redirecionamentos, que os testes não seguem.
@@ -137,13 +147,15 @@ export async function criarAmbiente({ comHttps = false, limiteDeErrosDeSenha = 5
   const armazenamento = inject('armazenamento');
   const s3 = criarClienteS3(armazenamento);
   const Bucket = armazenamento.bucket;
+  const proxyDoArmazenamento = await criarProxy(armazenamento.endpoint);
+  encerramentos.push(() => proxyDoArmazenamento.fechar());
 
   const logs: string[] = [];
   const config = lerConfig(configDaApiSchema, {
     DATABASE_URL: proxy.url,
     API_PORT: '3001', // Só para validar: a escuta abaixo usa uma porta livre.
     FOTOS_URL_BASE: 'http://fotos.test/lost-pets-fotos',
-    S3_ENDPOINT: armazenamento.endpoint,
+    S3_ENDPOINT: proxyDoArmazenamento.url,
     S3_BUCKET: Bucket,
     S3_ACCESS_KEY_ID: armazenamento.accessKeyId,
     S3_SECRET_ACCESS_KEY: armazenamento.secretAccessKey,
@@ -162,7 +174,7 @@ export async function criarAmbiente({ comHttps = false, limiteDeErrosDeSenha = 5
   const { port } = app.getHttpServer().address() as AddressInfo;
   const urlDaApi = `http://127.0.0.1:${port}`;
 
-  const contexto: ContextoDoAmbiente = { urlDoBanco, banco, proxy };
+  const contexto: ContextoDoAmbiente = { urlDoBanco, banco, proxy, proxyDoArmazenamento };
   const ambiente: Ambiente = {
     ...operacoesDoSeed(contexto),
     ...operacoesDeFalha(contexto),

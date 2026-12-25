@@ -60,9 +60,17 @@ async function tresFotos() {
   return [await fotoValida(), await fotoValida(), await fotoValida()];
 }
 
+/** Do que `novoEnvio` manda, do ponto e do SQL que os levaria. */
+const CONTEUDO = ['Sumiu o Thor', 'coleira', 'Rio Vermelho', 'Joana', '900000001', '12.97', '38.51', 'insert into'];
+
+function esperarLogSemConteudo(cenario: CenarioDePublicacao) {
+  const log = cenario.lerLogs().join('\n');
+  expect(log).toContain('Serviço indisponível');
+  for (const trecho of CONTEUDO) expect(log).not.toContain(trecho);
+}
+
 describe('CA-45 na falha, nada muda', () => {
-  test.for(FALHAS)('CA-45 publicar com $nome responde 503; depois, o mesmo envio publica', async (falha, { skip }) => {
-    skip('pendente: CA-45');
+  test.for(FALHAS)('CA-45 publicar com $nome responde 503; depois, o mesmo envio publica', async (falha) => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
@@ -77,10 +85,76 @@ describe('CA-45 na falha, nada muda', () => {
     }
     // Assert
     expect(status).toBe(503);
+    esperarLogSemConteudo(cenario);
     await esperarNadaGravado(cenario);
     await publicar(aparelho, envio);
     expect(await cenario.lerAnuncios()).toHaveLength(1);
     expect(await cenario.listarArquivos()).toHaveLength(3);
+  });
+
+  test('CA-45 o banco caindo no meio da transação responde 503, sem sobra e com a API no ar', async () => {
+    // Arrange: a tabela bloqueada segura a transação aberta.
+    const cenario = await cenarioDePublicacao();
+    const { aparelho } = await usuarioComAceite(cenario);
+    const liberar = await cenario.bloquearLeituraDeAnuncios();
+    // Act
+    let status: number;
+    try {
+      const resposta = anunciosDe(aparelho).publicar(await novoEnvio());
+      await expect.poll(() => cenario.contarConsultasEmAndamento()).toBe(1);
+      await cenario.derrubarBanco();
+      status = (await resposta).status;
+    } finally {
+      await cenario.restaurarBanco();
+      await liberar();
+    }
+    // Assert
+    expect(status).toBe(503);
+    await esperarNadaGravado(cenario);
+    await publicar(aparelho);
+  });
+
+  test('CA-45 com a confirmação do banco perdida, o anúncio que pode ter sido gravado mantém a foto', async () => {
+    // Arrange
+    const cenario = await cenarioDePublicacao();
+    const { aparelho } = await usuarioComAceite(cenario);
+    await cenario.perderRespostaDoCommit();
+    // Act
+    let status: number;
+    try {
+      status = (await anunciosDe(aparelho).publicar(await novoEnvio())).status;
+    } finally {
+      await cenario.restaurarBanco();
+    }
+    // Assert: aqui, o banco confirmou.
+    expect(status).toBe(503);
+    const [anuncio] = await cenario.lerAnuncios();
+    const fotos = await cenario.lerFotos(anuncio!.id);
+    expect(fotos).toHaveLength(1);
+    expect(await cenario.listarArquivos()).toEqual(fotos.map(({ chave }) => chave));
+  });
+
+  test('CA-45 sem conseguir apagar a foto, responde pela falha original, e a foto fica sem anúncio', async () => {
+    // Arrange: a transação falha com o armazenamento já fora do ar.
+    const cenario = await cenarioDePublicacao();
+    const { aparelho } = await usuarioComAceite(cenario);
+    const liberar = await cenario.bloquearLeituraDeAnuncios();
+    // Act
+    let status: number;
+    try {
+      const resposta = anunciosDe(aparelho).publicar(await novoEnvio());
+      await expect.poll(() => cenario.contarConsultasEmAndamento()).toBe(1);
+      await cenario.derrubarArmazenamento();
+      status = (await resposta).status;
+    } finally {
+      await cenario.restaurarArmazenamento();
+      await liberar();
+    }
+    // Assert: 57014 é a consulta cancelada pelo prazo do banco.
+    expect(status).toBe(503);
+    expect(cenario.lerLogs().join('\n')).toContain('Serviço indisponível (57014)');
+    esperarLogSemConteudo(cenario);
+    expect(await cenario.contarGravados()).toEqual({ anuncios: 0, contatos: 0, fotos: 0, arquivos: 1 });
   });
 
   test.for(FALHAS)('CA-45 editar com $nome responde 503, com o anúncio e as fotos intactos', async (falha, { skip }) => {
@@ -131,6 +205,27 @@ async function registrosDeAnuncio(cenario: CenarioDePublicacao) {
 }
 
 describe('CA-49 publicação e edição são auditadas, sem o conteúdo', () => {
+  test('CA-49 a publicação grava um registro só com os identificadores', async () => {
+    // Arrange
+    const cenario = await cenarioDePublicacao();
+    const { aparelho, conta } = await usuarioComAceite(cenario);
+    // Act
+    const id = await publicar(aparelho);
+    // Assert: a linha inteira, para nenhuma coluna a mais passar despercebida.
+    const registros = await registrosDeAnuncio(cenario);
+    expect(registros.map(({ linha }) => linha)).toEqual([
+      {
+        id: expect.any(String),
+        conta_id: conta.id,
+        anuncio_id: id,
+        acao: ACAO_DO_ANUNCIO.publicado,
+        momento: expect.any(String),
+        resultado: 'sucesso',
+        codigo_da_requisicao: expect.any(String),
+      },
+    ]);
+  });
+
   test('CA-49 cada uma grava um registro com a conta e o identificador do anúncio', async ({ skip }) => {
     skip('pendente: CA-49');
     // Arrange

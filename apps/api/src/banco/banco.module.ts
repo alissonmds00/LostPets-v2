@@ -32,6 +32,9 @@ const LIMITE_SEM_RESPOSTA_MS = 4_000;
         conexoes.on('error', (erro: Error & { code?: string }) => {
           new Logger('Banco').error(`Conexão ociosa perdida (${erro.code ?? erro.name})`);
         });
+        // Uma conexão em uso por uma transação não tem ouvinte algum: a queda dela também derrubaria o processo. O erro
+        // já chega a quem espera a consulta.
+        conexoes.on('connect', (conexao) => void conexao.on('error', () => {}));
         return conexoes;
       },
     },

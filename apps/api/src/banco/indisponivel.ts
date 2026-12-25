@@ -15,7 +15,8 @@ const FALHAS_DE_REDE = new Set([
 ]);
 
 /** O `pg` não dá código a estas falhas. */
-const MENSAGENS_DO_PG = /^(Query read timeout|Connection terminated|timeout exceeded when trying to connect)/;
+const MENSAGENS_DO_PG = 
+  /^(Query read timeout|Connection terminated|timeout exceeded when trying to connect|Client has encountered a connection error)/;
 
 /** O Drizzle embrulha o erro do `pg` em `cause`. */
 export function bancoIndisponivel(erro: unknown): boolean {

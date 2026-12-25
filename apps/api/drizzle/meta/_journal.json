@@ -50,6 +50,13 @@
       "when": 1798230872107,
       "tag": "0006_dono_do_anuncio",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798234574356,
+      "tag": "0007_auditoria_do_anuncio",
+      "breakpoints": true
     }
   ]
 }

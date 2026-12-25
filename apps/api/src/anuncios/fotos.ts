@@ -1,17 +1,24 @@
 import { randomUUID } from 'node:crypto';
-import { PutObjectCommand, type S3Client } from '@aws-sdk/client-s3';
+import { DeleteObjectCommand, PutObjectCommand, type S3Client } from '@aws-sdk/client-s3';
 import { ehFormatoAceito, type MotivoDaFoto } from '@lost-pets/contracts';
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
 import sharp from 'sharp';
 import { armazenamentoDe, criarClienteS3 } from '../armazenamento/armazenamento.js';
 import { CONFIG, type Config } from '../config.js';
+import { causaDe } from '../erros/causa.js';
 import { FotoRecusada } from '../erros/recusa.js';
 
 const MAIOR_LADO_EM_PIXELS = 1200;
 const MAXIMO_DE_PIXELS = 50_000_000;
 
+// Cada prazo vale para todas as fotos juntas, com as novas tentativas do SDK dentro dele. Somados ao da transação, em
+// `publicar.ts`, ficam abaixo de 30 s (CA-45).
+const PRAZO_PARA_GRAVAR_MS = 8_000;
+const PRAZO_PARA_APAGAR_MS = 3_000;
+
 @Injectable()
 export class Fotos {
+  private readonly logger = new Logger('Fotos');
   private readonly s3: S3Client;
   private readonly bucket: string;
 
@@ -23,7 +30,7 @@ export class Fotos {
 
   /**
    * Recria e grava cada arquivo, e devolve as chaves na mesma ordem. `undefined` é o que passou do tamanho máximo.
-   * Recusa sem gravar nada se algum não servir.
+   * Recusa sem gravar nada se algum não servir; se o armazenamento falhar, apaga o que gravou e responde 503.
    */
   async guardar(arquivos: (Uint8Array | undefined)[]): Promise<string[]> {
     const recriadas: Buffer[] = [];
@@ -34,13 +41,34 @@ export class Fotos {
       recriadas.push(resultado);
     }
     const chaves: string[] = [];
-    for (const Body of recriadas) {
-      // Sorteada, e sem o id do anúncio: o bucket é público, e a chave não pode ser adivinhada.
-      const chave = `anuncios/${randomUUID()}.jpg`;
-      await this.s3.send(new PutObjectCommand({ Bucket: this.bucket, Key: chave, Body, ContentType: 'image/jpeg' }));
-      chaves.push(chave);
+    const abortSignal = AbortSignal.timeout(PRAZO_PARA_GRAVAR_MS);
+    try {
+      for (const Body of recriadas) {
+        // Sorteada, e sem o id do anúncio: o bucket é público, e a chave não pode ser adivinhada.
+        const chave = `anuncios/${randomUUID()}.jpg`;
+        // Antes do envio: sem resposta, a foto pode ter sido gravada.
+        chaves.push(chave);
+        await this.s3.send(new PutObjectCommand({ Bucket: this.bucket, Key: chave, Body, ContentType: 'image/jpeg' }), {
+          abortSignal,
+        });
+      }
+    } catch (erro) {
+      await this.apagar(chaves);
+      throw new ServiceUnavailableException(undefined, { cause: erro });
     }
     return chaves;
+  }
+
+  /** Nunca lança: quem chama já trata outra falha. A foto que não sair fica sem ligação com anúncio. */
+  async apagar(chaves: string[]): Promise<void> {
+    const abortSignal = AbortSignal.timeout(PRAZO_PARA_APAGAR_MS);
+    const resultados = await Promise.allSettled(
+      chaves.map((Key) => this.s3.send(new DeleteObjectCommand({ Bucket: this.bucket, Key }), { abortSignal })),
+    );
+    const falhas = resultados.filter((resultado) => resultado.status === 'rejected');
+    if (falhas.length > 0) {
+      this.logger.error(`Fotos soltas no armazenamento: até ${falhas.length} (${causaDe(falhas[0]!.reason)})`);
+    }
   }
 }
 

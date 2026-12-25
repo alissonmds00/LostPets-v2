@@ -44,7 +44,7 @@ export class PublicarController {
   @UseInterceptors(StandardSchemaSerializerInterceptor, LerEnvio)
   @SerializeOptions({ schema: anuncioPublicadoSchema })
   async publicar(
-    @Req() { conta }: PedidoComConta,
+    @Req() { conta, id: codigoDaRequisicao }: PedidoComConta,
     @Body({ schema: envioSchema, pipes: [new StandardSchemaValidationPipe()] })
     { dados }: z.infer<typeof envioSchema>,
     @UploadedFiles() fotos: FotoRecebida[],
@@ -53,6 +53,7 @@ export class PublicarController {
       conta.id,
       validarPublicacao(dados, fotos.length),
       fotos.map(({ buffer }) => buffer),
+      codigoDaRequisicao,
     );
     return { id };
   }
