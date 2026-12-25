@@ -1,9 +1,7 @@
 // Os quatro fluxos críticos da autenticação, com o sistema inteiro no ar. O nome do arquivo termina em
 // `fluxos.spec.ts` para rodar também no projeto de desktop.
-// Para ativar: implemente `sistemaComContas` e troque `test.skip(titulo, pendente(...), corpo)`
-// por `test(titulo, corpo)`.
 import { expect, test, type Page } from '@playwright/test';
-import { pendente, SENHA, sistemaComContas } from './suporte/autenticacao.js';
+import { SENHA, sistemaComContas } from './suporte/autenticacao.js';
 
 // Onde a spec não dá o texto exato, os nomes acessíveis são os do protótipo.
 const PEDIR_PARA_ENTRAR = 'Entre na sua conta para pedir o contato';
@@ -101,9 +99,8 @@ test(
   },
 );
 
-test.skip(
+test(
   'CA-26 CA-30 CA-31 CA-35 definir senha, sair e ser levado a Entrar ao abrir o Perfil',
-  pendente('pendente: CA-26', 'pendente: CA-30', 'pendente: CA-31', 'pendente: CA-35'),
   async ({ page, context }) => {
     // Arrange: sessão do Google feita agora, sem senha.
     const sistema = await sistemaComContas();

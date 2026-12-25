@@ -16,6 +16,9 @@ const PROVEDOR_DA_SENHA = 'credential';
 /** O erro único da biblioteca para e-mail sem conta, conta sem senha e senha errada. */
 const SENHA_NAO_ACEITA = 'INVALID_EMAIL_OR_PASSWORD';
 
+const daSenha = (contaId: string) =>
+  and(eq(credencial.contaId, contaId), eq(credencial.provedor, PROVEDOR_DA_SENHA));
+
 @Injectable()
 export class Senhas {
   constructor(
@@ -24,12 +27,13 @@ export class Senhas {
     private readonly limite: LimiteDeSenha,
   ) {}
 
-  async existe(contaId: string, banco: Pick<Banco, 'select'> = this.banco): Promise<boolean> {
-    const senhas = await banco
-      .select({ id: credencial.id })
-      .from(credencial)
-      .where(and(eq(credencial.contaId, contaId), eq(credencial.provedor, PROVEDOR_DA_SENHA)));
-    return senhas.length > 0;
+  async existe(contaId: string): Promise<boolean> {
+    return (await this.hashDaConta(contaId)) !== undefined;
+  }
+
+  private async hashDaConta(contaId: string, banco: Pick<Banco, 'select'> = this.banco): Promise<string | undefined> {
+    const [senha] = await banco.select({ hash: credencial.hashDaSenha }).from(credencial).where(daSenha(contaId));
+    return senha?.hash ?? undefined;
   }
 
   /**
@@ -75,39 +79,75 @@ export class Senhas {
   }
 
   /**
-   * Grava o hash, encerra as outras sessões e registra, tudo ou nada (CA-26, CA-28, CA-33). O `setPassword` da
-   * biblioteca não faz os dois últimos: dela vem só o hash, para ela conferir a senha ao entrar.
+   * Define a primeira senha ou troca a que existe: grava o hash, zera os erros, encerra as outras sessões e registra,
+   * tudo ou nada (CA-26, CA-27, CA-28, CA-33). Quem confirmou a identidade com o Google não precisa da senha atual. O
+   * `setPassword` da biblioteca não faz nada disso: dela vem só o hash, para ela conferir a senha ao entrar.
    */
-  async definir(contaId: string, atual: SessaoAtual, senha: string, codigoDaRequisicao: string): Promise<void> {
-    if (!senhaValida(senha)) throw new Recusa('senha_fora_do_tamanho');
-    if (!loginRecenteComGoogle(atual)) throw new Recusa('confirmar_identidade');
+  async definirOuTrocar(
+    contaId: string,
+    atual: SessaoAtual,
+    senhaNova: string,
+    senhaAtual: string | undefined,
+    codigoDaRequisicao: string,
+  ): Promise<void> {
+    if (!senhaValida(senhaNova)) throw new Recusa('senha_fora_do_tamanho');
+    const confirmada = loginRecenteComGoogle(atual);
+    const hashConferido = confirmada ? undefined : await this.conferirSenhaAtual(contaId, senhaAtual);
     // Fora da transação: é lento de propósito, e prenderia a conexão.
-    const hashDaSenha = await (await this.autenticador.$context).password.hash(senha);
+    const hashDaSenha = await (await this.autenticador.$context).password.hash(senhaNova);
 
     await this.banco.transaction(async (transacao) => {
-      // Uma definição por vez na mesma conta.
+      // Uma gravação por vez na mesma conta.
       await transacao.select({ id: conta.id }).from(conta).where(eq(conta.id, contaId)).for('update');
-      // Uma saída de todos os aparelhos, ou outra definição, pode ter encerrado esta sessão desde a conferência.
+      // Uma saída de todos os aparelhos, ou outra troca, pode ter encerrado esta sessão desde a conferência.
       const abertas = await transacao
         .select({ id: sessao.id })
         .from(sessao)
         .where(eq(sessao.contaId, contaId))
         .for('update');
       if (!abertas.some(({ id }) => id === atual.id)) throw new Recusa('sem_sessao');
-      // A troca chega em #42.
-      if (await this.existe(contaId, transacao)) throw new Recusa('confirmar_identidade');
+      const anterior = await this.hashDaConta(contaId, transacao);
+      // Outra troca desta mesma sessão passou na frente: a senha conferida já não é a atual.
+      if (!confirmada && anterior !== hashConferido) throw new Recusa('senha_nao_aceita', 403);
 
       const agora = new Date();
-      await transacao.insert(credencial).values({
-        contaId,
-        provedor: PROVEDOR_DA_SENHA,
-        identificador: contaId,
-        hashDaSenha,
-        criadaEm: agora,
-        atualizadaEm: agora,
-      });
+      if (anterior === undefined) {
+        await transacao.insert(credencial).values({
+          contaId,
+          provedor: PROVEDOR_DA_SENHA,
+          identificador: contaId,
+          hashDaSenha,
+          criadaEm: agora,
+          atualizadaEm: agora,
+        });
+      } else {
+        await transacao.update(credencial).set({ hashDaSenha, atualizadaEm: agora }).where(daSenha(contaId));
+      }
+      await this.limite.zerar(contaId, transacao);
       await transacao.delete(sessao).where(and(eq(sessao.contaId, contaId), ne(sessao.id, atual.id)));
-      await registrarAuditoria(transacao, { contaId, acao: 'senha_definida', resultado: 'sucesso', codigoDaRequisicao });
+      await registrarAuditoria(transacao, {
+        contaId,
+        acao: anterior === undefined ? 'senha_definida' : 'senha_trocada',
+        resultado: 'sucesso',
+        codigoDaRequisicao,
+      });
     });
+  }
+
+  /**
+   * Devolve o hash com que a senha atual confere. Cada conferência conta para o limite do login, e a recusa é a mesma
+   * com a senha errada ou bloqueada (CA-27, CA-28). Sem a atual, ou sem senha na conta, só o Google confirma.
+   */
+  private async conferirSenhaAtual(contaId: string, senhaAtual: string | undefined): Promise<string> {
+    const hash = await this.hashDaConta(contaId);
+    if (hash === undefined || senhaAtual === undefined) throw new Recusa('confirmar_identidade');
+    const { password } = await this.autenticador.$context;
+    if (await this.limite.reservar(contaId)) {
+      if (await password.verify({ hash, password: senhaAtual })) return hash;
+    } else {
+      // Bloqueada, a senha nem é conferida: só o tempo dela é gasto.
+      await password.hash(senhaAtual);
+    }
+    throw new Recusa('senha_nao_aceita', 403);
   }
 }

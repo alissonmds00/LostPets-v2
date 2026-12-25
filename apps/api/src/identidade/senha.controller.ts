@@ -16,12 +16,12 @@ export class SenhaController {
 
   @Put()
   @HttpCode(204)
-  async definir(
+  async definirOuTrocar(
     @Req() pedido: IncomingMessage & { id: string },
     @Body({ schema: definicaoDaSenhaSchema, pipes: [new StandardSchemaValidationPipe()] })
-    { senhaNova }: z.infer<typeof definicaoDaSenhaSchema>,
+    { senhaNova, senhaAtual }: z.infer<typeof definicaoDaSenhaSchema>,
   ): Promise<void> {
     const { conta, sessao } = await this.comAceite.exigir(pedido.headers);
-    await this.senhas.definir(conta.id, sessao, senhaNova, pedido.id);
+    await this.senhas.definirOuTrocar(conta.id, sessao, senhaNova, senhaAtual, pedido.id);
   }
 }

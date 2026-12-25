@@ -146,16 +146,17 @@ export async function gravarNome(nome: string): Promise<RespostaDoNome> {
   }
 }
 
-export type RespostaDaSenha = 'gravada' | 'confirmar-identidade' | 'sem-sessao' | 'falta-aceite' | 'falha';
+export type RespostaDaSenha =
+  'gravada' | 'atual-recusada' | 'confirmar-identidade' | 'sem-sessao' | 'falta-aceite' | 'falha';
 
-export async function gravarSenha(senhaNova: string): Promise<RespostaDaSenha> {
+export async function gravarSenha(senhaNova: string, senhaAtual?: string): Promise<RespostaDaSenha> {
   const cookie = await cookieDeSessao();
   if (!cookie) return 'sem-sessao';
   try {
     const resposta = await pedirAApi('/conta/senha', {
       metodo: 'PUT',
       cabecalhos: { cookie, ...(await origemDoNavegador()) },
-      corpo: { senhaNova },
+      corpo: { senhaNova, senhaAtual },
     });
     if (resposta.ok) return 'gravada';
     if (resposta.status === 401) return 'sem-sessao';
@@ -163,6 +164,7 @@ export async function gravarSenha(senhaNova: string): Promise<RespostaDaSenha> {
       const { codigo } = erroDaApiSchema.parse(await resposta.json());
       if (codigo === 'falta_aceite') return 'falta-aceite';
       if (codigo === 'confirmar_identidade') return 'confirmar-identidade';
+      if (codigo === 'senha_nao_aceita') return 'atual-recusada';
     }
     throw respostaInesperada(resposta.status, '/conta/senha');
   } catch (erro) {
