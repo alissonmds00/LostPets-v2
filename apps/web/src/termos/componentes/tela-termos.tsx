@@ -67,7 +67,7 @@ export function TelaTermos({ jaAceitouAntes, mudouNaLeitura, origem }: Props) {
             ))}
           </ul>
           <Link
-            href={TEXTO_DOS_TERMOS}
+            href={urlComOrigem(TEXTO_DOS_TERMOS, origem)}
             className="mt-3 inline-flex min-h-11 items-center font-bold underline underline-offset-4 hover:decoration-2"
           >
             Ler o texto completo

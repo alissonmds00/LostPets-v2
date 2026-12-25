@@ -100,6 +100,28 @@ test(
 );
 
 test(
+  'CA-24 passando pelo texto completo, o aceite ainda volta à origem',
+  async ({ page, context }) => {
+    // Arrange
+    const sistema = await sistemaComContas();
+    const conta = await sistema.gravarConta({ nome: 'Joana Prado', aceitouTermos: false });
+    await sistema.entrarPeloBanco(context, conta.id);
+    const id = await sistema.inserirAnuncio({ titulo: 'Sumiu o Thor no Rio Vermelho' });
+    await page.goto(`/anuncios/${id}`);
+    await acao(cabecalho(page), CONTA_DE_JOANA).click();
+
+    // Act: abre o texto e volta aos termos pelo nome no cabeçalho.
+    await principal(page).getByRole('link', { name: 'Ler o texto completo' }).click();
+    await expect(page.getByRole('heading', { name: 'Termos do Lost Pets' })).toBeVisible();
+    await acao(cabecalho(page), CONTA_DE_JOANA).click();
+    await acao(principal(page), /^(li e )?aceito/i).click();
+
+    // Assert
+    await expect(page).toHaveURL(new RegExp(`/anuncios/${id}$`));
+  },
+);
+
+test(
   'CA-26 CA-30 CA-31 CA-35 definir senha, sair e ser levado a Entrar ao abrir o Perfil',
   async ({ page, context }) => {
     // Arrange: sessão do Google feita agora, sem senha.
