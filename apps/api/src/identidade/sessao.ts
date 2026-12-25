@@ -4,6 +4,15 @@ import { fromNodeHeaders } from 'better-auth/node';
 import { Recusa } from '../erros/recusa.js';
 import { AUTENTICADOR, type Autenticador } from './autenticador.js';
 
+const LOGIN_RECENTE_MS = 10 * 60_000;
+
+export type SessaoAtual = Awaited<ReturnType<Sessoes['exigir']>>['sessao'];
+
+/** Vale como confirmação de identidade: dispensa a senha atual (CA-26, CA-28). */
+export function loginRecenteComGoogle({ meio, entrouEm }: SessaoAtual): boolean {
+  return meio === 'google' && Date.now() - entrouEm.getTime() <= LOGIN_RECENTE_MS;
+}
+
 @Injectable()
 export class Sessoes {
   constructor(@Inject(AUTENTICADOR) private readonly autenticador: Autenticador) {}

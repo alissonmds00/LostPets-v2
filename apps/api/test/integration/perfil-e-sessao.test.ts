@@ -21,11 +21,11 @@ import {
   type Usuario,
 } from '../suporte/identidade.js';
 
-/** Todas as operações que exigem sessão. As `pendente` ainda não existem, e o laço as deixa de fora. */
+/** Todas as operações que exigem sessão. */
 const PROTEGIDAS = [
   { nome: 'ver a própria conta', pedir: (a: Aparelho, _versao: string) => a.verAPropriaConta() },
   { nome: 'editar o nome', pedir: (a: Aparelho, _versao: string) => a.editarONome('Nome Forjado') },
-  { nome: 'definir a senha', pedir: (a: Aparelho, _versao: string) => a.definirOuTrocarASenha(SENHA), pendente: true },
+  { nome: 'definir a senha', pedir: (a: Aparelho, _versao: string) => a.definirOuTrocarASenha(SENHA) },
   { nome: 'aceitar os termos', pedir: (a: Aparelho, versao: string) => a.aceitarOsTermos(versao) },
   { nome: 'recusar os termos', pedir: (a: Aparelho, _versao: string) => a.recusarOsTermos() },
   { nome: 'sair de todos os aparelhos', pedir: (a: Aparelho, _versao: string) => a.sairDeTodosOsAparelhos() },
@@ -124,7 +124,7 @@ describe('CA-30 sessão', () => {
     const usuario = await usuarioSemAceite(cenario);
     const versao = await cenario.versaoAtualDosTermos();
     const aparelho = await caso.preparar(cenario, usuario);
-    for (const operacao of PROTEGIDAS.filter(({ pendente }) => !pendente)) {
+    for (const operacao of PROTEGIDAS) {
       // Act
       const resposta = await operacao.pedir(aparelho.copiar(), versao);
       // Assert
@@ -210,7 +210,7 @@ describe('CA-30 sessão', () => {
 
   test.for<PedidoDeFora>([
     { nome: 'editar o nome', criar: usuarioComAceite, pedir: (a) => a.editarONome('Nome Forjado') },
-    { nome: 'definir a senha', pendente: true, criar: usuarioComAceite, pedir: (a) => a.definirOuTrocarASenha(SENHA) },
+    { nome: 'definir a senha', criar: usuarioComAceite, pedir: (a) => a.definirOuTrocarASenha(SENHA) },
     { nome: 'aceitar os termos', criar: usuarioSemAceite, pedir: (a, _u, versao) => a.aceitarOsTermos(versao) },
     { nome: 'recusar os termos', criar: usuarioSemAceite, pedir: (a) => a.recusarOsTermos() },
     { nome: 'sair', criar: usuarioComAceite, pedir: (a) => a.sair() },
@@ -301,10 +301,9 @@ describe('CA-36 o papel não muda por pedido', () => {
 
   test.for([
     { nome: 'editar o nome', pedir: (a: Aparelho, _versao: string) => a.editarONome('Outro Nome', FORJADO) },
-    { nome: 'definir a senha', pendente: true, pedir: (a: Aparelho, _versao: string) => a.definirOuTrocarASenha(SENHA, undefined, FORJADO) },
+    { nome: 'definir a senha', pedir: (a: Aparelho, _versao: string) => a.definirOuTrocarASenha(SENHA, undefined, FORJADO) },
     { nome: 'aceitar os termos', pedir: (a: Aparelho, versao: string) => a.aceitarOsTermos(versao, FORJADO) },
-  ])('CA-36 informar o papel ao $nome não muda o papel', async (caso, { skip }) => {
-    skip(caso.pendente ?? false, 'pendente: CA-36');
+  ])('CA-36 informar o papel ao $nome não muda o papel', async (caso) => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { aparelho, perfil } = await usuarioComAceite(cenario);

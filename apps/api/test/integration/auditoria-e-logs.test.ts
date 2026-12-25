@@ -120,7 +120,6 @@ const EVENTOS: Evento[] = [
   },
   {
     nome: 'senha definida',
-    pendente: true,
     acao: ACAO.senhaDefinida,
     resultado: RESULTADO.sucesso,
     async preparar(cenario) {
@@ -285,7 +284,7 @@ const ACOES: Acao[] = [
   acao('aceitar os termos', usuarioSemAceite, (_c, u, versao) => u.aparelho.aceitarOsTermos(versao)),
   acao('recusar os termos', usuarioSemAceite, (_c, u) => u.aparelho.recusarOsTermos()),
   acao('editar o nome', usuarioComAceite, (_c, u) => u.aparelho.editarONome('Outro Nome')),
-  { ...acao('definir a senha', usuarioComAceite, (_c, u) => u.aparelho.definirOuTrocarASenha(SENHA)), pendente: true },
+  acao('definir a senha', usuarioComAceite, (_c, u) => u.aparelho.definirOuTrocarASenha(SENHA)),
   { ...acao('trocar a senha', usuarioComSenha, (_c, u) => u.aparelho.definirOuTrocarASenha(OUTRA_SENHA, SENHA)), pendente: true },
   acao('sair de todos os aparelhos', usuarioComAceite, (_c, u) => u.aparelho.sairDeTodosOsAparelhos()),
 ];

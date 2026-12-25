@@ -2,32 +2,24 @@
 
 import { NOME_MAXIMO, NOME_MINIMO, tamanhoDoNome } from '@lost-pets/contracts';
 import { unstable_rethrow } from 'next/navigation';
-import { useEffect, useRef, useState, useTransition, type FormEvent } from 'react';
+import { useRef, useState, useTransition, type FormEvent } from 'react';
 import { BotaoDeAcao } from '@/identidade/componentes/botao-de-acao';
 import { Campo } from '@/identidade/componentes/campo';
 import { Comunicado } from '@/identidade/componentes/comunicado';
 import { alterarNome } from '../acoes-do-nome';
+import { Cancelar } from './cancelar';
+import { useEdicao } from './edicao';
 import { Secao } from './secao';
 
 /** Edição no lugar: o nome vira um campo, com "Salvar nome" e "Cancelar" (CA-29). */
 export function SecaoDoNome({ nome }: { nome: string }) {
-  const [aberta, setAberta] = useState(false);
+  const { aberta, abrir: abrirEdicao, fechar, cancelar, gravando, setGravando, botaoDeAbrir } = useEdicao('nome');
   const [texto, setTexto] = useState(nome);
   const [erro, setErro] = useState<string>();
-  const [gravando, setGravando] = useState(false);
   const [falhou, setFalhou] = useState(false);
   const [alterado, setAlterado] = useState(false);
   const [, iniciar] = useTransition();
   const campo = useRef<HTMLInputElement>(null);
-  const botaoDeAbrir = useRef<HTMLButtonElement>(null);
-  const cancelou = useRef(false);
-
-  // Cancelada a edição, o foco volta ao botão que a abriu.
-  useEffect(() => {
-    if (aberta || !cancelou.current) return;
-    cancelou.current = false;
-    botaoDeAbrir.current?.focus();
-  }, [aberta]);
 
   function gravar(evento: FormEvent) {
     evento.preventDefault();
@@ -51,7 +43,7 @@ export function SecaoDoNome({ nome }: { nome: string }) {
         setGravando(false);
         if (resposta === 'falha') return setFalhou(true);
         setAlterado(true);
-        setAberta(false);
+        fechar();
       });
     });
   }
@@ -61,13 +53,7 @@ export function SecaoDoNome({ nome }: { nome: string }) {
     setErro(undefined);
     setFalhou(false);
     setAlterado(false);
-    setAberta(true);
-  }
-
-  function cancelar() {
-    if (gravando) return;
-    cancelou.current = true;
-    setAberta(false);
+    abrirEdicao();
   }
 
   return (
@@ -97,14 +83,7 @@ export function SecaoDoNome({ nome }: { nome: string }) {
             <BotaoDeAcao type="submit" andamento={gravando && 'Salvando…'}>
               {falhou ? 'Tentar de novo' : 'Salvar nome'}
             </BotaoDeAcao>
-            <button
-              type="button"
-              aria-disabled={gravando || undefined}
-              onClick={cancelar}
-              className="min-h-12 w-full px-2 font-bold underline underline-offset-4 hover:decoration-2 aria-disabled:cursor-default aria-disabled:text-tinta-suave aria-disabled:no-underline sm:w-auto"
-            >
-              Cancelar
-            </button>
+            <Cancelar onClick={cancelar} bloqueado={gravando} />
           </div>
         </form>
       ) : (
@@ -117,7 +96,7 @@ export function SecaoDoNome({ nome }: { nome: string }) {
           {/* Um nome sem espaços quebra em vez de alargar a página. */}
           <p className="font-semibold wrap-break-word">{nome}</p>
           <div className="mt-4">
-            <BotaoDeAcao ref={botaoDeAbrir} variante="secundario" onClick={abrir}>
+            <BotaoDeAcao ref={botaoDeAbrir} variante="secundario" bloqueado={gravando} onClick={abrir}>
               Alterar nome
             </BotaoDeAcao>
           </div>

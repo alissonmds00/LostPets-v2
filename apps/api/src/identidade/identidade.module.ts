@@ -7,12 +7,14 @@ import { SessoesComAceite } from './exigir-aceite.js';
 import { GoogleController } from './google.controller.js';
 import { Nomes } from './nome.js';
 import { SairController } from './sair.controller.js';
+import { SenhaController } from './senha.controller.js';
+import { Senhas } from './senha.js';
 import { Sessoes } from './sessao.js';
 import { TermosController } from './termos.controller.js';
 import { Termos, VersaoDosTermos } from './termos.js';
 
 @Module({
-  controllers: [GoogleController, ContaController, TermosController, SairController],
+  controllers: [GoogleController, ContaController, SenhaController, TermosController, SairController],
   providers: [
     {
       provide: AUTENTICADOR,
@@ -22,6 +24,7 @@ import { Termos, VersaoDosTermos } from './termos.js';
     Sessoes,
     SessoesComAceite,
     Nomes,
+    Senhas,
     Termos,
     VersaoDosTermos,
   ],

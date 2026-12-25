@@ -20,12 +20,11 @@ import {
 
 const EXIGEM_ACEITE = [
   { nome: 'editar o nome', pedir: (a: Aparelho) => a.editarONome('Outro Nome') },
-  { nome: 'definir a senha', pendente: true, pedir: (a: Aparelho) => a.definirOuTrocarASenha(SENHA) },
+  { nome: 'definir a senha', pedir: (a: Aparelho) => a.definirOuTrocarASenha(SENHA) },
 ];
 
 describe('CA-23 sem o aceite da versão atual, a conta só faz o que um visitante faz', () => {
-  test.for(EXIGEM_ACEITE)('CA-23 $nome sem aceite responde 403, sem efeito', async (caso, { skip }) => {
-    skip(caso.pendente ?? false, 'pendente: CA-23');
+  test.for(EXIGEM_ACEITE)('CA-23 $nome sem aceite responde 403, sem efeito', async (caso) => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { aparelho, conta, perfil } = await usuarioSemAceite(cenario);
