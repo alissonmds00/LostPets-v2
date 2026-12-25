@@ -11,7 +11,6 @@ import {
 import type { Campo, Erros, Passo, Rascunho } from './tipos';
 
 export { MAXIMO_DE_FOTOS };
-export const MARGEM_MAXIMA_EM_METROS = 2_000;
 
 /** Como cada campo é chamado na mensagem. Os limites são os do contrato. */
 const NOMES: Record<keyof typeof TAMANHOS_DO_ANUNCIO, string> = {
@@ -121,6 +120,7 @@ const CAMPO_DA_API: Partial<Record<string, Campo>> = {
   especie: 'especie',
   nome: 'nome',
   cor: 'cor',
+  localizacao: 'localizacao',
   uf: 'uf',
   cidade: 'cidade',
   bairro: 'bairro',
@@ -137,8 +137,7 @@ export function errosDaRecusa(campos: string[], r: Rascunho, diaDaPublicacao: st
   const daTela = errosDoRascunho(r, diaDaPublicacao);
   const erros: Erros = {};
   for (const nome of campos) {
-    // A localização vem com o caminho de dentro, como `localizacao.margemEmMetros`.
-    const campo = nome.split('.')[0] === 'localizacao' ? 'localizacao' : CAMPO_DA_API[nome];
+    const campo = CAMPO_DA_API[nome];
     if (campo) erros[campo] = daTela[campo] ?? 'Não foi aceito. Confira e informe de novo.';
   }
   return erros;
