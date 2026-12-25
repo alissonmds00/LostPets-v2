@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import { registrarFalha } from '@/anuncios/api';
 import { buscarDetalhe } from '@/anuncios/api-detalhe';
+import { buscarSeuAnuncio } from '@/anuncios/api-proprio';
 import { TITULO_DA_FALHA } from '@/anuncios/componentes/falha-ao-carregar';
 import { TelaDetalhe, TelaFalhaDoDetalhe } from '@/anuncios/componentes/tela-detalhe';
 import { TITULO_INDISPONIVEL } from '@/anuncios/componentes/tela-indisponivel';
@@ -26,5 +27,5 @@ export default async function Pagina({ params }: PageProps<'/anuncios/[id]'>) {
   const anuncio = await buscarDetalhe(id).catch(registrarFalha);
   if (anuncio === 'falha') return <TelaFalhaDoDetalhe id={id} />;
   if (!anuncio) notFound();
-  return <TelaDetalhe anuncio={anuncio} />;
+  return <TelaDetalhe anuncio={anuncio} seu={await buscarSeuAnuncio(anuncio.id)} />;
 }

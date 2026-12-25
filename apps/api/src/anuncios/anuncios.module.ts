@@ -6,11 +6,13 @@ import { Fotos } from './fotos.js';
 import { ListaConsulta } from './lista.consulta.js';
 import { ListaController } from './lista.controller.js';
 import { PublicarController } from './publicar.controller.js';
+import { ProprioAnuncioConsulta } from './proprio-anuncio.consulta.js';
+import { ProprioAnuncioController } from './proprio-anuncio.controller.js';
 import { Publicacao } from './publicar.js';
 
 @Module({
   imports: [IdentidadeModule],
-  controllers: [ListaController, DetalheController, PublicarController],
-  providers: [ListaConsulta, DetalheConsulta, Publicacao, Fotos],
+  controllers: [ListaController, DetalheController, PublicarController, ProprioAnuncioController],
+  providers: [ListaConsulta, DetalheConsulta, Publicacao, Fotos, ProprioAnuncioConsulta],
 })
 export class AnunciosModule {}

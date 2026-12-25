@@ -84,7 +84,7 @@ const PROTEGIDAS = [
   { nome: 'publicar', ativa: true, pedir: async (a: Aparelho) => anunciosDe(a).publicar(await novoEnvio()) },
   {
     nome: 'ver o próprio anúncio',
-    ativa: false,
+    ativa: true,
     pedir: (a: Aparelho) => anunciosDe(a).verOProprioAnuncio(ID_QUALQUER),
   },
   {
