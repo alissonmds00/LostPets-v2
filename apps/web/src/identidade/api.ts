@@ -95,9 +95,15 @@ const SEM_CONEXAO = ['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN'];
  */
 async function falhaDaGravacao(erro: unknown): Promise<FalhaDaGravacao> {
   await registrarFalha(erro);
+  return codigoDaFalha(erro).startsWith('HTTP_') || conexaoNemAbriu(erro) ? 'falha' : 'sem-resposta';
+}
+
+/** O pedido não saiu daqui: é certo que a API não gravou nada. */
+export const conexaoNemAbriu = (erro: unknown) => SEM_CONEXAO.includes(codigoDaFalha(erro));
+
+function codigoDaFalha(erro: unknown): string {
   const { code, cause } = erro as { code?: unknown; cause?: { code?: unknown } };
-  const codigo = String(cause?.code ?? code);
-  return codigo.startsWith('HTTP_') || SEM_CONEXAO.includes(codigo) ? 'falha' : 'sem-resposta';
+  return String(cause?.code ?? code);
 }
 
 export type RespostaDoAceite = 'aceito' | 'versao-mudou' | 'sem-sessao' | FalhaDaGravacao;

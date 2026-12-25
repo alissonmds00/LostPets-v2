@@ -57,6 +57,13 @@
       "when": 1798234574356,
       "tag": "0007_auditoria_do_anuncio",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798237408059,
+      "tag": "0008_chave_do_envio",
+      "breakpoints": true
     }
   ]
 }

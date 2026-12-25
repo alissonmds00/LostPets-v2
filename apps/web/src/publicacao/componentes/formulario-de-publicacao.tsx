@@ -114,6 +114,8 @@ export function FormularioDePublicacao({ inicial, passoInicial, edicao, agora, s
   /** O passo cujo primeiro erro deve receber o foco assim que aparecer. */
   const focarNoErro = useRef<Passo | null>(null);
   const chave = useRef<string>(undefined);
+  /** Um envio deste formulário ficou sem resposta: até a API confirmar, a tela não pode dizer que nada foi gravado. */
+  const [podeEstarPublicado, setPodeEstarPublicado] = useState(false);
   const ocupado = useRef(false);
 
   const mudar = (parte: Partial<EstadoDoFormulario>) => setEstado((antes) => ({ ...antes, ...parte }));
@@ -249,7 +251,9 @@ export function FormularioDePublicacao({ inicial, passoInicial, edicao, agora, s
       focarNoErro.current = passo;
       return mudar({ erros: { fotos: resultado.erro }, envio: { em: 'campos-recusados' } });
     }
-    mudar({ envio: resultado });
+    if (resultado.em === 'sem-resposta') setPodeEstarPublicado(true);
+    // A falha desta tentativa não diz nada da anterior.
+    mudar({ envio: resultado.em === 'falha' && podeEstarPublicado ? { em: 'sem-resposta' } : resultado });
   }
 
   /** Leva ao passo do primeiro campo recusado; sem um passo para ele, fica em Conferir. */
@@ -375,7 +379,7 @@ export function FormularioDePublicacao({ inicial, passoInicial, edicao, agora, s
               onAlterar={(parte) => irPara(parte, { erros: errosDoPasso(parte, erros) })}
             >
               <div className="space-y-4">
-                <RecadoDoEnvio envio={envio} editando={editando} />
+                <RecadoDoEnvio envio={envio} editando={editando} podeEstarPublicado={podeEstarPublicado} />
                 {acaoDoEnvio()}
               </div>
             </Conferencia>
@@ -668,7 +672,15 @@ function PassoDosTextos({ rascunho, erros, escrever }: PropsDoPasso) {
 }
 
 /** O que houve com o envio. A saída é o botão logo abaixo. */
-function RecadoDoEnvio({ envio, editando }: { envio: Envio; editando: boolean }) {
+function RecadoDoEnvio({
+  envio,
+  editando,
+  podeEstarPublicado,
+}: {
+  envio: Envio;
+  editando: boolean;
+  podeEstarPublicado: boolean;
+}) {
   switch (envio.em) {
     case 'falha':
       return (
@@ -690,7 +702,12 @@ function RecadoDoEnvio({ envio, editando }: { envio: Envio; editando: boolean })
       return (
         <Comunicado tipo="informacao" titulo="A sua sessão terminou" focar>
           <p>
-            {editando ? 'Nada foi salvo.' : 'O anúncio não foi publicado.'} Entre de novo e você volta para cá.
+            {podeEstarPublicado
+              ? `O envio anterior pode ter dado certo: confira ${editando ? 'o anúncio antes de alterar de novo' : 'na lista antes de publicar outro'}.`
+              : editando
+                ? 'Nada foi salvo.'
+                : 'O anúncio não foi publicado.'}{' '}
+            Entre de novo e você volta para cá.
           </p>
           <p>
             Os textos continuam nesta aba. As fotos novas, o WhatsApp e a localização precisarão ser informados outra vez.

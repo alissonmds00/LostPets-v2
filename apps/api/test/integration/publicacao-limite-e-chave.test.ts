@@ -138,8 +138,7 @@ describe('CA-40 cada conta publica até 5 anúncios em 30 dias corridos', () => 
 });
 
 describe('CA-41 repetir um envio aceito devolve o mesmo anúncio', () => {
-  test('CA-41 a mesma chave em sequência não cria outro anúncio nem guarda outra foto', async ({ skip }) => {
-    skip('pendente: CA-41');
+  test('CA-41 a mesma chave em sequência não cria outro anúncio nem guarda outra foto', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
@@ -156,8 +155,7 @@ describe('CA-41 repetir um envio aceito devolve o mesmo anúncio', () => {
   test.for([
     { caso: 'com vagas sobrando', jaPublicados: 0 },
     { caso: 'na última vaga', jaPublicados: 4 },
-  ])('CA-41 a mesma chave ao mesmo tempo, $caso, cria um só', async ({ jaPublicados }, { skip }) => {
-    skip('pendente: CA-41');
+  ])('CA-41 a mesma chave ao mesmo tempo, $caso, cria um só', async ({ jaPublicados }) => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await comAnuncios(cenario, jaPublicados);
@@ -170,8 +168,7 @@ describe('CA-41 repetir um envio aceito devolve o mesmo anúncio', () => {
     expect(await cenario.listarArquivos()).toHaveLength(1);
   });
 
-  test('CA-41 a repetição responde o anúncio mesmo com o limite já atingido', async ({ skip }) => {
-    skip('pendente: CA-41');
+  test('CA-41 a repetição responde o anúncio mesmo com o limite já atingido', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await comAnuncios(cenario, 4);
@@ -183,8 +180,7 @@ describe('CA-41 repetir um envio aceito devolve o mesmo anúncio', () => {
     expect(repetido).toBe(id);
   });
 
-  test('CA-41 a mesma chave com dados diferentes não altera o que foi publicado', async ({ skip }) => {
-    skip('pendente: CA-41');
+  test('CA-41 a mesma chave com dados diferentes não altera o que foi publicado', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
@@ -198,8 +194,7 @@ describe('CA-41 repetir um envio aceito devolve o mesmo anúncio', () => {
     expect(await cenario.despejarAnuncios()).toBe(antes);
   });
 
-  test('CA-41 a mesma chave em outra conta é um envio independente', async ({ skip }) => {
-    skip('pendente: CA-41');
+  test('CA-41 a mesma chave em outra conta é um envio independente', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const primeira = await usuarioComAceite(cenario);
@@ -213,8 +208,7 @@ describe('CA-41 repetir um envio aceito devolve o mesmo anúncio', () => {
     expect(await cenario.lerAnuncios()).toHaveLength(2);
   });
 
-  test('CA-41 um envio recusado não gasta a chave: corrigido, ele publica', async ({ skip }) => {
-    skip('pendente: CA-41');
+  test('CA-41 um envio recusado não gasta a chave: corrigido, ele publica', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);

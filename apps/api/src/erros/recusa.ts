@@ -14,6 +14,7 @@ const RECUSAS = {
   versao_desatualizada: [409, 'Os termos mudaram. Leia a versão atual.'],
   origem_recusada: [403, 'O pedido veio de outro site.'],
   limite_atingido: [409, 'Você chegou ao limite de anúncios.'],
+  sem_confirmacao: [503, 'Não recebemos a confirmação: o anúncio pode ter sido publicado. Tente de novo, que ele não se repete.'],
   foto_recusada: [400, 'Uma das fotos não foi aceita.'],
   envio_grande_demais: [413, 'As fotos passam do tamanho máximo.'],
   anuncio_de_outra_conta: [403, 'Este anúncio é de outra conta.'],
@@ -35,6 +36,13 @@ export class Recusa extends HttpException {
 export class CamposRecusados extends Recusa {
   constructor(readonly campos: string[]) {
     super('requisicao_invalida');
+  }
+}
+
+/** O banco não confirmou o que já tinha sido pedido a ele: dizer que nada foi gravado pode ser falso (CA-41). */
+export class SemConfirmacao extends Recusa {
+  constructor(override readonly cause: unknown) {
+    super('sem_confirmacao');
   }
 }
 

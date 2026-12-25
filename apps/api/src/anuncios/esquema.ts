@@ -48,6 +48,8 @@ export const anuncio = pgTable(
     publicadoEm: timestamp('publicado_em', { withTimezone: true }).notNull(),
     /** Vazio só fora do ar, depois que a conta é apagada (CA-50). */
     contaId: uuid('conta_id').references(() => conta.id, { onDelete: 'set null' }),
+    /** Gerada pela tela (CA-41). Vazia nos anúncios que não vieram de um envio, como os exemplos. */
+    chaveDoEnvio: uuid('chave_do_envio'),
   },
   // `nullsFirst` é a ordem do `ORDER BY ... DESC`; sem ela, o PostgreSQL não usa o índice.
   (t) => [
@@ -58,6 +60,8 @@ export const anuncio = pgTable(
       .on(t.tipo, t.publicadoEm.desc().nullsFirst(), t.id.desc().nullsFirst())
       .where(sql`${t.estado} = 'ativo'`),
     index('anuncio_conta_idx').on(t.contaId, t.publicadoEm),
+    // Por conta: a chave de outra não interfere. Onde uma das duas é vazia, o banco não compara.
+    unique('anuncio_chave_do_envio_unica').on(t.contaId, t.chaveDoEnvio),
     check('anuncio_dono_obrigatorio', sql`${t.contaId} is not null or ${t.estado} not in ('ativo', 'em_analise')`),
     check('anuncio_tipo_valido', sql`${t.tipo} in ('perdido', 'encontrado', 'doacao')`),
     check(

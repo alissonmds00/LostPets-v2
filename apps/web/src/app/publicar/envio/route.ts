@@ -1,9 +1,12 @@
-import { CABECALHO_DO_CODIGO, maximoDoEnvio } from '@lost-pets/contracts';
+import { CABECALHO_DO_CODIGO, maximoDoEnvio, type ErroDaApi } from '@lost-pets/contracts';
 import { NextResponse, type NextRequest } from 'next/server';
 import { registrarFalha, urlDaApi } from '@/anuncios/api';
 import { escreverRegistro } from '@/anuncios/registro';
-import { cookieDeSessao, origemDoNavegador } from '@/identidade/api';
+import { conexaoNemAbriu, cookieDeSessao, origemDoNavegador } from '@/identidade/api';
 import { renovarCookieDeSessao } from '@/identidade/renovar-cookie';
+
+/** Do começo do envio à resposta da API, que pode demorar com o sinal fraco (RNF-14). Só vale nesta rota. */
+const ESPERA_DO_ENVIO_MS = 60_000;
 
 /**
  * O envio com fotos, repassado à API conforme chega. O `proxy.ts` não passa por este caminho, porque cortaria corpos
@@ -16,6 +19,9 @@ export async function POST(pedido: NextRequest) {
   escreverRegistro(codigo, { metodo: pedido.method, caminho: pedido.nextUrl.pathname });
   const cookie = await cookieDeSessao();
   const envio = pedido.body ? repassar(pedido.body, limiteDoEnvio()) : undefined;
+  const prazo = esperar(ESPERA_DO_ENVIO_MS);
+  // Quem responde antes do prazo espera a leitura; depois dele, o navegador precisa de uma resposta mesmo assim.
+  const lidoOuPrazo = () => Promise.race([envio?.lido, prazo.estourou]);
   try {
     const daApi = await fetch(urlDaApi('/anuncios'), {
       method: 'POST',
@@ -30,10 +36,11 @@ export async function POST(pedido: NextRequest) {
       body: envio?.corpo,
       // Sem isto, o `fetch` não aceita um corpo que ainda está chegando.
       duplex: 'half',
-      signal: pedido.signal,
+      signal: AbortSignal.any([pedido.signal, prazo.sinal]),
     } as RequestInit);
-    await envio?.lido;
-    const resposta = new NextResponse(await daApi.text(), {
+    const corpo = await daApi.text();
+    await lidoOuPrazo();
+    const resposta = new NextResponse(corpo, {
       status: daApi.status,
       headers: { 'content-type': 'application/json' },
     });
@@ -41,10 +48,33 @@ export async function POST(pedido: NextRequest) {
     return daApi.status === 401 ? resposta : renovarCookieDeSessao(pedido, resposta);
   } catch (erro) {
     await registrarFalha(erro, codigo);
-    await envio?.lido;
+    await lidoOuPrazo();
+    if (conexaoNemAbriu(erro)) {
+      const falha: ErroDaApi = {
+        codigo: 'indisponivel',
+        mensagem: 'O serviço está indisponível no momento. Tente de novo.',
+        codigoDaRequisicao: codigo,
+      };
+      return NextResponse.json(falha, { status: 503 });
+    }
     // A API pode ter gravado: quem recebe não pode dizer que nada aconteceu.
     return new NextResponse(null, { status: 504 });
+  } finally {
+    prazo.encerrar();
   }
+}
+
+/** `AbortSignal.timeout` não serve: não há como encerrá-lo quando a resposta chega antes. */
+function esperar(ms: number) {
+  const controle = new AbortController();
+  let relogio!: NodeJS.Timeout;
+  const estourou = new Promise<void>((resolver) => {
+    relogio = setTimeout(() => {
+      controle.abort(new DOMException('A API não respondeu ao envio', 'TimeoutError'));
+      resolver();
+    }, ms);
+  });
+  return { sinal: controle.signal, estourou, encerrar: () => clearTimeout(relogio) };
 }
 
 /** Lido a cada pedido, como o endereço da API. */

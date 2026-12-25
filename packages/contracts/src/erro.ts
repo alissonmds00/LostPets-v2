@@ -6,6 +6,8 @@ export const codigoDeErroSchema = z.enum([
   'requisicao_invalida',
   'nao_encontrado',
   'indisponivel',
+  /** O resultado é desconhecido: o que foi pedido pode ter sido gravado. */
+  'sem_confirmacao',
   'erro_interno',
   'sem_sessao',
   'falta_aceite',
