@@ -3,6 +3,7 @@ import { Recado } from '@/anuncios/componentes/recado';
 import { TentarDeNovo } from '@/anuncios/componentes/tentar-de-novo';
 import { PERFIL } from '@/identidade/rotas';
 import { Secao } from './secao';
+import { SecaoSair } from './secao-sair';
 
 export function TelaPerfil({ nome, email }: { nome: string; email: string }) {
   return (
@@ -20,6 +21,7 @@ export function TelaPerfil({ nome, email }: { nome: string; email: string }) {
               Vem da sua conta do Google e não é alterado aqui. Ele só aparece para você.
             </p>
           </Secao>
+          <SecaoSair />
         </div>
       </div>
     </Moldura>

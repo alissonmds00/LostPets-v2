@@ -1,8 +1,9 @@
 import 'server-only';
 import { COOKIES_DE_SESSAO, propriaContaSchema, type PropriaConta } from '@lost-pets/contracts';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { cache } from 'react';
 import { pedirAApi, registrarFalha, respostaInesperada } from '@/anuncios/api';
+import { atributosDoCookie } from './renovar-cookie';
 
 /**
  * A conta de quem visita, `null` para um visitante, ou `'falha'`, com a causa no registro. Sem cookie de sessão, a API
@@ -25,6 +26,15 @@ async function cookieDeSessao(): Promise<string | null> {
   return sessao ? `${sessao.name}=${encodeURIComponent(sessao.value)}` : null;
 }
 
+/**
+ * A API só altera dados com o `Origin` do site (CA-30). Vai o que o navegador mandou, e nunca um fixo: é ele que diz de
+ * onde o pedido partiu.
+ */
+async function origemDoNavegador(): Promise<Record<string, string>> {
+  const origin = (await headers()).get('origin');
+  return origin ? { origin } : {};
+}
+
 async function consultar(cookie: string): Promise<PropriaConta | null> {
   const resposta = await pedirAApi('/conta', { cabecalhos: { cookie } });
   if (resposta.status === 401) return null;
@@ -40,7 +50,7 @@ export async function gravarAceite(versao: string): Promise<RespostaDoAceite> {
   try {
     const resposta = await pedirAApi('/conta/termos/aceite', {
       metodo: 'POST',
-      cabecalhos: { cookie },
+      cabecalhos: { cookie, ...(await origemDoNavegador()) },
       corpo: { versao },
     });
     if (resposta.ok) return 'aceito';
@@ -49,6 +59,33 @@ export async function gravarAceite(versao: string): Promise<RespostaDoAceite> {
     throw respostaInesperada(resposta.status, '/conta/termos/aceite');
   } catch (erro) {
     return registrarFalha(erro);
+  }
+}
+
+export type RespostaDaSaida = 'saiu' | 'sem-sessao' | 'falha';
+
+/** Sem sessão, "Sair" também é sucesso; "Sair de todos os aparelhos", não (CA-31). */
+export async function pedirSaida(caminho: '/sair' | '/sair/todos'): Promise<RespostaDaSaida> {
+  const cookie = await cookieDeSessao();
+  if (!cookie) return caminho === '/sair' ? 'saiu' : 'sem-sessao';
+  try {
+    const resposta = await pedirAApi(caminho, {
+      metodo: 'POST',
+      cabecalhos: { cookie, ...(await origemDoNavegador()) },
+    });
+    if (resposta.ok) return 'saiu';
+    if (resposta.status === 401) return 'sem-sessao';
+    throw respostaInesperada(resposta.status, caminho);
+  } catch (erro) {
+    return registrarFalha(erro);
+  }
+}
+
+/** O `Set-Cookie` da API para no servidor do web: quem apaga o do navegador é ele, e só em uma ação. */
+export async function apagarCookieDeSessao(): Promise<void> {
+  const guardados = await cookies();
+  for (const nome of COOKIES_DE_SESSAO) {
+    if (guardados.has(nome)) guardados.set(nome, '', { ...atributosDoCookie(nome), maxAge: 0 });
   }
 }
 

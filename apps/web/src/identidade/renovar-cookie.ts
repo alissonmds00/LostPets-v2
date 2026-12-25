@@ -11,14 +11,12 @@ export function renovarCookieDeSessao(pedido: NextRequest, resposta: NextRespons
   for (const nome of COOKIES_DE_SESSAO) {
     const valor = pedido.cookies.get(nome)?.value;
     if (!valor) continue;
-    // Os mesmos atributos com que a API o grava.
-    resposta.cookies.set(nome, valor, {
-      httpOnly: true,
-      sameSite: 'lax',
-      path: '/',
-      secure: nome.startsWith('__Secure-'),
-      maxAge: DURACAO_DA_SESSAO_EM_SEGUNDOS,
-    });
+    resposta.cookies.set(nome, valor, { ...atributosDoCookie(nome), maxAge: DURACAO_DA_SESSAO_EM_SEGUNDOS });
   }
   return resposta;
+}
+
+/** Os mesmos atributos com que a API o grava. Sem o `Secure`, o navegador ignora até o apagamento. */
+export function atributosDoCookie(nome: string) {
+  return { httpOnly: true, sameSite: 'lax', path: '/', secure: nome.startsWith('__Secure-') } as const;
 }

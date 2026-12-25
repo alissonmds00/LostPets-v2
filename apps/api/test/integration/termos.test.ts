@@ -49,8 +49,7 @@ describe('CA-23 sem o aceite da versão atual, a conta só faz o que um visitant
     expect(conta).toMatchObject({ nome: perfil.nome, email: perfil.email, temSenha: false, faltaAceite: true });
   });
 
-  test('CA-23 sair de todos os aparelhos funciona sem aceite', async ({ skip }) => {
-    skip('pendente: CA-23');
+  test('CA-23 sair de todos os aparelhos funciona sem aceite', async () => {
     // Suposição: o contrato da spec não lista 403 para esta operação.
     // Arrange
     const cenario = await cenarioLimpo();

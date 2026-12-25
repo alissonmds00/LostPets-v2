@@ -1,11 +1,13 @@
 import type { IncomingMessage } from 'node:http';
 import { aceiteDosTermosSchema } from '@lost-pets/contracts';
-import { Body, Controller, HttpCode, Post, Req, StandardSchemaValidationPipe } from '@nestjs/common';
+import { Body, Controller, HttpCode, Post, Req, StandardSchemaValidationPipe, UseGuards } from '@nestjs/common';
 import type { z } from 'zod';
+import { ConferirOrigem } from './conferir-origem.js';
 import { Sessoes } from './sessao.js';
 import { Termos } from './termos.js';
 
 @Controller('conta/termos')
+@UseGuards(ConferirOrigem)
 export class TermosController {
   constructor(
     private readonly sessoes: Sessoes,

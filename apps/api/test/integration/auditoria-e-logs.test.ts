@@ -151,7 +151,6 @@ const EVENTOS: Evento[] = [
   },
   {
     nome: 'saída de todos os aparelhos',
-    pendente: true,
     acao: ACAO.saidaDeTodos,
     resultado: RESULTADO.sucesso,
     async preparar(cenario) {
@@ -290,7 +289,7 @@ const ACOES: Acao[] = [
   { ...acao('editar o nome', usuarioComAceite, (_c, u) => u.aparelho.editarONome('Outro Nome')), pendente: true },
   { ...acao('definir a senha', usuarioComAceite, (_c, u) => u.aparelho.definirOuTrocarASenha(SENHA)), pendente: true },
   { ...acao('trocar a senha', usuarioComSenha, (_c, u) => u.aparelho.definirOuTrocarASenha(OUTRA_SENHA, SENHA)), pendente: true },
-  { ...acao('sair de todos os aparelhos', usuarioComAceite, (_c, u) => u.aparelho.sairDeTodosOsAparelhos()), pendente: true },
+  acao('sair de todos os aparelhos', usuarioComAceite, (_c, u) => u.aparelho.sairDeTodosOsAparelhos()),
 ];
 
 describe('CA-33 sem auditoria, a ação não acontece', () => {
@@ -363,7 +362,7 @@ describe('CA-33 sem auditoria, a ação não acontece', () => {
   test.for([
     ...ACOES,
     acao('ver a própria conta', usuarioComAceite, (_c, u) => u.aparelho.verAPropriaConta()),
-    { ...acao('sair', usuarioComAceite, (_c, u) => u.aparelho.sair()), pendente: true },
+    acao('sair', usuarioComAceite, (_c, u) => u.aparelho.sair()),
   ])('CA-33 $nome com o banco fora do ar responde 503, sem efeito parcial', async (caso, { skip }) => {
     skip(caso.pendente ?? false, 'pendente: CA-33');
     // Arrange
