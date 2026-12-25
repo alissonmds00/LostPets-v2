@@ -1,15 +1,23 @@
-import { propriaContaSchema, type PropriaConta } from '@lost-pets/contracts';
-import type { IncomingHttpHeaders } from 'node:http';
+import { edicaoDoNomeSchema, propriaContaSchema, type PropriaConta } from '@lost-pets/contracts';
+import type { IncomingHttpHeaders, IncomingMessage } from 'node:http';
 import {
+  Body,
   Controller,
   Get,
   Headers,
+  HttpCode,
+  Patch,
+  Req,
   SerializeOptions,
   StandardSchemaSerializerInterceptor,
+  StandardSchemaValidationPipe,
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
+import type { z } from 'zod';
 import { ConferirOrigem } from './conferir-origem.js';
+import { SessoesComAceite } from './exigir-aceite.js';
+import { Nomes } from './nome.js';
 import { Sessoes } from './sessao.js';
 import { Termos } from './termos.js';
 
@@ -21,7 +29,20 @@ export class ContaController {
   constructor(
     private readonly sessoes: Sessoes,
     private readonly termos: Termos,
+    private readonly comAceite: SessoesComAceite,
+    private readonly nomes: Nomes,
   ) {}
+
+  @Patch()
+  @HttpCode(204)
+  async editar(
+    @Req() pedido: IncomingMessage & { id: string },
+    @Body({ schema: edicaoDoNomeSchema, pipes: [new StandardSchemaValidationPipe()] })
+    { nome }: z.infer<typeof edicaoDoNomeSchema>,
+  ): Promise<void> {
+    const { conta } = await this.comAceite.exigir(pedido.headers);
+    await this.nomes.alterar(conta.id, nome, pedido.id);
+  }
 
   @Get()
   @UseInterceptors(StandardSchemaSerializerInterceptor)

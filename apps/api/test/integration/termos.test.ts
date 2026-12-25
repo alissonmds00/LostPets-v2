@@ -20,12 +20,12 @@ import {
 
 const EXIGEM_ACEITE = [
   { nome: 'editar o nome', pedir: (a: Aparelho) => a.editarONome('Outro Nome') },
-  { nome: 'definir a senha', pedir: (a: Aparelho) => a.definirOuTrocarASenha(SENHA) },
+  { nome: 'definir a senha', pendente: true, pedir: (a: Aparelho) => a.definirOuTrocarASenha(SENHA) },
 ];
 
 describe('CA-23 sem o aceite da versão atual, a conta só faz o que um visitante faz', () => {
   test.for(EXIGEM_ACEITE)('CA-23 $nome sem aceite responde 403, sem efeito', async (caso, { skip }) => {
-    skip('pendente: CA-23');
+    skip(caso.pendente ?? false, 'pendente: CA-23');
     // Arrange
     const cenario = await cenarioLimpo();
     const { aparelho, conta, perfil } = await usuarioSemAceite(cenario);
@@ -61,8 +61,7 @@ describe('CA-23 sem o aceite da versão atual, a conta só faz o que um visitant
     expect(await cenario.lerSessoes(conta.id)).toHaveLength(0);
   });
 
-  test('CA-23 uma versão nova dos termos volta a bloquear quem já tinha aceitado', async ({ skip }) => {
-    skip('pendente: CA-23');
+  test('CA-23 uma versão nova dos termos volta a bloquear quem já tinha aceitado', async () => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { aparelho } = await usuarioComAceite(cenario);
@@ -101,8 +100,7 @@ describe('CA-23 sem o aceite da versão atual, a conta só faz o que um visitant
 });
 
 describe('CA-24 aceite dos termos', () => {
-  test('CA-24 aceitar grava a versão e a data e libera as operações protegidas', async ({ skip }) => {
-    skip('pendente: CA-24');
+  test('CA-24 aceitar grava a versão e a data e libera as operações protegidas', async () => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { aparelho, conta } = await usuarioSemAceite(cenario);

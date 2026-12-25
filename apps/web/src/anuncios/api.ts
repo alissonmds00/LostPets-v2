@@ -31,7 +31,7 @@ export async function registrarFalha(erro: unknown) {
 /** Sem cache: um anúncio que sai do ar some na visita seguinte. A API recebe o código desta requisição. */
 export async function pedirAApi(
   caminho: string,
-  { metodo, cabecalhos, corpo }: { metodo?: 'POST'; cabecalhos?: Record<string, string>; corpo?: object } = {},
+  { metodo, cabecalhos, corpo }: { metodo?: 'POST' | 'PATCH'; cabecalhos?: Record<string, string>; corpo?: object } = {},
 ): Promise<Response> {
   const codigo = await codigoDaRequisicao();
   return fetch(urlDaApi(caminho), {

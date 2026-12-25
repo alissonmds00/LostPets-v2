@@ -6,6 +6,7 @@ import { registrarAuditoria } from '../auditoria/index.js';
 import type { Banco } from '../banco/banco.module.js';
 import type { Config } from '../config.js';
 import { conta, credencial, sessao, type MeioDoLogin } from './esquema.js';
+import { nomeDaContaNova } from './nome.js';
 import { prazoDoGoogle } from './prazo-do-google.js';
 import { atualizarEmail } from './reconhecer-conta.js';
 import { acompanharTransacao } from './transacao.js';
@@ -56,8 +57,8 @@ export function criarAutenticador(original: Banco, config: Config) {
         clientId: config.GOOGLE_CLIENT_ID,
         clientSecret: config.GOOGLE_CLIENT_SECRET,
         redirectURI: `${config.API_URL_PUBLICA}/${CAMINHO_DO_GOOGLE}/retorno`,
-        // A foto do perfil não é guardada.
-        mapProfileToUser: () => ({ image: undefined }),
+        // A foto do perfil não é guardada. O nome só é levado à conta nova: o login seguinte não desfaz o editado.
+        mapProfileToUser: (perfil) => ({ image: undefined, name: nomeDaContaNova(perfil.name) }),
       },
     },
     plugins: [prazoDoGoogle],

@@ -60,6 +60,12 @@ O login com o Google usa estas variáveis, todas obrigatórias na API. Quem já 
 | `SEGREDO_DA_SESSAO` | assina o cookie de sessão; 32 caracteres ou mais |
 
 Com os valores fictícios do `.env.example`, tudo funciona, menos o login com o Google.
+
+O papel de administrador só é concedido direto no banco, a uma conta que já existe (o e-mail é gravado em minúsculas):
+
+```sh
+docker compose exec banco psql -U lostpets -d lostpets -c "UPDATE conta SET papel = 'administrador' WHERE email = 'pessoa@exemplo.com';"
+```
 <!-- sd:fim:rodar -->
 
 ## Testes

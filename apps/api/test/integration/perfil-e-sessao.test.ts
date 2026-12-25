@@ -24,7 +24,7 @@ import {
 /** Todas as operações que exigem sessão. As `pendente` ainda não existem, e o laço as deixa de fora. */
 const PROTEGIDAS = [
   { nome: 'ver a própria conta', pedir: (a: Aparelho, _versao: string) => a.verAPropriaConta() },
-  { nome: 'editar o nome', pedir: (a: Aparelho, _versao: string) => a.editarONome('Nome Forjado'), pendente: true },
+  { nome: 'editar o nome', pedir: (a: Aparelho, _versao: string) => a.editarONome('Nome Forjado') },
   { nome: 'definir a senha', pedir: (a: Aparelho, _versao: string) => a.definirOuTrocarASenha(SENHA), pendente: true },
   { nome: 'aceitar os termos', pedir: (a: Aparelho, versao: string) => a.aceitarOsTermos(versao) },
   { nome: 'recusar os termos', pedir: (a: Aparelho, _versao: string) => a.recusarOsTermos() },
@@ -48,8 +48,7 @@ describe('CA-29 editar o nome', () => {
     { caso: 'só espaços', enviado: '      ', gravado: null },
     { caso: '2 caracteres com espaços nas pontas', enviado: '  Al  ', gravado: 'Al' },
     { caso: '1 caractere com espaços nas pontas', enviado: '  A  ', gravado: null },
-  ])('CA-29 nome com $caso', async (caso, { skip }) => {
-    skip('pendente: CA-29');
+  ])('CA-29 nome com $caso', async (caso) => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { aparelho, perfil } = await usuarioComAceite(cenario);
@@ -61,8 +60,7 @@ describe('CA-29 editar o nome', () => {
     expect((await propriaConta(aparelho)).nome).toBe(caso.gravado ?? perfil.nome);
   });
 
-  test('CA-29 um login posterior com o Google não desfaz o nome editado', async ({ skip }) => {
-    skip('pendente: CA-29');
+  test('CA-29 um login posterior com o Google não desfaz o nome editado', async () => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { aparelho, perfil } = await usuarioComAceite(cenario);
@@ -73,8 +71,7 @@ describe('CA-29 editar o nome', () => {
     expect((await propriaConta(depois)).nome).toBe('Nome Escolhido');
   });
 
-  test('CA-29 informar outra conta no pedido não altera o nome dela', async ({ skip }) => {
-    skip('pendente: CA-29');
+  test('CA-29 informar outra conta no pedido não altera o nome dela', async () => {
     // Arrange
     const cenario = await cenarioLimpo();
     const uma = await usuarioComAceite(cenario);
@@ -85,8 +82,7 @@ describe('CA-29 editar o nome', () => {
     expect(await contaPorEmail(cenario, outra.perfil.email)).toEqual(outra.conta);
   });
 
-  test('CA-29 o e-mail não é editável', async ({ skip }) => {
-    skip('pendente: CA-29');
+  test('CA-29 o e-mail não é editável', async () => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { aparelho, conta } = await usuarioComAceite(cenario);
@@ -213,7 +209,7 @@ describe('CA-30 sessão', () => {
   });
 
   test.for<PedidoDeFora>([
-    { nome: 'editar o nome', pendente: true, criar: usuarioComAceite, pedir: (a) => a.editarONome('Nome Forjado') },
+    { nome: 'editar o nome', criar: usuarioComAceite, pedir: (a) => a.editarONome('Nome Forjado') },
     { nome: 'definir a senha', pendente: true, criar: usuarioComAceite, pedir: (a) => a.definirOuTrocarASenha(SENHA) },
     { nome: 'aceitar os termos', criar: usuarioSemAceite, pedir: (a, _u, versao) => a.aceitarOsTermos(versao) },
     { nome: 'recusar os termos', criar: usuarioSemAceite, pedir: (a) => a.recusarOsTermos() },
@@ -294,8 +290,7 @@ describe('CA-31 sair', () => {
 describe('CA-36 o papel não muda por pedido', () => {
   const FORJADO = { papel: PAPEL.administrador, role: 'admin' };
 
-  test('CA-36 toda conta nova nasce como usuário', async ({ skip }) => {
-    skip('pendente: CA-36');
+  test('CA-36 toda conta nova nasce como usuário', async () => {
     // Arrange
     const cenario = await cenarioLimpo();
     // Act
@@ -306,10 +301,10 @@ describe('CA-36 o papel não muda por pedido', () => {
 
   test.for([
     { nome: 'editar o nome', pedir: (a: Aparelho, _versao: string) => a.editarONome('Outro Nome', FORJADO) },
-    { nome: 'definir a senha', pedir: (a: Aparelho, _versao: string) => a.definirOuTrocarASenha(SENHA, undefined, FORJADO) },
+    { nome: 'definir a senha', pendente: true, pedir: (a: Aparelho, _versao: string) => a.definirOuTrocarASenha(SENHA, undefined, FORJADO) },
     { nome: 'aceitar os termos', pedir: (a: Aparelho, versao: string) => a.aceitarOsTermos(versao, FORJADO) },
   ])('CA-36 informar o papel ao $nome não muda o papel', async (caso, { skip }) => {
-    skip('pendente: CA-36');
+    skip(caso.pendente ?? false, 'pendente: CA-36');
     // Arrange
     const cenario = await cenarioLimpo();
     const { aparelho, perfil } = await usuarioComAceite(cenario);
@@ -319,8 +314,7 @@ describe('CA-36 o papel não muda por pedido', () => {
     expect((await contaPorEmail(cenario, perfil.email)).papel).toBe(PAPEL.usuario);
   });
 
-  test('CA-36 o papel concedido no banco permanece depois de novos pedidos e logins', async ({ skip }) => {
-    skip('pendente: CA-36');
+  test('CA-36 o papel concedido no banco permanece depois de novos pedidos e logins', async () => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { aparelho, conta, perfil } = await usuarioComAceite(cenario);

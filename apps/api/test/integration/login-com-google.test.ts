@@ -81,8 +81,7 @@ describe('CA-20 a conta nasce pelo Google', () => {
     { nome: 'só espaços', recebido: '     ' },
     { nome: 'com 1 caractere', recebido: 'A' },
     { nome: 'com 61 caracteres', recebido: 'x'.repeat(61) },
-  ])('CA-20 nome do Google $nome: a conta nasce com um nome válido, editável depois', async (caso, { skip }) => {
-    skip('pendente: CA-20');
+  ])('CA-20 nome do Google $nome: a conta nasce com um nome válido, editável depois', async (caso) => {
     // Arrange
     const cenario = await cenarioLimpo();
     // Act

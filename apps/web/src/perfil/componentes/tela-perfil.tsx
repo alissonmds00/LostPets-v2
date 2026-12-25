@@ -3,6 +3,7 @@ import { Recado } from '@/anuncios/componentes/recado';
 import { TentarDeNovo } from '@/anuncios/componentes/tentar-de-novo';
 import { PERFIL } from '@/identidade/rotas';
 import { Secao } from './secao';
+import { SecaoDoNome } from './secao-nome';
 import { SecaoSair } from './secao-sair';
 
 export function TelaPerfil({ nome, email }: { nome: string; email: string }) {
@@ -11,10 +12,7 @@ export function TelaPerfil({ nome, email }: { nome: string; email: string }) {
       <div className="margem-pagina pt-5 lg:pt-14">
         <h1 className="letra-cartaz text-titulo lg:text-titulo-grande">Perfil</h1>
         <div className="mt-6 border-t-2 border-tinta lg:mt-10">
-          <Secao titulo="Nome">
-            {/* Um nome sem espaços quebra em vez de alargar a página. */}
-            <p className="font-semibold wrap-break-word">{nome}</p>
-          </Secao>
+          <SecaoDoNome nome={nome} />
           <Secao titulo="E-mail">
             <p className="font-semibold wrap-break-word">{email}</p>
             <p className="mt-1 text-pretty text-tinta-suave">
