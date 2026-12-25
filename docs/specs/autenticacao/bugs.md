@@ -24,3 +24,28 @@ Achados do code review da etapa 05. Caminhos a partir de `apps/`.
 ## Sem teste automatizado
 
 As correções dos BUG-03, 06 e 07, a recusa dos termos e as telas do Perfil não têm teste no repositório. A etapa 06 as confere no navegador, e o login com o Google real depende da issue 45.
+
+## Achados da etapa 06 (QA de frontend)
+
+| ID | Severidade | Status | Ticket provável | Descrição |
+|---|---|---|---|---|
+| BUG-17 | baixa | verificado (8f7f844) | 4 (issue 31); a página é do 2 (issue 29) | `/termos/texto` não tem o "Voltar e responder" do protótipo aprovado. |
+| BUG-18 | baixa | verificado (37d24b5) | 9 (issue 36); o aceite é do 4 (issue 31) | Quando a API demora mais de 5 s, Termos diz "nada mudou na sua conta", mas o aceite ou a recusa (que apaga a conta) ainda pode ser gravado. |
+| BUG-19 | baixa | verificado (3445197) | 33, 35, 39 e 42 | No Perfil (`secao-nome.tsx`, `secao-senha.tsx`, `secao-sair.tsx`), a falha por estouro de tempo afirma que nada mudou, como no BUG-18. Reproduzido com a API congelada nas três seções. |
+
+### BUG-17: texto completo sem o caminho de volta para responder
+
+- **Viewport:** 390 e 1440 px.
+- **Passos:** entrar com uma conta sem o aceite; em Termos, tocar em "Ler o texto completo".
+- **Esperado:** como no protótipo aprovado, um link "Voltar e responder" abaixo do selo de rascunho, para quem tem o aceite pendente (código em `c09b7b2`, `apps/web/src/prototype/autenticacao/telas/tela-texto-dos-termos.tsx`).
+- **Obtido:** a página não tem esse link. Os únicos links são o salto para o conteúdo, a marca e o nome no cabeçalho ("Falta aceitar os termos"), que leva de volta aos termos com a origem certa. O link "Ler o texto completo" já manda `origem`, que a página ignora.
+- **Evidência:** `qa/telas/termos-texto-completo-390.png` e `-1440.png`. As capturas de `prototipo/` mostram só a variante de visitante, sem o link.
+
+### BUG-18: "nada mudou" depois de um pedido que estourou o tempo
+
+- **Viewport:** 390 e 1440 px.
+- **Passos:** em Termos, com uma conta que nunca aceitou, congelar a API (`docker pause lost-pets-gates-api-1`); tocar em "Não aceito"; esperar a mensagem; soltar a API (`docker unpause`).
+- **Esperado:** a mensagem não afirma o que o web não sabe, ou a operação não é gravada depois de o web desistir dela.
+- **Obtido:** depois de 5 s (`ESPERA_DA_API_MS`), a tela diz "A sua recusa não foi gravada" e "nada mudou na sua conta". Solta a API, a conta é apagada. "Tentar de novo" leva então a Entrar com "A sua sessão terminou", e não com "A sua conta foi apagada". Com "Aceito", o mesmo: o aceite é gravado depois da mensagem de falha. Com a API parada (`docker stop`), o comportamento é o correto.
+- **Alcance:** reproduzido só com a API congelada; a troca de senha, no mesmo teste, não foi gravada depois.
+- **Evidência:** `qa/telas/termos-recusa-falhou-390.png` e `-1440.png`; `qa/verificacoes-de-tela.log` (linhas "recusa falhou", com `contaExiste: 0`).

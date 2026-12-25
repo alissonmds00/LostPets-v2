@@ -21,8 +21,8 @@
 | 03 | Protótipo e testes | ☑ | 2026-12-24 | protótipo e 10 decisões aprovados pelo usuário; spec atualizada; 163 testes de integração, 11 unitários e 4 fluxos E2E pendentes |
 | 04 | Tickets | ☑ | 2026-12-24 | 18 tickets (issues 28 a 45), aprovados pelo usuário e auditados; o ticket N é a issue N + 27 |
 | 05 | Implementação | ☑ | 2026-12-25 | tickets 28 a 44; code review com 7 bugs corrigidos em 1 rodada; 266 testes de integração, 25 unitários e 58 E2E verdes; sobras em `bugs.md` |
-| 06 | Gates e testes | ☐ | | |
-| 07 | Correção de bugs | ☐ | | |
+| 06 | Gates e testes | ☑ | 2026-12-25 | SHA `1622b9d`: todos os gates verdes (25 unitários, 266 de integração, 58 E2E, gitleaks); QA de tela com 2 bugs baixos (BUG-17 e 18) |
+| 07 | Correção de bugs | ☑ | 2026-12-25 | BUG-17 (`8f7f844`) e BUG-18 (`37d24b5`) em 1 rodada, conferidos no navegador; BUG-19 (`3445197`) corrigido e conferido depois; gates completos verdes em `3445197` |
 | 08 | PR e merge | ☐ | | |
 
 Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (registre o motivo)
@@ -69,11 +69,11 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 
 - Ver a seção 11 do `descoberta.md`.
 - A `deploy-producao` foi adiada: o sistema roda só localmente, e o acesso restrito (RF-07) foi para ela.
-- Sobras abertas: BUG-08 a 16 em `bugs.md`, todas baixas.
+- Abertos: BUG-08 a 16 em `bugs.md`, todos baixos.
 - A branch `feat/autenticacao` só existe localmente.
 - O `.env` local ganhou as variáveis novas com os valores fictícios do `.env.example`; os do Google são trocados na issue 45.
-- Máquina: Node 24.24.0 instalado pelo nvm sem ativar (o ativo segue o 22). No Bash, ponha a pasta dele na frente do `PATH`. O `up` em execução é anterior a esta feature: recrie-o para ver as telas novas.
+- Máquina: Node 24.24.0 instalado pelo nvm sem ativar (o ativo segue o 22). No Bash, ponha a pasta dele na frente do `PATH`. Os contêineres `lost-pets-*` estão parados, com código anterior à feature: recrie-os para ver as telas novas. Os gates usaram o projeto `lost-pets-gates`, já removido.
 
 ## Próximo passo
 
-Molde `06` (gates e testes), em sessão nova. Antes, pare o web e a API de desenvolvimento (BUG-15). Para o usuário: criar a credencial do Google (45), usada no login real da etapa 06.
+Molde `08` (PR e merge). Para o usuário: criar a credencial do Google (45); o login real segue sem conferência.

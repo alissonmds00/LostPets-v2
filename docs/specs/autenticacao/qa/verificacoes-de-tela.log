@@ -1,0 +1,212 @@
+## entrar
+1440 entrar-campos-vazios {"foco": "INPUT email email", "invalidos": ["email desc=Escreva o seu e-mail.", "senha desc=Escreva a sua senha."]}
+1440 entrar-email-invalido {"foco": "INPUT email email", "invalidos": ["email desc=Confira o e-mail. Ele deve ser como nome@exemplo.com.", "senha desc=Escreva a sua senha."]}
+1440 entrar-senha-recusada {"foco": "INPUT senha senha", "invalidos": ["email desc=A senha não foi aceita\n\nConfira o e-mail e a senha. Há um limite de tentativas: depois de vários erros, é preciso esperar alguns minutos.\n\nVocê também pode entrar com o Google.", "senha desc=A senha não foi aceita\n\nConfira o e-mail e a senha. Há um limite de tentativas: depois de vários erros, é preciso esperar alguns minutos.\n\nVocê t
+1440 recusada {"igualInexistente": true}
+1440 entrar-entrando {"foco": "MAIN conteudo Entrar\n\nA sua conta é criada no primeiro"}
+1440 entrando {"google": "<a href=\"http://localhost:3001/entrar/google?origem=%2Fanuncios%2F019b4d00-0000-7000-8000-000000000001\" class=\"relative inline-flex min-h-12 w-full items-center justify-center gap-3 overflow-hidden ro"}
+1440 entrando {"posts": 1}
+1440 entrar-falha-do-sistema {"foco": "MAIN conteudo Entrar\n\nA sua conta é criada no primeiro"}
+1440 ja-entrou {"url": "http://localhost:3000/anuncios/019b4d00-0000-7000-8000-000000000001"}
+1440 ja-entrou sem origem {"url": "http://localhost:3000/"}
+1440 origem fora //exemplo.test/x {"url": "http://localhost:3000/"}
+1440 origem fora https://exemplo.test {"url": "http://localhost:3000/"}
+1440 origem fora /\exemplo.test {"url": "http://localhost:3000/"}
+1440 entrar-cancelado {"foco": "DIV  Você cancelou o login com o Google\n\nNada"}
+1440 entrar-google-falhou {"foco": "DIV  O login com o Google não foi concluído\n\n"}
+1440 entrar-aviso-falha-do-sistema {"foco": "DIV  Não foi possível entrar agora\n\nA falha é"}
+1440 entrar-email-nao-verificado {"foco": "DIV  Falta confirmar o e-mail da sua conta do"}
+1440 entrar-email-de-outra-conta {"foco": "DIV  Use outra conta do Google\n\nO e-mail dest"}
+1440 entrar-sessao-vencida {"foco": "DIV  A sua sessão terminou\n\nEntre de novo par"}
+1440 entrar-saiu {"foco": "DIV  Você saiu deste aparelho\n\nNos outros apa"}
+1440 entrar-saiu-de-todos {"foco": "DIV  Você saiu de todos os aparelhos\n\nPara us"}
+1440 entrar-conta-apagada {"foco": "DIV  A sua conta foi apagada\n\nVocê não aceito"}
+1440 entrar-recusou-versao-nova {"foco": "DIV  Você saiu, e a sua conta continua existi"}
+1440 volta-cancelada {"foco": "DIV  Você cancelou o login com o Google\n\nNada"}
+1440 tentar de novo apos cancelar {"url": "http://localhost:3000/entrar?origem=%2Fanuncios%2F019b4d00-0000-7000-8000-000000000001&aviso=cancelado"}
+1440 retorno-sem-inicio {"foco": "DIV  O login com o Google não foi concluído\n\n"}
+1440 teclado {"ordem": ["Ir para o conteúdo [solid 3px]", "Lost Pets [solid 3px]", "Entrar [solid 3px]", "Entrar com o Google [solid 3px]", "email [solid 3px]", "senha [solid 3px]", "Mostrar\nsenha [solid 3px]", "Entrar com a senha [solid 3px]"]}
+1440 teclado {"entrou": "http://localhost:3000/anuncios/019b4d00-0000-7000-8000-000000000001"}
+320 perfil-trocar-reflow {"foco": "INPUT senha-atual senha-atual"}
+390 entrar-campos-vazios {"foco": "INPUT email email", "invalidos": ["email desc=Escreva o seu e-mail.", "senha desc=Escreva a sua senha."]}
+390 entrar-email-invalido {"foco": "INPUT email email", "invalidos": ["email desc=Confira o e-mail. Ele deve ser como nome@exemplo.com.", "senha desc=Escreva a sua senha."]}
+390 entrar-senha-recusada {"foco": "INPUT senha senha", "invalidos": ["email desc=A senha não foi aceita\n\nConfira o e-mail e a senha. Há um limite de tentativas: depois de vários erros, é preciso esperar alguns minutos.\n\nVocê também pode entrar com o Google.", "senha desc=A senha não foi aceita\n\nConfira o e-mail e a senha. Há um limite de tentativas: depois de vários erros, é preciso esperar alguns minutos.\n\nVocê t
+390 recusada {"igualInexistente": true}
+390 entrar-entrando {"foco": "BUTTON  Entrando…"}
+390 entrando {"google": "<a href=\"http://localhost:3001/entrar/google?origem=%2Fanuncios%2F019b4d00-0000-7000-8000-000000000001\" class=\"relative inline-flex min-h-12 w-full items-center justify-center gap-3 overflow-hidden ro"}
+390 entrando {"posts": 1}
+390 entrar-falha-do-sistema {"foco": "BUTTON  Tentar de novo"}
+390 ja-entrou {"url": "http://localhost:3000/anuncios/019b4d00-0000-7000-8000-000000000001"}
+390 ja-entrou sem origem {"url": "http://localhost:3000/"}
+390 origem fora //exemplo.test/x {"url": "http://localhost:3000/"}
+390 origem fora https://exemplo.test {"url": "http://localhost:3000/"}
+390 origem fora /\exemplo.test {"url": "http://localhost:3000/"}
+390 entrar-cancelado {"foco": "DIV  Você cancelou o login com o Google\n\nNada"}
+390 entrar-google-falhou {"foco": "DIV  O login com o Google não foi concluído\n\n"}
+390 entrar-aviso-falha-do-sistema {"foco": "DIV  Não foi possível entrar agora\n\nA falha é"}
+390 entrar-email-nao-verificado {"foco": "DIV  Falta confirmar o e-mail da sua conta do"}
+390 entrar-email-de-outra-conta {"foco": "DIV  Use outra conta do Google\n\nO e-mail dest"}
+390 entrar-sessao-vencida {"foco": "DIV  A sua sessão terminou\n\nEntre de novo par"}
+390 entrar-saiu {"foco": "DIV  Você saiu deste aparelho\n\nNos outros apa"}
+390 entrar-saiu-de-todos {"foco": "DIV  Você saiu de todos os aparelhos\n\nPara us"}
+390 entrar-conta-apagada {"foco": "DIV  A sua conta foi apagada\n\nVocê não aceito"}
+390 entrar-recusou-versao-nova {"foco": "DIV  Você saiu, e a sua conta continua existi"}
+390 volta-cancelada {"foco": "DIV  Você cancelou o login com o Google\n\nNada"}
+390 tentar de novo apos cancelar {"url": "http://localhost:3000/entrar?origem=%2Fanuncios%2F019b4d00-0000-7000-8000-000000000001&aviso=cancelado"}
+390 retorno-sem-inicio {"foco": "DIV  O login com o Google não foi concluído\n\n"}
+390 teclado {"ordem": ["Ir para o conteúdo [solid 3px]", "Lost Pets [solid 3px]", "Entrar [solid 3px]", "Entrar com o Google [solid 3px]", "email [solid 3px]", "senha [solid 3px]", "Mostrar\nsenha [solid 3px]", "Entrar com a senha [solid 3px]"]}
+390 teclado {"entrou": "http://localhost:3000/anuncios/019b4d00-0000-7000-8000-000000000001"}
+320 perfil-trocar-reflow {"foco": "INPUT senha-atual senha-atual"}
+## termos
+1440 entrar-abrindo-google {"foco": "A  Abrindo o Google…"}
+1440 abrindo {"pedidosGoogle": 1, "main": "Entrar A sua conta é criada no primeiro login com o Google. Não há cadastro para preencher. Abrindo o Google… Abrindo o Google… Entrar com e-mail e senha Só para quem já definiu uma senha no Perfil. E-mail Senha Mostrar senha Entrar com a senha Esqueceu a senha? Entre com o Google e escolha outra no Perfil."}
+1440 primeiro-acesso {"url": "http://localhost:3000/termos?origem=%2Fanuncios%2F019b4d00-0000-7000-8000-000000000001"}
+1440 nome no cabeçalho {"url": "http://localhost:3000/termos?origem=%2Fanuncios%2F019b4d00-0000-7000-8000-000000000001"}
+1440 perfil sem aceite {"url": "http://localhost:3000/termos?origem=%2Fperfil"}
+1440 texto completo links {"links": ["Ir para o conteúdo -> #conteudo", "Lost Pets -> /", "Maria\nFalta aceitar os termos -> /termos?origem=%2Fanuncios%2F019b4d00-0000-7000-8000-000000000001"]}
+1440 volta do texto {"url": "http://localhost:3000/termos?origem=%2Fanuncios%2F019b4d00-0000-7000-8000-000000000001"}
+1440 termos-aceitando {"foco": "BUTTON  Gravando o aceite…"}
+1440 aceitando {"main": "Desconfie de quem pede dinheiro adiantado. Ler o texto completo Gravando o aceite… Gravando o aceite… Se você não aceitar A sua conta é apagada na hora, com o seu nome e o seu e-mail. Não dá para desfazer, mas você pode criar outra depois. Não aceito", "naoAceito": "true"}
+1440 termos-aceite-falhou {"foco": "BUTTON  Tentar de novo"}
+1440 termos-recusando {"foco": "BUTTON  Apagando a conta…"}
+1440 termos-recusa-falhou {"foco": "BUTTON  Tentar de novo"}
+1440 recusa falhou {"contaExiste": 0, "botoes": ["Aceito e tenho 18 anos ou mais", "Tentar de novo"]}
+1440 termos-recusando {"foco": "BUTTON  Apagando a conta…"}
+1440 recusando {"main": "to e tenho 18 anos ou mais Se você não aceitar A sua conta é apagada na hora, com o seu nome e o seu e-mail. Não dá para desfazer, mas você pode criar outra depois. Apagando a conta… Apagando a conta…"}
+1440 recusa que expirou {"contaExisteDepois": 0}
+1440 recusa {"url": "http://localhost:3000/entrar?origem=%2Fanuncios%2F019b4d00-0000-7000-8000-000000000001&aviso=sessao-vencida", "contaExiste": 0, "cookies": 0}
+1440 entrar-apos-apagar {"foco": "DIV  A sua sessão terminou\n\nEntre de novo par"}
+1440 recusa versao nova {"url": "http://localhost:3000/entrar?aviso=recusou-versao-nova", "contaExiste": 1, "cookies": 0}
+1440 tentar de novo termos {"url": "http://localhost:3000/termos?origem=%2Fanuncios%2F019b4d00-0000-7000-8000-000000000001"}
+1440 aceite com sessao vencida {"url": "http://localhost:3000/entrar?origem=%2Fanuncios%2F019b4d00-0000-7000-8000-000000000001&aviso=sessao-vencida"}
+1440 termos visitante {"url": "http://localhost:3000/entrar?origem=%2F"}
+390 entrar-abrindo-google {"foco": "A  Abrindo o Google…"}
+390 abrindo {"pedidosGoogle": 1, "main": "Entrar A sua conta é criada no primeiro login com o Google. Não há cadastro para preencher. Abrindo o Google… Abrindo o Google… Entrar com e-mail e senha Só para quem já definiu uma senha no Perfil. E-mail Senha Mostrar senha Entrar com a senha Esqueceu a senha? Entre com o Google e escolha outra no Perfil."}
+390 primeiro-acesso {"url": "http://localhost:3000/termos?origem=%2Fanuncios%2F019b4d00-0000-7000-8000-000000000001"}
+390 nome no cabeçalho {"url": "http://localhost:3000/termos?origem=%2Fanuncios%2F019b4d00-0000-7000-8000-000000000001"}
+390 perfil sem aceite {"url": "http://localhost:3000/termos?origem=%2Fperfil"}
+390 texto completo links {"links": ["Ir para o conteúdo -> #conteudo", "Lost Pets -> /", "Maria\nFalta aceitar os termos -> /termos?origem=%2Fanuncios%2F019b4d00-0000-7000-8000-000000000001"]}
+390 volta do texto {"url": "http://localhost:3000/termos?origem=%2Fanuncios%2F019b4d00-0000-7000-8000-000000000001"}
+390 termos-aceitando {"foco": "BUTTON  Gravando o aceite…"}
+390 aceitando {"main": "Desconfie de quem pede dinheiro adiantado. Ler o texto completo Gravando o aceite… Gravando o aceite… Se você não aceitar A sua conta é apagada na hora, com o seu nome e o seu e-mail. Não dá para desfazer, mas você pode criar outra depois. Não aceito", "naoAceito": "true"}
+390 termos-aceite-falhou {"foco": "BUTTON  Tentar de novo"}
+390 termos-recusando {"foco": "BUTTON  Apagando a conta…"}
+390 termos-recusa-falhou {"foco": "BUTTON  Tentar de novo"}
+390 recusa falhou {"contaExiste": 0, "botoes": ["Aceito e tenho 18 anos ou mais", "Tentar de novo"]}
+390 termos-recusando {"foco": "BUTTON  Apagando a conta…"}
+390 recusando {"main": "to e tenho 18 anos ou mais Se você não aceitar A sua conta é apagada na hora, com o seu nome e o seu e-mail. Não dá para desfazer, mas você pode criar outra depois. Apagando a conta… Apagando a conta…"}
+390 recusa que expirou {"contaExisteDepois": 0}
+390 recusa {"url": "http://localhost:3000/entrar?origem=%2Fanuncios%2F019b4d00-0000-7000-8000-000000000001&aviso=sessao-vencida", "contaExiste": 0, "cookies": 0}
+390 entrar-apos-apagar {"foco": "DIV  A sua sessão terminou\n\nEntre de novo par"}
+390 recusa versao nova {"url": "http://localhost:3000/entrar?aviso=recusou-versao-nova", "contaExiste": 1, "cookies": 0}
+390 tentar de novo termos {"url": "http://localhost:3000/termos?origem=%2Fanuncios%2F019b4d00-0000-7000-8000-000000000001"}
+390 aceite com sessao vencida {"url": "http://localhost:3000/entrar?origem=%2Fanuncios%2F019b4d00-0000-7000-8000-000000000001&aviso=sessao-vencida"}
+390 termos visitante {"url": "http://localhost:3000/entrar?origem=%2F"}
+## termos2
+1440 termos-versao-mudou {"foco": "DIV  Os termos mudaram enquanto você lia\n\nO s"}
+1440 versao mudou {"main": "Leia os termos para usar a conta Este é o resumo. Ver os anúncios não depende do aceite. Versão de 23 de dezembro de 2026 Rascunho. Texto ainda sem revisão jurídica. Os termos mudaram enquanto você lia O seu aceite não foi gravado. Abaixo está o texto novo: leia e responda outra vez. Resumo dos termos Para quem tem 18 anos ou mais Ao aceitar, você declara ter 18 anos ou mais. Seu nome e e-mail vêm do Google O e-mail só aparece para você, no Perfil. O nome você pode mudar. Registramos o uso da co", "aceites": 0}
+1440 aceite duplo {"posts": 1, "url": "http://localhost:3000/anuncios/019b4d00-0000-7000-8000-000000000001", "aceites": 1, "auditoria": [{"acao": "aceite", "resultado": "sucesso", "n": 1}, {"acao": "login", "resultado": "sucesso", "n": 1}]}
+1440 voltar apos aceitar {"url": "about:blank"}
+1440 api parada {"contaExiste": 1}
+1440 tentar de novo recusa {"url": "http://localhost:3000/entrar?aviso=conta-apagada", "contaExiste": 0}
+390 termos-versao-mudou {"foco": "DIV  Os termos mudaram enquanto você lia\n\nO s"}
+390 versao mudou {"main": "Leia os termos para usar a conta Este é o resumo. Ver os anúncios não depende do aceite. Versão de 23 de dezembro de 2026 Rascunho. Texto ainda sem revisão jurídica. Os termos mudaram enquanto você lia O seu aceite não foi gravado. Abaixo está o texto novo: leia e responda outra vez. Resumo dos termos Para quem tem 18 anos ou mais Ao aceitar, você declara ter 18 anos ou mais. Seu nome e e-mail vêm do Google O e-mail só aparece para você, no Perfil. O nome você pode mudar. Registramos o uso da co", "aceites": 0}
+390 aceite duplo {"posts": 1, "url": "http://localhost:3000/anuncios/019b4d00-0000-7000-8000-000000000001", "aceites": 1, "auditoria": [{"acao": "aceite", "resultado": "sucesso", "n": 1}, {"acao": "login", "resultado": "sucesso", "n": 1}]}
+390 voltar apos aceitar {"url": "about:blank"}
+390 api parada {"contaExiste": 1}
+390 tentar de novo recusa {"url": "http://localhost:3000/entrar?aviso=conta-apagada", "contaExiste": 0}
+## perfil
+1440 com-senha {"url": "http://localhost:3000/termos?origem=%2Fperfil"}
+1440 perfil-editar-nome {"foco": "INPUT nome nome"}
+1440 perfil-nome-curto {"foco": "INPUT nome nome", "invalidos": ["nome desc=O nome tem 1 caractere. Use pelo menos 2. | De 2 a 60 caracteres. O primeiro nome aparece no cabeçalho."]}
+1440 perfil-nome-comprido {"foco": "INPUT nome nome", "invalidos": ["nome desc=O nome tem 61 caracteres. Use no máximo 60. | De 2 a 60 caracteres. O primeiro nome aparece no cabeçalho."]}
+1440 perfil-nome-vazio {"foco": "INPUT nome nome", "invalidos": ["nome desc=Escreva o seu nome. | De 2 a 60 caracteres. O primeiro nome aparece no cabeçalho."]}
+1440 cancelar nome {"foco": "Alterar nome"}
+1440 perfil-nome-gravando {"foco": "BUTTON  Salvando…"}
+1440 gravando travas {"d": ["Salvando…:true", "Cancelar:true", "Trocar senha:true", "Sair:true", "Sair de todos os aparelhos:true"]}
+1440 perfil-nome-falhou {"foco": "BUTTON  Tentar de novo"}
+1440 salvar duplo {"posts": 1, "auditoria": 1}
+1440 perfil-nome-alterado {"foco": "DIV  Nome alterado"}
+1440 cabeçalho nome novo {"header": "Lost Pets\nOutro\n, abrir o Perfil"}
+1440 cabeçalho no anúncio {"header": "Lost Pets\nOutro\n, abrir o Perfil"}
+1440 perfil-trocar-senha {"foco": "INPUT senha-atual senha-atual"}
+1440 perfil-trocar-vazios {"foco": "INPUT senha-atual senha-atual", "invalidos": ["senha-atual desc=Escreva a senha atual.", "senha-nova desc=Escreva a senha nova. | De 12 a 128 caracteres. Pode ser uma frase, com espaços."]}
+1440 perfil-senha-curta {"foco": "INPUT senha-nova senha-nova", "invalidos": ["senha-nova desc=A senha tem 11 caracteres. Use pelo menos 12. | De 12 a 128 caracteres. Pode ser uma frase, com espaços."]}
+1440 perfil-senha-comprida {"foco": "INPUT senha-nova senha-nova", "invalidos": ["senha-nova desc=A senha tem 129 caracteres. Use no máximo 128. | De 12 a 128 caracteres. Pode ser uma frase, com espaços."]}
+1440 perfil-senha-mostrar {"foco": "INPUT senha-nova senha-nova", "invalidos": ["senha-nova desc=A senha tem 129 caracteres. Use no máximo 128. | De 12 a 128 caracteres. Pode ser uma frase, com espaços."]}
+1440 perfil-senha-atual-errada {"foco": "INPUT senha-atual senha-atual", "invalidos": ["senha-atual desc=A senha atual não foi aceita\n\nHá um limite de tentativas: depois de vários erros, é preciso esperar alguns minutos.\n\nSe você não lembra a senha, entre com o Google e escolha outra."]}
+1440 perfil-senha-gravando {"foco": "BUTTON  Salvando…"}
+1440 perfil-senha-falhou-timeout {"foco": "BUTTON  Tentar de novo"}
+1440 perfil-senha-falhou {"foco": "BUTTON  Tentar de novo"}
+1440 perfil-senha-trocada {"foco": "DIV  Senha trocada\n\nOs outros aparelhos foram"}
+1440 trocada {"url": "http://localhost:3000/perfil", "auditoria": [{"acao": "login", "resultado": "sucesso", "n": 1}, {"acao": "senha_trocada", "resultado": "sucesso", "n": 1}]}
+1440 perfil-trocar-identidade {"foco": "DIV  Confirme que é você\n\nPara trocar a senha"}
+1440 cancelar senha {"foco": "Trocar senha"}
+1440 perfil-definir-apos-google {"foco": "INPUT senha-nova senha-nova"}
+1440 cancelar definir {"url": "http://localhost:3000/perfil"}
+1440 perfil-definir-senha {"foco": "INPUT senha-nova senha-nova"}
+1440 perfil-definir-curta {"foco": "INPUT senha-nova senha-nova", "invalidos": ["senha-nova desc=A senha tem 5 caracteres. Use pelo menos 12. | De 12 a 128 caracteres. Pode ser uma frase, com espaços."]}
+1440 perfil-definir-gravando {"foco": "BUTTON  Salvando…"}
+1440 perfil-senha-definida {"foco": "DIV  Senha definida\n\nOs outros aparelhos fora"}
+1440 perfil-definir-identidade {"foco": "DIV  Confirme que é você\n\nPara definir a senh"}
+1440 link google {"href": "http://localhost:3001/entrar/google?origem=%2Fperfil%3Fabrir%3Dsenha"}
+1440 perfil-trocar-apos-google {"foco": "INPUT senha-nova senha-nova"}
+1440 perfil-definir-expirou-durante {"foco": "DIV  Confirme que é você\n\nPara definir a senh"}
+1440 perfil-sair-falhou {"foco": "BUTTON  Tentar de novo"}
+1440 perfil-saida-falhou {"foco": "BUTTON  Tentar de novo"}
+1440 perfil-saindo-de-todos {"foco": "BUTTON  Saindo de todos…"}
+1440 saindo travas {"d": ["Alterar nome:true", "Trocar senha:true", "Sair:true", "Saindo de todos…:true"]}
+1440 sair de todos {"url": "http://localhost:3000/entrar?aviso=saiu-de-todos", "cookies": 0}
+1440 voltar apos sair {"url": "http://localhost:3000/entrar?origem=%2Fperfil", "main": "Entrar A sua conta é criada no primeiro login com o Google. Não há cadastro para preencher. Entrar com o Google Entrar c"}
+1440 entrar-saiu-real {"foco": "DIV  Você saiu deste aparelho\n\nNos outros apa"}
+1440 perfil apos sair {"url": "http://localhost:3000/entrar?origem=%2Fperfil"}
+1440 vencida nome {"url": "http://localhost:3000/entrar?origem=%2Fperfil&aviso=sessao-vencida", "header": "Lost Pets\nEntrar"}
+1440 tentar de novo perfil {"ok": "http://localhost:3000/perfil"}
+1440 CA-34 falha {"header": "Lost Pets\nEntrar", "main": "rência Perto da praça da Savassi Sumiu hoje (25 de dezembro) Contato do anunciante Entre na sua conta para pedir o contato. Assim, o contato de quem anunciou não fica exposto a qualquer pessoa. Entrar"}
+390 com-senha {"url": "http://localhost:3000/termos?origem=%2Fperfil"}
+390 perfil-editar-nome {"foco": "INPUT nome nome"}
+390 perfil-nome-curto {"foco": "INPUT nome nome", "invalidos": ["nome desc=O nome tem 1 caractere. Use pelo menos 2. | De 2 a 60 caracteres. O primeiro nome aparece no cabeçalho."]}
+390 perfil-nome-comprido {"foco": "INPUT nome nome", "invalidos": ["nome desc=O nome tem 61 caracteres. Use no máximo 60. | De 2 a 60 caracteres. O primeiro nome aparece no cabeçalho."]}
+390 perfil-nome-vazio {"foco": "INPUT nome nome", "invalidos": ["nome desc=Escreva o seu nome. | De 2 a 60 caracteres. O primeiro nome aparece no cabeçalho."]}
+390 cancelar nome {"foco": "Alterar nome"}
+390 perfil-nome-gravando {"foco": "BUTTON  Salvando…"}
+390 gravando travas {"d": ["Salvando…:true", "Cancelar:true", "Trocar senha:true", "Sair:true", "Sair de todos os aparelhos:true"]}
+390 perfil-nome-falhou {"foco": "BUTTON  Tentar de novo"}
+390 salvar duplo {"posts": 1, "auditoria": 1}
+390 perfil-nome-alterado {"foco": "DIV  Nome alterado"}
+390 cabeçalho nome novo {"header": "Lost Pets\nOutro\n, abrir o Perfil"}
+390 cabeçalho no anúncio {"header": "Lost Pets\nOutro\n, abrir o Perfil"}
+390 perfil-trocar-senha {"foco": "INPUT senha-atual senha-atual"}
+390 perfil-trocar-vazios {"foco": "INPUT senha-atual senha-atual", "invalidos": ["senha-atual desc=Escreva a senha atual.", "senha-nova desc=Escreva a senha nova. | De 12 a 128 caracteres. Pode ser uma frase, com espaços."]}
+390 perfil-senha-curta {"foco": "INPUT senha-nova senha-nova", "invalidos": ["senha-nova desc=A senha tem 11 caracteres. Use pelo menos 12. | De 12 a 128 caracteres. Pode ser uma frase, com espaços."]}
+390 perfil-senha-comprida {"foco": "INPUT senha-nova senha-nova", "invalidos": ["senha-nova desc=A senha tem 129 caracteres. Use no máximo 128. | De 12 a 128 caracteres. Pode ser uma frase, com espaços."]}
+390 perfil-senha-mostrar {"foco": "INPUT senha-nova senha-nova", "invalidos": ["senha-nova desc=A senha tem 129 caracteres. Use no máximo 128. | De 12 a 128 caracteres. Pode ser uma frase, com espaços."]}
+390 perfil-senha-atual-errada {"foco": "INPUT senha-atual senha-atual", "invalidos": ["senha-atual desc=A senha atual não foi aceita\n\nHá um limite de tentativas: depois de vários erros, é preciso esperar alguns minutos.\n\nSe você não lembra a senha, entre com o Google e escolha outra."]}
+390 perfil-senha-gravando {"foco": "BUTTON  Salvando…"}
+390 perfil-senha-falhou-timeout {"foco": "BUTTON  Tentar de novo"}
+390 perfil-senha-falhou {"foco": "BUTTON  Tentar de novo"}
+390 perfil-senha-trocada {"foco": "DIV  Senha trocada\n\nOs outros aparelhos foram"}
+390 trocada {"url": "http://localhost:3000/perfil", "auditoria": [{"acao": "login", "resultado": "sucesso", "n": 1}, {"acao": "senha_trocada", "resultado": "sucesso", "n": 1}]}
+390 perfil-trocar-identidade {"foco": "DIV  Confirme que é você\n\nPara trocar a senha"}
+390 cancelar senha {"foco": "Trocar senha"}
+390 perfil-definir-apos-google {"foco": "INPUT senha-nova senha-nova"}
+390 cancelar definir {"url": "http://localhost:3000/perfil"}
+390 perfil-definir-senha {"foco": "INPUT senha-nova senha-nova"}
+390 perfil-definir-curta {"foco": "INPUT senha-nova senha-nova", "invalidos": ["senha-nova desc=A senha tem 5 caracteres. Use pelo menos 12. | De 12 a 128 caracteres. Pode ser uma frase, com espaços."]}
+390 perfil-definir-gravando {"foco": "BUTTON  Salvando…"}
+390 perfil-senha-definida {"foco": "DIV  Senha definida\n\nOs outros aparelhos fora"}
+390 perfil-definir-identidade {"foco": "DIV  Confirme que é você\n\nPara definir a senh"}
+390 link google {"href": "http://localhost:3001/entrar/google?origem=%2Fperfil%3Fabrir%3Dsenha"}
+390 perfil-trocar-apos-google {"foco": "INPUT senha-nova senha-nova"}
+390 perfil-definir-expirou-durante {"foco": "DIV  Confirme que é você\n\nPara definir a senh"}
+390 perfil-sair-falhou {"foco": "BUTTON  Tentar de novo"}
+390 perfil-saida-falhou {"foco": "BUTTON  Tentar de novo"}
+390 perfil-saindo-de-todos {"foco": "BUTTON  Saindo de todos…"}
+390 saindo travas {"d": ["Alterar nome:true", "Trocar senha:true", "Sair:true", "Saindo de todos…:true"]}
+390 sair de todos {"url": "http://localhost:3000/entrar?aviso=saiu-de-todos", "cookies": 0}
+390 voltar apos sair {"url": "http://localhost:3000/entrar?origem=%2Fperfil", "main": "Entrar A sua conta é criada no primeiro login com o Google. Não há cadastro para preencher. Entrar com o Google Entrar c"}
+390 entrar-saiu-real {"foco": "DIV  Você saiu deste aparelho\n\nNos outros apa"}
+390 perfil apos sair {"url": "http://localhost:3000/entrar?origem=%2Fperfil"}
+390 vencida nome {"url": "http://localhost:3000/entrar?origem=%2Fperfil&aviso=sessao-vencida", "header": "Lost Pets\nEntrar"}
+390 tentar de novo perfil {"ok": "http://localhost:3000/perfil"}
+390 CA-34 falha {"header": "Lost Pets\nEntrar", "main": "rência Perto da praça da Savassi Sumiu hoje (25 de dezembro) Contato do anunciante Entre na sua conta para pedir o contato. Assim, o contato de quem anunciou não fica exposto a qualquer pessoa. Entrar"}
