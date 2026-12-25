@@ -1,13 +1,7 @@
 // CA-46: a validação do WhatsApp é cálculo puro com muitas combinações. A API testa só os quatro casos da spec;
 // aqui ficam as demais.
-// Para ativar: troque `normalizarWhatsapp` pelo import da função do ticket e apague as linhas
-// `skip('pendente: CA-46')`.
+import { normalizarWhatsapp } from '@lost-pets/contracts';
 import { describe, expect, test } from 'vitest';
-
-/** O número em E.164, ou `null` quando é recusado. */
-const normalizarWhatsapp: (entrada: string) => string | null = () => {
-  throw new Error('A implementar pelo ticket: validação do WhatsApp');
-};
 
 /** Os DDDs em uso no Brasil, pelo plano de numeração da Anatel. */
 const DDDS = [
@@ -18,16 +12,14 @@ const DDDS = [
 const DDDS_INEXISTENTES = Array.from({ length: 100 }, (_, ddd) => ddd).filter((ddd) => !DDDS.includes(ddd));
 
 describe('CA-46 número brasileiro de WhatsApp', () => {
-  test('CA-46 aceita celular e fixo de todos os DDDs', ({ skip }) => {
-    skip('pendente: CA-46');
+  test('CA-46 aceita celular e fixo de todos os DDDs', () => {
     for (const ddd of DDDS) {
       expect(normalizarWhatsapp(`(${ddd}) 90000-0001`), `${ddd}`).toBe(`+55${ddd}900000001`);
       expect(normalizarWhatsapp(`(${ddd}) 3000-0001`), `${ddd}`).toBe(`+55${ddd}30000001`);
     }
   });
 
-  test('CA-46 recusa todo DDD fora da lista', ({ skip }) => {
-    skip('pendente: CA-46');
+  test('CA-46 recusa todo DDD fora da lista', () => {
     for (const ddd of DDDS_INEXISTENTES) {
       expect(normalizarWhatsapp(`(${String(ddd).padStart(2, '0')}) 90000-0001`), `${ddd}`).toBeNull();
     }
@@ -44,8 +36,7 @@ describe('CA-46 número brasileiro de WhatsApp', () => {
     // O DDD 55 não pode ser confundido com o código do país.
     { entrada: '55900000001', saida: '+5555900000001' },
     { entrada: '(55) 3000-0001', saida: '+555530000001' },
-  ])('CA-46 aceita "$entrada"', ({ entrada, saida }, { skip }) => {
-    skip('pendente: CA-46');
+  ])('CA-46 aceita "$entrada"', ({ entrada, saida }) => {
     expect(normalizarWhatsapp(entrada)).toBe(saida);
   });
 
@@ -64,8 +55,7 @@ describe('CA-46 número brasileiro de WhatsApp', () => {
     '+71900000001',
     '(71) 9000a-0001',
     '71900000001 ramal 2',
-  ])('CA-46 recusa "%s"', (entrada, { skip }) => {
-    skip('pendente: CA-46');
+  ])('CA-46 recusa "%s"', (entrada) => {
     expect(normalizarWhatsapp(entrada)).toBeNull();
   });
 });
