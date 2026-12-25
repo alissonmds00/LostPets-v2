@@ -89,3 +89,14 @@ export const aceite = pgTable(
   },
   (t) => [unique('aceite_unico_por_versao').on(t.contaId, t.versao)],
 );
+
+/** Um erro de senha, ou uma tentativa ainda em conferência. A senha certa apaga as da conta. */
+export const tentativaDeSenha = pgTable(
+  'tentativa_de_senha',
+  {
+    id: id(),
+    contaId: contaId(),
+    momento: momento('momento'),
+  },
+  (t) => [index('tentativa_de_senha_conta_idx').on(t.contaId)],
+);

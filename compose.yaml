@@ -66,6 +66,8 @@ services:
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-ficticio.apps.googleusercontent.com}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-ficticio}
       SEGREDO_DA_SESSAO: ${SEGREDO_DA_SESSAO:-valor-ficticio-so-para-desenvolvimento-local}
+      SENHA_LIMITE_DE_ERROS: ${SENHA_LIMITE_DE_ERROS:-5}
+      SENHA_BLOQUEIO_EM_MINUTOS: ${SENHA_BLOQUEIO_EM_MINUTOS:-15}
       # Só para os exemplos: `docker compose --profile app exec api node dist/seed/main.js`.
       S3_ENDPOINT: http://armazenamento:4566
       S3_BUCKET: ${S3_BUCKET:-lost-pets-fotos}

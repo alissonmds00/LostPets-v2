@@ -98,8 +98,7 @@ describe('RNF-09 configuração pelo ambiente', () => {
     }
   });
 
-  test('RNF-09 o limite de erros de senha vem do ambiente', async ({ skip }) => {
-    skip('pendente: RNF-09');
+  test('RNF-09 o limite de erros de senha vem do ambiente', async () => {
     // Arrange
     const cenario = await cenarioLimpo({ limiteDeErrosDeSenha: 2 });
     const { perfil } = await usuarioComSenha(cenario);

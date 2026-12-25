@@ -7,6 +7,7 @@ import { BANCO, type Banco } from '../banco/banco.module.js';
 import { Recusa } from '../erros/recusa.js';
 import { AUTENTICADOR, type Autenticador } from './autenticador.js';
 import { conta, credencial, sessao } from './esquema.js';
+import { LimiteDeSenha } from './limite-de-senha.js';
 import { loginRecenteComGoogle, type SessaoAtual } from './sessao.js';
 
 /** O nome que o Better Auth dá ao meio "e-mail e senha", e com que ele a procura ao entrar. */
@@ -20,6 +21,7 @@ export class Senhas {
   constructor(
     @Inject(BANCO) private readonly banco: Banco,
     @Inject(AUTENTICADOR) private readonly autenticador: Autenticador,
+    private readonly limite: LimiteDeSenha,
   ) {}
 
   async existe(contaId: string, banco: Pick<Banco, 'select'> = this.banco): Promise<boolean> {
@@ -31,10 +33,34 @@ export class Senhas {
   }
 
   /**
-   * Abre a sessão e devolve os cookies dela. A biblioteca calcula um hash mesmo sem conta ou sem senha, e daqui em
-   * diante todas as recusas fazem o mesmo: nem o tempo as separa (CA-27). Os cabeçalhos levam o código da requisição.
+   * Abre a sessão e devolve os cookies dela. Toda recusa custa um hash, registra a falha e responde o mesmo: nem o
+   * tempo separa e-mail sem conta, conta sem senha, senha errada e bloqueada (CA-27). Os cabeçalhos levam o código da
+   * requisição.
    */
   async entrar(email: string, senha: string, cabecalhos: Headers, codigoDaRequisicao: string): Promise<string[]> {
+    const [conhecida] = await this.banco.select({ id: conta.id }).from(conta).where(eq(conta.email, email));
+    // Antes de conferir a senha, para uma rajada em paralelo não passar do limite.
+    if (!conhecida || (await this.limite.reservar(conhecida.id))) {
+      const cookies = await this.abrirSessao(email, senha, cabecalhos);
+      if (cookies) {
+        if (conhecida) await this.limite.zerar(conhecida.id);
+        return cookies;
+      }
+    } else {
+      // Bloqueada, a senha nem é conferida: só o tempo dela é gasto, como a biblioteca faz sem conta ou sem senha.
+      await (await this.autenticador.$context).password.hash(senha);
+    }
+    await registrarAuditoria(this.banco, {
+      contaId: conhecida?.id ?? null,
+      acao: 'falha_de_login',
+      resultado: 'falha',
+      codigoDaRequisicao,
+    });
+    throw new Recusa('senha_nao_aceita');
+  }
+
+  /** Os cookies da sessão nova, ou nada se a senha não foi aceita. Sem conta ou sem senha, a biblioteca calcula um hash. */
+  private async abrirSessao(email: string, senha: string, cabecalhos: Headers): Promise<string[] | undefined> {
     try {
       const { headers } = await this.autenticador.api.signInEmail({
         body: { email, password: senha },
@@ -44,15 +70,8 @@ export class Senhas {
       return headers.getSetCookie();
     } catch (erro) {
       if (!(erro instanceof APIError) || erro.body?.code !== SENHA_NAO_ACEITA) throw erro;
+      return undefined;
     }
-    const [conhecida] = await this.banco.select({ id: conta.id }).from(conta).where(eq(conta.email, email));
-    await registrarAuditoria(this.banco, {
-      contaId: conhecida?.id ?? null,
-      acao: 'falha_de_login',
-      resultado: 'falha',
-      codigoDaRequisicao,
-    });
-    throw new Recusa('senha_nao_aceita');
   }
 
   /**

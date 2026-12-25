@@ -109,7 +109,7 @@ export function obterAmbiente(): Promise<Ambiente> {
 
 
 /** A API no ar, com o que o harness da autenticação precisa para ir além das leituras públicas. */
-export async function criarAmbiente({ comHttps = false } = {}): Promise<{
+export async function criarAmbiente({ comHttps = false, limiteDeErrosDeSenha = 5 } = {}): Promise<{
   ambiente: Ambiente;
   urlDaApi: string;
   urlDoSite: string;
@@ -139,6 +139,8 @@ export async function criarAmbiente({ comHttps = false } = {}): Promise<{
     GOOGLE_CLIENT_ID: 'cliente-de-teste',
     GOOGLE_CLIENT_SECRET: 'ficticio',
     SEGREDO_DA_SESSAO: 'valor-ficticio-dos-testes-de-integracao',
+    SENHA_LIMITE_DE_ERROS: String(limiteDeErrosDeSenha),
+    SENHA_BLOQUEIO_EM_MINUTOS: '15',
   });
   const app = await criarApp(config, { write: (linha) => void logs.push(linha.trimEnd()) });
   await app.listen(0, '127.0.0.1');
@@ -160,7 +162,8 @@ export async function criarAmbiente({ comHttps = false } = {}): Promise<{
       // O banco recusa esvaziar a auditoria: só aqui, o gatilho é desligado na mesma transação (a do comando inteiro).
       await banco.query(`
         ALTER TABLE registro_de_auditoria DISABLE TRIGGER USER;
-        TRUNCATE anuncio, anuncio_foto, anuncio_contato, conta, credencial, sessao, aceite, registro_de_auditoria;
+        TRUNCATE anuncio, anuncio_foto, anuncio_contato, conta, credencial, sessao, aceite, tentativa_de_senha,
+          registro_de_auditoria;
         ALTER TABLE registro_de_auditoria ENABLE TRIGGER USER;
       `);
     },

@@ -120,8 +120,7 @@ describe('CA-26 definir a primeira senha', () => {
 });
 
 describe('CA-27 entrar com senha não revela quem tem conta', () => {
-  test('CA-27 e-mail inexistente, conta sem senha, senha errada e bloqueada têm a mesma resposta', async ({ skip }) => {
-    skip('pendente: CA-27');
+  test('CA-27 e-mail inexistente, conta sem senha, senha errada e bloqueada têm a mesma resposta', async () => {
     // Arrange
     const cenario = await cenarioLimpo();
     const comSenha = await usuarioComSenha(cenario);
@@ -166,8 +165,7 @@ describe('CA-27 entrar com senha não revela quem tem conta', () => {
   test.for([
     { erros: 4, entraComACorreta: true },
     { erros: 5, entraComACorreta: false },
-  ])('CA-27 depois de $erros erros, a senha correta entra = $entraComACorreta', async (caso, { skip }) => {
-    skip('pendente: CA-27');
+  ])('CA-27 depois de $erros erros, a senha correta entra = $entraComACorreta', async (caso) => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { perfil } = await usuarioComSenha(cenario);
@@ -176,8 +174,7 @@ describe('CA-27 entrar com senha não revela quem tem conta', () => {
     expect(await entra(cenario, perfil.email, SENHA)).toBe(caso.entraComACorreta);
   });
 
-  test('CA-27 o bloqueio não impede o Google nem atinge outra conta', async ({ skip }) => {
-    skip('pendente: CA-27');
+  test('CA-27 o bloqueio não impede o Google nem atinge outra conta', async () => {
     // Arrange
     const cenario = await cenarioLimpo();
     const bloqueada = await usuarioComSenha(cenario);
@@ -193,8 +190,7 @@ describe('CA-27 entrar com senha não revela quem tem conta', () => {
   test.for([
     { nome: '10 s antes de 15 minutos', espera: 15 * MINUTO - 10_000, entraComACorreta: false },
     { nome: '10 s depois de 15 minutos', espera: 15 * MINUTO + 10_000, entraComACorreta: true },
-  ])('CA-27 $nome do quinto erro, a senha correta entra = $entraComACorreta', async (caso, { skip }) => {
-    skip('pendente: CA-27');
+  ])('CA-27 $nome do quinto erro, a senha correta entra = $entraComACorreta', async (caso) => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { perfil } = await usuarioComSenha(cenario);
@@ -204,8 +200,7 @@ describe('CA-27 entrar com senha não revela quem tem conta', () => {
     expect(await entra(cenario, perfil.email, SENHA)).toBe(caso.entraComACorreta);
   });
 
-  test('CA-27 erros separados por mais de 15 minutos não somam', async ({ skip }) => {
-    skip('pendente: CA-27');
+  test('CA-27 erros separados por mais de 15 minutos não somam', async () => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { perfil } = await usuarioComSenha(cenario);
@@ -216,8 +211,7 @@ describe('CA-27 entrar com senha não revela quem tem conta', () => {
     expect(await entra(cenario, perfil.email, SENHA)).toBe(true);
   });
 
-  test('CA-27 entrar com a senha certa zera a contagem de erros', async ({ skip }) => {
-    skip('pendente: CA-27');
+  test('CA-27 entrar com a senha certa zera a contagem de erros', async () => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { perfil } = await usuarioComSenha(cenario);
@@ -247,8 +241,7 @@ describe('CA-27 entrar com senha não revela quem tem conta', () => {
     expect(await entra(cenario, perfil.email, OUTRA_SENHA)).toBe(true);
   });
 
-  test('CA-27 erros em paralelo contam todos para o limite', async ({ skip }) => {
-    skip('pendente: CA-27');
+  test('CA-27 erros em paralelo contam todos para o limite', async () => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { perfil } = await usuarioComSenha(cenario);

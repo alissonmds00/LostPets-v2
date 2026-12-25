@@ -50,7 +50,7 @@ pnpm --filter @lost-pets/api run seed
 pnpm run dev
 ```
 
-O login com o Google usa estas variáveis, todas obrigatórias na API. Quem já tem um `.env` precisa copiá-las do `.env.example`; o Compose assume os mesmos valores quando elas faltam.
+O login usa estas variáveis, todas obrigatórias na API. Quem já tem um `.env` precisa copiá-las do `.env.example`; o Compose assume os mesmos valores quando elas faltam.
 
 | Variável | Para que serve |
 |---|---|
@@ -58,6 +58,8 @@ O login com o Google usa estas variáveis, todas obrigatórias na API. Quem já 
 | `API_URL_PUBLICA` | endereço da API visto pelo navegador, na ida ao Google e na volta; o web também a usa |
 | `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` | credencial OAuth do Google Cloud, com `API_URL_PUBLICA` + `/entrar/google/retorno` como endereço de retorno |
 | `SEGREDO_DA_SESSAO` | assina o cookie de sessão; 32 caracteres ou mais |
+| `SENHA_LIMITE_DE_ERROS` | erros de senha na mesma conta que bloqueiam a senha dela |
+| `SENHA_BLOQUEIO_EM_MINUTOS` | minutos em que os erros somam, e também a duração do bloqueio |
 
 Com os valores fictícios do `.env.example`, tudo funciona, menos o login com o Google.
 
