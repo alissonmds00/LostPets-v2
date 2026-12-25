@@ -1,4 +1,4 @@
-import type { Especie, Porte, Sexo, Tipo } from '@lost-pets/contracts';
+import type { Especie, Localizacao, Porte, Sexo, Tipo } from '@lost-pets/contracts';
 
 export const PASSOS = ['tipo', 'fotos', 'pet', 'local', 'textos', 'conferir'] as const;
 export type Passo = (typeof PASSOS)[number];
@@ -7,10 +7,12 @@ export interface FotoDoAnuncio {
   id: string;
   /** Para mostrar na tela: a do arquivo preparado ou, na edição, a já publicada. */
   url: string;
+  /** O que será enviado. Ausente na foto já publicada. */
+  arquivo?: Blob;
 }
 
 /** O ponto já arredondado no navegador ou, na edição, o que o anúncio já tem e a tela não recebe. */
-export type LocalizacaoDoAnuncio = { origem: 'aparelho'; latitude: number; longitude: number } | { origem: 'anuncio' };
+export type LocalizacaoDoAnuncio = ({ origem: 'aparelho' } & Localizacao) | { origem: 'anuncio' };
 
 export interface Rascunho {
   tipo?: Tipo;
@@ -86,7 +88,7 @@ export type Envio =
   | { em: 'campos-recusados' };
 
 export type ResultadoDoEnvio =
-  | { em: 'gravado' }
+  | { em: 'gravado'; id: string }
   | { em: 'campos-recusados'; erros: Erros }
   | Extract<Envio, { em: 'falha' | 'sem-resposta' | 'sessao-vencida' | 'limite' | 'nao-editavel' }>;
 
@@ -101,7 +103,7 @@ export interface ServicosDaPublicacao<A extends ArquivoEscolhido = ArquivoEscolh
   /** Reduz a foto no navegador ou diz por que ela não serve. */
   prepararFoto: (arquivo: A) => Promise<{ foto: FotoDoAnuncio } | { recusa: MotivoDaRecusa }>;
   localizar: () => Promise<
-    | { em: 'obtida'; latitude: number; longitude: number }
+    | ({ em: 'obtida' } & Localizacao)
     | Extract<SituacaoDaLocalizacao, { em: 'negada' | 'indisponivel' | 'imprecisa' | 'fora-do-brasil' }>
   >;
   /** Rejeita quando a lista não vem. */

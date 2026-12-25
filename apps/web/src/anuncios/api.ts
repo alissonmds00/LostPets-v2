@@ -18,13 +18,14 @@ async function codigoDaRequisicao() {
 
 /**
  * Para o `.catch` de uma busca: a tela mostra a falha (CA-14), e a causa fica registrada no servidor. Só o
- * código ou o nome do erro: a mensagem pode repetir o que veio da API.
+ * código ou o nome do erro: a mensagem pode repetir o que veio da API. `codigo` só para a rota por onde o `proxy.ts` não
+ * passa.
  */
-export async function registrarFalha(erro: unknown) {
+export async function registrarFalha(erro: unknown, codigo?: string) {
   let origem = erro;
   while (origem instanceof Error && origem.cause) origem = origem.cause;
   const { name, code } = (origem ?? {}) as { name?: string; code?: string };
-  escreverRegistro(await codigoDaRequisicao(), { falha: String(code ?? name ?? 'desconhecida') });
+  escreverRegistro(codigo ?? (await codigoDaRequisicao()), { falha: String(code ?? name ?? 'desconhecida') });
   return 'falha' as const;
 }
 
@@ -53,7 +54,7 @@ export function respostaInesperada(status: number, rota: string) {
 }
 
 /** Lida a cada pedido, e não no build: a mesma imagem serve a qualquer endereço. */
-function urlDaApi(caminho: string): string {
+export function urlDaApi(caminho: string): string {
   const base = process.env.API_URL;
   if (!base) throw new Error('Variável de ambiente ausente: API_URL (ver .env.example)');
   return `${base}${caminho}`;

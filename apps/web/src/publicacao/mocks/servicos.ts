@@ -30,7 +30,7 @@ export function criarServicos(outros: Partial<Pick<ServicosDaPublicacao, 'listar
     },
     localizar: async () => {
       await esperar(1200);
-      return { em: 'obtida', latitude: -19.94, longitude: -43.93 };
+      return { em: 'obtida', latitude: -19.94, longitude: -43.93, margemEmMetros: 30 };
     },
     listarCidades: async (uf) => {
       await esperar(400);
@@ -42,7 +42,7 @@ export function criarServicos(outros: Partial<Pick<ServicosDaPublicacao, 'listar
         await esperar(110);
       }
       await esperar(700);
-      return { em: 'gravado' };
+      return { em: 'gravado', id: 'exemplo' };
     },
     ...outros,
   };

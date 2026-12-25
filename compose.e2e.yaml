@@ -28,6 +28,7 @@ services:
       # A porta do armazenamento só é conhecida depois que ele sobe.
       FOTOS_URL_BASE: ${E2E_FOTOS_URL_BASE-}
       # Fixos, para nunca virem do `.env` de quem roda os testes.
+      S3_BUCKET: lost-pets-fotos
       WEB_URL: http://localhost:3000
       API_URL_PUBLICA: http://localhost:3001
       GOOGLE_CLIENT_ID: ficticio.apps.googleusercontent.com

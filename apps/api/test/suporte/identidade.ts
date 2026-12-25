@@ -93,6 +93,8 @@ export interface Aparelho {
   recusarOsTermos(): Promise<Resposta>;
   sair(): Promise<Resposta>;
   sairDeTodosOsAparelhos(): Promise<Resposta>;
+  /** Um envio com fotos, em `multipart/form-data`. */
+  enviarFormulario(metodo: 'POST' | 'PUT', caminho: string, formulario: FormData): Promise<Resposta>;
   /** Leitura pública, com os cookies do aparelho. */
   get(caminho: string): Promise<Resposta>;
   /** Outro aparelho com os mesmos cookies: repete um cookie antigo ou muda a origem do pedido. */
@@ -400,17 +402,19 @@ function criarAparelho(
     }
   }
 
-  async function pedir(metodo: string, caminho: string, corpo?: Record<string, unknown>) {
+  async function pedir(metodo: string, caminho: string, corpo?: Record<string, unknown> | FormData) {
+    const emJson = corpo !== undefined && !(corpo instanceof FormData);
     const resposta = await fetch(`${urlDaApi}${caminho}`, {
       method: metodo,
       redirect: 'manual',
       headers: {
         origin: origem,
         ...(cookies.size > 0 && { cookie: [...cookies].map(([nome, valor]) => `${nome}=${valor}`).join('; ') }),
-        ...(corpo && { 'content-type': 'application/json' }),
+        // O do formulário traz o separador das partes, e quem o escreve é o `fetch`.
+        ...(emJson && { 'content-type': 'application/json' }),
         ...cabecalhos,
       },
-      body: corpo && JSON.stringify(corpo),
+      body: emJson ? JSON.stringify(corpo) : corpo,
     });
     resposta.headers.getSetCookie().forEach(guardar);
     return lerResposta(resposta);
@@ -458,6 +462,7 @@ function criarAparelho(
     recusarOsTermos: () => pedir('POST', '/conta/termos/recusa'),
     sair: () => pedir('POST', '/sair'),
     sairDeTodosOsAparelhos: () => pedir('POST', '/sair/todos'),
+    enviarFormulario: pedir,
     get: (caminho) => pedir('GET', caminho),
 
     copiar: (opcoes) => criarAparelho(urlDaApi, google, { origem, cabecalhos, ...opcoes }, new Map(cookies)),

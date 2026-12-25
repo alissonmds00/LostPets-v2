@@ -6,8 +6,8 @@ import { resolve } from 'node:path';
 import pg from 'pg';
 import { z } from 'zod';
 import { anuncio, anuncioContato, anuncioFoto } from '../anuncios/esquema.js';
+import { criarClienteS3, type Armazenamento } from '../armazenamento/armazenamento.js';
 import { conta } from '../identidade/esquema.js';
-import { criarClienteS3, type Armazenamento } from './armazenamento.js';
 import { CONTA_DOS_EXEMPLOS } from './conta-dos-exemplos.js';
 import { EXEMPLOS, type Exemplo } from './exemplos.js';
 

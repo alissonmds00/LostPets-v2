@@ -28,8 +28,7 @@ const TIPOS: Tipo[] = ['perdido', 'encontrado', 'doacao'];
 const ID_QUALQUER = '01900000-0000-7000-8000-000000000000';
 
 describe('CA-37 o anúncio nasce Ativo e aparece na lista e no detalhe', () => {
-  test.for(TIPOS)('CA-37 publicar um anúncio de %s', async (tipo, { skip }) => {
-    skip('pendente: CA-37');
+  test.for(TIPOS)('CA-37 publicar um anúncio de %s', async (tipo) => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho, conta } = await usuarioComAceite(cenario);
@@ -49,8 +48,7 @@ describe('CA-37 o anúncio nasce Ativo e aparece na lista e no detalhe', () => {
     expect(detalhe.texto).not.toContain(conta.id);
   });
 
-  test('CA-37 sem os campos opcionais, publica e eles não aparecem no detalhe', async ({ skip }) => {
-    skip('pendente: CA-37');
+  test('CA-37 sem os campos opcionais, publica e eles não aparecem no detalhe', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
@@ -63,8 +61,7 @@ describe('CA-37 o anúncio nasce Ativo e aparece na lista e no detalhe', () => {
     }
   });
 
-  test('CA-37 estado, conta, data de publicação ou identificador no envio não têm efeito', async ({ skip }) => {
-    skip('pendente: CA-37');
+  test('CA-37 estado, conta, data de publicação ou identificador no envio não têm efeito', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const outra = await usuarioComAceite(cenario);
@@ -81,19 +78,25 @@ describe('CA-37 o anúncio nasce Ativo e aparece na lista e no detalhe', () => {
   });
 });
 
+/** `ativa` marca as operações que já existem; as outras são de tickets seguintes. */
 const PROTEGIDAS = [
-  { nome: 'consultar a permissão', pedir: (a: Aparelho) => anunciosDe(a).consultarPermissao() },
-  { nome: 'publicar', pedir: async (a: Aparelho) => anunciosDe(a).publicar(await novoEnvio()) },
-  { nome: 'ver o próprio anúncio', pedir: (a: Aparelho) => anunciosDe(a).verOProprioAnuncio(ID_QUALQUER) },
+  { nome: 'consultar a permissão', ativa: false, pedir: (a: Aparelho) => anunciosDe(a).consultarPermissao() },
+  { nome: 'publicar', ativa: true, pedir: async (a: Aparelho) => anunciosDe(a).publicar(await novoEnvio()) },
+  {
+    nome: 'ver o próprio anúncio',
+    ativa: false,
+    pedir: (a: Aparelho) => anunciosDe(a).verOProprioAnuncio(ID_QUALQUER),
+  },
   {
     nome: 'editar',
+    ativa: false,
     pedir: async (a: Aparelho) => anunciosDe(a).editar(ID_QUALQUER, await novoEnvio()),
   },
 ];
 
 describe('CA-38 só quem tem sessão e o aceite atual publica ou edita', () => {
   test.for(PROTEGIDAS)('CA-38 $nome sem sessão responde 401, sem efeito', async (caso, { skip }) => {
-    skip('pendente: CA-38');
+    if (!caso.ativa) skip('pendente: CA-38');
     // Arrange
     const cenario = await cenarioDePublicacao();
     // Act
@@ -104,7 +107,7 @@ describe('CA-38 só quem tem sessão e o aceite atual publica ou edita', () => {
   });
 
   test.for(PROTEGIDAS)('CA-38 $nome sem o aceite atual responde 403, sem efeito', async (caso, { skip }) => {
-    skip('pendente: CA-38');
+    if (!caso.ativa) skip('pendente: CA-38');
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioSemAceite(cenario);

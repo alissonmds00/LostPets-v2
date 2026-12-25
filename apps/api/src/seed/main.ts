@@ -1,6 +1,7 @@
 // `pnpm seed` ou `pnpm seed --hoje=AAAA-MM-DD`.
 import { parseArgs } from 'node:util';
 import { z } from 'zod';
+import { armazenamentoDe } from '../armazenamento/armazenamento.js';
 import { configDoSeedSchema, lerConfigOuEncerrar } from '../config.js';
 import { semear } from './semear.js';
 
@@ -15,12 +16,7 @@ if (!dia.success) {
 
 await semear({
   urlDoBanco: config.DATABASE_URL,
-  armazenamento: {
-    endpoint: config.S3_ENDPOINT,
-    bucket: config.S3_BUCKET,
-    accessKeyId: config.S3_ACCESS_KEY_ID,
-    secretAccessKey: config.S3_SECRET_ACCESS_KEY,
-  },
+  armazenamento: armazenamentoDe(config),
   // Meio-dia em São Paulo: o dia não muda com o fuso de quem roda.
   hoje: dia.data ? new Date(`${dia.data}T12:00:00-03:00`) : new Date(),
 });

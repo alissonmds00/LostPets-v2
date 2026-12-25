@@ -55,6 +55,9 @@ function digitosDoWhatsapp(texto: string): string {
   return digitos.length > 11 && digitos.startsWith('55') ? digitos.slice(2) : digitos;
 }
 
+/** Para o envio, com o número já conferido por `errosDoRascunho`. */
+export const whatsappEmE164 = (texto: string): string => `+55${digitosDoWhatsapp(texto)}`;
+
 export function formatarWhatsapp(texto: string): string {
   const d = digitosDoWhatsapp(texto);
   if (d.length !== 10 && d.length !== 11) return texto;
@@ -124,6 +127,23 @@ export function errosDoRascunho(r: Rascunho, diaDaPublicacao: string): Erros {
 
 export function errosDoPasso(passo: Passo, erros: Erros): Erros {
   return Object.fromEntries(CAMPOS_DO_PASSO[passo].filter((campo) => erros[campo]).map((campo) => [campo, erros[campo]]));
+}
+
+/** Como o formulário abre: a data de hoje e o nome da conta no contato. */
+export function rascunhoInicial(nomeDaConta: string, agora: Date): Rascunho {
+  return {
+    fotos: [],
+    nome: '',
+    cor: '',
+    uf: '',
+    cidade: '',
+    bairro: '',
+    pontoDeReferencia: '',
+    dataDoOcorrido: hojeEmBrasilia(agora),
+    descricao: '',
+    nomeDoContato: nomeDaConta,
+    whatsapp: '',
+  };
 }
 
 const SITUACAO: Record<Tipo, [masculino: string, feminino: string]> = {

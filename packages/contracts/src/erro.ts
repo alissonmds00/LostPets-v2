@@ -13,6 +13,11 @@ export const codigoDeErroSchema = z.enum([
   'confirmar_identidade',
   'versao_desatualizada',
   'origem_recusada',
+  'limite_atingido',
+  'foto_recusada',
+  'envio_grande_demais',
+  'anuncio_de_outra_conta',
+  'anuncio_nao_editavel',
 ]);
 
 /** Formato de todo erro da API. Não leva detalhe interno. */

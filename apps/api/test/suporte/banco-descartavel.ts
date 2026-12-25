@@ -3,7 +3,7 @@ import { PostgreSqlContainer } from '@testcontainers/postgresql';
 import { GenericContainer, Wait } from 'testcontainers';
 import type { TestProject } from 'vitest/node';
 import { aplicarMigrations } from '../../src/banco/migrar.js';
-import { criarClienteS3, type Armazenamento } from '../../src/seed/armazenamento.js';
+import { criarClienteS3, type Armazenamento } from '../../src/armazenamento/armazenamento.js';
 
 declare module 'vitest' {
   export interface ProvidedContext {

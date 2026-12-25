@@ -121,6 +121,11 @@ async function subirApi(urlDoBanco: string): Promise<string> {
       DATABASE_URL: urlDoBanco,
       API_PORT: String(porta),
       FOTOS_URL_BASE: 'http://fotos.test/lost-pets-fotos',
+      // Só para a API subir: a lista não acessa o armazenamento.
+      S3_ENDPOINT: 'http://armazenamento.test',
+      S3_BUCKET: 'lost-pets-fotos',
+      S3_ACCESS_KEY_ID: 'ficticio',
+      S3_SECRET_ACCESS_KEY: 'ficticio',
       WEB_URL: 'http://web.test',
       API_URL_PUBLICA: 'http://api.test',
       GOOGLE_CLIENT_ID: 'ficticio',

@@ -3,14 +3,14 @@
 // O que já dá para fazer com o banco e o bucket de hoje está implementado. O resto chama `aImplementar`, e o
 // walking skeleton completa aqui: nenhum teste chega lá enquanto estiver pendente.
 // Os caminhos das operações, os nomes de campo e coluna e as variáveis de ambiente novas ficam só neste arquivo.
-import { DeleteObjectCommand, GetObjectCommand, ListObjectsV2Command } from '@aws-sdk/client-s3';
-import type { Especie, Porte, Sexo, Tipo } from '@lost-pets/contracts';
+import { GetObjectCommand, ListObjectsV2Command } from '@aws-sdk/client-s3';
+import { PARTE_DAS_FOTOS, PARTE_DOS_DADOS, type Especie, type Porte, type Sexo, type Tipo } from '@lost-pets/contracts';
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import pg from 'pg';
 import { afterAll, expect, inject } from 'vitest';
-import { criarClienteS3 } from '../../src/seed/armazenamento.js';
+import { criarClienteS3 } from '../../src/armazenamento/armazenamento.js';
 import { diaEmSaoPaulo, novoAnuncio, type Contato, type NovoAnuncio, type Resposta } from './ambiente.js';
 import type { CorpoDeErro } from './contrato.js';
 import { cenarioLimpo, DIA, esperarSucesso, type Aparelho, type Cenario } from './identidade.js';
@@ -111,16 +111,26 @@ function aImplementar(oQue: string): never {
 
 /**
  * As operações do contrato da spec, com os cookies e a origem do aparelho. Os caminhos são definidos nos
- * tickets; os envios com fotos são `multipart/form-data`, e `Aparelho` precisa passar a mandá-los.
+ * tickets; os envios com fotos são `multipart/form-data`.
  */
 export function anunciosDe(aparelho: Aparelho): OperacoesDeAnuncio {
   return {
     consultarPermissao: () => aImplementar('consultar a permissão de publicar'),
     listarCidades: (uf) => aparelho.get(uf === undefined ? '/cidades' : `/cidades?uf=${uf}`),
-    publicar: () => aImplementar('publicar'),
+    publicar: (envio) => aparelho.enviarFormulario('POST', '/anuncios', formularioDe(envio)),
     verOProprioAnuncio: () => aImplementar('ver o próprio anúncio'),
     editar: () => aImplementar('editar'),
   };
+}
+
+/** A chave do envio vai junto dos dados. */
+function formularioDe({ chave, dados, fotos }: Envio): FormData {
+  const formulario = new FormData();
+  formulario.append(PARTE_DOS_DADOS, JSON.stringify({ chave, ...dados }));
+  for (const { nome, tipoDeclarado, bytes } of fotos) {
+    formulario.append(PARTE_DAS_FOTOS, new Blob([Buffer.from(bytes)], { type: tipoDeclarado }), nome);
+  }
+  return formulario;
 }
 
 export interface AnuncioGravado {
@@ -188,8 +198,6 @@ export async function cenarioDePublicacao(opcoes: OpcoesDaPublicacao = {}): Prom
     const { Contents = [] } = await s3.send(new ListObjectsV2Command({ Bucket }));
     return Contents.map(({ Key }) => Key!).sort();
   }
-
-  for (const Key of await listarArquivos()) await s3.send(new DeleteObjectCommand({ Bucket, Key }));
 
   return {
     ...base,

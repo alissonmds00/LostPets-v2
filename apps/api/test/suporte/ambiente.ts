@@ -1,9 +1,11 @@
 // Harness de integração: a API por HTTP sobre um PostGIS descartável (ver `banco-descartavel.ts`).
 import type { AddressInfo } from 'node:net';
+import { DeleteObjectCommand, ListObjectsV2Command } from '@aws-sdk/client-s3';
 import pg from 'pg';
 import { afterAll, inject } from 'vitest';
 import type { Estado } from '../../src/anuncios/esquema.js';
 import { criarApp } from '../../src/app.js';
+import { criarClienteS3 } from '../../src/armazenamento/armazenamento.js';
 import { configDaApiSchema, lerConfig } from '../../src/config.js';
 import { VersaoDosTermos } from '../../src/identidade/termos.js';
 import { CONTA_DOS_EXEMPLOS } from '../../src/seed/conta-dos-exemplos.js';
@@ -57,6 +59,7 @@ export interface Resposta {
 
 export interface Ambiente {
   get(caminho: string, cabecalhos?: Record<string, string>): Promise<Resposta>;
+  /** Também esvazia o bucket. */
   limparBanco(): Promise<void>;
   /**
    * Grava com SQL direto, sem validação da aplicação (o CA-18 depende disso) e devolve o id.
@@ -131,11 +134,19 @@ export async function criarAmbiente({ comHttps = false, limiteDeErrosDeSenha = 5
   const protocolo = comHttps ? 'https' : 'http';
   const urlDoSite = `${protocolo}://web.test`;
 
+  const armazenamento = inject('armazenamento');
+  const s3 = criarClienteS3(armazenamento);
+  const Bucket = armazenamento.bucket;
+
   const logs: string[] = [];
   const config = lerConfig(configDaApiSchema, {
     DATABASE_URL: proxy.url,
     API_PORT: '3001', // Só para validar: a escuta abaixo usa uma porta livre.
     FOTOS_URL_BASE: 'http://fotos.test/lost-pets-fotos',
+    S3_ENDPOINT: armazenamento.endpoint,
+    S3_BUCKET: Bucket,
+    S3_ACCESS_KEY_ID: armazenamento.accessKeyId,
+    S3_SECRET_ACCESS_KEY: armazenamento.secretAccessKey,
     WEB_URL: urlDoSite,
     API_URL_PUBLICA: `${protocolo}://api.test`,
     GOOGLE_CLIENT_ID: 'cliente-de-teste',
@@ -174,6 +185,9 @@ export async function criarAmbiente({ comHttps = false, limiteDeErrosDeSenha = 5
          VALUES ($1, $2, $3, false, now(), now())`,
         [CONTA_DOS_EXEMPLOS.id, CONTA_DOS_EXEMPLOS.nome, CONTA_DOS_EXEMPLOS.email],
       );
+      // Uma página (até 1000 chaves) sobra para um teste.
+      const { Contents = [] } = await s3.send(new ListObjectsV2Command({ Bucket }));
+      for (const { Key } of Contents) await s3.send(new DeleteObjectCommand({ Bucket, Key }));
     },
 
     async inserirAnuncio(dados, contaId = CONTA_DOS_EXEMPLOS.id) {
