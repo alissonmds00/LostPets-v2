@@ -48,7 +48,7 @@ const opcional = (limites: { minimo: number; maximo: number }) =>
 
 /**
  * O que se publica. Campo não declarado, como estado ou conta, é descartado (CA-37).
- * Que a cidade é da UF e que há foto, quem confere é a API.
+ * Que a cidade é da UF, que o ponto fica no Brasil e que há foto, quem confere é a API.
  */
 export const dadosDaPublicacaoSchema = z
   .object({

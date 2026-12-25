@@ -1,13 +1,20 @@
-import { aproximar } from '@lost-pets/contracts';
+import { aproximar, MARGEM_MAXIMA_EM_METROS } from '@lost-pets/contracts';
 import type { ServicosDaPublicacao } from '../tipos';
 
 const ESPERA_MS = 20_000;
 
-/** Pede a permissão e o ponto. O exato não sai desta função (ADR-0002). */
+/**
+ * Pede a permissão e o ponto. O exato não sai desta função (ADR-0002). Se ele fica no Brasil, quem diz é a API, ao
+ * publicar.
+ */
 export const localizar: ServicosDaPublicacao['localizar'] = () =>
   new Promise((resolver) => {
     navigator.geolocation.getCurrentPosition(
-      ({ coords }) => resolver({ em: 'obtida', ...aproximar(coords), margemEmMetros: coords.accuracy }),
+      ({ coords }) => {
+        const margemEmMetros = coords.accuracy;
+        if (margemEmMetros > MARGEM_MAXIMA_EM_METROS) resolver({ em: 'imprecisa', margemEmMetros });
+        else resolver({ em: 'obtida', ...aproximar(coords), margemEmMetros });
+      },
       (erro) => resolver({ em: erro.code === erro.PERMISSION_DENIED ? 'negada' : 'indisponivel' }),
       { enableHighAccuracy: true, timeout: ESPERA_MS },
     );

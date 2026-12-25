@@ -60,13 +60,22 @@ function acao(page: Page, nome: string | RegExp) {
 const publicarNoCabecalho = (page: Page) => acao(page, 'Publicar anúncio').first();
 const continuar = (page: Page) => acao(page, 'Continuar').click();
 
+/** Toca no rótulo, como a pessoa: o botão de rádio em si fica escondido. */
+async function marcar(page: Page, nome: RegExp) {
+  const opcao = page.getByRole('radio', { name: nome });
+  await page.locator('label').filter({ has: opcao }).click();
+  await expect(opcao).toBeChecked();
+}
+
 async function escolherAsFotos(page: Page) {
-  await page.getByLabel(/fotos?/i).first().setInputFiles(ARQUIVO_DA_FOTO);
+  const seletor = page.waitForEvent('filechooser');
+  await acao(page, /^escolher (da galeria|fotos do computador)$/i).click();
+  await (await seletor).setFiles(ARQUIVO_DA_FOTO);
   await expect(principal(page).getByRole('img').first()).toBeVisible();
 }
 
 async function usarALocalizacao(page: Page) {
-  await page.getByRole('radio', { name: /^sim/i }).check();
+  await marcar(page, /^sim, estou perto/i);
   await acao(page, /usar (a )?minha localização/i).click();
 }
 
@@ -77,11 +86,11 @@ async function informarOContato(page: Page) {
 
 /** Do primeiro passo até antes de pedir a localização. */
 async function preencherAteOnde(page: Page) {
-  await page.getByRole('radio', { name: /perdido/i }).check();
-  await continuar(page);
+  // Botão, para não tocar no filtro "Perdido" da lista. O toque já avança.
+  await page.getByRole('button', { name: /^perdido/i }).click();
   await escolherAsFotos(page);
   await continuar(page);
-  await page.getByRole('radio', { name: /cachorro/i }).check();
+  await marcar(page, /cachorro/i);
   await continuar(page);
 }
 
@@ -89,8 +98,9 @@ async function preencherAteOnde(page: Page) {
 async function preencherAteConferir(page: Page, titulo: string) {
   await preencherAteOnde(page);
   await usarALocalizacao(page);
-  await page.getByLabel('UF', { exact: true }).selectOption('BA');
-  await page.getByLabel('Cidade', { exact: true }).selectOption('Salvador');
+  await page.getByLabel('Estado', { exact: true }).selectOption('BA');
+  await page.getByRole('combobox', { name: 'Cidade', exact: true }).fill('salva');
+  await page.getByRole('option', { name: 'Salvador', exact: true }).click();
   await page.getByLabel('Bairro', { exact: true }).fill('Rio Vermelho');
   await continuar(page);
   // O título vem com uma sugestão.
@@ -207,29 +217,41 @@ test.skip(
   },
 );
 
-test.skip(
+test(
   'CA-43 com a localização negada, a tela orienta e não deixa publicar',
-  pendente('pendente: CA-43'),
   async ({ page, context }) => {
     // Arrange: sem conceder a permissão, o navegador de teste a nega.
     const sistema = await sistemaDePublicacao();
     const conta = await sistema.gravarConta({ aceitouTermos: true });
     await sistema.entrarPeloBanco(context, conta.id);
+    // Conta os pedidos de permissão e segue para o navegador de verdade.
+    await page.addInitScript(() => {
+      const pedir = navigator.geolocation.getCurrentPosition.bind(navigator.geolocation);
+      navigator.geolocation.getCurrentPosition = (...args) => {
+        document.documentElement.dataset.pedidos = String(Number(document.documentElement.dataset.pedidos ?? 0) + 1);
+        pedir(...args);
+      };
+    });
+    const pedidos = () => page.evaluate(() => Number(document.documentElement.dataset.pedidos ?? 0));
     await page.goto('/');
     await publicarNoCabecalho(page).click();
     await preencherAteOnde(page);
 
     // Act e assert: quem não está perto é avisado antes de qualquer pedido de permissão.
-    await page.getByRole('radio', { name: /^não/i }).check();
-    await expect(principal(page)).toContainText(/perto|no local/i);
+    await marcar(page, /^não estou perto/i);
+    await expect(principal(page)).toContainText('Para publicar, é preciso estar perto');
     await expect(acao(page, /usar (a )?minha localização/i)).toHaveCount(0);
+    expect(await pedidos()).toBe(0);
 
     await usarALocalizacao(page);
     // O motivo e o próximo passo.
-    await expect(principal(page)).toContainText(/permissão|não (foi )?permiti/i);
-    await expect(principal(page)).toContainText(/configurações|permitir|liberar/i);
-    await continuar(page);
-    await expect(acao(page, 'Publicar')).toHaveCount(0);
+    await expect(principal(page)).toContainText('A localização está bloqueada');
+    await expect(principal(page)).toContainText(/para liberar/i);
+    expect(await pedidos()).toBe(1);
+    await expect(acao(page, 'Tentar de novo')).toBeVisible();
+    // Sem o ponto, não há como avançar nem publicar.
+    await expect(acao(page, 'Continuar')).toHaveCount(0);
+    await expect(acao(page, /^publicar/i).and(principal(page).locator('*'))).toHaveCount(0);
   },
 );
 

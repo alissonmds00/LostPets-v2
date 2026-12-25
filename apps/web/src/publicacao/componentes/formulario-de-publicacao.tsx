@@ -198,14 +198,18 @@ export function FormularioDePublicacao({ inicial, passoInicial, edicao, agora, s
   async function localizar() {
     mudar({ localizacao: { em: 'buscando' } });
     const resultado = await servicos.localizar();
-    if (resultado.em !== 'obtida') return mudar({ localizacao: resultado });
-    const { latitude, longitude, margemEmMetros } = resultado;
-    setEstado((antes) => ({
-      ...antes,
-      erros: { ...antes.erros, localizacao: undefined },
-      localizacao: { em: 'obtida' },
-      rascunho: { ...antes.rascunho, localizacao: { origem: 'aparelho', latitude, longitude, margemEmMetros } },
-    }));
+    setEstado((antes) => {
+      // Durante a busca, a pessoa pode ter dito que não está perto: o ponto não vale mais.
+      if (antes.localizacao.em !== 'buscando') return antes;
+      if (resultado.em !== 'obtida') return { ...antes, localizacao: resultado };
+      const { latitude, longitude, margemEmMetros } = resultado;
+      return {
+        ...antes,
+        erros: { ...antes.erros, localizacao: undefined },
+        localizacao: { em: 'obtida' },
+        rascunho: { ...antes.rascunho, localizacao: { origem: 'aparelho', latitude, longitude, margemEmMetros } },
+      };
+    });
   }
 
   function responderSobreOLocal(perto: boolean) {
@@ -252,8 +256,17 @@ export function FormularioDePublicacao({ inicial, passoInicial, edicao, agora, s
   function mostrarRecusa(recusados: Erros) {
     const destino = PASSOS.find((nome) => CAMPOS_DO_PASSO[nome].some((campo) => recusados[campo]));
     focarNoErro.current = destino ?? passo;
-    if (destino) return irPara(destino, { erros: recusados });
-    mudar({ erros: recusados, envio: { em: 'campos-recusados' } });
+    const { localizacao: pontoRecusado, ...outros } = recusados;
+    if (pontoRecusado) {
+      // A margem já foi conferida aqui: o que a API recusa é o ponto fora do Brasil, e a tela tem uma mensagem para isso.
+      setEstado((antes) => ({
+        ...antes,
+        localizacao: { em: 'fora-do-brasil' },
+        rascunho: { ...antes.rascunho, localizacao: undefined },
+      }));
+    }
+    if (destino) return irPara(destino, { erros: outros });
+    mudar({ erros: outros, envio: { em: 'campos-recusados' } });
   }
 
   const conteudo: Record<Passo, () => ReactNode> = {

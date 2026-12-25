@@ -84,8 +84,7 @@ describe('CA-42 o ponto exato não sobra em lugar algum', () => {
     for (const resposta of respostas) expect(resposta).not.toMatch(/latitude|longitude|localizacao/i);
   });
 
-  test('CA-42 uma publicação recusada também não leva a coordenada para o log', async ({ skip }) => {
-    skip('pendente: CA-42');
+  test('CA-42 uma publicação recusada também não leva a coordenada para o log', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
@@ -123,8 +122,7 @@ const RECUSADOS = [
 ];
 
 describe('CA-43 sem um ponto confiável no Brasil, não publica', () => {
-  test.for(ACEITOS)('CA-43 aceita $caso', async ({ local }, { skip }) => {
-    skip('pendente: CA-43');
+  test.for(ACEITOS)('CA-43 aceita $caso', async ({ local }) => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
@@ -134,8 +132,7 @@ describe('CA-43 sem um ponto confiável no Brasil, não publica', () => {
     esperarSucesso(resposta);
   });
 
-  test.for(RECUSADOS)('CA-43 recusa $caso, sem gravar', async ({ local }, { skip }) => {
-    skip('pendente: CA-43');
+  test.for(RECUSADOS)('CA-43 recusa $caso, sem gravar', async ({ local }) => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);

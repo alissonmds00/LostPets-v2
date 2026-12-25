@@ -115,8 +115,8 @@ export function LocalizacaoDoAparelho({ tipo, situacao, mantida, onResponder, on
   );
 }
 
-const quilometros = (metros: number) =>
-  `${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 }).format(metros / 1000)} km`;
+/** Para cima: 2.010 m não podem aparecer como os 2 km permitidos. */
+const quilometros = (metros: number) => `${new Intl.NumberFormat('pt-BR').format(Math.ceil(metros / 100) / 10)} km`;
 
 const FALHAS: Record<
   'negada' | 'indisponivel' | 'imprecisa' | 'fora-do-brasil',

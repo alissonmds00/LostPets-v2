@@ -1,11 +1,17 @@
 import { z } from 'zod';
 
-/** Um ponto. Ao publicar, chega já aproximado pelo navegador, e a API o aproxima de novo (ADR-0002). */
+/** Acima disto, o ponto não serve para dizer onde o pet está (CA-43). */
+export const MARGEM_MAXIMA_EM_METROS = 2_000;
+
+/**
+ * Um ponto. Ao publicar, chega já aproximado pelo navegador, e a API o aproxima de novo (ADR-0002). Que ele
+ * fica no Brasil, quem confere é a API.
+ */
 export const localizacaoSchema = z.object({
-  latitude: z.number(),
-  longitude: z.number(),
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
   /** A margem de erro informada pelo aparelho. Não é gravada. */
-  margemEmMetros: z.number(),
+  margemEmMetros: z.number().min(0).max(MARGEM_MAXIMA_EM_METROS),
 });
 
 export type Localizacao = z.infer<typeof localizacaoSchema>;
