@@ -3,7 +3,9 @@ import { BANCO, type Banco } from '../banco/banco.module.js';
 import { CONFIG, type Config } from '../config.js';
 import { AUTENTICADOR, criarAutenticador } from './autenticador.js';
 import { ContaController } from './conta.controller.js';
+import { SessoesComAceite } from './exigir-aceite.js';
 import { GoogleController } from './google.controller.js';
+import { Nomes } from './nome.js';
 import { SairController } from './sair.controller.js';
 import { Sessoes } from './sessao.js';
 import { TermosController } from './termos.controller.js';
@@ -18,9 +20,11 @@ import { Termos, VersaoDosTermos } from './termos.js';
       useFactory: (banco: Banco, config: Config) => criarAutenticador(banco, config),
     },
     Sessoes,
+    SessoesComAceite,
+    Nomes,
     Termos,
     VersaoDosTermos,
   ],
-  exports: [Sessoes],
+  exports: [Sessoes, SessoesComAceite],
 })
 export class IdentidadeModule {}

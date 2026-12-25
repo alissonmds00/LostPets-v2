@@ -212,7 +212,9 @@ async function criarCenario(): Promise<Cenario> {
     },
     // Até #39, nenhuma conta tem senha.
     lerHashDaSenha: async () => null,
-    concederPapelDeAdministrador: async () => pendente('38'),
+    async concederPapelDeAdministrador(contaId) {
+      await banco.query('UPDATE conta SET papel = $2 WHERE id = $1', [contaId, PAPEL.administrador]);
+    },
   };
 }
 

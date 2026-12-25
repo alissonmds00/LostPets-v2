@@ -1,6 +1,7 @@
 import 'server-only';
 import {
   COOKIES_DE_SESSAO,
+  erroDaApiSchema,
   propriaContaSchema,
   recusaDosTermosSchema,
   type PropriaConta,
@@ -82,6 +83,29 @@ export async function gravarRecusa(): Promise<RespostaDaRecusa> {
     if (!resposta.ok) throw respostaInesperada(resposta.status, '/conta/termos/recusa');
     const { contaApagada } = recusaDosTermosSchema.parse(await resposta.json());
     return contaApagada ? 'conta-apagada' : 'recusou-versao-nova';
+  } catch (erro) {
+    return registrarFalha(erro);
+  }
+}
+
+export type RespostaDoNome = 'gravado' | 'sem-sessao' | 'falta-aceite' | 'falha';
+
+export async function gravarNome(nome: string): Promise<RespostaDoNome> {
+  const cookie = await cookieDeSessao();
+  if (!cookie) return 'sem-sessao';
+  try {
+    const resposta = await pedirAApi('/conta', {
+      metodo: 'PATCH',
+      cabecalhos: { cookie, ...(await origemDoNavegador()) },
+      corpo: { nome },
+    });
+    if (resposta.ok) return 'gravado';
+    if (resposta.status === 401) return 'sem-sessao';
+    // O outro 403 é o pedido vindo de outro site.
+    if (resposta.status === 403 && erroDaApiSchema.parse(await resposta.json()).codigo === 'falta_aceite') {
+      return 'falta-aceite';
+    }
+    throw respostaInesperada(resposta.status, '/conta');
   } catch (erro) {
     return registrarFalha(erro);
   }
