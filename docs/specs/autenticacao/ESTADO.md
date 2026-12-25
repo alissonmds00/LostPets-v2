@@ -23,7 +23,7 @@
 | 05 | Implementação | ☑ | 2026-12-25 | tickets 28 a 44; code review com 7 bugs corrigidos em 1 rodada; 266 testes de integração, 25 unitários e 58 E2E verdes; sobras em `bugs.md` |
 | 06 | Gates e testes | ☑ | 2026-12-25 | SHA `1622b9d`: todos os gates verdes (25 unitários, 266 de integração, 58 E2E, gitleaks); QA de tela com 2 bugs baixos (BUG-17 e 18) |
 | 07 | Correção de bugs | ☑ | 2026-12-25 | BUG-17 (`8f7f844`) e BUG-18 (`37d24b5`) em 1 rodada, conferidos no navegador; BUG-19 (`3445197`) corrigido e conferido depois; gates completos verdes em `3445197` |
-| 08 | PR e merge | ☐ | | |
+| 08 | PR e merge | ☑ | 2026-12-25 | PR 46 mergeado; issues 27 a 44 fechadas; a 45 segue com o usuário |
 
 Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (registre o motivo)
 
@@ -40,7 +40,7 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 | Relatório de gates | `docs/specs/autenticacao/relatorio-gates.md` |
 | Bugs | `docs/specs/autenticacao/bugs.md` |
 | ADRs desta feature | nenhum completo; 10 linhas no registro leve e uma ressalva no ADR-0004 |
-| PR | |
+| PR | [46](https://github.com/alissonmds00/LostPets-v2/pull/46) |
 
 ## Tickets (preenchido durante a etapa 05)
 
@@ -69,11 +69,10 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 
 - Ver a seção 11 do `descoberta.md`.
 - A `deploy-producao` foi adiada: o sistema roda só localmente, e o acesso restrito (RF-07) foi para ela.
-- Abertos: BUG-08 a 16 em `bugs.md`, todos baixos.
-- A branch `feat/autenticacao` só existe localmente.
+- Abertos: BUG-08 a 15 em `bugs.md`, todos baixos.
 - O `.env` local ganhou as variáveis novas com os valores fictícios do `.env.example`; os do Google são trocados na issue 45.
 - Máquina: Node 24.24.0 instalado pelo nvm sem ativar (o ativo segue o 22). No Bash, ponha a pasta dele na frente do `PATH`. Os contêineres `lost-pets-*` estão parados, com código anterior à feature: recrie-os para ver as telas novas. Os gates usaram o projeto `lost-pets-gates`, já removido.
 
 ## Próximo passo
 
-Molde `08` (PR e merge). Para o usuário: criar a credencial do Google (45); o login real segue sem conferência.
+Feature concluída. Para o usuário: criar a credencial do Google e conferir o login real (issue 45).

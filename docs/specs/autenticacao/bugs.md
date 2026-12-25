@@ -19,7 +19,7 @@ Achados do code review da etapa 05. Caminhos a partir de `apps/`.
 | BUG-13 | baixa | aberto | Duplicações apontadas no review: as funções `gravar*` de `web/src/identidade/api.ts`; a sequência reservar e conferir em `senha.ts`; o destino de sessão vencida montado no Perfil; os 10 minutos escritos na API e na tela; `primeiro()` repetido nas páginas. |
 | BUG-14 | baixa | aberto (antes da `deploy-producao`) | O `compose.yaml` define valores fictícios, inclusive um `SEGREDO_DA_SESSAO` público, então o perfil `app` não falha por ausência (RNF-09). Foi pedido pelo ticket 28 para o ambiente local. |
 | BUG-15 | baixa | aberto (condição de ambiente) | O `test:e2e` exige as portas 3000 a 3002 livres: o web e a API de desenvolvimento precisam estar parados. |
-| BUG-16 | baixa | aberto (etapa 08) | `CLAUDE.md` ("Resumo", "Stack", "Mapa") e `README.md` ainda dizem que não há conta. Rodar `sincronizar-docs`. |
+| BUG-16 | baixa | corrigido (etapa 08) | `CLAUDE.md` ("Resumo", "Stack", "Mapa") e `README.md` ainda dizem que não há conta. Rodar `sincronizar-docs`. |
 
 ## Sem teste automatizado
 

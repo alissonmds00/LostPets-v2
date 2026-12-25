@@ -14,7 +14,7 @@ Contexto único ("single-context"): `GLOSSARY.md` e `docs/adr/` na raiz. Ver `do
 
 ## Resumo
 <!-- sd:inicio:resumo -->
-PWA em pt-BR para divulgar pets perdidos, encontrados e para doação, buscar por proximidade e obter o contato do anunciante com auditoria. Pronto: `listagem-publica` (lista, filtro por tipo e detalhe, sem conta). Ainda não há conta, publicação, distância, contato, moderação, alertas nem PWA.
+PWA em pt-BR para divulgar pets perdidos, encontrados e para doação, buscar por proximidade e obter o contato do anunciante com auditoria. Pronto: `listagem-publica` (lista, filtro por tipo e detalhe, sem conta) e `autenticacao` (conta pelo Google, senha, termos, Perfil e auditoria; login com o Google real não conferido, issue 45). Ainda não há publicação, distância, contato, moderação, alertas nem PWA.
 <!-- sd:fim:resumo -->
 
 ## Stack e arquitetura
@@ -24,15 +24,16 @@ Node 24 · pnpm 12 · TypeScript 6.0:
 - Frontend: Next.js 16 (porta 3000) · Tailwind 4
 - Contratos: esquemas Zod 4 em `packages/contracts`
 - Dados: PostgreSQL 18 com PostGIS · Drizzle 0.45 · fotos em armazenamento S3 (LocalStack 4.12 em dev e CI)
+- Conta: Better Auth (Google, sessão no banco)
 - Testes: Vitest 5 · Testcontainers · Playwright
 - Execução: Docker Compose (infra por padrão, perfil `app` para tudo); CI no GitHub Actions
-- Decidido e ainda não implementado: Better Auth (Google, sessão no banco), Redis com BullMQ, PWA, fotos no R2, deploy em um VPS com web e API em subdomínios (adiado: por ora, só local)
+- Decidido e ainda não implementado: Redis com BullMQ, PWA, fotos no R2, deploy em um VPS com web e API em subdomínios (adiado: por ora, só local)
 - Estilo arquitetural: monólito modular em níveis. Decisões e motivos ficam em `docs/adr/`.
 <!-- sd:fim:stack -->
 
 ## Mapa do repositório
 <!-- sd:inicio:mapa -->
-- `apps/web/`: web em Next.js; telas em `src/anuncios/`, E2E em `e2e/`
+- `apps/web/`: web em Next.js; telas em `src/anuncios/`, `identidade/`, `perfil/` e `termos/`, E2E em `e2e/`
 - `apps/api/`: API em NestJS; um diretório por módulo em `src/`, migrations em `drizzle/`, testes em `test/`
 - `packages/contracts/`: esquemas usados por web e API, consumidos de `dist/`
 - `scripts/carga/`: teste de carga da lista
