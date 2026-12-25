@@ -1,6 +1,6 @@
 // O Google visto pela API: só a saída de rede para ele é interceptada; o resto passa.
 import { randomUUID } from 'node:crypto';
-import type { PerfilDoGoogle } from './identidade.js';
+import type { FalhaDoGoogle, PerfilDoGoogle } from './identidade.js';
 
 const TROCA_DO_CODIGO = 'https://oauth2.googleapis.com/token';
 
@@ -9,12 +9,15 @@ export interface GoogleSimulado {
   emitirCodigo(): string;
   /** Quem a API recebe ao trocar o código. */
   confirmar(codigo: string, perfil: PerfilDoGoogle): void;
+  /** O que acontece quando a API troca o código. O cancelamento não chega até aqui. */
+  falhar(codigo: string, falha: Exclude<FalhaDoGoogle, 'cancelado'>): void;
   codigosEmitidos(): string[];
   chavesEmitidas(): string[];
 }
 
 export function simularGoogle(): GoogleSimulado {
   const perfis = new Map<string, PerfilDoGoogle>();
+  const falhas = new Map<string, Exclude<FalhaDoGoogle, 'cancelado'>>();
   const codigos: string[] = [];
   const chaves: string[] = [];
 
@@ -25,7 +28,13 @@ export function simularGoogle(): GoogleSimulado {
 
   async function trocarCodigo(pedido: Request): Promise<Response> {
     const corpo = new URLSearchParams(await pedido.text());
-    const perfil = perfis.get(corpo.get('code') ?? '');
+    const codigo = corpo.get('code') ?? '';
+    const falha = falhas.get(codigo);
+    if (falha === 'fora') throw new TypeError('fetch failed');
+    // Nunca responde, nem quando o teste acaba: quem desiste é a API.
+    if (falha === 'lento') return new Promise<Response>(() => {});
+    if (falha === 'resposta-invalida') return new Response('<html>manutenção</html>');
+    const perfil = perfis.get(codigo);
     if (!perfil) return Response.json({ error: 'invalid_grant' }, { status: 400 });
     return Response.json({
       token_type: 'Bearer',
@@ -52,6 +61,7 @@ export function simularGoogle(): GoogleSimulado {
       return codigo;
     },
     confirmar: (codigo, perfil) => void perfis.set(codigo, perfil),
+    falhar: (codigo, falha) => void falhas.set(codigo, falha),
     codigosEmitidos: () => [...codigos],
     chavesEmitidas: () => [...chaves],
   };

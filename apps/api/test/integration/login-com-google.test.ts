@@ -11,8 +11,12 @@ import {
   propriaConta,
   usuarioComAceite,
   usuarioSemAceite,
+  type Cenario,
   type FalhaDoGoogle,
+  type VoltaDoGoogle,
 } from '../suporte/identidade.js';
+
+const ORIGEM = '/anuncios/abc?de=lista';
 
 describe('CA-20 a conta nasce pelo Google', () => {
   test('CA-20 o retorno de uma pessoa nova cria a conta e a sessão e leva aos termos', async () => {
@@ -97,8 +101,7 @@ describe('CA-21 o Google não confirmou a pessoa', () => {
     { nome: 'a pessoa cancelou', falha: 'cancelado' },
     { nome: 'o Google está fora do ar', falha: 'fora' },
     { nome: 'a resposta do Google é inválida', falha: 'resposta-invalida' },
-  ])('CA-21 $nome: volta a Entrar com o motivo, sem conta nem sessão', async (caso, { skip }) => {
-    skip('pendente: CA-21');
+  ])('CA-21 $nome: volta a Entrar com o motivo, sem conta nem sessão', async (caso) => {
     // Arrange
     const cenario = await cenarioLimpo();
     const aparelho = cenario.aparelho();
@@ -112,8 +115,7 @@ describe('CA-21 o Google não confirmou a pessoa', () => {
     expect((await aparelho.verAPropriaConta()).status).toBe(401);
   });
 
-  test('CA-21 a API desiste do Google depois de 10 s sem resposta, sem conta nem sessão', async ({ skip }) => {
-    skip('pendente: CA-21');
+  test('CA-21 a API desiste do Google depois de 10 s sem resposta, sem conta nem sessão', async () => {
     // Arrange
     const cenario = await cenarioLimpo();
     const iniciado = await cenario.aparelho().iniciarLoginComGoogle();
@@ -130,8 +132,7 @@ describe('CA-21 o Google não confirmou a pessoa', () => {
     expect(await cenario.lerSessoes()).toHaveLength(0);
   });
 
-  test('CA-21 e-mail não verificado é recusado, sem conta nem sessão', async ({ skip }) => {
-    skip('pendente: CA-21');
+  test('CA-21 e-mail não verificado é recusado, sem conta nem sessão', async () => {
     // Arrange
     const cenario = await cenarioLimpo();
     const motivoDoCancelamento = (await cenario.aparelho().entrarComGoogle('cancelado')).motivo;
@@ -145,8 +146,7 @@ describe('CA-21 o Google não confirmou a pessoa', () => {
     expect(await cenario.lerSessoes()).toHaveLength(0);
   });
 
-  test('CA-21 e-mail não verificado não abre sessão nem em conta existente', async ({ skip }) => {
-    skip('pendente: CA-21');
+  test('CA-21 e-mail não verificado não abre sessão nem em conta existente', async () => {
     // Arrange
     const cenario = await cenarioLimpo();
     const { perfil, conta } = await usuarioComAceite(cenario);
@@ -157,8 +157,7 @@ describe('CA-21 o Google não confirmou a pessoa', () => {
     expect(await cenario.lerSessoes(conta.id)).toHaveLength(1);
   });
 
-  test('CA-21 um retorno repetido é recusado, sem sessão nova', async ({ skip }) => {
-    skip('pendente: CA-21');
+  test('CA-21 um retorno repetido é recusado, sem sessão nova', async () => {
     // Arrange: o primeiro retorno deu certo.
     const cenario = await cenarioLimpo();
     const iniciado = await cenario.aparelho().iniciarLoginComGoogle();
@@ -172,8 +171,7 @@ describe('CA-21 o Google não confirmou a pessoa', () => {
     expect(await cenario.lerSessoes()).toHaveLength(1);
   });
 
-  test('CA-21 um retorno sem início correspondente é recusado, sem sessão', async ({ skip }) => {
-    skip('pendente: CA-21');
+  test('CA-21 um retorno sem início correspondente é recusado, sem sessão', async () => {
     // Arrange: o login começou em um aparelho e o retorno chega em outro, sem os cookies dele.
     const cenario = await cenarioLimpo();
     const iniciado = await cenario.aparelho().iniciarLoginComGoogle();
@@ -184,6 +182,54 @@ describe('CA-21 o Google não confirmou a pessoa', () => {
     expect(volta.tela).toBe('entrar');
     expect(await cenario.lerContas()).toHaveLength(0);
     expect((await outro.verAPropriaConta()).status).toBe(401);
+  });
+
+  test.for<{ nome: string; falhar(cenario: Cenario): Promise<VoltaDoGoogle> }>([
+    {
+      nome: 'a pessoa cancelou',
+      falhar: (cenario) => cenario.aparelho().entrarComGoogle('cancelado', ORIGEM),
+    },
+    {
+      nome: 'o retorno é repetido',
+      async falhar(cenario) {
+        const iniciado = await cenario.aparelho().iniciarLoginComGoogle(ORIGEM);
+        const perfil = perfilDoGoogle();
+        await iniciado.voltar(perfil);
+        return iniciado.voltar(perfil);
+      },
+    },
+    {
+      nome: 'a auditoria falha em uma conta existente',
+      async falhar(cenario) {
+        const { perfil } = await usuarioComAceite(cenario);
+        const liberar = await cenario.impedirAuditoria();
+        try {
+          return await cenario.aparelho().entrarComGoogle(perfil, ORIGEM);
+        } finally {
+          await liberar();
+        }
+      },
+    },
+    {
+      nome: 'o banco está fora do ar',
+      async falhar(cenario) {
+        const iniciado = await cenario.aparelho().iniciarLoginComGoogle(ORIGEM);
+        await cenario.derrubarBanco();
+        try {
+          return await iniciado.voltar(perfilDoGoogle());
+        } finally {
+          await cenario.restaurarBanco();
+        }
+      },
+    },
+  ])('CA-21 $nome: a página de origem vai junto para Entrar', async (caso) => {
+    // Arrange
+    const cenario = await cenarioLimpo();
+    // Act
+    const volta = await caso.falhar(cenario);
+    // Assert
+    expect(volta.tela).toBe('entrar');
+    expect(volta.destino.searchParams.get('origem')).toBe(ORIGEM);
   });
 });
 

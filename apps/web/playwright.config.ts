@@ -15,6 +15,8 @@ export default defineConfig({
     locale: 'pt-BR',
     timezoneId: 'America/Sao_Paulo',
     trace: 'retain-on-failure',
+    // Nenhum teste sai para o Google real.
+    launchOptions: { args: ['--host-resolver-rules=MAP accounts.google.com 127.0.0.1:9'] },
   },
   projects: [
     {

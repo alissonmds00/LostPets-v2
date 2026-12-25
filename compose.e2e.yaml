@@ -1,5 +1,5 @@
 # Sistema dos testes de navegador. Quem sobe e derruba é o `test:e2e` (apps/web/e2e/suporte/preparacao.ts).
-# Nada persiste, e só as portas 3000 e 3002 são fixas: o ambiente de desenvolvimento pode ficar ligado.
+# Nada persiste, e só as portas 3000, 3001 e 3002 são fixas: o web e a API de desenvolvimento precisam estar parados.
 name: lostpets-e2e
 
 services:
@@ -33,7 +33,13 @@ services:
       GOOGLE_CLIENT_ID: ficticio.apps.googleusercontent.com
       GOOGLE_CLIENT_SECRET: ficticio
       SEGREDO_DA_SESSAO: valor-ficticio-so-para-os-testes-e2e
-    ports: !reset []
+    # O login com o Google vai do navegador direto à API, no endereço público dela.
+    ports: !override ['127.0.0.1:3001:3001']
+    # A API não sai para o Google real.
+    extra_hosts:
+      - 'accounts.google.com:127.0.0.1'
+      - 'oauth2.googleapis.com:127.0.0.1'
+      - 'www.googleapis.com:127.0.0.1'
 
   # Entre o web e a API: as páginas são montadas no servidor, fora do alcance de `page.route`.
   proxy:

@@ -81,7 +81,6 @@ const EVENTOS: Evento[] = [
   },
   {
     nome: 'login com o Google com e-mail não verificado',
-    pendente: true,
     acao: ACAO.falhaDeLogin,
     resultado: RESULTADO.falha,
     async preparar(cenario) {
@@ -203,8 +202,7 @@ describe('CA-32 cada evento deixa um registro', () => {
     { nome: 'Google fora do ar', falha: 'fora' },
     { nome: 'Google sem resposta', falha: 'lento' },
     { nome: 'resposta inválida do Google', falha: 'resposta-invalida' },
-  ])('CA-32 $nome não gera registro', async (caso, { skip }) => {
-    skip('pendente: CA-32');
+  ])('CA-32 $nome não gera registro', async (caso) => {
     // Arrange
     const cenario = await cenarioLimpo();
     // Act

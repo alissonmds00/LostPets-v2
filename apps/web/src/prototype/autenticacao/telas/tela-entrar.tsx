@@ -2,11 +2,11 @@
 
 import { useRouter } from 'next/navigation';
 import { useRef, useState, type FormEvent } from 'react';
+import { avisoDe } from '@/identidade/avisos';
 import { BotaoDeAcao } from '@/identidade/componentes/botao-de-acao';
 import { BotaoDoGoogle } from '../componentes/botao-do-google';
 import { Campo } from '../componentes/campo';
 import { Comunicado } from '@/identidade/componentes/comunicado';
-import type { TipoDeIcone } from '@/identidade/componentes/icone';
 import { Moldura } from '../componentes/moldura';
 import { PaginaEmDuasPartes } from '@/identidade/componentes/pagina-em-duas-partes';
 import { MARINA, SENHA_QUE_FALHA } from '../dados';
@@ -14,61 +14,13 @@ import { erroDoEmail } from '../regras';
 import { urlDoAnuncio, urlDosTermos, type EstadoDeEntrar } from '../rotas';
 import { simularEspera } from '../simulacao';
 
-/** O que a pessoa lê ao chegar aqui vinda do Google, de uma sessão encerrada ou de uma recusa. */
-const CHEGADA: Partial<Record<EstadoDeEntrar, { tipo: TipoDeIcone; titulo: string; texto: string; tentarDeNovo?: boolean }>> = {
-  cancelado: {
-    tipo: 'informacao',
-    titulo: 'Você cancelou o login com o Google',
-    texto: 'Nada foi alterado. Você pode tentar de novo ou continuar vendo os anúncios sem entrar.',
-    tentarDeNovo: true,
-  },
-  'google-falhou': {
-    tipo: 'erro',
-    titulo: 'O login com o Google não foi concluído',
-    texto: 'O Google falhou ou demorou para responder. Espere alguns segundos e tente de novo.',
-    tentarDeNovo: true,
-  },
-  'email-nao-verificado': {
-    tipo: 'erro',
-    titulo: 'Falta confirmar o e-mail da sua conta do Google',
-    texto: 'Confirme o e-mail nas configurações da conta do Google e tente de novo, ou use outra conta.',
-    tentarDeNovo: true,
-  },
-  'email-de-outra-conta': {
-    tipo: 'erro',
-    titulo: 'Use outra conta do Google',
-    texto:
-      'O e-mail desta já pertence a uma conta do Lost Pets, criada com outra conta do Google. Isso acontece quando um e-mail muda de dono. Por segurança, não juntamos as duas.',
-  },
-  'sessao-vencida': {
-    tipo: 'informacao',
-    titulo: 'A sua sessão terminou',
-    texto: 'Entre de novo para continuar. Você volta para a página onde estava.',
-  },
-  saiu: { tipo: 'confirmacao', titulo: 'Você saiu deste aparelho', texto: 'Nos outros aparelhos, a sua conta continua aberta.' },
-  'saiu-de-todos': {
-    tipo: 'confirmacao',
-    titulo: 'Você saiu de todos os aparelhos',
-    texto: 'Para usar a conta de novo, entre em cada um deles.',
-  },
-  'conta-apagada': {
-    tipo: 'confirmacao',
-    titulo: 'A sua conta foi apagada',
-    texto: 'Você não aceitou os termos. Os anúncios continuam abertos para consulta, sem conta.',
-  },
-  'recusou-versao-nova': {
-    tipo: 'confirmacao',
-    titulo: 'Você saiu, e a sua conta continua existindo',
-    texto: 'Para usá-la de novo, entre e aceite a versão atual dos termos.',
-  },
-};
-
 type Andamento = 'google' | 'senha' | null;
 type Falha = 'recusada' | 'sistema' | null;
 
 export function TelaEntrar({ estado }: { estado: EstadoDeEntrar }) {
   const router = useRouter();
-  const chegada = CHEGADA[estado];
+  // A falha do sistema, aqui, é a da senha: aparece dentro do formulário.
+  const chegada = estado === 'falha-do-sistema' ? undefined : avisoDe(estado);
   const vazios = estado === 'campos-vazios';
 
   const [andamento, setAndamento] = useState<Andamento>(

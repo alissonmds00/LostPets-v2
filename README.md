@@ -70,7 +70,7 @@ Com os valores fictícios do `.env.example`, tudo funciona, menos o login com o 
 | `pnpm run typecheck` | tipos |
 | `pnpm run test:unit` | lógica pura |
 | `pnpm run test:integration` | API, com PostgreSQL e LocalStack em Testcontainers |
-| `pnpm run test:e2e` | navegador (Playwright), com o sistema inteiro em contêineres; usa as portas 3000 e 3002 |
+| `pnpm run test:e2e` | navegador (Playwright), com o sistema inteiro em contêineres; usa as portas 3000, 3001 e 3002 |
 | `pnpm run build` | build de produção |
 | `pnpm run security` | segredos no histórico do Git (gitleaks em contêiner) |
 | `pnpm run carga` | p95 de `GET /anuncios` até 300 ms com 10 mil anúncios, em um PostgreSQL descartável; não entra na CI |
