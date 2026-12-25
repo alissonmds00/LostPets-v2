@@ -5,6 +5,8 @@ import { registroDeAuditoria, type Acao, type Resultado } from './esquema.js';
 export interface NovoRegistro {
   /** `null` quando a conta não é conhecida. */
   contaId: string | null;
+  /** Só nas ações sobre um anúncio. */
+  anuncioId?: string;
   acao: Acao;
   resultado: Resultado;
   codigoDaRequisicao: string;

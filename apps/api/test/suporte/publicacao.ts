@@ -1,5 +1,5 @@
-// Harness da publicação: o cenário de `identidade.ts` mais as operações de anúncio, a leitura do que ficou
-// gravado e as falhas do armazenamento.
+// Harness da publicação: o cenário de `identidade.ts` mais as operações de anúncio e a leitura do que ficou
+// gravado.
 // O que já dá para fazer com o banco e o bucket de hoje está implementado. O resto chama `aImplementar`, e o
 // walking skeleton completa aqui: nenhum teste chega lá enquanto estiver pendente.
 // Os caminhos das operações, os nomes de campo e coluna e as variáveis de ambiente novas ficam só neste arquivo.
@@ -163,13 +163,6 @@ export interface CenarioDePublicacao extends Cenario {
   apagarConta(contaId: string): Promise<void>;
   /** SQL direto, para quem aceitou só uma versão antiga (CA-51). */
   gravarAceite(contaId: string, versao: string): Promise<void>;
-  /** Um proxy TCP entre a API e o armazenamento, como o do banco (`criarProxyDoBanco`). */
-  derrubarArmazenamento(): Promise<void>;
-  /** Mantém a conexão e não responde. */
-  silenciarArmazenamento(): Promise<void>;
-  /** Grava `quantas` fotos e falha na seguinte. */
-  falharArmazenamentoDepoisDe(quantas: number): Promise<void>;
-  restaurarArmazenamento(): Promise<void>;
 }
 
 export interface OpcoesDaPublicacao {
@@ -264,10 +257,6 @@ export async function cenarioDePublicacao({
     },
 
     inserirAnuncioDe: (contaId, parcial) => base.inserirAnuncio(novoAnuncio(parcial), contaId),
-    derrubarArmazenamento: () => aImplementar('derrubar o armazenamento'),
-    silenciarArmazenamento: () => aImplementar('silenciar o armazenamento'),
-    falharArmazenamentoDepoisDe: () => aImplementar('falhar o armazenamento no meio do envio'),
-    restaurarArmazenamento: () => aImplementar('restaurar o armazenamento'),
   };
 }
 

@@ -1,0 +1,3 @@
+ALTER TABLE "registro_de_auditoria" DROP CONSTRAINT "registro_de_auditoria_acao_valida";--> statement-breakpoint
+ALTER TABLE "registro_de_auditoria" ADD COLUMN "anuncio_id" uuid;--> statement-breakpoint
+ALTER TABLE "registro_de_auditoria" ADD CONSTRAINT "registro_de_auditoria_acao_valida" CHECK ("registro_de_auditoria"."acao" in ('login', 'falha_de_login', 'aceite', 'recusa', 'senha_definida', 'senha_trocada', 'nome_alterado', 'saida_de_todos_os_aparelhos', 'anuncio_publicado', 'anuncio_editado'));
