@@ -1,6 +1,7 @@
 import Link from 'next/link';
+import { headers } from 'next/headers';
 import { buscarPropriaConta } from '../api';
-import { ENTRAR, PERFIL } from '../rotas';
+import { CABECALHO_DO_CAMINHO, PERFIL, urlDeEntrarVoltandoA } from '../rotas';
 import { LinkDosTermos } from './link-dos-termos';
 
 /**
@@ -12,7 +13,7 @@ export async function AcessoAConta() {
   if (!conta || conta === 'falha') {
     return (
       <Link
-        href={ENTRAR}
+        href={urlDeEntrarVoltandoA((await headers()).get(CABECALHO_DO_CAMINHO))}
         className="inline-flex min-h-11 items-center rounded-controle border-2 border-tinta px-4 font-bold transition-colors duration-150 ease-saida hover:bg-superficie active:bg-linha"
       >
         Entrar

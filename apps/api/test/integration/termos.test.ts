@@ -84,8 +84,7 @@ describe('CA-23 sem o aceite da versão atual, a conta só faz o que um visitant
       nome: 'adulterada',
       preparar: async (_cenario: Cenario, aparelho: Aparelho) => aparelho.adulterarSessao(),
     },
-  ])('CA-23 CA-34 as leituras públicas respondem como a um visitante com a sessão $nome', async (caso, { skip }) => {
-    skip('pendente: CA-23');
+  ])('CA-23 CA-34 as leituras públicas respondem como a um visitante com a sessão $nome', async (caso) => {
     // Arrange
     const cenario = await cenarioLimpo();
     const id = await cenario.inserirAnuncio(novoAnuncio());
