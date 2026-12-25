@@ -118,7 +118,7 @@ export function anunciosDe(aparelho: Aparelho): OperacoesDeAnuncio {
     consultarPermissao: () => aImplementar('consultar a permissão de publicar'),
     listarCidades: (uf) => aparelho.get(uf === undefined ? '/cidades' : `/cidades?uf=${uf}`),
     publicar: (envio) => aparelho.enviarFormulario('POST', '/anuncios', formularioDe(envio)),
-    verOProprioAnuncio: () => aImplementar('ver o próprio anúncio'),
+    verOProprioAnuncio: (id) => aparelho.get(`/conta/anuncios/${id}`),
     editar: () => aImplementar('editar'),
   };
 }

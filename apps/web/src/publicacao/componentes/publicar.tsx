@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { RAIZ, urlDoAnuncio } from '@/anuncios/rotas';
 import { ENTRAR, urlComOrigem } from '@/identidade/rotas';
+import { marcarRecemPublicado } from '../recem-publicado';
 import { rascunhoInicial } from '../regras';
 import { PUBLICAR } from '../rotas';
 import { listarCidades } from '../servicos/cidades';
@@ -34,7 +35,10 @@ export function Publicar({ nomeDaConta, agora }: { nomeDaConta: string; agora: D
       agora={agora}
       servicos={SERVICOS}
       enderecos={{ lista: RAIZ, entrar: urlComOrigem(ENTRAR, PUBLICAR) }}
-      aoGravar={(_rascunho, id) => router.push(urlDoAnuncio(id))}
+      aoGravar={(_rascunho, id) => {
+        marcarRecemPublicado(id);
+        router.push(urlDoAnuncio(id));
+      }}
     />
   );
 }

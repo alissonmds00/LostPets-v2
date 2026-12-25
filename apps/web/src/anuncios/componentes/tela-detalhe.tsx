@@ -2,6 +2,8 @@ import type { DetalheDoAnuncio } from '@lost-pets/contracts';
 import Link from 'next/link';
 import { buscarPropriaConta } from '@/identidade/api';
 import { ENTRAR, urlComOrigem } from '@/identidade/rotas';
+import { AvisoDePublicacao, BlocoDoAnunciante } from '@/publicacao/componentes/do-anunciante';
+import type { SeuProprioAnuncio } from '../api-proprio';
 import { RAIZ, urlDoAnuncio } from '../rotas';
 import { ROTULO_DA_ESPECIE, ROTULO_DO_PORTE, ROTULO_DO_SEXO, descricaoDaFoto } from '../rotulos';
 import { tempoDecorrido, tempoDecorridoComData } from '../tempo-decorrido';
@@ -14,12 +16,15 @@ import { Seta } from './seta';
 
 const ROTULO_DA_DATA = { perdido: 'Sumiu', encontrado: 'Encontrado', doacao: 'Anunciado' } as const;
 
-export function TelaDetalhe({ anuncio }: { anuncio: DetalheDoAnuncio }) {
+/** `seu` vem preenchido só para o anunciante (CA-53). */
+export function TelaDetalhe({ anuncio, seu }: { anuncio: DetalheDoAnuncio; seu: SeuProprioAnuncio | null }) {
   const agora = new Date();
+  const doAnunciante = { id: anuncio.id, titulo: anuncio.titulo };
   return (
     <Moldura>
       <div className="margem-pagina">
         <Voltar />
+        {seu && <AvisoDePublicacao {...doAnunciante} />}
       </div>
       <article className="mx-auto max-w-pagina md:px-10 lg:grid lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12">
         <div className="lg:col-start-2 lg:row-start-1">
@@ -39,7 +44,7 @@ export function TelaDetalhe({ anuncio }: { anuncio: DetalheDoAnuncio }) {
           {/* As quebras de linha são de quem escreveu o anúncio. */}
           <p className="mt-4 whitespace-pre-line text-pretty">{anuncio.descricao}</p>
           <Caracteristicas anuncio={anuncio} agora={agora} />
-          <Contato anuncioId={anuncio.id} />
+          {seu ? <BlocoDoAnunciante {...doAnunciante} /> : <Contato anuncioId={anuncio.id} />}
         </div>
       </article>
     </Moldura>

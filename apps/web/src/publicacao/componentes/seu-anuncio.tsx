@@ -26,7 +26,7 @@ export function SeuAnuncio({ editar, compartilhamento }: Props) {
         </Link>
       )}
       {compartilhamento && (
-        <div className="mt-3">
+        <div className={editar ? 'mt-3' : 'mt-5'}>
           <Compartilhar {...compartilhamento} secundario />
         </div>
       )}
