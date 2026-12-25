@@ -6,6 +6,7 @@ import { useRef, useState, useTransition, type FormEvent } from 'react';
 import { BotaoDeAcao } from '@/identidade/componentes/botao-de-acao';
 import { Campo } from '@/identidade/componentes/campo';
 import { Comunicado } from '@/identidade/componentes/comunicado';
+import type { FalhaDaGravacao } from '@/identidade/api';
 import { alterarNome } from '../acoes-do-nome';
 import { Cancelar } from './cancelar';
 import { useEdicao } from './edicao';
@@ -18,6 +19,8 @@ export function SecaoDoNome({ nome }: { nome: string }) {
   const [texto, setTexto] = useState(nome);
   const [erro, setErro] = useState<string>();
   const [falhou, setFalhou] = useState(false);
+  // O nome pode ter sido gravado, mesmo que a tentativa seguinte falhe de outro jeito.
+  const [semConfirmacao, setSemConfirmacao] = useState(false);
   const [alterado, setAlterado] = useState(false);
   const [, iniciar] = useTransition();
   const campo = useRef<HTMLInputElement>(null);
@@ -32,7 +35,7 @@ export function SecaoDoNome({ nome }: { nome: string }) {
     setGravando(true);
     // Na transição, o redirecionamento da ação chega a quem navega.
     iniciar(async () => {
-      let resposta: 'gravado' | 'falha' = 'falha';
+      let resposta: 'gravado' | FalhaDaGravacao = 'sem-resposta';
       try {
         resposta = await alterarNome(texto.trim());
       } catch (excecao) {
@@ -42,7 +45,11 @@ export function SecaoDoNome({ nome }: { nome: string }) {
       // Junto com a página nova, para o nome antigo não reaparecer no meio.
       iniciar(() => {
         setGravando(false);
-        if (resposta === 'falha') return setFalhou(true);
+        if (resposta !== 'gravado') {
+          if (resposta === 'sem-resposta') setSemConfirmacao(true);
+          return setFalhou(true);
+        }
+        setSemConfirmacao(false);
         setAlterado(true);
         fechar();
       });
@@ -62,9 +69,15 @@ export function SecaoDoNome({ nome }: { nome: string }) {
       {aberta ? (
         <form noValidate onSubmit={gravar} className="max-w-formulario space-y-5">
           {falhou && (
-            <Comunicado tipo="erro" titulo="Não foi possível salvar agora">
+            <Comunicado
+              tipo="erro"
+              titulo={semConfirmacao ? 'Não recebemos a confirmação do seu nome' : 'Não foi possível salvar agora'}
+            >
               <p className="wrap-break-word">
-                O seu nome continua sendo {nome}. A falha é nossa ou da conexão. Espere alguns segundos e tente de novo.
+                {semConfirmacao
+                  ? 'A falha é nossa ou da conexão, e pode ser que o nome novo tenha sido gravado assim mesmo.'
+                  : `O seu nome continua sendo ${nome}. A falha é nossa ou da conexão.`}{' '}
+                Espere alguns segundos e tente de novo.
               </p>
             </Comunicado>
           )}

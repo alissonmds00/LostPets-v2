@@ -40,6 +40,8 @@ export function SecaoDaSenha({ email, temSenha, loginRecenteComGoogle, urlDoGoog
   const [senha, setSenha] = useState('');
   const [erro, setErro] = useState<string>();
   const [falhou, setFalhou] = useState(false);
+  // A senha pode ter sido gravada: vale até a próxima gravação confirmada, mesmo com a edição fechada.
+  const [semConfirmacao, setSemConfirmacao] = useState(false);
   const [gravada, setGravada] = useState<'definida' | 'trocada'>();
   const [, iniciar] = useTransition();
   const campoAtual = useRef<HTMLInputElement>(null);
@@ -59,7 +61,7 @@ export function SecaoDaSenha({ email, temSenha, loginRecenteComGoogle, urlDoGoog
     setGravando(true);
     // Na transição, o redirecionamento da ação chega a quem navega.
     iniciar(async () => {
-      let resposta: RespostaDaGravacao = 'falha';
+      let resposta: RespostaDaGravacao = 'sem-resposta';
       try {
         resposta = await definirOuTrocarSenha(senha, pedeAtual ? atual : undefined);
       } catch (excecao) {
@@ -69,7 +71,10 @@ export function SecaoDaSenha({ email, temSenha, loginRecenteComGoogle, urlDoGoog
       // Junto com a página nova, para o texto de antes não reaparecer no meio.
       iniciar(() => {
         setGravando(false);
-        if (resposta === 'falha') return setFalhou(true);
+        if (resposta === 'falha' || resposta === 'sem-resposta') {
+          if (resposta === 'sem-resposta') setSemConfirmacao(true);
+          return setFalhou(true);
+        }
         if (resposta === 'atual-recusada') {
           setAtual('');
           setRecusada(true);
@@ -77,6 +82,7 @@ export function SecaoDaSenha({ email, temSenha, loginRecenteComGoogle, urlDoGoog
         }
         limpar();
         if (resposta === 'confirmar-identidade') return setConfirmar(true);
+        setSemConfirmacao(false);
         setGravada(temSenha ? 'trocada' : 'definida');
         fechar();
       });
@@ -143,7 +149,9 @@ export function SecaoDaSenha({ email, temSenha, loginRecenteComGoogle, urlDoGoog
               Para {temSenha ? 'trocar a senha sem a atual' : 'definir a senha'}, entre com o Google de novo. Você volta
               para cá e tem 10 minutos para escolher a senha.
             </p>
-            <p>Nada foi alterado até agora.</p>
+            <p>
+              {semConfirmacao ? 'Pode ser que a senha nova já tenha sido gravada.' : 'Nada foi alterado até agora.'}
+            </p>
           </Comunicado>
           <BotaoDoGoogle href={urlDoGoogle} bloqueado={ocupado} aoMudarAndamento={abrindoOGoogle} />
           <Cancelar onClick={desistir} bloqueado={ocupado} />
@@ -162,10 +170,16 @@ export function SecaoDaSenha({ email, temSenha, loginRecenteComGoogle, urlDoGoog
           </Comunicado>
         )}
         {falhou && (
-          <Comunicado tipo="erro" titulo="Não foi possível salvar agora">
+          <Comunicado
+            tipo="erro"
+            titulo={semConfirmacao ? 'Não recebemos a confirmação da sua senha' : 'Não foi possível salvar agora'}
+          >
             <p>
-              {temSenha ? 'A senha atual continua valendo.' : 'A sua conta continua sem senha.'} A falha é nossa ou da
-              conexão. Espere alguns segundos e tente de novo.
+              {semConfirmacao
+                ? 'A falha é nossa ou da conexão, e pode ser que a senha nova tenha sido gravada assim mesmo.'
+                : (temSenha ? 'A senha atual continua valendo.' : 'A sua conta continua sem senha.') +
+                  ' A falha é nossa ou da conexão.'}{' '}
+              Espere alguns segundos e tente de novo.
             </p>
           </Comunicado>
         )}
@@ -176,6 +190,9 @@ export function SecaoDaSenha({ email, temSenha, loginRecenteComGoogle, urlDoGoog
             {recusada && (
               <Comunicado tipo="erro" id="atual-recusada" titulo="A senha atual não foi aceita">
                 <p>Há um limite de tentativas: depois de vários erros, é preciso esperar alguns minutos.</p>
+                {semConfirmacao && (
+                  <p>Se a troca anterior foi gravada, a senha atual agora é a nova que você escolheu.</p>
+                )}
                 <p>Se você não lembra a senha, entre com o Google e escolha outra.</p>
               </Comunicado>
             )}
