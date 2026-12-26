@@ -3,8 +3,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { BotaoDeAcao } from '@/identidade/componentes/botao-de-acao';
 import { Comunicado } from '@/identidade/componentes/comunicado';
-import { CabecaDoCampo, descritoPor } from './cabeca-do-campo';
-import { bordaDoCampo } from './estilos';
+import { bordaDoCampo, CabecaDoCampo, descritoPor } from '@/identidade/componentes/partes-do-campo';
 
 interface Props {
   uf: string;

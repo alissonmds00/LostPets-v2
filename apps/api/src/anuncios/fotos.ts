@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { DeleteObjectCommand, PutObjectCommand, type S3Client } from '@aws-sdk/client-s3';
-import { ehFormatoAceito, type MotivoDaFoto } from '@lost-pets/contracts';
+import { ehFormatoAceito, MAIOR_LADO_DA_FOTO_EM_PIXELS, type MotivoDaFoto } from '@lost-pets/contracts';
 import { Inject, Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
 import sharp from 'sharp';
 import { armazenamentoDe, criarClienteS3 } from '../armazenamento/armazenamento.js';
@@ -8,7 +8,6 @@ import { CONFIG, type Config } from '../config.js';
 import { causaDe } from '../erros/causa.js';
 import { FotoRecusada } from '../erros/recusa.js';
 
-const MAIOR_LADO_EM_PIXELS = 1200;
 const MAXIMO_DE_PIXELS = 50_000_000;
 
 // Cada prazo vale para todas as fotos juntas, com as novas tentativas do SDK dentro dele. Somados ao da transação, em
@@ -84,7 +83,12 @@ async function recriar(arquivo: Uint8Array | undefined): Promise<Buffer | Motivo
     return await sharp(arquivo, { limitInputPixels: MAXIMO_DE_PIXELS })
       // Antes de os metadados sumirem, porque a orientação é um deles.
       .autoOrient()
-      .resize({ width: MAIOR_LADO_EM_PIXELS, height: MAIOR_LADO_EM_PIXELS, fit: 'inside', withoutEnlargement: true })
+      .resize({
+        width: MAIOR_LADO_DA_FOTO_EM_PIXELS,
+        height: MAIOR_LADO_DA_FOTO_EM_PIXELS,
+        fit: 'inside',
+        withoutEnlargement: true,
+      })
       // O JPEG não tem transparência, que sem isto ficaria preta.
       .flatten({ background: '#ffffff' })
       .jpeg()

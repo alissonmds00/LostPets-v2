@@ -1,4 +1,4 @@
-import { AjudaEErro, descritoPor } from './cabeca-do-campo';
+import { AjudaEErro, descritoPor } from '@/identidade/componentes/partes-do-campo';
 
 interface Props<T extends string> {
   id: string;

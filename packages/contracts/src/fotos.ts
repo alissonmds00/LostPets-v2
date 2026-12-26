@@ -2,6 +2,9 @@ import { z } from 'zod';
 
 export const MAXIMO_DE_FOTOS = 5;
 
+/** O navegador reduz cada foto a isto antes de enviar, e a API recria a que chega no mesmo limite (CA-44). */
+export const MAIOR_LADO_DA_FOTO_EM_PIXELS = 1200;
+
 /** Para o JSON dos dados e os separadores das partes: os textos no limite não chegam à metade disto. */
 export const MAXIMO_DOS_DADOS_EM_BYTES = 100 * 1024;
 

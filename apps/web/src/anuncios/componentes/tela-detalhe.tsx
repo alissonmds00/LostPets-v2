@@ -5,16 +5,15 @@ import { ENTRAR, urlComOrigem } from '@/identidade/rotas';
 import { AvisoDaGravacao, BlocoDoAnunciante } from '@/publicacao/componentes/do-anunciante';
 import type { SeuProprioAnuncio } from '../api-proprio';
 import { RAIZ, urlDoAnuncio } from '../rotas';
-import { ROTULO_DA_ESPECIE, ROTULO_DO_PORTE, ROTULO_DO_SEXO, descricaoDaFoto } from '../rotulos';
-import { tempoDecorrido, tempoDecorridoComData } from '../tempo-decorrido';
+import { descricaoDaFoto } from '../rotulos';
+import { tempoDecorrido } from '../tempo-decorrido';
 import { botao } from './botao';
+import { DadosDoAnuncio, linhasDoLocal, linhasDoPet } from './dados-do-anuncio';
 import { FalhaAoCarregar } from './falha-ao-carregar';
 import { Galeria } from './galeria';
 import { Moldura } from './moldura';
 import { PalavraDoTipo } from './palavra-do-tipo';
 import { Seta } from './seta';
-
-const ROTULO_DA_DATA = { perdido: 'Sumiu', encontrado: 'Encontrado', doacao: 'Anunciado' } as const;
 
 /** `seu` vem preenchido só para o anunciante (CA-53). */
 export function TelaDetalhe({ anuncio, seu }: { anuncio: DetalheDoAnuncio; seu: SeuProprioAnuncio | null }) {
@@ -43,7 +42,9 @@ export function TelaDetalhe({ anuncio, seu }: { anuncio: DetalheDoAnuncio; seu: 
           <h1 className="letra-cartaz text-titulo">{anuncio.titulo}</h1>
           {/* As quebras de linha são de quem escreveu o anúncio. */}
           <p className="mt-4 whitespace-pre-line text-pretty">{anuncio.descricao}</p>
-          <Caracteristicas anuncio={anuncio} agora={agora} />
+          <div className="mt-8">
+            <DadosDoAnuncio linhas={[...linhasDoPet(anuncio), ...linhasDoLocal(anuncio, agora)]} />
+          </div>
           {seu ? <BlocoDoAnunciante {...doAnunciante} podeEditar={seu.podeEditar} /> : <Contato anuncioId={anuncio.id} />}
         </div>
       </article>
@@ -101,31 +102,5 @@ async function Contato({ anuncioId }: { anuncioId: string }) {
         </>
       )}
     </section>
-  );
-}
-
-function Caracteristicas({ anuncio, agora }: { anuncio: DetalheDoAnuncio; agora: Date }) {
-  const linhas: [string, string | undefined][] = [
-    ['Nome', anuncio.nome],
-    ['Espécie', ROTULO_DA_ESPECIE[anuncio.especie]],
-    ['Sexo', anuncio.sexo && ROTULO_DO_SEXO[anuncio.sexo]],
-    ['Porte', anuncio.porte && ROTULO_DO_PORTE[anuncio.porte]],
-    ['Cor', anuncio.cor],
-    ['Local', `${anuncio.bairro}, ${anuncio.cidade}, ${anuncio.uf}`],
-    ['Ponto de referência', anuncio.pontoDeReferencia],
-    [ROTULO_DA_DATA[anuncio.tipo], tempoDecorridoComData(anuncio, agora)],
-  ];
-  return (
-    <dl className="mt-8 border-t-2 border-tinta">
-      {linhas.map(
-        ([rotulo, valor]) =>
-          valor && (
-            <div key={rotulo} className="grid grid-cols-[8.5rem_minmax(0,1fr)] gap-x-4 border-b border-linha py-2.5">
-              <dt className="text-tinta-suave">{rotulo}</dt>
-              <dd className="font-semibold">{valor}</dd>
-            </div>
-          ),
-      )}
-    </dl>
   );
 }

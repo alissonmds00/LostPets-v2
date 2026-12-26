@@ -1,6 +1,6 @@
 import type { DetalheDoAnuncio } from '@lost-pets/contracts';
-import { ROTULO_DA_ESPECIE, ROTULO_DO_PORTE, ROTULO_DO_SEXO } from '@/anuncios/rotulos';
-import { tempoDecorridoComData } from '@/anuncios/tempo-decorrido';
+import { ROTULO_DA_ESPECIE, ROTULO_DO_PORTE, ROTULO_DO_SEXO } from '../rotulos';
+import { tempoDecorridoComData } from '../tempo-decorrido';
 
 type Linha = [rotulo: string, valor: string | undefined];
 
@@ -20,7 +20,7 @@ export const linhasDoLocal = (a: DetalheDoAnuncio, agora: Date): Linha[] => [
   [ROTULO_DA_DATA[a.tipo], tempoDecorridoComData(a, agora)],
 ];
 
-/** Os dados como no detalhe: o que não foi informado não aparece. */
+/** As características no detalhe e em Conferir: o que não foi informado não aparece. */
 export function DadosDoAnuncio({ linhas }: { linhas: Linha[] }) {
   return (
     <dl className="border-t-2 border-tinta">

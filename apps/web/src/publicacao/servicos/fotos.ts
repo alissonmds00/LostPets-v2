@@ -1,7 +1,5 @@
-import { BYTES_DA_ASSINATURA, ehFormatoAceito } from '@lost-pets/contracts';
+import { BYTES_DA_ASSINATURA, ehFormatoAceito, MAIOR_LADO_DA_FOTO_EM_PIXELS } from '@lost-pets/contracts';
 import type { FotoDoAnuncio, MotivoDaRecusa } from '../tipos';
-
-const MAIOR_LADO_EM_PIXELS = 1200;
 
 export interface ArquivoDoAparelho {
   id: string;
@@ -31,7 +29,7 @@ export function escolherFotos(origem: 'camera' | 'galeria'): Promise<ArquivoDoAp
 }
 
 /**
- * Uma cópia em JPEG de até 1200 px, sem os metadados, de qualquer formato que o navegador abra (HEIC, no Safari).
+ * Uma cópia em JPEG, reduzida ao maior lado do contrato e sem os metadados, de qualquer formato que o navegador abra (HEIC, no Safari).
  * Quem decide o que vale é a API, que confere tudo de novo.
  */
 export async function prepararFoto(
@@ -55,7 +53,7 @@ export async function prepararFoto(
 /** `null` se o navegador não conseguir gravar, como por falta de memória. */
 function reduzir(imagem: ImageBitmap): Promise<Blob | null> {
   // Foto menor não é ampliada.
-  const escala = Math.min(1, MAIOR_LADO_EM_PIXELS / Math.max(imagem.width, imagem.height));
+  const escala = Math.min(1, MAIOR_LADO_DA_FOTO_EM_PIXELS / Math.max(imagem.width, imagem.height));
   const tela = document.createElement('canvas');
   tela.width = Math.max(1, Math.round(imagem.width * escala));
   tela.height = Math.max(1, Math.round(imagem.height * escala));
