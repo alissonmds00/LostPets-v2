@@ -6,6 +6,7 @@ import { buscarPermissao } from '@/publicacao/api';
 import { FormularioNaoAbriu, PublicarNoLimite, TelaPublicar } from '@/publicacao/componentes/tela-publicar';
 import { marcaDaConta } from '@/publicacao/marca-da-conta';
 import { PUBLICAR } from '@/publicacao/rotas';
+import { tamanhoMaximoDaFoto } from '@/publicacao/tamanho-da-foto';
 
 export const metadata: Metadata = { title: 'Publicar anúncio' };
 
@@ -23,6 +24,9 @@ export default async function Pagina() {
   if (conta.faltaAceite) redirect(urlComOrigem(TERMOS, PUBLICAR));
   const permissao = await buscarPermissao();
   if (permissao === 'falha') return <FormularioNaoAbriu />;
-  if (!permissao.podePublicar) return <PublicarNoLimite proximaVaga={permissao.proximaVaga} />;
-  return <TelaPublicar nomeDaConta={conta.nome} marca={marcaDaConta(conta.email)} />;
+  if (!permissao.podePublicar) {
+    return <PublicarNoLimite proximaVaga={permissao.proximaVaga} limite={permissao.limite} />;
+  }
+  const marca = marcaDaConta(conta.email);
+  return <TelaPublicar nomeDaConta={conta.nome} marca={marca} tamanhoMaximoDaFoto={tamanhoMaximoDaFoto()} />;
 }

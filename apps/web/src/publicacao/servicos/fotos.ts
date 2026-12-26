@@ -2,8 +2,6 @@ import { BYTES_DA_ASSINATURA, ehFormatoAceito } from '@lost-pets/contracts';
 import type { FotoDoAnuncio, MotivoDaRecusa } from '../tipos';
 
 const MAIOR_LADO_EM_PIXELS = 1200;
-/** O padrão da API: 3 MB. */
-const TAMANHO_MAXIMO_EM_BYTES = 3 * 1024 * 1024;
 
 export interface ArquivoDoAparelho {
   id: string;
@@ -36,10 +34,10 @@ export function escolherFotos(origem: 'camera' | 'galeria'): Promise<ArquivoDoAp
  * Uma cópia em JPEG de até 1200 px, sem os metadados, de qualquer formato que o navegador abra (HEIC, no Safari).
  * Quem decide o que vale é a API, que confere tudo de novo.
  */
-export async function prepararFoto({
-  id,
-  arquivo,
-}: ArquivoDoAparelho): Promise<{ foto: FotoDoAnuncio } | { recusa: MotivoDaRecusa }> {
+export async function prepararFoto(
+  { id, arquivo }: ArquivoDoAparelho,
+  tamanhoMaximoEmBytes: number,
+): Promise<{ foto: FotoDoAnuncio } | { recusa: MotivoDaRecusa }> {
   let imagem: ImageBitmap;
   try {
     // Ao contrário de `<img>`, recusa o arquivo incompleto. A orientação do metadado já vem aplicada.
@@ -50,7 +48,7 @@ export async function prepararFoto({
   }
   const reduzida = await reduzir(imagem);
   if (!reduzida) return { recusa: 'ilegivel' };
-  if (reduzida.size > TAMANHO_MAXIMO_EM_BYTES) return { recusa: 'tamanho' };
+  if (reduzida.size > tamanhoMaximoEmBytes) return { recusa: 'tamanho' };
   return { foto: { id, url: URL.createObjectURL(reduzida), arquivo: reduzida } };
 }
 

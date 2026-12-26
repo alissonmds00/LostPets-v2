@@ -59,11 +59,14 @@ export interface CorpoDeRecusa extends CorpoDeErro {
   campos?: string[];
   /** Instante ISO em que o limite libera a próxima publicação. */
   proximaVaga?: string;
+  /** O limite do `.env`, junto da próxima vaga (RNF-13). */
+  limite?: { anuncios: number; dias: number };
 }
 
 export interface Permissao {
   podePublicar: boolean;
   proximaVaga?: string;
+  limite?: { anuncios: number; dias: number };
 }
 
 /** "Ver o próprio anúncio": dados editáveis, com o contato e sem coordenada. */

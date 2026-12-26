@@ -38,7 +38,7 @@ export class Publicacao {
     const semVagaAte = await this.limite.proximaVaga(contaId);
     const jaPublicado = await this.procurar(contaId, dados.chave);
     if (jaPublicado) return { id: jaPublicado, jaPublicado: true };
-    if (semVagaAte) throw new LimiteAtingido(semVagaAte);
+    if (semVagaAte) throw new LimiteAtingido(semVagaAte, this.limite.emVigor);
     const gasto = performance.now() - inicio;
 
     // As fotos vão antes: nenhum anúncio gravado aponta para um arquivo que não existe.
@@ -54,7 +54,7 @@ export class Publicacao {
         if (vencedor) return;
         conferirPrazo();
         const vaga = await this.limite.proximaVaga(contaId, transacao);
-        if (vaga) throw new LimiteAtingido(vaga);
+        if (vaga) throw new LimiteAtingido(vaga, this.limite.emVigor);
 
         const anuncioId = await gravar(transacao, contaId, dados, chaves, conferirPrazo);
         await registrarAuditoria(transacao, {

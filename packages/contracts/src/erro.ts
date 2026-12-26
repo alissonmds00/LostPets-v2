@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { motivoDaFotoSchema } from './fotos.js';
+import { limiteDeAnunciosSchema } from './permissao.js';
 
 /** Estáveis: quem chama decide pelo código, nunca pela mensagem. */
 export const codigoDeErroSchema = z.enum([
@@ -36,6 +37,8 @@ export const erroDaApiSchema = z.object({
   foto: z.object({ numero: z.int().min(1), motivo: motivoDaFotoSchema }).optional(),
   /** Só em `limite_atingido`: o instante em que a conta poderá publicar de novo. */
   proximaVaga: z.iso.datetime().optional(),
+  /** Só em `limite_atingido`: o limite em vigor. */
+  limite: limiteDeAnunciosSchema.optional(),
 });
 
 export type CodigoDeErro = z.infer<typeof codigoDeErroSchema>;

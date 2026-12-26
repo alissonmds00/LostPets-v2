@@ -5,6 +5,7 @@ import { registrarFalha, urlDaApi } from '@/anuncios/api';
 import { escreverRegistro } from '@/anuncios/registro';
 import { conexaoNemAbriu, cookieDeSessao, origemDoNavegador } from '@/identidade/api';
 import { renovarCookieDeSessao } from '@/identidade/renovar-cookie';
+import { tamanhoMaximoDaFoto } from './tamanho-da-foto';
 
 /** Do começo do envio à resposta da API, que pode demorar com o sinal fraco (RNF-14). Só vale nas rotas de envio. */
 const ESPERA_DO_ENVIO_MS = 60_000;
@@ -19,7 +20,7 @@ export async function repassarEnvio(pedido: NextRequest, metodo: 'POST' | 'PUT',
   const codigo = crypto.randomUUID();
   escreverRegistro(codigo, { metodo: pedido.method, caminho: pedido.nextUrl.pathname });
   const cookie = await cookieDeSessao();
-  const envio = pedido.body ? repassar(pedido.body, limiteDoEnvio()) : undefined;
+  const envio = pedido.body ? repassar(pedido.body, maximoDoEnvio(tamanhoMaximoDaFoto())) : undefined;
   const prazo = esperar(ESPERA_DO_ENVIO_MS);
   // Quem responde antes do prazo espera a leitura; depois dele, o navegador precisa de uma resposta mesmo assim.
   const lidoOuPrazo = () => Promise.race([envio?.lido, prazo.estourou]);
@@ -76,13 +77,6 @@ function esperar(ms: number) {
     }, ms);
   });
   return { sinal: controle.signal, estourou, encerrar: () => clearTimeout(relogio) };
-}
-
-/** Lido a cada pedido, como o endereço da API. */
-function limiteDoEnvio(): number {
-  const maximoDaFoto = Number(process.env.FOTO_TAMANHO_MAXIMO_EM_BYTES);
-  if (!(maximoDaFoto > 0)) throw new Error('Variável de ambiente ausente ou inválida: FOTO_TAMANHO_MAXIMO_EM_BYTES (ver .env.example)');
-  return maximoDoEnvio(maximoDaFoto);
 }
 
 /**

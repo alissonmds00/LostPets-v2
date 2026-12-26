@@ -80,8 +80,8 @@ function resultadoDe({ status, responseText }: XMLHttpRequest, rascunho: Rascunh
   if (recusa.codigo === 'anuncio_de_outra_conta') return { em: 'sessao-vencida' };
   if (recusa.codigo === 'anuncio_nao_editavel') return { em: 'nao-editavel' };
   if (recusa.codigo === 'falta_aceite') return { em: 'falta-aceite' };
-  if (recusa.codigo === 'limite_atingido' && recusa.proximaVaga) {
-    return { em: 'limite', proximaVaga: hojeEmBrasilia(new Date(recusa.proximaVaga)) };
+  if (recusa.codigo === 'limite_atingido' && recusa.proximaVaga && recusa.limite) {
+    return { em: 'limite', proximaVaga: hojeEmBrasilia(new Date(recusa.proximaVaga)), limite: recusa.limite };
   }
   if (status === 400) {
     const { campos = [], foto } = recusa;

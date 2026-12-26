@@ -1,4 +1,4 @@
-import type { Especie, Localizacao, MotivoDaFoto, Porte, Sexo, Tipo } from '@lost-pets/contracts';
+import type { Especie, LimiteDeAnuncios, Localizacao, MotivoDaFoto, Porte, Sexo, Tipo } from '@lost-pets/contracts';
 
 export const PASSOS = ['tipo', 'fotos', 'pet', 'local', 'textos', 'conferir'] as const;
 export type Passo = (typeof PASSOS)[number];
@@ -86,7 +86,7 @@ export type Envio =
   /** Falta aceitar a versão atual dos termos. */
   | { em: 'falta-aceite' }
   /** `proximaVaga` é o dia em Brasília, `AAAA-MM-DD`. */
-  | { em: 'limite'; proximaVaga: string }
+  | { em: 'limite'; proximaVaga: string; limite: LimiteDeAnuncios }
   | { em: 'nao-editavel' }
   | { em: 'campos-recusados' }
   /** Um envio anterior já tinha publicado, e o que mudou depois dele não entrou (CA-41). */

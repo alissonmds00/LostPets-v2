@@ -62,6 +62,21 @@ describe('CA-40 cada conta publica até 5 anúncios em 30 dias corridos', () => 
     expect(Date.parse(semVaga.proximaVaga!)).toBeGreaterThan(Date.now());
   });
 
+  // RNF-13: a tela escreve o limite e o período que recebe, sem número fixo.
+  test('CA-40 a consulta e a recusa dizem o limite e o período em vigor', async () => {
+    // Arrange
+    const cenario = await cenarioDePublicacao({ limiteDeAnuncios: 1, periodoEmDias: 7 });
+    const { aparelho } = await usuarioComAceite(cenario);
+    await publicar(aparelho);
+    // Act
+    const consulta = await permissao(aparelho);
+    const resposta = await anunciosDe(aparelho).publicar(await novoEnvio());
+    // Assert
+    expect(consulta.limite).toEqual({ anuncios: 1, dias: 7 });
+    expect(resposta.status).toBe(409);
+    expect(resposta.json<CorpoDeRecusa>().limite).toEqual({ anuncios: 1, dias: 7 });
+  });
+
   test('CA-40 anúncios fora do ar também contam', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();

@@ -9,10 +9,10 @@ import { RAIZ, urlDoAnuncio } from '@/anuncios/rotas';
 import { urlDeEditar } from '../rotas';
 import { Editar } from './editar';
 
-export function TelaEditar({ anuncio }: { anuncio: ProprioAnuncio }) {
+export function TelaEditar(props: { anuncio: ProprioAnuncio; tamanhoMaximoDaFoto: number }) {
   return (
     <Moldura semPublicar>
-      <Editar anuncio={anuncio} agora={new Date()} />
+      <Editar {...props} agora={new Date()} />
     </Moldura>
   );
 }

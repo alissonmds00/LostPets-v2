@@ -22,6 +22,7 @@ export class PermissaoController {
   @SerializeOptions({ schema: permissaoDePublicarSchema })
   async consultar(@Req() { conta }: PedidoComConta): Promise<PermissaoDePublicar> {
     const vaga = await this.limite.proximaVaga(conta.id);
-    return vaga ? { podePublicar: false, proximaVaga: vaga.toISOString() } : { podePublicar: true };
+    if (!vaga) return { podePublicar: true };
+    return { podePublicar: false, proximaVaga: vaga.toISOString(), limite: this.limite.emVigor };
   }
 }

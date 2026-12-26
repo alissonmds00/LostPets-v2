@@ -1,3 +1,4 @@
+import type { LimiteDeAnuncios } from '@lost-pets/contracts';
 import { Moldura } from '@/anuncios/componentes/moldura';
 import { Recado } from '@/anuncios/componentes/recado';
 import { TentarDeNovo } from '@/anuncios/componentes/tentar-de-novo';
@@ -7,20 +8,20 @@ import { PUBLICAR } from '../rotas';
 import { LimiteAtingido } from './limite-atingido';
 import { Publicar } from './publicar';
 
-export function TelaPublicar({ nomeDaConta, marca }: { nomeDaConta: string; marca: string }) {
+export function TelaPublicar(props: { nomeDaConta: string; marca: string; tamanhoMaximoDaFoto: number }) {
   return (
     <Moldura semPublicar>
-      <Publicar nomeDaConta={nomeDaConta} marca={marca} agora={new Date()} />
+      <Publicar {...props} agora={new Date()} />
     </Moldura>
   );
 }
 
 /** `proximaVaga` é o instante que a API informa. */
-export function PublicarNoLimite({ proximaVaga }: { proximaVaga: string }) {
+export function PublicarNoLimite({ proximaVaga, limite }: { proximaVaga: string; limite: LimiteDeAnuncios }) {
   return (
     <Moldura semPublicar>
       <div className="margem-pagina">
-        <LimiteAtingido proximaVaga={hojeEmBrasilia(new Date(proximaVaga))} lista={RAIZ} />
+        <LimiteAtingido proximaVaga={hojeEmBrasilia(new Date(proximaVaga))} limite={limite} lista={RAIZ} />
       </div>
     </Moldura>
   );
