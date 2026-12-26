@@ -5,21 +5,23 @@ import { botao } from '@/anuncios/componentes/botao';
 import { Seta } from '@/anuncios/componentes/seta';
 import { Comunicado } from '@/identidade/componentes/comunicado';
 import { Icone } from '@/identidade/componentes/icone';
-import { MAXIMO_DE_FOTOS } from '../regras';
+import { MAXIMO_DE_FOTOS, tamanhoPorExtenso } from '../regras';
 import type { FotoDoAnuncio, FotoRecusada, MotivoDaRecusa } from '../tipos';
 import { LINK_DE_TEXTO } from './estilos';
 
-const MOTIVO: Record<MotivoDaRecusa, string> = {
+const motivos = (tamanhoMaximo: number): Record<MotivoDaRecusa, string> => ({
   formato: 'não é um formato aceito. Escolha uma foto em JPEG, PNG ou WebP.',
-  tamanho: 'passa de 3 MB mesmo depois de reduzida. Escolha outra foto ou tire uma nova.',
+  tamanho: `passa de ${tamanhoPorExtenso(tamanhoMaximo)} mesmo depois de reduzida. Escolha outra foto ou tire uma nova.`,
   ilegivel: 'não abriu. O arquivo pode estar incompleto: escolha outra foto.',
   excedente: `ficou de fora. O anúncio leva até ${MAXIMO_DE_FOTOS} fotos.`,
-};
+});
 
 interface Props {
   fotos: FotoDoAnuncio[];
   emPreparo: number;
   recusadas: FotoRecusada[];
+  /** De cada foto já reduzida, em bytes. */
+  tamanhoMaximo: number;
   erro?: string;
   onAdicionar: (origem: 'camera' | 'galeria') => void;
   onMudar: (fotos: FotoDoAnuncio[]) => void;
@@ -27,14 +29,15 @@ interface Props {
 
 export const fotosEmPreparo = (n: number) => (n === 1 ? 'Preparando 1 foto…' : `Preparando ${n} fotos…`);
 
-export function FotosRecusadas({ recusadas }: { recusadas: FotoRecusada[] }) {
+export function FotosRecusadas({ recusadas, tamanhoMaximo }: { recusadas: FotoRecusada[]; tamanhoMaximo: number }) {
+  const motivo = motivos(tamanhoMaximo);
   return (
     <Comunicado tipo="erro" titulo={recusadas.length === 1 ? '1 foto não entrou' : `${recusadas.length} fotos não entraram`}>
       <ul className="space-y-2">
-        {recusadas.map(({ arquivo, motivo }, i) => (
+        {recusadas.map(({ arquivo, motivo: qual }, i) => (
           // O nome se repete: a câmera dá o mesmo a todas.
           <li key={i} className="wrap-anywhere">
-            <strong className="font-bold">{arquivo}</strong> {MOTIVO[motivo]}
+            <strong className="font-bold">{arquivo}</strong> {motivo[qual]}
           </li>
         ))}
       </ul>
@@ -43,7 +46,8 @@ export function FotosRecusadas({ recusadas }: { recusadas: FotoRecusada[] }) {
 }
 
 /** De 1 a 5 fotos. A primeira é grande porque é a que aparece na lista; a ordem muda por botões, sem arrastar. */
-export function EscolhaDasFotos({ fotos, emPreparo, recusadas, erro, onAdicionar, onMudar }: Props) {
+export function EscolhaDasFotos(props: Props) {
+  const { fotos, emPreparo, recusadas, erro, onAdicionar, onMudar } = props;
   const [aviso, setAviso] = useState('');
   const lista = useRef<HTMLUListElement>(null);
   const focarEm = useRef<string | null>(null);
@@ -84,7 +88,7 @@ export function EscolhaDasFotos({ fotos, emPreparo, recusadas, erro, onAdicionar
         {aviso}
       </p>
 
-      {recusadas.length > 0 && <FotosRecusadas recusadas={recusadas} />}
+      {recusadas.length > 0 && <FotosRecusadas recusadas={recusadas} tamanhoMaximo={props.tamanhoMaximo} />}
 
       {total + emPreparo > 0 && (
         <ul ref={lista} aria-label="Fotos do anúncio, na ordem" className="space-y-4">

@@ -12,7 +12,13 @@ import { enviarEdicao } from '../servicos/envio';
 import { FormularioDePublicacao } from './formulario-de-publicacao';
 
 /** O mesmo formulário, aberto em Conferir com o anúncio como está. O contato só chega aqui para o anunciante. */
-export function Editar({ anuncio, agora }: { anuncio: ProprioAnuncio; agora: Date }) {
+interface Props {
+  anuncio: ProprioAnuncio;
+  agora: Date;
+  tamanhoMaximoDaFoto: number;
+}
+
+export function Editar({ anuncio, agora, tamanhoMaximoDaFoto }: Props) {
   const router = useRouter();
   const [{ rascunho, publicadoEm, enviar }] = useState(() => {
     const publicadoEm = new Date(anuncio.publicadoEm);
@@ -25,6 +31,7 @@ export function Editar({ anuncio, agora }: { anuncio: ProprioAnuncio; agora: Dat
       edicao={{ publicadoEm }}
       agora={agora}
       enviar={enviar}
+      tamanhoMaximoDaFoto={tamanhoMaximoDaFoto}
       enderecos={{
         lista: RAIZ,
         entrar: urlComOrigem(ENTRAR, urlDeEditar(anuncio.id)),

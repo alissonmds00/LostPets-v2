@@ -1,4 +1,10 @@
-import { SENHA_MAXIMA, SENHA_MINIMA, type CodigoDeErro, type MotivoDaFoto } from '@lost-pets/contracts';
+import {
+  SENHA_MAXIMA,
+  SENHA_MINIMA,
+  type CodigoDeErro,
+  type LimiteDeAnuncios,
+  type MotivoDaFoto,
+} from '@lost-pets/contracts';
 import { HttpException } from '@nestjs/common';
 
 const RECUSAS = {
@@ -41,7 +47,10 @@ export class CamposRecusados extends Recusa {
 
 /** A conta já publicou tudo o que podia no período: diz quando abre a próxima vaga (CA-40). */
 export class LimiteAtingido extends Recusa {
-  constructor(readonly proximaVaga: Date) {
+  constructor(
+    readonly proximaVaga: Date,
+    readonly limite: LimiteDeAnuncios,
+  ) {
     super('limite_atingido');
   }
 }

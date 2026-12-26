@@ -16,6 +16,7 @@ interface Props {
   /** De quem é o rascunho desta aba. */
   marca: string;
   agora: Date;
+  tamanhoMaximoDaFoto: number;
 }
 
 /**
@@ -45,7 +46,7 @@ function acabouDeRecarregar(): boolean {
   return !jaAbriu && navegacao?.type === 'reload' && new URL(navegacao.name).pathname === PUBLICAR;
 }
 
-function PublicarNoNavegador({ nomeDaConta, marca, agora }: Props) {
+function PublicarNoNavegador({ nomeDaConta, marca, agora, tamanhoMaximoDaFoto }: Props) {
   const router = useRouter();
   const [{ inicial, retomada }] = useState(() => abrir(marca, nomeDaConta, agora));
   const guardar = useCallback((rascunho: RascunhoGuardado) => guardarRascunho(marca, rascunho), [marca]);
@@ -60,6 +61,7 @@ function PublicarNoNavegador({ nomeDaConta, marca, agora }: Props) {
       guardar={guardar}
       agora={agora}
       enviar={enviar}
+      tamanhoMaximoDaFoto={tamanhoMaximoDaFoto}
       enderecos={{
         lista: RAIZ,
         entrar: `${urlComOrigem(ENTRAR, PUBLICAR)}&aviso=sessao-vencida`,

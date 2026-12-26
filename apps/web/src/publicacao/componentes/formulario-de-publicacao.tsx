@@ -17,6 +17,7 @@ import { ESTADOS_DO_BRASIL } from '../estados-do-brasil';
 import {
   CAMPOS_DO_PASSO,
   MAXIMO_DE_FOTOS,
+  anunciosNoPeriodo,
   dataPorExtenso,
   errosDoPasso,
   errosDoRascunho,
@@ -74,6 +75,8 @@ interface Props {
   /** O instante do servidor, para o texto servido e o do navegador saírem iguais. */
   agora: Date;
   enviar: Enviar;
+  /** Em bytes, o do `.env`, o mesmo que a API cobra (RNF-13). */
+  tamanhoMaximoDaFoto: number;
   /** `anuncio` só na edição. */
   enderecos: { lista: string; entrar: string; termos: string; anuncio?: string };
   aoGravar: (id: string) => void;
@@ -104,6 +107,7 @@ const TITULO_DO_LOCAL: Record<Tipo, string> = {
  */
 export function FormularioDePublicacao(props: Props) {
   const { inicial, passoInicial, edicao, agora, enviar: mandar, enderecos, aoGravar, retomada, guardar } = props;
+  const { tamanhoMaximoDaFoto } = props;
   const consulta = useSearchParams();
   const pedido = consulta.get('passo');
   const editando = edicao !== undefined;
@@ -248,7 +252,7 @@ export function FormularioDePublicacao(props: Props) {
     }));
     // Uma por vez: a ordem é a da escolha, e um celular modesto não reduz cinco fotos juntas.
     for (const arquivo of aceitos) {
-      const resultado = await prepararFoto(arquivo).catch(() => ({ recusa: 'ilegivel' as const }));
+      const resultado = await prepararFoto(arquivo, tamanhoMaximoDaFoto).catch(() => ({ recusa: 'ilegivel' as const }));
       setEstado((antes) => ({
         ...antes,
         emPreparo: antes.emPreparo - 1,
@@ -378,6 +382,7 @@ export function FormularioDePublicacao(props: Props) {
         fotos={rascunho.fotos}
         emPreparo={estado.emPreparo}
         recusadas={estado.recusadas}
+        tamanhoMaximo={tamanhoMaximoDaFoto}
         erro={erros.fotos}
         onAdicionar={adicionarFotos}
         onMudar={(fotos) => escrever({ fotos })}
@@ -467,6 +472,7 @@ export function FormularioDePublicacao(props: Props) {
               erros={errosDaConferencia}
               emPreparo={estado.emPreparo}
               recusadas={estado.recusadas}
+              tamanhoMaximoDaFoto={tamanhoMaximoDaFoto}
               publicadoEm={edicao?.publicadoEm ?? momento}
               agora={momento}
               editando={editando}
@@ -839,7 +845,7 @@ function RecadoDoEnvio({
       );
     case 'limite':
       return (
-        <Comunicado tipo="erro" titulo="Você chegou ao limite de 5 anúncios em 30 dias" focar>
+        <Comunicado tipo="erro" titulo={`Você chegou ao limite de ${anunciosNoPeriodo(envio.limite)}`} focar>
           <p>Este não foi publicado. Você poderá publicar de novo em {dataPorExtenso(envio.proximaVaga)}.</p>
         </Comunicado>
       );

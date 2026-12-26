@@ -6,6 +6,7 @@ import {
   normalizarWhatsapp,
   tamanhoDoTexto as tamanho,
   umAnoAntes,
+  type LimiteDeAnuncios,
   type ProprioAnuncio,
   type Tipo,
 } from '@lost-pets/contracts';
@@ -36,6 +37,18 @@ function erroDoTamanho(campo: keyof typeof TAMANHOS_DO_ANUNCIO, texto: string, v
 }
 
 export { diaEmBrasilia as hojeEmBrasilia, umAnoAntes };
+
+/** "5 anúncios em 30 dias", com o limite em vigor. */
+export function anunciosNoPeriodo({ anuncios, dias }: LimiteDeAnuncios): string {
+  return `${anuncios === 1 ? '1 anúncio' : `${anuncios} anúncios`} em ${dias === 1 ? '1 dia' : `${dias} dias`}`;
+}
+
+/** "3 MB" ou "1,5 MB"; abaixo de 1 MB, em KB. Para baixo, para nunca prometer mais do que passa. */
+export function tamanhoPorExtenso(bytes: number): string {
+  const mega = 1024 * 1024;
+  const [valor, unidade] = bytes < mega ? [bytes / 1024, 'KB'] : [bytes / mega, 'MB'];
+  return `${(Math.floor(valor * 10) / 10).toLocaleString('pt-BR')} ${unidade}`;
+}
 
 export function dataPorExtenso(dia: string): string {
   return new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(dia));

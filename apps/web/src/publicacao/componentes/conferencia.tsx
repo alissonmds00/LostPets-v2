@@ -19,6 +19,7 @@ interface Props {
   /** As fotos escolhidas há pouco, que ainda não estão no rascunho, e as que não entraram nele. */
   emPreparo: number;
   recusadas: FotoRecusada[];
+  tamanhoMaximoDaFoto: number;
   /** Instante da publicação: agora ou, na edição, o do anúncio. */
   publicadoEm: Date;
   agora: Date;
@@ -31,7 +32,8 @@ interface Props {
 }
 
 /** O cartaz como vai ficar, com "Alterar" em cada parte, e à parte o que não é público. */
-export function Conferencia({ rascunho, erros, emPreparo, recusadas, publicadoEm, agora, editando, parado, onAlterar, children }: Props) {
+export function Conferencia(props: Props) {
+  const { rascunho, erros, emPreparo, recusadas, publicadoEm, agora, editando, parado, onAlterar, children } = props;
   const anuncio = comoFicara(rascunho, publicadoEm);
   const doContato = apenas(erros, ['nomeDoContato', 'whatsapp']);
   const dosTextos = apenas(erros, ['titulo', 'descricao']);
@@ -72,7 +74,7 @@ export function Conferencia({ rascunho, erros, emPreparo, recusadas, publicadoEm
           <div className="border-b border-linha px-4 py-1">
             {recusadas.length > 0 && (
               <div className="pt-3">
-                <FotosRecusadas recusadas={recusadas} />
+                <FotosRecusadas recusadas={recusadas} tamanhoMaximo={props.tamanhoMaximoDaFoto} />
               </div>
             )}
             {emPreparo > 0 && <p className="pt-2.5 font-bold text-tinta-suave">{fotosEmPreparo(emPreparo)}</p>}

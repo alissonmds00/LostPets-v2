@@ -50,7 +50,10 @@ export class FiltroDeErros implements ExceptionFilter {
       codigoDaRequisicao: contexto.getRequest<{ id: string }>().id,
       ...(excecao instanceof CamposRecusados && { campos: excecao.campos }),
       ...(excecao instanceof FotoRecusada && { foto: excecao.foto }),
-      ...(excecao instanceof LimiteAtingido && { proximaVaga: excecao.proximaVaga.toISOString() }),
+      ...(excecao instanceof LimiteAtingido && {
+        proximaVaga: excecao.proximaVaga.toISOString(),
+        limite: excecao.limite,
+      }),
     };
     this.adaptador.httpAdapter.reply(contexto.getResponse(), corpo, status);
   }

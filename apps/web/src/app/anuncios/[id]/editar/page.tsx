@@ -5,6 +5,7 @@ import { buscarPropriaConta, temCookieDeSessao } from '@/identidade/api';
 import { ENTRAR, TERMOS, urlComOrigem } from '@/identidade/rotas';
 import { AnuncioDeOutraConta, AnuncioForaDoAr, EdicaoNaoAbriu, TelaEditar } from '@/publicacao/componentes/tela-editar';
 import { urlDeEditar } from '@/publicacao/rotas';
+import { tamanhoMaximoDaFoto } from '@/publicacao/tamanho-da-foto';
 
 export const metadata: Metadata = { title: 'Editar anúncio' };
 
@@ -26,5 +27,5 @@ export default async function Pagina({ params }: PageProps<'/anuncios/[id]/edita
   if (anuncio === 'nao-existe') notFound();
   if (anuncio === 'de-outra-conta') return <AnuncioDeOutraConta id={id} />;
   if (!anuncio.podeEditar) return <AnuncioForaDoAr estado={anuncio.estado} />;
-  return <TelaEditar anuncio={anuncio} />;
+  return <TelaEditar anuncio={anuncio} tamanhoMaximoDaFoto={tamanhoMaximoDaFoto()} />;
 }
