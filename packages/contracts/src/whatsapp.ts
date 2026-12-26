@@ -11,11 +11,17 @@ const DDDS = new Set(
 export const dddExiste = (ddd: string): boolean => DDDS.has(ddd);
 
 /**
+ * Troca o que um "copiar" da agenda traz junto e parece certo na tela: tira as marcas de direção e os outros caracteres
+ * invisíveis, e faz de cada traço tipográfico um hífen. Os espaços especiais já contam como espaço.
+ */
+const comoDigitado = (entrada: string) => entrada.replace(/\p{Cf}/gu, '').replace(/[\p{Pd}\u2212]/gu, '-');
+
+/**
  * O número em E.164, como `+5571900000001`, ou `null` quando não é um celular ou fixo brasileiro.
  * Aceita máscara e +55.
  */
 export function normalizarWhatsapp(entrada: string): string | null {
-  const texto = entrada.trim();
+  const texto = comoDigitado(entrada).trim();
   if (!/^\+?[\d\s().-]*$/.test(texto)) return null;
   let digitos = texto.replace(/\D/g, '');
   if (texto.startsWith('+')) {
