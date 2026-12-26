@@ -236,7 +236,12 @@ export function FormularioDePublicacao(props: Props) {
   }
 
   async function localizar() {
-    mudar({ localizacao: { em: 'buscando' } });
+    // Até a nova busca dar certo, não há ponto: o anterior não pode ir no envio (CA-43).
+    setEstado((antes) => ({
+      ...antes,
+      localizacao: { em: 'buscando' },
+      rascunho: { ...antes.rascunho, localizacao: undefined },
+    }));
     const resultado = await servicos.localizar();
     setEstado((antes) => {
       // Durante a busca, a pessoa pode ter dito que não está perto: o ponto não vale mais.
