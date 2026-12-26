@@ -115,6 +115,11 @@ export function errosDoRascunho(r: Rascunho, diaDaPublicacao: string): Erros {
   return Object.fromEntries(Object.entries(erros).filter(([, erro]) => erro));
 }
 
+/** Um erro que acabou sai de `erros` com a chave: o envio conta as chaves, e uma sem mensagem o impediria calado. */
+export function semOsErrosDe(erros: Erros, campos: string[]): Erros {
+  return Object.fromEntries(Object.entries(erros).filter(([campo]) => !campos.includes(campo)));
+}
+
 export function errosDoPasso(passo: Passo, erros: Erros): Erros {
   return Object.fromEntries(CAMPOS_DO_PASSO[passo].filter((campo) => erros[campo]).map((campo) => [campo, erros[campo]]));
 }

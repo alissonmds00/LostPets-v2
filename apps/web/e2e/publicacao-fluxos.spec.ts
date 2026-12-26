@@ -189,6 +189,11 @@ test(
     await informarOContato(page);
     await voltarAConferir(page);
     expect(await guardadoNaAba(page)).not.toMatch(semOContatoNemOPonto);
+    // Uma foto a mais, voltando pelo navegador: o botão continua respondendo.
+    await acao(page, 'Alterar as fotos').click();
+    await escolherAsFotos(page);
+    await expect(principal(page).getByRole('listitem', { name: 'Foto 2', exact: true })).toBeVisible();
+    await page.goBack();
     await publicarNaConferencia(page).click();
 
     // Assert: CA-37 e CA-53.
