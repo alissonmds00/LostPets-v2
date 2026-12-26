@@ -50,3 +50,30 @@
 - "Foto passa de 3 MB mesmo depois de reduzida" não foi provocável no aparelho; conferida só a resposta simulada da API.
 - O banco dos gates ficou com as contas e os anúncios do QA. O anúncio "QA 320 …" mantém o BUG-23 reproduzível em `http://localhost:3200/`.
 - Não verificados: cronometragem da publicação (trabalho humano), aparelho real, câmera, leitor de tela, medição instrumental de contraste, espera de 60 s (RNF-14) e a recusa do BUG-04 pela API em outro dia (o relógio do servidor não foi mexido).
+
+## Revalidação após as correções (BUG-23 a BUG-25)
+
+- **Data:** 2026-12-26
+- **SHA testado:** `5fa8996` (correções `b7898d8`, `ab94eb3` e `9586e5c`), sistema `lost-pets-gates` reconstruído, mesmo banco. Só o QA de tela.
+
+| item | status | evidência (em `docs/specs/publicar-pet/qa/`) | resumo |
+|---|---|---|---|
+| BUG-23 | verificado | medições | lista sem rolagem lateral em 320, 390 e 1440 px, em "Todos", nos três filtros e depois de "Ver mais", com os anúncios longos presentes |
+| BUG-24 | verificado | medições | os quatro casos pelo teclado em 390 e 1440 px; o foco não sai de quem já foi para outro campo, clicou fora ou rolou durante a espera; com o mouse não aparece anel |
+| BUG-25 | verificado | medições | em `372749e`, depois de reaberto em `5fa8996` ("Próxima" passava 7 px do cartaz em Conferir a 360 px): 54 medições em Conferir (publicar e editar) e detalhe, com 2 e 5 fotos, em 320 a 390 px; contador em uma linha, botões dentro do cartaz (pior folga 6,5 px, em Conferir a 375) e de no mínimo 110 × 48 px, sem rolagem horizontal |
+| Regressão em volta | verde | medições | título com foco a cada passo, primeiro erro de cada passo, cidade recusada sozinha (BUG-09) e lista em 1440 px como o protótipo |
+
+- **Fotos antigas do QA:** o armazenamento foi recriado na reconstrução, e os anúncios publicados antes mostram "A foto não carregou" (404). É do ambiente, não do código.
+- **Não verificados:** leitor de tela, aparelho real e o foco na 5ª foto escolhida com o mouse ou pela câmera.
+
+### Gates completos depois das correções
+
+| gate | status | SHA | resumo |
+|---|---|---|---|
+| G1 lint, G2 typecheck e build | verde | `5fa8996` e `372749e` | sem erros |
+| G3 unitários | verde | `372749e` | API 38, web 49 |
+| G3 integração | verde | `5fa8996` | 493 passaram, 0 pulados |
+| G4 E2E | verde | `372749e` | 72 passaram, 0 pulados, com a regressão do BUG-23 |
+| G9 segurança | verde | `5fa8996` | gitleaks sem vazamento |
+
+Entre `5fa8996` e `372749e` só mudou uma classe de estilo em `galeria.tsx`, por isso a integração não foi repetida. O sistema `lost-pets-gates` foi derrubado, com o volume.

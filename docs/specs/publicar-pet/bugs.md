@@ -26,9 +26,10 @@ Achados do code review da etapa 05 e dos relatórios dos tickets. Caminhos a par
 | BUG-20 | baixa | aberto (adiado) | No web, `anuncios` e `publicacao` importam um do outro. O lint de fronteiras cobre só a API. |
 | BUG-21 | baixa | aberto (adiado) | Nenhuma tela credita o IBGE como fonte das cidades, e a citação pedida por ele não foi confirmada. Resolver antes de abrir ao público. |
 | BUG-22 | baixa | corrigido (fecho da etapa 05) | `CLAUDE.md` e `README.md` ainda diziam que não há publicação. |
-| BUG-23 | alta | corrigido (b7898d8) | CA-37: um anúncio com título ou bairro comprido e sem espaços alarga a lista pública inteira no celular. |
-| BUG-24 | baixa | corrigido (ab94eb3) | RNF-15: o foco vai para o começo da página quando o controle usado some da tela. |
-| BUG-25 | baixa | corrigido (9586e5c) | Em 320 px, o contador das fotos ("1 de 5") quebra em três linhas. |
+| BUG-23 | alta | verificado (b7898d8) | CA-37: um anúncio com título ou bairro comprido e sem espaços alarga a lista pública inteira no celular. |
+| BUG-24 | baixa | verificado (ab94eb3) | RNF-15: o foco vai para o começo da página quando o controle usado some da tela. |
+| BUG-25 | baixa | verificado (372749e) | Em 320 px, o contador das fotos ("1 de 5") quebra em três linhas. |
+| BUG-26 | baixa | aberto | RNF-15: com só arquivos inválidos ocupando todas as vagas de foto, e nenhuma foto antes, o foco ainda vai para o começo da página (sobra do BUG-24). |
 
 ## BUG-13: o que ficou do CA-44
 
@@ -62,3 +63,5 @@ O CA-14 "consulta acima de 3 s é interrompida" tem a mesma exposição ao reló
 - **Viewport:** 320.
 - **Evidência:** `qa/bug25-1de5-320.png`.
 - **Ticket provável:** `web/src/anuncios/componentes/galeria.tsx`, sem mudança nesta branch (vem da `listagem-publica`).
+- **Revalidação (`5fa8996`):** reaberto. Em 320 px o contador fica em uma linha, mas em Conferir, em 360 px, o botão "Próxima" passa 7 px da borda do cartaz (em 375 não ocorre): com o contador sem quebra, os três não cabem, e a folga menor dos botões só vale abaixo de 360. No detalhe está certo.
+- **Revalidação (`372749e`):** verificado. 54 medições (Conferir ao publicar e ao editar e detalhe; 2 e 5 fotos; 320 a 390 px): contador em uma linha, botões dentro do cartaz (pior folga: 6,5 px em Conferir a 375), no mínimo 110 × 48 px, sem rolagem horizontal.
