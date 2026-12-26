@@ -83,6 +83,8 @@ export type Envio =
   /** O resultado é desconhecido: o anúncio pode ter sido gravado. */
   | { em: 'sem-resposta' }
   | { em: 'sessao-vencida' }
+  /** Falta aceitar a versão atual dos termos. */
+  | { em: 'falta-aceite' }
   /** `proximaVaga` é o dia em Brasília, `AAAA-MM-DD`. */
   | { em: 'limite'; proximaVaga: string }
   | { em: 'nao-editavel' }
@@ -93,7 +95,7 @@ export type ResultadoDoEnvio =
   | { em: 'campos-recusados'; erros: Erros }
   /** A pessoa fica em Conferir, onde vê a foto que precisa trocar. */
   | { em: 'fotos-recusadas'; erro: string }
-  | Extract<Envio, { em: 'falha' | 'sem-resposta' | 'sessao-vencida' | 'limite' | 'nao-editavel' }>;
+  | Extract<Envio, { em: 'falha' | 'sem-resposta' | 'sessao-vencida' | 'falta-aceite' | 'limite' | 'nao-editavel' }>;
 
 export interface ArquivoEscolhido {
   id: string;

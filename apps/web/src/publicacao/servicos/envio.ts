@@ -80,6 +80,7 @@ function resultadoDe({ status, responseText }: XMLHttpRequest, rascunho: Rascunh
   // Na edição, quem está na sessão já não é quem a abriu: entrou outra conta em outra aba.
   if (recusa.codigo === 'anuncio_de_outra_conta') return { em: 'sessao-vencida' };
   if (recusa.codigo === 'anuncio_nao_editavel') return { em: 'nao-editavel' };
+  if (recusa.codigo === 'falta_aceite') return { em: 'falta-aceite' };
   if (recusa.codigo === 'limite_atingido' && recusa.proximaVaga) {
     return { em: 'limite', proximaVaga: hojeEmBrasilia(new Date(recusa.proximaVaga)) };
   }
