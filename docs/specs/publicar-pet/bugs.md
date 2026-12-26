@@ -25,7 +25,7 @@ Achados do code review da etapa 05 e dos relatórios dos tickets. Caminhos a par
 | BUG-19 | baixa | aberto (adiado) | "Dono" no lugar de Anunciante no banco, na spec e em testes; "município" no lugar de Cidade em `municipios.ts`. A migration não pode ser editada. |
 | BUG-20 | baixa | aberto (adiado) | No web, `anuncios` e `publicacao` importam um do outro. O lint de fronteiras cobre só a API. |
 | BUG-21 | baixa | aberto (adiado) | Nenhuma tela credita o IBGE como fonte das cidades, e a citação pedida por ele não foi confirmada. Resolver antes de abrir ao público. |
-| BUG-22 | baixa | aberto | `CLAUDE.md` e `README.md` ainda dizem que não há publicação. Rodar `sincronizar-docs`. |
+| BUG-22 | baixa | corrigido (fecho da etapa 05) | `CLAUDE.md` e `README.md` ainda diziam que não há publicação. |
 
 ## BUG-13: o que ficou do CA-44
 

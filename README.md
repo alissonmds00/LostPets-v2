@@ -8,7 +8,7 @@ Quem perde ou encontra um pet precisa falar rápido com a pessoa certa, perto da
 
 ## Funcionalidades
 <!-- sd:inicio:funcionalidades -->
-Planejadas para o MVP. Do primeiro item já existe a consulta sem conta, com lista, filtro por tipo e detalhe; a distância e os demais itens ainda não. Também já existe a conta: entrar com o Google ou com senha, aceitar os termos, editar o nome e sair:
+Planejadas para o MVP. Já existem a consulta sem conta, com lista, filtro por tipo e detalhe, e a publicação com fotos e localização do aparelho, com edição do próprio anúncio; a distância, o CEP e os demais itens ainda não. Também já existe a conta: entrar com o Google ou com senha, aceitar os termos, editar o nome e sair:
 
 - Consultar anúncios sem criar conta e filtrar por distância
 - Publicar com fotos, usando a localização do aparelho ou o CEP
@@ -20,9 +20,9 @@ Planejadas para o MVP. Do primeiro item já existe a consulta sem conta, com lis
 
 ## Arquitetura
 <!-- sd:inicio:arquitetura -->
-Monólito modular: uma aplicação web em Next.js conversa com uma API em NestJS, planejada em sete módulos de domínio com dependência em um só sentido (hoje existem os de anúncios, identidade e auditoria). Os dados ficam no PostgreSQL, e tarefas demoradas vão passar por uma fila.
+Monólito modular: uma aplicação web em Next.js conversa com uma API em NestJS, planejada em sete módulos de domínio com dependência em um só sentido (hoje existem os de anúncios, identidade, localização e auditoria). Os dados ficam no PostgreSQL, e tarefas demoradas vão passar por uma fila.
 
-Stack em uso: NestJS 12 · Next.js 16 e Tailwind 4 · PostgreSQL 18 com PostGIS e Drizzle · Better Auth · Docker Compose. A fila (Redis com BullMQ) chega com a feature que precisa dela.
+Stack em uso: NestJS 12 · Next.js 16 e Tailwind 4 · PostgreSQL 18 com PostGIS e Drizzle · Better Auth · sharp · Docker Compose. A fila (Redis com BullMQ) chega com a feature que precisa dela.
 As decisões, as alternativas consideradas e os tradeoffs estão em [`docs/adr/`](docs/adr/README.md).
 <!-- sd:fim:arquitetura -->
 
@@ -50,7 +50,7 @@ pnpm --filter @lost-pets/api run seed
 pnpm run dev
 ```
 
-O login usa estas variáveis, todas obrigatórias na API, assim como as quatro `S3_*`, do armazenamento das fotos, `FOTO_TAMANHO_MAXIMO_EM_BYTES`, o tamanho máximo de cada foto, e `ANUNCIOS_LIMITE` e `ANUNCIOS_PERIODO_EM_DIAS`, quantos anúncios cada conta publica e em quantos dias. Quem já tem um `.env` precisa copiá-las do `.env.example`; o Compose assume os mesmos valores quando elas faltam.
+O login e a publicação usam estas variáveis, todas obrigatórias na API. Quem já tem um `.env` precisa copiá-las do `.env.example`; o Compose assume os mesmos valores quando elas faltam.
 
 | Variável | Para que serve |
 |---|---|
@@ -60,6 +60,9 @@ O login usa estas variáveis, todas obrigatórias na API, assim como as quatro `
 | `SEGREDO_DA_SESSAO` | assina o cookie de sessão; 32 caracteres ou mais |
 | `SENHA_LIMITE_DE_ERROS` | erros de senha na mesma conta que bloqueiam a senha dela |
 | `SENHA_BLOQUEIO_EM_MINUTOS` | minutos em que os erros somam, e também a duração do bloqueio |
+| `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID` e `S3_SECRET_ACCESS_KEY` | armazenamento das fotos |
+| `FOTO_TAMANHO_MAXIMO_EM_BYTES` | tamanho máximo de cada foto; o web também a exige |
+| `ANUNCIOS_LIMITE` e `ANUNCIOS_PERIODO_EM_DIAS` | quantos anúncios cada conta publica, e em quantos dias |
 
 Com os valores fictícios do `.env.example`, tudo funciona, menos o login com o Google.
 
@@ -119,5 +122,5 @@ Concluída: `listagem-publica`, a primeira feature do [roadmap](docs/produto/roa
 
 Concluída: `autenticacao` ([`ESTADO.md`](docs/specs/autenticacao/ESTADO.md)). Falta conferir o login com o Google real ([issue 45](https://github.com/alissonmds00/LostPets-v2/issues/45)). O deploy foi adiado; por enquanto, o sistema roda só localmente.
 
-Em andamento: `publicar-pet`, publicação e edição de anúncios, ainda em planejamento ([`ESTADO.md`](docs/specs/publicar-pet/ESTADO.md)).
+Em andamento: `publicar-pet`, publicação e edição de anúncios, implementada e à espera da verificação final ([`ESTADO.md`](docs/specs/publicar-pet/ESTADO.md)).
 <!-- sd:fim:status -->
