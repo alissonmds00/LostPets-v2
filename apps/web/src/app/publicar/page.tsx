@@ -4,6 +4,7 @@ import { buscarPropriaConta, temCookieDeSessao } from '@/identidade/api';
 import { ENTRAR, TERMOS, urlComOrigem } from '@/identidade/rotas';
 import { buscarPermissao } from '@/publicacao/api';
 import { FormularioNaoAbriu, PublicarNoLimite, TelaPublicar } from '@/publicacao/componentes/tela-publicar';
+import { marcaDaConta } from '@/publicacao/marca-da-conta';
 import { PUBLICAR } from '@/publicacao/rotas';
 
 export const metadata: Metadata = { title: 'Publicar anúncio' };
@@ -23,5 +24,5 @@ export default async function Pagina() {
   const permissao = await buscarPermissao();
   if (permissao === 'falha') return <FormularioNaoAbriu />;
   if (!permissao.podePublicar) return <PublicarNoLimite proximaVaga={permissao.proximaVaga} />;
-  return <TelaPublicar nomeDaConta={conta.nome} />;
+  return <TelaPublicar nomeDaConta={conta.nome} marca={marcaDaConta(conta.email)} />;
 }

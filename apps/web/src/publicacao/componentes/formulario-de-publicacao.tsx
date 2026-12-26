@@ -23,6 +23,7 @@ import {
   tituloDoRascunho,
   umAnoAntes,
 } from '../regras';
+import type { RascunhoGuardado } from '../rascunho';
 import {
   PASSOS,
   type Envio,
@@ -67,6 +68,10 @@ interface Props {
   /** `anuncio` só na edição. */
   enderecos: { lista: string; entrar: string; anuncio?: string };
   aoGravar: (rascunho: Rascunho, id: string) => void;
+  /** O que veio do rascunho desta aba. Só ao publicar (CA-52). */
+  retomada?: Pick<RascunhoGuardado, 'passo' | 'chave' | 'semResposta'>;
+  /** Chamada a cada mudança do que sobrevive à recarga. Só ao publicar. */
+  guardar?: (rascunho: RascunhoGuardado) => void;
 }
 
 const TITULOS: Record<Exclude<Passo, 'local'>, string> = {
@@ -88,13 +93,16 @@ const TITULO_DO_LOCAL: Record<Tipo, string> = {
  * navegador funciona; `de=conferir` marca que a pessoa saiu de Conferir e volta para lá. Na edição, tudo parte de
  * Conferir.
  */
-export function FormularioDePublicacao({ inicial, passoInicial, edicao, agora, servicos, enderecos, aoGravar }: Props) {
+export function FormularioDePublicacao(props: Props) {
+  const { inicial, passoInicial, edicao, agora, servicos, enderecos, aoGravar, retomada, guardar } = props;
   const consulta = useSearchParams();
   const pedido = consulta.get('passo');
   const editando = edicao !== undefined;
   // O tipo não muda depois de publicado.
   const passosAbertos = PASSOS.filter((nome) => !(editando && nome === 'tipo'));
-  const passo = passosAbertos.find((nome) => nome === pedido) ?? passoInicial;
+  // Quem volta de Entrar chega sem o passo no endereço: vale o do rascunho, e só até o endereço o dizer.
+  const [aoAbrir, setAoAbrir] = useState(retomada?.passo);
+  const passo = passosAbertos.find((nome) => nome === pedido) ?? aoAbrir ?? passoInicial;
   const voltaAConferir = passo !== 'conferir' && (editando || consulta.get('de') === 'conferir');
 
   const [estado, setEstado] = useState<EstadoDoFormulario>(() => ({
@@ -115,10 +123,29 @@ export function FormularioDePublicacao({ inicial, passoInicial, edicao, agora, s
   const passoVisto = useRef(passo);
   /** O passo cujo primeiro erro deve receber o foco assim que aparecer. */
   const focarNoErro = useRef<Passo | null>(null);
-  const chave = useRef<string>(undefined);
+  const chave = useRef(retomada?.chave);
   /** Um envio deste formulário ficou sem resposta: até a API confirmar, a tela não pode dizer que nada foi gravado. */
-  const [podeEstarPublicado, setPodeEstarPublicado] = useState(false);
+  const [podeEstarPublicado, setPodeEstarPublicado] = useState(retomada?.semResposta ?? false);
   const ocupado = useRef(false);
+  /** Depois de gravado, nada volta para o rascunho, que já foi apagado. */
+  const gravado = useRef(false);
+
+  useEffect(() => {
+    if (!aoAbrir || pedido) return;
+    const nova = new URLSearchParams(consulta);
+    nova.set('passo', aoAbrir);
+    // No lugar da entrada atual: "voltar" continua saindo do formulário.
+    window.history.replaceState(null, '', `?${nova}`);
+  }, [aoAbrir, pedido, consulta]);
+  useEffect(() => {
+    if (pedido) setAoAbrir(undefined);
+  }, [pedido]);
+
+  // O envio em curso já conta como sem resposta: a página pode ser recarregada antes de ela chegar.
+  const semResposta = podeEstarPublicado || envio.em === 'enviando';
+  useEffect(() => {
+    if (!gravado.current) guardar?.({ rascunho, passo, chave: chave.current, semResposta });
+  }, [guardar, rascunho, passo, semResposta]);
 
   const mudar = (parte: Partial<EstadoDoFormulario>) => setEstado((antes) => ({ ...antes, ...parte }));
   /** Corrigir um campo apaga o erro dele. */
@@ -247,7 +274,10 @@ export function FormularioDePublicacao({ inicial, passoInicial, edicao, agora, s
       )
       .catch(() => ({ em: 'sem-resposta' as const }));
     ocupado.current = false;
-    if (resultado.em === 'gravado') return aoGravar(rascunho, resultado.id);
+    if (resultado.em === 'gravado') {
+      gravado.current = true;
+      return aoGravar(rascunho, resultado.id);
+    }
     if (resultado.em === 'campos-recusados') return mostrarRecusa(resultado.erros);
     if (resultado.em === 'fotos-recusadas') {
       focarNoErro.current = passo;

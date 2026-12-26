@@ -1,11 +1,12 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useCallback, useState, useSyncExternalStore } from 'react';
 import { RAIZ, urlDoAnuncio } from '@/anuncios/rotas';
 import { ENTRAR, urlComOrigem } from '@/identidade/rotas';
+import { apagarRascunho, errosDoQueVoltou, guardarRascunho, lerRascunho, type RascunhoGuardado } from '../rascunho';
 import { marcarRecemGravado } from '../recem-gravado';
-import { rascunhoInicial } from '../regras';
+import { hojeEmBrasilia, rascunhoInicial } from '../regras';
 import { PUBLICAR } from '../rotas';
 import { SERVICOS_DO_APARELHO } from '../servicos/do-aparelho';
 import { enviar } from '../servicos/envio';
@@ -14,21 +15,61 @@ import { FormularioDePublicacao } from './formulario-de-publicacao';
 
 const SERVICOS: ServicosDaPublicacao = { ...SERVICOS_DO_APARELHO, enviar };
 
-/** O formulário ligado ao aparelho e à API. */
-export function Publicar({ nomeDaConta, agora }: { nomeDaConta: string; agora: Date }) {
+interface Props {
+  nomeDaConta: string;
+  /** De quem é o rascunho desta aba. */
+  marca: string;
+  agora: Date;
+}
+
+/**
+ * O formulário ligado ao aparelho e à API. O servidor não conhece o rascunho da aba: o formulário só é montado no
+ * navegador, para não aparecer vazio e depois trocar.
+ */
+export function Publicar(props: Props) {
+  const noNavegador = useSyncExternalStore(semAvisos, () => true, () => false);
+  if (!noNavegador) {
+    return (
+      <p role="status" className="margem-pagina min-h-dvh py-5">
+        Abrindo o formulário…
+      </p>
+    );
+  }
+  return <PublicarNoNavegador {...props} />;
+}
+
+const semAvisos = () => () => {};
+
+function PublicarNoNavegador({ nomeDaConta, marca, agora }: Props) {
   const router = useRouter();
-  const [rascunho] = useState(() => rascunhoInicial(nomeDaConta, agora));
+  const [{ inicial, retomada }] = useState(() => abrir(marca, nomeDaConta, agora));
+  const guardar = useCallback((rascunho: RascunhoGuardado) => guardarRascunho(marca, rascunho), [marca]);
   return (
     <FormularioDePublicacao
-      inicial={{ rascunho }}
+      inicial={inicial}
       passoInicial="tipo"
+      retomada={retomada}
+      guardar={guardar}
       agora={agora}
       servicos={SERVICOS}
-      enderecos={{ lista: RAIZ, entrar: urlComOrigem(ENTRAR, PUBLICAR) }}
+      enderecos={{ lista: RAIZ, entrar: `${urlComOrigem(ENTRAR, PUBLICAR)}&aviso=sessao-vencida` }}
       aoGravar={(_rascunho, id) => {
+        apagarRascunho();
         marcarRecemGravado(id, 'publicado');
         router.push(urlDoAnuncio(id));
       }}
     />
   );
+}
+
+/** Com o rascunho desta conta, se houver; sem ele, vazio. */
+function abrir(marca: string, nomeDaConta: string, agora: Date) {
+  const vazio = rascunhoInicial(nomeDaConta, agora);
+  const guardado = lerRascunho(marca, vazio);
+  if (!guardado) return { inicial: { rascunho: vazio }, retomada: undefined };
+  const { rascunho, passo, chave, semResposta } = guardado;
+  return {
+    inicial: { rascunho, erros: errosDoQueVoltou(rascunho, hojeEmBrasilia(agora)), recarregada: true },
+    retomada: { passo, chave, semResposta },
+  };
 }

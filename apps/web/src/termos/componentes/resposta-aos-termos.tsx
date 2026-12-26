@@ -5,6 +5,7 @@ import { useState, useTransition } from 'react';
 import { BotaoDeAcao } from '@/identidade/componentes/botao-de-acao';
 import { Comunicado } from '@/identidade/componentes/comunicado';
 import type { FalhaDaGravacao, RespostaDoAceite } from '@/identidade/api';
+import { apagarRascunho } from '@/publicacao/rascunho';
 import { aceitarTermos, recusarTermos } from '../acoes';
 
 interface Props {
@@ -50,6 +51,8 @@ export function RespostaAosTermos({ versao, jaAceitouAntes, origem, destinos }: 
 
   function recusar() {
     comecar('recusa');
+    // Recusar é sair da conta, ou apagá-la: o rascunho desta aba vai junto.
+    apagarRascunho();
     const anterior = semConfirmacao.includes('recusa') ? { jaAceitouAntes } : undefined;
     // Na transição, o redirecionamento da ação chega a quem navega.
     iniciar(async () => {
