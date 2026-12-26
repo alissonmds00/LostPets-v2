@@ -40,9 +40,28 @@ describe('CA-46 número brasileiro de WhatsApp', () => {
     expect(normalizarWhatsapp(entrada)).toBe(saida);
   });
 
+  // O que um "copiar" da agenda traz junto, quase sempre sem se ver.
+  test.for([
+    { caso: 'marcas de direção em volta', entrada: '\u202a+55 71 90000-0001\u202c' },
+    { caso: 'marca da esquerda para a direita no começo', entrada: '\u200e(71) 90000-0001' },
+    { caso: 'isolamento de direção', entrada: '\u2066+55 71 90000-0001\u2069' },
+    { caso: 'espaços sem quebra', entrada: '+55\u00a071\u202f90000\u20090001' },
+    { caso: 'espaço de largura zero', entrada: '71\u200b90000\u20600001\ufeff' },
+    { caso: 'hífen sem quebra', entrada: '(71) 90000\u20110001' },
+    { caso: 'meia-risca', entrada: '(71) 90000\u20130001' },
+    { caso: 'travessão', entrada: '71 \u2014 90000\u20140001' },
+    { caso: 'sinal de menos', entrada: '(71) 90000\u22120001' },
+  ])('CA-46 aceita o número colado com $caso', ({ entrada }) => {
+    expect(normalizarWhatsapp(entrada)).toBe('+5571900000001');
+  });
+
   test.for([
     '',
     '   ',
+    '\u200e\u200f',
+    '\u202a(71) 9000a-0001\u202c',
+    '71900000001\u2013ramal 2',
+    '71900000001,2',
     '900000001',
     '30000001',
     '7190000001',
