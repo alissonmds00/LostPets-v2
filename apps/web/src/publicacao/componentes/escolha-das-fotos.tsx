@@ -25,6 +25,23 @@ interface Props {
   onMudar: (fotos: FotoDoAnuncio[]) => void;
 }
 
+export const fotosEmPreparo = (n: number) => (n === 1 ? 'Preparando 1 foto…' : `Preparando ${n} fotos…`);
+
+export function FotosRecusadas({ recusadas }: { recusadas: FotoRecusada[] }) {
+  return (
+    <Comunicado tipo="erro" titulo={recusadas.length === 1 ? '1 foto não entrou' : `${recusadas.length} fotos não entraram`}>
+      <ul className="space-y-2">
+        {recusadas.map(({ arquivo, motivo }, i) => (
+          // O nome se repete: a câmera dá o mesmo a todas.
+          <li key={i} className="wrap-anywhere">
+            <strong className="font-bold">{arquivo}</strong> {MOTIVO[motivo]}
+          </li>
+        ))}
+      </ul>
+    </Comunicado>
+  );
+}
+
 /** De 1 a 5 fotos. A primeira é grande porque é a que aparece na lista; a ordem muda por botões, sem arrastar. */
 export function EscolhaDasFotos({ fotos, emPreparo, recusadas, erro, onAdicionar, onMudar }: Props) {
   const [aviso, setAviso] = useState('');
@@ -67,18 +84,7 @@ export function EscolhaDasFotos({ fotos, emPreparo, recusadas, erro, onAdicionar
         {aviso}
       </p>
 
-      {recusadas.length > 0 && (
-        <Comunicado tipo="erro" titulo={recusadas.length === 1 ? '1 foto não entrou' : `${recusadas.length} fotos não entraram`}>
-          <ul className="space-y-2">
-            {recusadas.map(({ arquivo, motivo }, i) => (
-              // O nome se repete: a câmera dá o mesmo a todas.
-              <li key={i} className="wrap-anywhere">
-                <strong className="font-bold">{arquivo}</strong> {MOTIVO[motivo]}
-              </li>
-            ))}
-          </ul>
-        </Comunicado>
-      )}
+      {recusadas.length > 0 && <FotosRecusadas recusadas={recusadas} />}
 
       {total + emPreparo > 0 && (
         <ul ref={lista} aria-label="Fotos do anúncio, na ordem" className="space-y-4">
@@ -122,7 +128,7 @@ export function EscolhaDasFotos({ fotos, emPreparo, recusadas, erro, onAdicionar
               role="status"
               className="relative flex min-h-16 items-center overflow-hidden bg-superficie px-4 font-bold text-tinta-suave"
             >
-              {emPreparo === 1 ? 'Preparando 1 foto…' : `Preparando ${emPreparo} fotos…`}
+              {fotosEmPreparo(emPreparo)}
               <span aria-hidden className="trilho-andamento absolute inset-x-0 bottom-0 h-1" />
             </li>
           )}

@@ -273,7 +273,8 @@ export function FormularioDePublicacao(props: Props) {
 
   /** @param comoOutro com chave nova: o envio anterior deu certo, e a pessoa quer publicar também o que está aqui. */
   async function enviar({ comoOutro = false } = {}) {
-    if (ocupado.current) return;
+    // A foto em preparo ainda não está no rascunho: o envio a deixaria de fora.
+    if (ocupado.current || estado.emPreparo > 0) return;
     // De novo no toque: a tela pode ter sido desenhada em outro dia.
     if (Object.keys({ ...errosDoQueEstaEscrito(), ...erros }).length > 0) {
       focarNoErro.current = passo;
@@ -431,6 +432,8 @@ export function FormularioDePublicacao(props: Props) {
             <Conferencia
               rascunho={rascunho}
               erros={errosDaConferencia}
+              emPreparo={estado.emPreparo}
+              recusadas={estado.recusadas}
               publicadoEm={edicao?.publicadoEm ?? momento}
               agora={momento}
               editando={editando}
@@ -542,7 +545,11 @@ export function FormularioDePublicacao(props: Props) {
               : 'O anúncio aparece na lista assim que você publicar. Depois, você ainda pode corrigi-lo.'}
           </p>
         )}
-        <BotaoDeAcao onClick={() => enviar()} aria-describedby={falhou ? undefined : 'consequencia'}>
+        <BotaoDeAcao
+          onClick={() => enviar()}
+          andamento={estado.emPreparo > 0 && 'Preparando as fotos…'}
+          aria-describedby={falhou ? undefined : 'consequencia'}
+        >
           {falhou ? 'Tentar de novo' : editando ? 'Salvar alterações' : 'Publicar anúncio'}
         </BotaoDeAcao>
       </>

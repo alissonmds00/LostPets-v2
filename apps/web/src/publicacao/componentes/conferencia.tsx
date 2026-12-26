@@ -6,8 +6,9 @@ import { descricaoDaFoto } from '@/anuncios/rotulos';
 import { tempoDecorrido } from '@/anuncios/tempo-decorrido';
 import { Icone } from '@/identidade/componentes/icone';
 import { errosDoPasso, formatarWhatsapp, tituloDoRascunho } from '../regras';
-import type { Campo, Erros, Passo, Rascunho } from '../tipos';
+import type { Campo, Erros, FotoRecusada, Passo, Rascunho } from '../tipos';
 import { DadosDoAnuncio, linhasDoLocal, linhasDoPet } from './dados-do-anuncio';
+import { FotosRecusadas, fotosEmPreparo } from './escolha-das-fotos';
 import { LINK_DE_TEXTO } from './estilos';
 
 type Parte = Exclude<Passo, 'conferir'>;
@@ -15,6 +16,9 @@ type Parte = Exclude<Passo, 'conferir'>;
 interface Props {
   rascunho: Rascunho;
   erros: Erros;
+  /** As fotos escolhidas há pouco, que ainda não estão no rascunho, e as que não entraram nele. */
+  emPreparo: number;
+  recusadas: FotoRecusada[];
   /** Instante da publicação: agora ou, na edição, o do anúncio. */
   publicadoEm: Date;
   agora: Date;
@@ -27,7 +31,7 @@ interface Props {
 }
 
 /** O cartaz como vai ficar, com "Alterar" em cada parte, e à parte o que não é público. */
-export function Conferencia({ rascunho, erros, publicadoEm, agora, editando, parado, onAlterar, children }: Props) {
+export function Conferencia({ rascunho, erros, emPreparo, recusadas, publicadoEm, agora, editando, parado, onAlterar, children }: Props) {
   const anuncio = comoFicara(rascunho, publicadoEm);
   const doContato = apenas(erros, ['nomeDoContato', 'whatsapp']);
   const dosTextos = apenas(erros, ['titulo', 'descricao']);
@@ -66,7 +70,13 @@ export function Conferencia({ rascunho, erros, publicadoEm, agora, editando, par
             </div>
           )}
           <div className="border-b border-linha px-4 py-1">
-            {erros.fotos ? (
+            {recusadas.length > 0 && (
+              <div className="pt-3">
+                <FotosRecusadas recusadas={recusadas} />
+              </div>
+            )}
+            {emPreparo > 0 && <p className="pt-2.5 font-bold text-tinta-suave">{fotosEmPreparo(emPreparo)}</p>}
+            {erros.fotos && emPreparo === 0 ? (
               <Pendencia erros={[erros.fotos]}>{alterar('fotos', 'Escolher fotos')}</Pendencia>
             ) : (
               alterar('fotos', 'Alterar as fotos')
