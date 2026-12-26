@@ -13,16 +13,22 @@ Achados do code review da etapa 05 e dos relatórios dos tickets. Caminhos a par
 | BUG-07 | baixa | corrigido (c59d96f) | CA-52: "A página foi recarregada" aparece também ao voltar da lista ou de Entrar. |
 | BUG-08 | baixa | corrigido (5cc5640) | "Voltar" do navegador depois de publicar abre Conferir vazio, com a faixa "Perdido". |
 | BUG-09 | baixa | corrigido (76c5803) | CA-39: se a API recusar só a cidade, o foco pode não chegar ao campo, porque a lista está recarregando. |
-| BUG-10 | média | aberto | RNF-13: a tela fixa "5 anúncios em 30 dias" e os 3 MB da foto. Com outros valores no `.env`, o texto mente e a tela recusa foto que a API aceitaria. |
-| BUG-11 | média | aberto | CA-43: a folga de 10 km deixa fora ilhas do litoral do Maranhão, a até 17 km do contorno; a spec pede as ilhas habitadas. |
-| BUG-12 | baixa | aberto | CA-46: número colado da agenda com caracteres invisíveis de direção, espaço especial ou travessão é recusado, embora pareça certo. |
-| BUG-13 | baixa | aberto | Dois testes de integração falham às vezes por tempo: "CA-44 as fotos ficam na ordem escolhida" (o download do próprio teste no LocalStack trava) e "CA-19 falha 503 é registrada…" (o prazo do cliente vence o do banco). |
-| BUG-14 | baixa | aberto | Duplicações: rótulos e características do anúncio em `dados-do-anuncio.tsx` e `tela-detalhe.tsx`; rótulo, ajuda e borda de campo em `cabeca-do-campo.tsx`, `estilos.ts` e `identidade/componentes/campo.tsx`; 1200 px na API e na web. |
-| BUG-15 | baixa | aberto | `web/src/publicacao/servicos/do-aparelho.ts` desliga a checagem de tipos com `as unknown as`, sobra da versão simulada. |
-| BUG-16 | baixa | aberto | Documentos: `DESIGN.md` ainda limita o nome do cabeçalho a 9rem; o ADR-0001 diz que o anúncio registra a origem do ponto, e nada registra que isso ficou para `endereco-por-cep`. |
+| BUG-10 | média | corrigido (167977c) | RNF-13: a tela fixa "5 anúncios em 30 dias" e os 3 MB da foto. Com outros valores no `.env`, o texto mente e a tela recusa foto que a API aceitaria. |
+| BUG-11 | média | corrigido (ede83ec) | CA-43: a folga de 10 km deixa fora ilhas do litoral do Maranhão, a até 17 km do contorno; a spec pede as ilhas habitadas. |
+| BUG-12 | baixa | corrigido (18ff698) | CA-46: número colado da agenda com caracteres invisíveis de direção, espaço especial ou travessão é recusado, embora pareça certo. |
+| BUG-13 | baixa | bloqueado: CA-19 corrigido (3147c5b); CA-44 não reproduzido | Dois testes de integração falham às vezes por tempo: "CA-44 as fotos ficam na ordem escolhida" (o download do próprio teste no LocalStack trava) e "CA-19 falha 503 é registrada…" (o prazo do cliente vence o do banco). |
+| BUG-14 | baixa | corrigido (f5f4e9e) | Duplicações: rótulos e características do anúncio em `dados-do-anuncio.tsx` e `tela-detalhe.tsx`; rótulo, ajuda e borda de campo em `cabeca-do-campo.tsx`, `estilos.ts` e `identidade/componentes/campo.tsx`; 1200 px na API e na web. |
+| BUG-15 | baixa | corrigido (41b39a6) | `web/src/publicacao/servicos/do-aparelho.ts` desliga a checagem de tipos com `as unknown as`, sobra da versão simulada. |
+| BUG-16 | baixa | corrigido (411bee5) | Documentos: `DESIGN.md` ainda limita o nome do cabeçalho a 9rem; o ADR-0001 diz que o anúncio registra a origem do ponto, e nada registra que isso ficou para `endereco-por-cep`. |
 | BUG-17 | baixa | aberto (adiado) | O formulário tem mais de 770 linhas e reúne navegação, fotos, localização, envio, passos e recados. Dividir antes da próxima mudança grande nele. |
 | BUG-18 | baixa | aberto (adiado) | Estrutura: cada recusa com dados pede uma subclasse em `recusa.ts` e um `instanceof` no filtro; seis parâmetros posicionais em `editar.ts`; `proprio-anuncio.consulta.ts` repete a projeção do detalhe. |
 | BUG-19 | baixa | aberto (adiado) | "Dono" no lugar de Anunciante no banco, na spec e em testes; "município" no lugar de Cidade em `municipios.ts`. A migration não pode ser editada. |
 | BUG-20 | baixa | aberto (adiado) | No web, `anuncios` e `publicacao` importam um do outro. O lint de fronteiras cobre só a API. |
 | BUG-21 | baixa | aberto (adiado) | Nenhuma tela credita o IBGE como fonte das cidades, e a citação pedida por ele não foi confirmada. Resolver antes de abrir ao público. |
 | BUG-22 | baixa | aberto | `CLAUDE.md` e `README.md` ainda dizem que não há publicação. Rodar `sincronizar-docs`. |
+
+## BUG-13: o que ficou do CA-44
+
+O download travado não se repetiu: 16 execuções do teste, nos dois arquivos e na suíte inteira; 600 rodadas de cinco downloads simultâneos, cada uma com um cliente novo; e 1.500 rodadas do cenário inteiro (publicar cinco fotos e baixá-las). Nada passou de 1,5 s, e o teste não mudou. Suspeita, sem evidência: uma conexão perdida no repasse de porta do Docker, já que o download do teste não tem prazo próprio. Se voltar, o primeiro passo é registrar se parou nos cabeçalhos ou no corpo.
+
+O CA-14 "consulta acima de 3 s é interrompida" tem a mesma exposição ao relógio da VM que o CA-19 tinha: o prazo precisa vencer nos cerca de 0,2 s do recuo, a cada 30 s. Não foi visto falhar.
