@@ -187,8 +187,11 @@ describe('CA-19 logs de requisição', () => {
     amb.limparLogs();
     const liberar = await amb.bloquearLeituraDeAnuncios();
     try {
-      // Act
-      const corpo = esperarFalha503(await amb.get(`/anuncios/${id}`));
+      // Act: o teste cancela a consulta, em vez de esperar o prazo dela, que o CA-14 já cobre. O relógio da VM do
+      // Docker recua alguns segundos de tempos em tempos, o PostgreSQL adia o prazo e a API desiste antes, sem o 57014.
+      const pedido = amb.get(`/anuncios/${id}`);
+      await expect.poll(() => amb.cancelarConsultasBloqueadas(), { timeout: 2_500, interval: 20 }).toBe(1);
+      const corpo = esperarFalha503(await pedido);
       // Assert
       expect(registros(amb).some((r) => r[CAMPO_DO_CODIGO_NO_LOG] === corpo.codigoDaRequisicao)).toBe(true);
       esperarLogLimpo(amb);

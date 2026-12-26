@@ -96,6 +96,8 @@ export interface Ambiente {
   contarConsultasEmAndamento(): Promise<number>;
   /** Só as que esperam por um bloqueio. */
   contarConsultasBloqueadas(): Promise<number>;
+  /** O PostgreSQL as cancela agora, com o mesmo SQLSTATE do prazo da consulta (57014). Devolve quantas eram. */
+  cancelarConsultasBloqueadas(): Promise<number>;
   lerLogs(): string[];
   limparLogs(): void;
 }
