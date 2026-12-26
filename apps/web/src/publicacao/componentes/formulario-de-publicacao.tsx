@@ -29,14 +29,17 @@ import {
 import type { RascunhoGuardado } from '../rascunho';
 import {
   PASSOS,
+  type Enviar,
   type Envio,
   type Erros,
   type FotoRecusada,
   type Passo,
   type Rascunho,
-  type ServicosDaPublicacao,
   type SituacaoDaLocalizacao,
 } from '../tipos';
+import { listarCidades } from '../servicos/cidades';
+import { escolherFotos, prepararFoto } from '../servicos/fotos';
+import { localizar as localizarNoAparelho } from '../servicos/localizacao';
 import { AreaDeTexto } from './area-de-texto';
 import { Conferencia } from './conferencia';
 import { EscolhaDaCidade } from './escolha-da-cidade';
@@ -70,7 +73,7 @@ interface Props {
   edicao?: { publicadoEm: Date };
   /** O instante do servidor, para o texto servido e o do navegador saírem iguais. */
   agora: Date;
-  servicos: ServicosDaPublicacao;
+  enviar: Enviar;
   /** `anuncio` só na edição. */
   enderecos: { lista: string; entrar: string; termos: string; anuncio?: string };
   aoGravar: (id: string) => void;
@@ -100,7 +103,7 @@ const TITULO_DO_LOCAL: Record<Tipo, string> = {
  * Conferir.
  */
 export function FormularioDePublicacao(props: Props) {
-  const { inicial, passoInicial, edicao, agora, servicos, enderecos, aoGravar, retomada, guardar } = props;
+  const { inicial, passoInicial, edicao, agora, enviar: mandar, enderecos, aoGravar, retomada, guardar } = props;
   const consulta = useSearchParams();
   const pedido = consulta.get('passo');
   const editando = edicao !== undefined;
@@ -234,7 +237,7 @@ export function FormularioDePublicacao(props: Props) {
   }
 
   async function adicionarFotos(origem: 'camera' | 'galeria') {
-    const arquivos = await servicos.escolherFotos(origem);
+    const arquivos = await escolherFotos(origem);
     if (arquivos.length === 0) return;
     const vagas = MAXIMO_DE_FOTOS - rascunho.fotos.length - estado.emPreparo;
     const aceitos = arquivos.slice(0, vagas);
@@ -245,7 +248,7 @@ export function FormularioDePublicacao(props: Props) {
     }));
     // Uma por vez: a ordem é a da escolha, e um celular modesto não reduz cinco fotos juntas.
     for (const arquivo of aceitos) {
-      const resultado = await servicos.prepararFoto(arquivo).catch(() => ({ recusa: 'ilegivel' as const }));
+      const resultado = await prepararFoto(arquivo).catch(() => ({ recusa: 'ilegivel' as const }));
       setEstado((antes) => ({
         ...antes,
         emPreparo: antes.emPreparo - 1,
@@ -266,7 +269,7 @@ export function FormularioDePublicacao(props: Props) {
       localizacao: { em: 'buscando' },
       rascunho: { ...antes.rascunho, localizacao: undefined },
     }));
-    const resultado = await servicos.localizar();
+    const resultado = await localizarNoAparelho();
     setEstado((antes) => {
       // Durante a busca, a pessoa pode ter dito que não está perto: o ponto não vale mais.
       if (antes.localizacao.em !== 'buscando') return antes;
@@ -316,9 +319,11 @@ export function FormularioDePublicacao(props: Props) {
     enviado.current = somarEnvio(anterior, levado);
     mudar({ envio: { em: 'enviando', porcentagem: 0 } });
     chave.current ??= crypto.randomUUID();
-    const resultado = await servicos
-      .enviar(completo, (porcentagem) => mudar({ envio: { em: 'enviando', porcentagem } }), chave.current)
-      .catch(() => ({ em: 'sem-resposta' as const }));
+    const resultado = await mandar(
+      completo,
+      (porcentagem) => mudar({ envio: { em: 'enviando', porcentagem } }),
+      chave.current,
+    ).catch(() => ({ em: 'sem-resposta' as const }));
     ocupado.current = false;
     // Só o envio sem resposta pode ter sido gravado sem a tela saber.
     if (resultado.em !== 'sem-resposta') enviado.current = anterior;
@@ -402,7 +407,7 @@ export function FormularioDePublicacao(props: Props) {
             editando={editando}
             erros={erros}
             escrever={escrever}
-            listarCidades={servicos.listarCidades}
+            listarCidades={listarCidades}
             onCarregarAsCidades={redesenhar}
             ultimoDia={diaDaPublicacao()}
           />

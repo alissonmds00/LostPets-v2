@@ -100,22 +100,13 @@ export type ResultadoDoEnvio =
   | { em: 'fotos-recusadas'; erro: string }
   | Extract<Envio, { em: 'falha' | 'sem-resposta' | 'sessao-vencida' | 'falta-aceite' | 'limite' | 'nao-editavel' }>;
 
-export interface ArquivoEscolhido {
-  id: string;
-  nome: string;
-}
+export type ResultadoDaLocalizacao =
+  | ({ em: 'obtida' } & Localizacao)
+  | Extract<SituacaoDaLocalizacao, { em: 'negada' | 'indisponivel' | 'imprecisa' | 'fora-do-brasil' }>;
 
-/** O que a tela pede ao aparelho e à API. */
-export interface ServicosDaPublicacao<A extends ArquivoEscolhido = ArquivoEscolhido> {
-  escolherFotos: (origem: 'camera' | 'galeria') => Promise<A[]>;
-  /** Reduz a foto no navegador ou diz por que ela não serve. */
-  prepararFoto: (arquivo: A) => Promise<{ foto: FotoDoAnuncio } | { recusa: MotivoDaRecusa }>;
-  localizar: () => Promise<
-    | ({ em: 'obtida' } & Localizacao)
-    | Extract<SituacaoDaLocalizacao, { em: 'negada' | 'indisponivel' | 'imprecisa' | 'fora-do-brasil' }>
-  >;
-  /** Rejeita quando a lista não vem. */
-  listarCidades: (uf: string) => Promise<string[]>;
-  /** A `chave` é a mesma a cada envio do mesmo formulário (CA-41). */
-  enviar: (rascunho: Rascunho, aoAvancar: (porcentagem: number) => void, chave: string) => Promise<ResultadoDoEnvio>;
-}
+/** Publica ou salva a edição. A `chave` é a mesma a cada envio do mesmo formulário (CA-41). */
+export type Enviar = (
+  rascunho: Rascunho,
+  aoAvancar: (porcentagem: number) => void,
+  chave: string,
+) => Promise<ResultadoDoEnvio>;

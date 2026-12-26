@@ -12,7 +12,7 @@ import {
 } from '@lost-pets/contracts';
 import { errosDaRecusa, hojeEmBrasilia } from '../regras';
 import { ENVIO, urlDoEnvioDaEdicao } from '../rotas';
-import type { Rascunho, ResultadoDoEnvio, ServicosDaPublicacao } from '../tipos';
+import type { Enviar, Rascunho, ResultadoDoEnvio } from '../tipos';
 
 const POR_QUE_NAO: Record<MotivoDaFoto, string> = {
   formato: 'o arquivo não é JPEG, PNG nem WebP',
@@ -22,8 +22,6 @@ const POR_QUE_NAO: Record<MotivoDaFoto, string> = {
 
 /** Mais que os 60 s do servidor do web: só vale quando nem ele responde, como na troca de rede do celular. */
 const ESPERA_MS = 75_000;
-
-type Enviar = ServicosDaPublicacao['enviar'];
 
 export const enviar: Enviar = async (rascunho, aoAvancar, chave) =>
   mandar({ metodo: 'POST', endereco: ENVIO, dados: dadosDaPublicacao(rascunho, chave) }, rascunho, aoAvancar);
