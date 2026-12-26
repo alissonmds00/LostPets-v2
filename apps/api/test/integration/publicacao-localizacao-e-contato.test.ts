@@ -1,6 +1,4 @@
 // Localização aproximada (CA-42, CA-43) e contato (CA-46).
-// Para ativar um teste, complete o que ele usa em `suporte/publicacao.ts` e apague a linha
-// `skip('pendente: CA-xx')`.
 import { describe, expect, test } from 'vitest';
 import { CONTATO_SENTINELA } from '../suporte/ambiente.js';
 import { esperarSucesso, usuarioComAceite, type Aparelho } from '../suporte/identidade.js';

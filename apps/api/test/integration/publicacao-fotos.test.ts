@@ -1,6 +1,4 @@
 // Fotos (CA-44): quantidade, formato, tamanho, ordem, recriação em JPEG e o que o conteúdo decide.
-// Para ativar um teste, complete o que ele usa em `suporte/publicacao.ts` e apague a linha
-// `skip('pendente: CA-xx')`.
 import { describe, expect, test } from 'vitest';
 import { esperarSucesso, usuarioComAceite, type Aparelho } from '../suporte/identidade.js';
 import {

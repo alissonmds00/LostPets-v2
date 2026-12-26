@@ -29,7 +29,7 @@ export function Editar({ anuncio, agora }: { anuncio: ProprioAnuncio; agora: Dat
       agora={agora}
       servicos={servicos}
       enderecos={{ lista: RAIZ, entrar: urlComOrigem(ENTRAR, urlDeEditar(anuncio.id)), anuncio: urlDoAnuncio(anuncio.id) }}
-      aoGravar={(_rascunho, id) => {
+      aoGravar={(id) => {
         marcarRecemGravado(id, 'editado');
         router.push(urlDoAnuncio(id));
         // Sem isto, "voltar" reabriria o formulário com os dados de antes, e salvar de novo desfaria a edição.

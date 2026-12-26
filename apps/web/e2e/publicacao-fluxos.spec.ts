@@ -11,7 +11,7 @@ import {
   type AnuncioDeTeste,
 } from './suporte/sistema.js';
 
-/** O que o harness do navegador ainda não faz. */
+/** O harness do navegador com o que só a publicação usa. */
 interface SistemaDePublicacao extends SistemaComContas {
   inserirAnuncioDe(contaId: string, dados?: AnuncioDeTeste): Promise<string>;
   /** Aceite só da versão anterior dos termos, de 2026-12-23. */
@@ -56,7 +56,6 @@ const AQUI = { latitude: -12.9714217, longitude: -38.5108391, accuracy: 30 };
 const WHATSAPP = '71900000001';
 const CONTATO = 'Zuleica Sentinela';
 
-// Onde a spec não dá o texto exato, os nomes acessíveis abaixo são supostos: o ticket confere com o protótipo.
 const principal = (page: Page) => page.getByRole('main');
 
 function acao(page: Page, nome: string | RegExp) {

@@ -1,6 +1,6 @@
 import { VERSAO_ATUAL_DOS_TERMOS } from '@lost-pets/contracts';
 
-export interface VersaoDosTermos {
+interface VersaoDosTermos {
   /** O que mudou desde a anterior. A primeira versão não tem. */
   mudancas?: string[];
   resumo: { titulo: string; texto: string }[];

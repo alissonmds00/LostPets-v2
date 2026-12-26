@@ -1,6 +1,4 @@
 // Publicar: CA-37 (nasce Ativo), CA-38 (quem pode) e CA-39 (validação).
-// Para ativar um teste, complete o que ele usa em `suporte/publicacao.ts` e apague a linha
-// `skip('pendente: CA-xx')`.
 import { detalheDoAnuncioSchema, type PaginaDeAnuncios, type Tipo } from '@lost-pets/contracts';
 import { describe, expect, test } from 'vitest';
 import { diaEmSaoPaulo } from '../suporte/ambiente.js';
