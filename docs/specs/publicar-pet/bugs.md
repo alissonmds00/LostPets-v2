@@ -26,9 +26,9 @@ Achados do code review da etapa 05 e dos relatórios dos tickets. Caminhos a par
 | BUG-20 | baixa | aberto (adiado) | No web, `anuncios` e `publicacao` importam um do outro. O lint de fronteiras cobre só a API. |
 | BUG-21 | baixa | aberto (adiado) | Nenhuma tela credita o IBGE como fonte das cidades, e a citação pedida por ele não foi confirmada. Resolver antes de abrir ao público. |
 | BUG-22 | baixa | corrigido (fecho da etapa 05) | `CLAUDE.md` e `README.md` ainda diziam que não há publicação. |
-| BUG-23 | alta | aberto | CA-37: um anúncio com título ou bairro comprido e sem espaços alarga a lista pública inteira no celular. |
-| BUG-24 | baixa | aberto | RNF-15: o foco vai para o começo da página quando o controle usado some da tela. |
-| BUG-25 | baixa | aberto | Em 320 px, o contador das fotos ("1 de 5") quebra em três linhas. |
+| BUG-23 | alta | corrigido (b7898d8) | CA-37: um anúncio com título ou bairro comprido e sem espaços alarga a lista pública inteira no celular. |
+| BUG-24 | baixa | corrigido (ab94eb3) | RNF-15: o foco vai para o começo da página quando o controle usado some da tela. |
+| BUG-25 | baixa | corrigido (9586e5c) | Em 320 px, o contador das fotos ("1 de 5") quebra em três linhas. |
 
 ## BUG-13: o que ficou do CA-44
 
