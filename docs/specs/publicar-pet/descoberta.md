@@ -119,6 +119,7 @@ Fatos verificados em 2026-12-25:
 | Condições de uso e citação da fonte dos dados do IBGE | ticket das cidades |
 | Anúncio passa a nascer Em análise | `moderacao-fotos`, antes de abrir o cadastro |
 | Publicar sem estar no local ou sem dar a permissão; conferir o ponto com a cidade | `endereco-por-cep` |
+| Registrar no anúncio a origem do ponto (aparelho, CEP ou município), como prevê o ADR-0001; hoje só existe a do aparelho | `endereco-por-cep` |
 | Teste em iPhone real, com HEIC e localização, que exige HTTPS fora de `localhost` | `deploy-producao` |
 | Limpeza de fotos soltas no armazenamento | `conta-e-privacidade` |
 | Tirar os anúncios do ar antes de apagar a conta, ou o banco recusa | `conta-e-privacidade` |

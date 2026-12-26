@@ -69,6 +69,8 @@ Opção A, com o centro do município como reserva. O motivo decisivo é F1: com
 - **Negativas e riscos:** o formato e a precisão dos arquivos ainda não foram conferidos → **mitigação:** verificar o dicionário de dados e uma UF antes de escrever a importação.
 - **O que muda no código ou no processo:** o módulo de localização é o único que conhece a tabela; o anúncio registra a origem do ponto (aparelho, CEP ou município).
 
+> **Nota de 2026-12-25 (`publicar-pet`):** a origem do ponto ainda não é registrada, porque por enquanto só existe a do aparelho. O registro entra com `endereco-por-cep`.
+
 ## Gatilhos de revisão
 
 - Mais de 5% dos anúncios com endereço manual usando o centro do município.
