@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useCallback, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { RAIZ, urlDoAnuncio } from '@/anuncios/rotas';
 import { ENTRAR, TERMOS, urlComOrigem } from '@/identidade/rotas';
 import { apagarRascunho, errosDoQueVoltou, guardarRascunho, lerRascunho, type RascunhoGuardado } from '../rascunho';
@@ -40,10 +40,22 @@ export function Publicar(props: Props) {
 
 const semAvisos = () => () => {};
 
+/** O formulário já abriu neste documento: o que abre depois vem da navegação dentro do site. */
+let jaAbriu = false;
+
+/** A recarga desta página, e não a de outra de onde a pessoa veio navegando. */
+function acabouDeRecarregar(): boolean {
+  const [navegacao] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+  return !jaAbriu && navegacao?.type === 'reload' && new URL(navegacao.name).pathname === PUBLICAR;
+}
+
 function PublicarNoNavegador({ nomeDaConta, marca, agora }: Props) {
   const router = useRouter();
   const [{ inicial, retomada }] = useState(() => abrir(marca, nomeDaConta, agora));
   const guardar = useCallback((rascunho: RascunhoGuardado) => guardarRascunho(marca, rascunho), [marca]);
+  useEffect(() => {
+    jaAbriu = true;
+  }, []);
   return (
     <FormularioDePublicacao
       inicial={inicial}
@@ -73,7 +85,11 @@ function abrir(marca: string, nomeDaConta: string, agora: Date) {
   if (!guardado) return { inicial: { rascunho: vazio }, retomada: undefined };
   const { rascunho, passo, chave, semResposta, enviado } = guardado;
   return {
-    inicial: { rascunho, erros: errosDoQueVoltou(rascunho, hojeEmBrasilia(agora)), recarregada: true },
+    inicial: {
+      rascunho,
+      erros: errosDoQueVoltou(rascunho, hojeEmBrasilia(agora)),
+      retomado: acabouDeRecarregar() ? ('recarga' as const) : ('volta' as const),
+    },
     retomada: { passo, chave, semResposta, enviado },
   };
 }

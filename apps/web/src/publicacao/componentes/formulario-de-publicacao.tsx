@@ -56,12 +56,15 @@ interface EstadoDoFormulario {
   recusadas: FotoRecusada[];
   localizacao: SituacaoDaLocalizacao;
   envio: Envio;
-  /** A página foi recarregada: voltaram os textos, mas não as fotos, o WhatsApp nem a localização (CA-52). */
-  recarregada: boolean;
+  /**
+   * O rascunho desta aba foi reencontrado, depois de uma recarga ou de sair da página: voltaram os textos, mas não as
+   * fotos, o WhatsApp nem a localização (CA-52).
+   */
+  retomado?: 'recarga' | 'volta';
 }
 
 interface Props {
-  inicial: Pick<EstadoDoFormulario, 'rascunho'> & Partial<Pick<EstadoDoFormulario, 'erros' | 'recarregada'>>;
+  inicial: Pick<EstadoDoFormulario, 'rascunho'> & Partial<Pick<EstadoDoFormulario, 'erros' | 'retomado'>>;
   passoInicial: Passo;
   /** O anúncio que está sendo editado. */
   edicao?: { publicadoEm: Date };
@@ -114,7 +117,6 @@ export function FormularioDePublicacao(props: Props) {
     recusadas: [],
     localizacao: inicial.rascunho.localizacao ? { em: 'obtida' } : { em: 'sem-resposta' },
     envio: { em: 'parado' },
-    recarregada: false,
     ...inicial,
   }));
   const { rascunho, erros, envio } = estado;
@@ -405,9 +407,12 @@ export function FormularioDePublicacao(props: Props) {
     ),
   };
 
-  const faltaDepoisDaRecarga = rascunho.fotos.length === 0 || !rascunho.whatsapp || !rascunho.localizacao;
-  const avisoDaRecarga = estado.recarregada && faltaDepoisDaRecarga && (
-    <Comunicado tipo="informacao" titulo="A página foi recarregada">
+  const faltaOQueNaoSeGuarda = rascunho.fotos.length === 0 || !rascunho.whatsapp || !rascunho.localizacao;
+  const avisoDaRetomada = estado.retomado && faltaOQueNaoSeGuarda && (
+    <Comunicado
+      tipo="informacao"
+      titulo={estado.retomado === 'recarga' ? 'A página foi recarregada' : 'Você já tinha começado este anúncio'}
+    >
       <p>
         Os textos continuam aqui. As fotos, o WhatsApp e a localização não ficam guardados: informe-os de novo antes de
         publicar.
@@ -428,7 +433,7 @@ export function FormularioDePublicacao(props: Props) {
             {editando ? 'Confira e altere o que precisar' : TITULOS.conferir}
           </h1>
           <div className="mt-6 lg:mt-8">
-            {avisoDaRecarga && <div className="mb-6 max-w-texto">{avisoDaRecarga}</div>}
+            {avisoDaRetomada && <div className="mb-6 max-w-texto">{avisoDaRetomada}</div>}
             <Conferencia
               rascunho={rascunho}
               erros={errosDaConferencia}
@@ -459,7 +464,7 @@ export function FormularioDePublicacao(props: Props) {
             onSubmit={continuar}
             className="max-w-formulario space-y-6"
           >
-            {avisoDaRecarga}
+            {avisoDaRetomada}
             {conteudo[passo]()}
             {podeContinuar && (
               <div className="pt-2">
