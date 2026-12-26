@@ -1,5 +1,6 @@
 import type { DetalheDoAnuncio } from '@lost-pets/contracts';
 import type { ReactNode } from 'react';
+import { DadosDoAnuncio, linhasDoLocal, linhasDoPet } from '@/anuncios/componentes/dados-do-anuncio';
 import { Galeria } from '@/anuncios/componentes/galeria';
 import { PalavraDoTipo } from '@/anuncios/componentes/palavra-do-tipo';
 import { descricaoDaFoto } from '@/anuncios/rotulos';
@@ -7,7 +8,6 @@ import { tempoDecorrido } from '@/anuncios/tempo-decorrido';
 import { Icone } from '@/identidade/componentes/icone';
 import { errosDoPasso, formatarWhatsapp, tituloDoRascunho } from '../regras';
 import type { Campo, Erros, FotoRecusada, Passo, Rascunho } from '../tipos';
-import { DadosDoAnuncio, linhasDoLocal, linhasDoPet } from './dados-do-anuncio';
 import { FotosRecusadas, fotosEmPreparo } from './escolha-das-fotos';
 import { LINK_DE_TEXTO } from './estilos';
 

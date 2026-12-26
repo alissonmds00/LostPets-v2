@@ -1,6 +1,5 @@
 import type { ComponentProps } from 'react';
-import { CabecaDoCampo, descritoPor } from './cabeca-do-campo';
-import { bordaDoCampo } from './estilos';
+import { bordaDoCampo, CabecaDoCampo, descritoPor } from '@/identidade/componentes/partes-do-campo';
 
 interface Props extends Omit<ComponentProps<'textarea'>, 'id' | 'className'> {
   id: string;

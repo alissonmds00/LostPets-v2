@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type ComponentProps } from 'react';
-import { Icone } from '@/identidade/componentes/icone';
+import { bordaDoCampo, CabecaDoCampo, descritoPor } from './partes-do-campo';
 
 interface Props extends Omit<ComponentProps<'input'>, 'id' | 'className'> {
   id: string;
@@ -20,24 +20,11 @@ export function Campo({ id, rotulo, ajuda, erro, erroEm, type = 'text', ...entra
   const [visivel, setVisivel] = useState(false);
   const senha = type === 'password';
   const invalido = Boolean(erro ?? erroEm);
-  const descricao = [erroEm, erro && `${id}-erro`, ajuda && `${id}-ajuda`].filter(Boolean).join(' ');
+  const descricao = [erroEm, descritoPor(id, { ajuda, erro })].filter(Boolean).join(' ');
 
   return (
     <div>
-      <label htmlFor={id} className="block font-bold">
-        {rotulo}
-      </label>
-      {ajuda && (
-        <p id={`${id}-ajuda`} className="text-legenda text-pretty text-tinta-suave">
-          {ajuda}
-        </p>
-      )}
-      {erro && (
-        <p id={`${id}-erro`} className="mt-2 flex gap-2 font-bold">
-          <Icone tipo="erro" />
-          <span className="min-w-0">{erro}</span>
-        </p>
-      )}
+      <CabecaDoCampo id={id} rotulo={rotulo} ajuda={ajuda} erro={erro} />
       <div className="mt-2 flex gap-2">
         <input
           {...entrada}
@@ -45,9 +32,7 @@ export function Campo({ id, rotulo, ajuda, erro, erroEm, type = 'text', ...entra
           type={senha && visivel ? 'text' : type}
           aria-invalid={invalido || undefined}
           aria-describedby={descricao || undefined}
-          className={`h-12 w-full min-w-0 rounded-controle bg-fundo text-corpo transition-colors duration-150 ease-saida ${
-            invalido ? 'border-4 border-tinta px-2.5' : 'border-2 border-contorno px-3 hover:border-tinta'
-          }`}
+          className={`${bordaDoCampo(invalido)} h-12`}
         />
         {senha && (
           <button

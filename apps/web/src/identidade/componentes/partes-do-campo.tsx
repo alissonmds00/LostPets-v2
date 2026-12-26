@@ -1,4 +1,4 @@
-import { Icone } from '@/identidade/componentes/icone';
+import { Icone } from './icone';
 
 interface Props {
   id: string;
@@ -7,7 +7,7 @@ interface Props {
   erro?: string;
 }
 
-/** Rótulo, regra e erro, na ordem do `Campo`, para os controles que não são uma linha de texto. */
+/** O que o `Campo` e os controles que não são uma linha de texto têm em comum: rótulo, regra, erro e borda. */
 export function CabecaDoCampo({ id, rotulo, ajuda, erro }: Props) {
   return (
     <>
@@ -39,4 +39,11 @@ export function AjudaEErro({ id, ajuda, erro }: Omit<Props, 'rotulo'>) {
 
 export function descritoPor(id: string, { ajuda, erro }: { ajuda?: string; erro?: string }): string | undefined {
   return [erro && `${id}-erro`, ajuda && `${id}-ajuda`].filter(Boolean).join(' ') || undefined;
+}
+
+/** Mais grossa com erro, sem mudar a altura. */
+export function bordaDoCampo(invalido: boolean): string {
+  return `w-full min-w-0 rounded-controle bg-fundo text-corpo transition-colors duration-150 ease-saida ${
+    invalido ? 'border-4 border-tinta px-2.5' : 'border-2 border-contorno px-3 hover:border-tinta'
+  }`;
 }
