@@ -13,6 +13,9 @@ interface Props {
   especie: Especie;
 }
 
+/** Abaixo de 360 px, menos folga dos lados, para o contador caber em uma linha entre os dois. */
+const BOTAO = `${botao.secundario} max-[22.5rem]:px-2`;
+
 /** Fotos no ritmo do visitante: sem troca automática e, com uma só, sem controles (CA-07). */
 export function Galeria({ fotos, descricao, especie }: Props) {
   const trilho = useRef<HTMLUListElement>(null);
@@ -59,18 +62,18 @@ export function Galeria({ fotos, descricao, especie }: Props) {
           type="button"
           onClick={() => irPara(atual - 1)}
           aria-disabled={atual === 0 ? true : undefined}
-          className={botao.secundario}
+          className={BOTAO}
         >
           <Seta paraTras /> Anterior
         </button>
-        <p aria-live="polite" className="font-bold tabular-nums">
+        <p aria-live="polite" className="font-bold whitespace-nowrap tabular-nums">
           {atual + 1} de {total}
         </p>
         <button
           type="button"
           onClick={() => irPara(atual + 1)}
           aria-disabled={atual === total - 1 ? true : undefined}
-          className={botao.secundario}
+          className={BOTAO}
         >
           Próxima <Seta />
         </button>
