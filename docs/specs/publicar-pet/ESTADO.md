@@ -20,7 +20,7 @@
 | 02 | Spec | ☑ | 2026-12-25 | issue 48; a partir daqui, os CAs valem como estão na spec |
 | 03 | Protótipo e testes | ☑ | 2026-12-25 | protótipo e 10 decisões aprovados pelo usuário; spec atualizada; 198 testes de integração, 25 unitários e 5 fluxos E2E pendentes |
 | 04 | Tickets | ☑ | 2026-12-25 | 18 tickets (issues 49 a 66), aprovados pelo usuário e auditados; o ticket N é a issue N + 48 |
-| 05 | Implementação | ◐ | 2026-12-25 | |
+| 05 | Implementação | ☑ | 2026-12-25 | tickets 49 a 65; code review em 2 levas, 16 bugs corrigidos; na ponta `77453e3`: 493 testes de integração, 87 unitários e 71 E2E verdes; sobras em `bugs.md` |
 | 06 | Gates e testes | ☐ | | |
 | 07 | Correção de bugs | ☐ | | |
 | 08 | PR e merge | ☐ | | |
@@ -68,11 +68,13 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 ## Pendências e decisões adiadas
 
 - Ver a seção 11 do `descoberta.md`.
-- Artefatos das etapas 01 a 04 commitados em `feat/publicar-pet`, sem push.
-- Os tickets 61 e 62 passam da meta de ~300 linhas, assim como o 51, com o motivo no próprio ticket.
+- Abertos em `bugs.md`: BUG-13 (só o CA-44, instável e não reproduzido) e BUG-17 a 21, adiados. Todos baixos.
+- Tela nova, fora do protótipo, a conferir com o usuário: "O envio anterior deu certo" (BUG-03).
+- Falta anotar na issue 65 o p95 da carga. A issue 66 é humana.
+- A branch é só local: nenhum push.
 - `.env` local: quem usa `pnpm run dev` precisa acrescentar `FOTO_TAMANHO_MAXIMO_EM_BYTES=3145728`, `ANUNCIOS_LIMITE=5` e `ANUNCIOS_PERIODO_EM_DIAS=30`.
-- Máquina: Node 24.24.0 instalado pelo nvm sem ativar (o ativo segue o 22). No Bash, ponha a pasta dele na frente do `PATH`.
+- Máquina: Node 24.24.0 instalado pelo nvm sem ativar (o ativo segue o 22). No Bash, ponha a pasta dele na frente do `PATH`. Os contêineres `lost-pets-*` são do usuário e têm o código anterior. Para o E2E sem pará-los, `bash .wf/e2e-portas.sh` troca as portas para 3200 a 3202 (não commitar), com `E2E_BASE_URL` e `E2E_BASE_URL_SEM_DEMONSTRACAO`.
 
 ## Próximo passo
 
-Molde `05` em andamento: ver a tabela de tickets.
+Molde `06`: gates e verificação das telas, em uma sessão nova.
