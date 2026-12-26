@@ -3,7 +3,7 @@ import { CONTORNO } from './contorno.js';
 
 /**
  * Cobre a simplificação do contorno e o arredondamento do ponto. Aceita cidades vizinhas coladas na fronteira. São 20 km
- * porque o litoral recortado do Maranhão tem ilhas habitadas a até 17 km do contorno, e a spec pede que elas entrem.
+ * porque o litoral recortado do Maranhão tem terra a até 17 km do contorno, e a spec pede que as ilhas habitadas entrem.
  */
 const FOLGA_EM_METROS = 20_000;
 const METROS_POR_GRAU = 111_320;
