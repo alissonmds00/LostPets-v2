@@ -20,6 +20,7 @@ import {
   errosDoRascunho,
   formatarWhatsapp,
   hojeEmBrasilia,
+  semOsErrosDe,
   tituloDoRascunho,
   umAnoAntes,
 } from '../regras';
@@ -153,7 +154,7 @@ export function FormularioDePublicacao(props: Props) {
     setEstado((antes) => ({
       ...antes,
       rascunho: { ...antes.rascunho, ...parte },
-      erros: Object.fromEntries(Object.entries(antes.erros).filter(([campo]) => !(campo in parte))),
+      erros: semOsErrosDe(antes.erros, Object.keys(parte)),
     }));
 
   // Passo novo: o título recebe o foco, para o leitor de tela dizer onde a pessoa está.
@@ -219,7 +220,7 @@ export function FormularioDePublicacao(props: Props) {
         ...('foto' in resultado
           ? {
               rascunho: { ...antes.rascunho, fotos: [...antes.rascunho.fotos, resultado.foto] },
-              erros: { ...antes.erros, fotos: undefined },
+              erros: semOsErrosDe(antes.erros, ['fotos']),
             }
           : { recusadas: [...antes.recusadas, { arquivo: arquivo.nome, motivo: resultado.recusa }] }),
       }));
@@ -236,7 +237,7 @@ export function FormularioDePublicacao(props: Props) {
       const { latitude, longitude, margemEmMetros } = resultado;
       return {
         ...antes,
-        erros: { ...antes.erros, localizacao: undefined },
+        erros: semOsErrosDe(antes.erros, ['localizacao']),
         localizacao: { em: 'obtida' },
         rascunho: { ...antes.rascunho, localizacao: { origem: 'aparelho', latitude, longitude, margemEmMetros } },
       };
