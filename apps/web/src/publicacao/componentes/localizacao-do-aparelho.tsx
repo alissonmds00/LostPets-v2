@@ -31,7 +31,7 @@ interface Props {
 export function LocalizacaoDoAparelho({ tipo, situacao, mantida, onResponder, onLocalizar, onManter, erro }: Props) {
   if (mantida && situacao.em === 'obtida') {
     return (
-      <div className="space-y-2">
+      <div data-foco="mantida" tabIndex={-1} className="space-y-2">
         <p className="font-bold">Localização</p>
         <p className="text-pretty">
           O anúncio continua com a localização que já tem. Para trocar, você precisa estar perto do lugar certo.
@@ -87,7 +87,7 @@ export function LocalizacaoDoAparelho({ tipo, situacao, mantida, onResponder, on
       {(situacao.em === 'perto' || buscando || falha) && (
         <>
           {falha ? (
-            <Comunicado tipo="erro" titulo={falha.titulo}>
+            <Comunicado tipo="erro" titulo={falha.titulo} id="localizacao-falha">
               {falha.texto(situacao, onManter !== undefined)}
             </Comunicado>
           ) : (
