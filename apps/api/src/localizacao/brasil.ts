@@ -1,11 +1,14 @@
 import type { Ponto } from '@lost-pets/contracts';
 import { CONTORNO } from './contorno.js';
 
-/** Cobre a simplificação do contorno e o arredondamento do ponto. Aceita cidades vizinhas coladas na fronteira. */
-const FOLGA_EM_METROS = 10_000;
+/**
+ * Cobre a simplificação do contorno e o arredondamento do ponto. Aceita cidades vizinhas coladas na fronteira. São 20 km
+ * porque o litoral recortado do Maranhão tem ilhas habitadas a até 17 km do contorno, e a spec pede que elas entrem.
+ */
+const FOLGA_EM_METROS = 20_000;
 const METROS_POR_GRAU = 111_320;
 
-/** Dentro do contorno do país ou a até cerca de 10 km dele (CA-43). */
+/** Dentro do contorno do país ou a até cerca de 20 km dele (CA-43). */
 export function ficaNoBrasil({ latitude, longitude }: Ponto): boolean {
   // Um plano com origem no ponto e medidas em metros: exato o bastante para a distância da folga.
   const metrosPorLongitude = METROS_POR_GRAU * Math.cos((latitude * Math.PI) / 180);
