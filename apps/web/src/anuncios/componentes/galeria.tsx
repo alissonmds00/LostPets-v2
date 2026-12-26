@@ -13,8 +13,8 @@ interface Props {
   especie: Especie;
 }
 
-/** Abaixo de 360 px, menos folga dos lados, para o contador caber em uma linha entre os dois. */
-const BOTAO = `${botao.secundario} max-[22.5rem]:px-2`;
+/** Abaixo de 375 px, menos folga dos lados: em Conferir, com a moldura, o contador já não cabia em uma linha em 360. */
+const BOTAO = `${botao.secundario} max-[23.4375rem]:px-2`;
 
 /** Fotos no ritmo do visitante: sem troca automática e, com uma só, sem controles (CA-07). */
 export function Galeria({ fotos, descricao, especie }: Props) {
