@@ -108,8 +108,7 @@ export function FormularioDePublicacao(props: Props) {
   const passosAbertos = PASSOS.filter((nome) => !(editando && nome === 'tipo'));
   // Quem volta de Entrar chega sem o passo no endereço: vale o do rascunho, e só até o endereço o dizer.
   const [aoAbrir, setAoAbrir] = useState(retomada?.passo);
-  const passo = passosAbertos.find((nome) => nome === pedido) ?? aoAbrir ?? passoInicial;
-  const voltaAConferir = passo !== 'conferir' && (editando || consulta.get('de') === 'conferir');
+  const passoPedido = passosAbertos.find((nome) => nome === pedido) ?? aoAbrir ?? passoInicial;
 
   const [estado, setEstado] = useState<EstadoDoFormulario>(() => ({
     erros: {},
@@ -120,6 +119,9 @@ export function FormularioDePublicacao(props: Props) {
     ...inicial,
   }));
   const { rascunho, erros, envio } = estado;
+  // Sem o tipo, só a primeira pergunta abre: depois de publicar, "voltar" chega aqui com o endereço de Conferir.
+  const passo = rascunho.tipo ? passoPedido : 'tipo';
+  const voltaAConferir = passo !== 'conferir' && Boolean(rascunho.tipo) && (editando || consulta.get('de') === 'conferir');
   const tipo = rascunho.tipo ?? 'perdido';
   // O de cada conferência: a aba pode ficar aberta de um dia para o outro (CA-39). Na edição, o servidor também monta a
   // tela, e vale o instante dele.
@@ -150,6 +152,14 @@ export function FormularioDePublicacao(props: Props) {
   useEffect(() => {
     if (pedido) setAoAbrir(undefined);
   }, [pedido]);
+  // O endereço acompanha o passo que abriu no lugar do pedido: senão, escolher o tipo mostraria Conferir de passagem.
+  useEffect(() => {
+    if (passo === passoPedido) return;
+    const nova = new URLSearchParams(consulta);
+    nova.set('passo', passo);
+    nova.delete('de');
+    window.history.replaceState(null, '', `?${nova}`);
+  }, [passo, passoPedido, consulta]);
 
   // O envio em curso já conta como sem resposta: a página pode ser recarregada antes de ela chegar.
   const semResposta = podeEstarPublicado || envio.em === 'enviando';
