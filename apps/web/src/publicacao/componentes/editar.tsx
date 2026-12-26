@@ -4,7 +4,7 @@ import type { ProprioAnuncio } from '@lost-pets/contracts';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { RAIZ, urlDoAnuncio } from '@/anuncios/rotas';
-import { ENTRAR, urlComOrigem } from '@/identidade/rotas';
+import { ENTRAR, TERMOS, urlComOrigem } from '@/identidade/rotas';
 import { marcarRecemGravado } from '../recem-gravado';
 import { rascunhoDoAnuncio } from '../regras';
 import { urlDeEditar } from '../rotas';
@@ -28,7 +28,12 @@ export function Editar({ anuncio, agora }: { anuncio: ProprioAnuncio; agora: Dat
       edicao={{ publicadoEm }}
       agora={agora}
       servicos={servicos}
-      enderecos={{ lista: RAIZ, entrar: urlComOrigem(ENTRAR, urlDeEditar(anuncio.id)), anuncio: urlDoAnuncio(anuncio.id) }}
+      enderecos={{
+        lista: RAIZ,
+        entrar: urlComOrigem(ENTRAR, urlDeEditar(anuncio.id)),
+        termos: urlComOrigem(TERMOS, urlDeEditar(anuncio.id)),
+        anuncio: urlDoAnuncio(anuncio.id),
+      }}
       aoGravar={(id) => {
         marcarRecemGravado(id, 'editado');
         router.push(urlDoAnuncio(id));

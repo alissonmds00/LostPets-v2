@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useCallback, useState, useSyncExternalStore } from 'react';
 import { RAIZ, urlDoAnuncio } from '@/anuncios/rotas';
-import { ENTRAR, urlComOrigem } from '@/identidade/rotas';
+import { ENTRAR, TERMOS, urlComOrigem } from '@/identidade/rotas';
 import { apagarRascunho, errosDoQueVoltou, guardarRascunho, lerRascunho, type RascunhoGuardado } from '../rascunho';
 import { marcarRecemGravado } from '../recem-gravado';
 import { hojeEmBrasilia, rascunhoInicial } from '../regras';
@@ -52,7 +52,11 @@ function PublicarNoNavegador({ nomeDaConta, marca, agora }: Props) {
       guardar={guardar}
       agora={agora}
       servicos={SERVICOS}
-      enderecos={{ lista: RAIZ, entrar: `${urlComOrigem(ENTRAR, PUBLICAR)}&aviso=sessao-vencida` }}
+      enderecos={{
+        lista: RAIZ,
+        entrar: `${urlComOrigem(ENTRAR, PUBLICAR)}&aviso=sessao-vencida`,
+        termos: urlComOrigem(TERMOS, PUBLICAR),
+      }}
       aoGravar={(id) => {
         apagarRascunho();
         marcarRecemGravado(id, 'publicado');

@@ -67,7 +67,7 @@ interface Props {
   agora: Date;
   servicos: ServicosDaPublicacao;
   /** `anuncio` só na edição. */
-  enderecos: { lista: string; entrar: string; anuncio?: string };
+  enderecos: { lista: string; entrar: string; termos: string; anuncio?: string };
   aoGravar: (id: string) => void;
   /** O que veio do rascunho desta aba. Só ao publicar (CA-52). */
   retomada?: Pick<RascunhoGuardado, 'passo' | 'chave' | 'semResposta'>;
@@ -476,10 +476,13 @@ export function FormularioDePublicacao(props: Props) {
 
   function acaoDoEnvio() {
     if (envio.em === 'enviando') return <ProgressoDoEnvio porcentagem={envio.porcentagem} editando={editando} />;
-    if (envio.em === 'sessao-vencida') {
+    if (envio.em === 'sessao-vencida' || envio.em === 'falta-aceite') {
       return (
-        <Link href={enderecos.entrar} className={`${botao.principal} w-full sm:w-auto sm:min-w-52`}>
-          Entrar de novo
+        <Link
+          href={envio.em === 'sessao-vencida' ? enderecos.entrar : enderecos.termos}
+          className={`${botao.principal} w-full sm:w-auto sm:min-w-52`}
+        >
+          {envio.em === 'sessao-vencida' ? 'Entrar de novo' : 'Ler e aceitar os termos'}
         </Link>
       );
     }
@@ -732,15 +735,18 @@ function RecadoDoEnvio({
         </Comunicado>
       );
     case 'sessao-vencida':
+    case 'falta-aceite':
       return (
-        <Comunicado tipo="informacao" titulo="A sua sessão terminou" focar>
+        <Comunicado tipo="informacao" titulo={envio.em === 'sessao-vencida' ? 'A sua sessão terminou' : 'Falta aceitar os termos'} focar>
           <p>
             {podeEstarPublicado
               ? `O envio anterior pode ter dado certo: confira ${editando ? 'o anúncio antes de alterar de novo' : 'na lista antes de publicar outro'}.`
               : editando
                 ? 'Nada foi salvo.'
                 : 'O anúncio não foi publicado.'}{' '}
-            Entre de novo e você volta para cá.
+            {envio.em === 'sessao-vencida'
+              ? 'Entre de novo e você volta para cá.'
+              : 'Aceite a versão atual e você volta para cá.'}
           </p>
           <p>
             {editando
