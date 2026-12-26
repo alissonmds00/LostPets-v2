@@ -8,12 +8,8 @@ import { apagarRascunho, errosDoQueVoltou, guardarRascunho, lerRascunho, type Ra
 import { marcarRecemGravado } from '../recem-gravado';
 import { hojeEmBrasilia, rascunhoInicial } from '../regras';
 import { PUBLICAR } from '../rotas';
-import { SERVICOS_DO_APARELHO } from '../servicos/do-aparelho';
 import { enviar } from '../servicos/envio';
-import type { ServicosDaPublicacao } from '../tipos';
 import { FormularioDePublicacao } from './formulario-de-publicacao';
-
-const SERVICOS: ServicosDaPublicacao = { ...SERVICOS_DO_APARELHO, enviar };
 
 interface Props {
   nomeDaConta: string;
@@ -63,7 +59,7 @@ function PublicarNoNavegador({ nomeDaConta, marca, agora }: Props) {
       retomada={retomada}
       guardar={guardar}
       agora={agora}
-      servicos={SERVICOS}
+      enviar={enviar}
       enderecos={{
         lista: RAIZ,
         entrar: `${urlComOrigem(ENTRAR, PUBLICAR)}&aviso=sessao-vencida`,

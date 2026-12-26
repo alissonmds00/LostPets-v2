@@ -1,11 +1,13 @@
 import { BYTES_DA_ASSINATURA, ehFormatoAceito } from '@lost-pets/contracts';
-import type { ArquivoEscolhido, FotoDoAnuncio, MotivoDaRecusa } from '../tipos';
+import type { FotoDoAnuncio, MotivoDaRecusa } from '../tipos';
 
 const MAIOR_LADO_EM_PIXELS = 1200;
 /** O padrão da API: 3 MB. */
 const TAMANHO_MAXIMO_EM_BYTES = 3 * 1024 * 1024;
 
-export interface ArquivoDoAparelho extends ArquivoEscolhido {
+export interface ArquivoDoAparelho {
+  id: string;
+  nome: string;
   arquivo: File;
 }
 
