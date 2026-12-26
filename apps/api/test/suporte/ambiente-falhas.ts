@@ -14,6 +14,7 @@ type OperacoesDeFalha = Pick<
   | 'bloquearGravacaoDeAnuncios'
   | 'contarConsultasEmAndamento'
   | 'contarConsultasBloqueadas'
+  | 'cancelarConsultasBloqueadas'
   | 'derrubarArmazenamento'
   | 'silenciarArmazenamento'
   | 'falharArmazenamentoDepoisDe'
@@ -147,5 +148,12 @@ export function operacoesDeFalha({ banco, proxy, proxyDoArmazenamento }: Context
     bloquearGravacaoDeAnuncios: () => bloquearAnuncios('EXCLUSIVE'),
     contarConsultasEmAndamento: () => contarConsultas(`state <> 'idle'`),
     contarConsultasBloqueadas: () => contarConsultas(`wait_event_type = 'Lock'`),
+    async cancelarConsultasBloqueadas() {
+      const { rows } = await banco.query(
+        `SELECT pg_cancel_backend(pid) FROM pg_stat_activity
+         WHERE datname = current_database() AND application_name = 'lost-pets-api' AND wait_event_type = 'Lock'`,
+      );
+      return rows.length;
+    },
   };
 }
