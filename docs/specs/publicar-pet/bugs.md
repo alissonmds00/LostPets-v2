@@ -1,0 +1,28 @@
+# Bugs e pendências: Publicação de anúncio
+
+Achados do code review da etapa 05 e dos relatórios dos tickets. Caminhos a partir de `apps/`; "formulário" é `web/src/publicacao/componentes/formulario-de-publicacao.tsx`.
+
+| ID | Severidade | Status | Descrição |
+|---|---|---|---|
+| BUG-01 | alta | aberto | CA-37: "Publicar" e "Salvar" ficam mudos. Adicionar foto ou obter o ponto grava o erro do campo como `undefined`, e o envio conta as chaves. Cenário: Conferir, "Alterar as fotos", adicionar foto, "voltar" do navegador, Publicar: nada acontece e nenhum erro aparece. |
+| BUG-02 | alta | aberto | CA-38 e CA-51: `falta_aceite` no envio cai em "A falha é nossa", ao publicar e ao editar, e "Tentar de novo" nunca funciona. Deveria levar aos termos e voltar. |
+| BUG-03 | alta | aberto | CA-41 e CA-53: depois de um envio sem resposta que foi gravado, mudar os dados e publicar devolve o anúncio antigo, a tela diz "Anúncio publicado" e apaga o rascunho. O que mudou, ou o outro pet, se perde. |
+| BUG-04 | média | aberto | CA-39: "hoje" é o dia em que a página abriu. Com a aba aberta de um dia para o outro, a data de hoje é recusada com um texto de edição ("O anúncio foi publicado em…"). |
+| BUG-05 | média | aberto | CA-43: em "Obter de novo", se a localização falhar, o ponto anterior continua valendo e a tela deixa publicar, embora diga que não dá. |
+| BUG-06 | baixa | aberto | CA-47: foto ainda em preparo fica fora do envio, sem aviso, se a pessoa for logo a Conferir e salvar. |
+| BUG-07 | baixa | aberto | CA-52: "A página foi recarregada" aparece também ao voltar da lista ou de Entrar. |
+| BUG-08 | baixa | aberto | "Voltar" do navegador depois de publicar abre Conferir vazio, com a faixa "Perdido". |
+| BUG-09 | baixa | aberto | CA-39: se a API recusar só a cidade, o foco pode não chegar ao campo, porque a lista está recarregando. |
+| BUG-10 | média | aberto | RNF-13: a tela fixa "5 anúncios em 30 dias" e os 3 MB da foto. Com outros valores no `.env`, o texto mente e a tela recusa foto que a API aceitaria. |
+| BUG-11 | média | aberto | CA-43: a folga de 10 km deixa fora ilhas do litoral do Maranhão, a até 17 km do contorno; a spec pede as ilhas habitadas. |
+| BUG-12 | baixa | aberto | CA-46: número colado da agenda com caracteres invisíveis de direção, espaço especial ou travessão é recusado, embora pareça certo. |
+| BUG-13 | baixa | aberto | Dois testes de integração falham às vezes por tempo: "CA-44 as fotos ficam na ordem escolhida" (o download do próprio teste no LocalStack trava) e "CA-19 falha 503 é registrada…" (o prazo do cliente vence o do banco). |
+| BUG-14 | baixa | aberto | Duplicações: rótulos e características do anúncio em `dados-do-anuncio.tsx` e `tela-detalhe.tsx`; rótulo, ajuda e borda de campo em `cabeca-do-campo.tsx`, `estilos.ts` e `identidade/componentes/campo.tsx`; 1200 px na API e na web. |
+| BUG-15 | baixa | aberto | `web/src/publicacao/servicos/do-aparelho.ts` desliga a checagem de tipos com `as unknown as`, sobra da versão simulada. |
+| BUG-16 | baixa | aberto | Documentos: `DESIGN.md` ainda limita o nome do cabeçalho a 9rem; o ADR-0001 diz que o anúncio registra a origem do ponto, e nada registra que isso ficou para `endereco-por-cep`. |
+| BUG-17 | baixa | aberto (adiado) | O formulário tem mais de 770 linhas e reúne navegação, fotos, localização, envio, passos e recados. Dividir antes da próxima mudança grande nele. |
+| BUG-18 | baixa | aberto (adiado) | Estrutura: cada recusa com dados pede uma subclasse em `recusa.ts` e um `instanceof` no filtro; seis parâmetros posicionais em `editar.ts`; `proprio-anuncio.consulta.ts` repete a projeção do detalhe. |
+| BUG-19 | baixa | aberto (adiado) | "Dono" no lugar de Anunciante no banco, na spec e em testes; "município" no lugar de Cidade em `municipios.ts`. A migration não pode ser editada. |
+| BUG-20 | baixa | aberto (adiado) | No web, `anuncios` e `publicacao` importam um do outro. O lint de fronteiras cobre só a API. |
+| BUG-21 | baixa | aberto (adiado) | Nenhuma tela credita o IBGE como fonte das cidades, e a citação pedida por ele não foi confirmada. Resolver antes de abrir ao público. |
+| BUG-22 | baixa | aberto | `CLAUDE.md` e `README.md` ainda dizem que não há publicação. Rodar `sincronizar-docs`. |
