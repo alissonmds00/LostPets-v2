@@ -5,6 +5,7 @@ import { useState, useTransition } from 'react';
 import { BotaoDeAcao } from '@/identidade/componentes/botao-de-acao';
 import { Comunicado } from '@/identidade/componentes/comunicado';
 import type { FalhaDaGravacao } from '@/identidade/api';
+import { apagarRascunho } from '@/publicacao/rascunho';
 import { sairDesteAparelho, sairDeTodosOsAparelhos } from '../acoes-de-saida';
 import { useAcaoDaTela } from './edicao';
 import { Secao } from './secao';
@@ -21,6 +22,8 @@ export function SecaoSair() {
   const { ocupado, setEmCurso } = useAcaoDaTela();
 
   function sair(saida: Saida) {
+    // Já no toque: no sucesso, a ação redireciona e nada mais roda aqui.
+    apagarRascunho();
     setFalha(null);
     setAndamento(saida);
     setEmCurso('sair');

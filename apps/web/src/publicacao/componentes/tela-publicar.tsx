@@ -7,10 +7,10 @@ import { PUBLICAR } from '../rotas';
 import { LimiteAtingido } from './limite-atingido';
 import { Publicar } from './publicar';
 
-export function TelaPublicar({ nomeDaConta }: { nomeDaConta: string }) {
+export function TelaPublicar({ nomeDaConta, marca }: { nomeDaConta: string; marca: string }) {
   return (
     <Moldura semPublicar>
-      <Publicar nomeDaConta={nomeDaConta} agora={new Date()} />
+      <Publicar nomeDaConta={nomeDaConta} marca={marca} agora={new Date()} />
     </Moldura>
   );
 }

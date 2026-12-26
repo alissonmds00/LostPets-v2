@@ -1,7 +1,5 @@
 // Os cinco fluxos críticos da publicação, com o sistema inteiro no ar. O nome do arquivo termina em
 // `fluxos.spec.ts` para rodar também no projeto de desktop.
-// Para ativar: implemente o que o fluxo usa em `sistemaDePublicacao` e troque
-// `test.skip(titulo, pendente(...), corpo)` por `test(titulo, corpo)`.
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import pg from 'pg';
 import { SENHA, sistemaComContas, type SistemaComContas } from './suporte/autenticacao.js';
@@ -25,10 +23,6 @@ interface SistemaDePublicacao extends SistemaComContas {
   atrasarOsEnvios(ms: number): Promise<void>;
 }
 
-function aImplementar(oQue: string): never {
-  throw new Error(`A implementar pelo ticket: ${oQue}`);
-}
-
 let banco: pg.Pool | undefined;
 
 async function controlarProxy(caminho: string, corpo = '') {
@@ -42,7 +36,9 @@ async function sistemaDePublicacao(): Promise<SistemaDePublicacao> {
   return {
     ...base,
     inserirAnuncioDe: (contaId, dados) => base.inserirAnuncio(dados, contaId),
-    gravarAceiteAnterior: () => aImplementar('gravar o aceite anterior'),
+    async gravarAceiteAnterior(contaId) {
+      await conexoes.query("INSERT INTO aceite (conta_id, versao, aceito_em) VALUES ($1, '2026-12-23', now())", [contaId]);
+    },
     async contarAnunciosDe(contaId) {
       const { rows } = await conexoes.query<{ total: number }>(
         'SELECT count(*)::int AS total FROM anuncio WHERE conta_id = $1',
@@ -54,11 +50,6 @@ async function sistemaDePublicacao(): Promise<SistemaDePublicacao> {
     atrasarOsEnvios: (ms) => controlarProxy('/atrasar-envios', String(ms)),
   };
 }
-
-/** Recebe o motivo literal, para a busca textual achar cada CA pendente. */
-const pendente = (...motivos: string[]) => ({
-  annotation: motivos.map((description) => ({ type: 'skip', description })),
-});
 
 // Coordenada fictícia em Salvador, com casas suficientes para reconhecer o original.
 const AQUI = { latitude: -12.9714217, longitude: -38.5108391, accuracy: 30 };
@@ -77,6 +68,10 @@ const publicarNoCabecalho = (page: Page) => acao(page, 'Publicar anúncio').firs
 /** O botão de Conferir: o cabeçalho tem um link com o mesmo nome. */
 const publicarNaConferencia = (page: Page) => principal(page).getByRole('button', { name: 'Publicar anúncio', exact: true });
 const continuar = (page: Page) => acao(page, 'Continuar').click();
+/** O que o mesmo botão diz quando o passo foi aberto a partir de Conferir. */
+const voltarAConferir = (page: Page) => acao(page, 'Voltar a Conferir').click();
+/** Tudo o que a aba guarda, como texto. */
+const guardadoNaAba = (page: Page) => page.evaluate(() => JSON.stringify({ ...sessionStorage }));
 
 /** Toca no rótulo, como a pessoa: o botão de rádio em si fica escondido. */
 async function marcar(page: Page, nome: RegExp) {
@@ -135,16 +130,8 @@ async function permitirALocalizacao(contexto: BrowserContext) {
   await contexto.setGeolocation(AQUI);
 }
 
-test.skip(
+test(
   'CA-37 CA-38 CA-46 CA-51 CA-52 CA-53 entrar, publicar um Perdido com foto e ver o detalhe',
-  pendente(
-    'pendente: CA-37',
-    'pendente: CA-38',
-    'pendente: CA-46',
-    'pendente: CA-51',
-    'pendente: CA-52',
-    'pendente: CA-53',
-  ),
   async ({ page, context, browser, isMobile }) => {
     test.setTimeout(90_000);
     // Arrange: quem aceitou só a versão anterior dos termos.
@@ -175,8 +162,14 @@ test.skip(
     for (const assunto of [/telefone/i, /fotos/i, /localização aproximada/i]) {
       await expect(principal(page)).toContainText(assunto);
     }
-    await acao(page, 'Aceito').click();
+    await acao(page, 'Aceito e tenho 18 anos ou mais').click();
     await preencherAteConferir(page, titulo);
+
+    // CA-52: o WhatsApp e a coordenada, nem arredondada, não são guardados.
+    const semOContatoNemOPonto = /90000-?0001|-12\.9|-38\.5|latitude|longitude|margem|whatsapp/i;
+    await expect.poll(() => guardadoNaAba(page)).toContain(titulo);
+    expect(await guardadoNaAba(page)).not.toMatch(semOContatoNemOPonto);
+    expect(await guardadoNaAba(page)).not.toContain(conta.email);
 
     // CA-52: ao recarregar, os textos ficam; fotos, localização e WhatsApp são pedidos de novo.
     await page.reload();
@@ -186,17 +179,18 @@ test.skip(
     for (const falta of [/fotos?/i, /localização/i, /whatsapp/i]) {
       await expect(principal(page)).toContainText(falta);
     }
-    await acao(page, /alterar.*fotos/i).click();
+    await acao(page, 'Escolher fotos').click();
     await escolherAsFotos(page);
-    await continuar(page);
-    await acao(page, /alterar.*(onde|local)/i).click();
+    await voltarAConferir(page);
+    await acao(page, 'Obter a localização').click();
     await usarALocalizacao(page);
-    await continuar(page);
-    await acao(page, /alterar.*contato/i).click();
+    await voltarAConferir(page);
+    await acao(page, 'Preencher o contato').click();
     await expect(page.getByLabel(/whatsapp/i)).toHaveValue('');
     await informarOContato(page);
-    await continuar(page);
-    await acao(page, 'Publicar').click();
+    await voltarAConferir(page);
+    expect(await guardadoNaAba(page)).not.toMatch(semOContatoNemOPonto);
+    await publicarNaConferencia(page).click();
 
     // Assert: CA-37 e CA-53.
     await expect(page).toHaveURL(/\/anuncios\/[0-9a-f-]{36}/);
@@ -230,8 +224,10 @@ test.skip(
 
     // CA-52: publicado, o rascunho some.
     await publicarNoCabecalho(page).click();
-    await expect(page.getByRole('radio', { name: /perdido/i })).not.toBeChecked();
+    await expect(page.getByRole('button', { name: /^perdido/i })).not.toHaveAttribute('aria-current');
     await expect(principal(page)).not.toContainText(titulo);
+    await expect(principal(page)).not.toContainText('A página foi recarregada');
+    expect(await guardadoNaAba(page)).not.toContain(titulo);
   },
 );
 
