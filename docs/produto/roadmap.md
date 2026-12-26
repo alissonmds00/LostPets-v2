@@ -18,7 +18,7 @@ Cada feature é uma fatia vertical que passa pelos moldes 01 a 08 do [guia](../w
 | # | Slug | O que entrega | Requisitos | Depende de | Status |
 |---|---|---|---|---|---|
 | 3 | `autenticacao` | Login com Google, senha no perfil, termos, papel de administrador e primeiros registros de auditoria | RF-04 a RF-06, RF-08, RF-25 | 1 | concluída |
-| 4 | `publicar-pet` | Anúncio com fotos, contato e localização do aparelho, e edição do próprio anúncio | RF-09, RF-11 a RF-14 (do RF-13, só editar) | 3 | em andamento |
+| 4 | `publicar-pet` | Anúncio com fotos, contato e localização do aparelho, e edição do próprio anúncio | RF-09, RF-11 a RF-14 (do RF-13, só editar) | 3 | concluída |
 | 5 | `endereco-por-cep` | ViaCEP, tabela de CEP do IBGE e preenchimento manual | RF-10 | 4 | a fazer |
 | 6 | `busca-por-raio` | Filtro por distância, inclusive para visitantes | RF-02 | 5 | a fazer |
 | 7 | `gerir-anuncio` | Meus anúncios e encerrar com desfecho | RF-13 | 4 | a fazer |

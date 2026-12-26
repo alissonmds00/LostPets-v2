@@ -122,5 +122,5 @@ Concluída: `listagem-publica`, a primeira feature do [roadmap](docs/produto/roa
 
 Concluída: `autenticacao` ([`ESTADO.md`](docs/specs/autenticacao/ESTADO.md)). Falta conferir o login com o Google real ([issue 45](https://github.com/alissonmds00/LostPets-v2/issues/45)). O deploy foi adiado; por enquanto, o sistema roda só localmente.
 
-Em andamento: `publicar-pet`, publicação e edição de anúncios, implementada e à espera da verificação final ([`ESTADO.md`](docs/specs/publicar-pet/ESTADO.md)).
+Concluída: `publicar-pet`, publicação e edição de anúncios ([`ESTADO.md`](docs/specs/publicar-pet/ESTADO.md)). Falta cronometrar uma publicação pelo celular ([issue 66](https://github.com/alissonmds00/LostPets-v2/issues/66)).
 <!-- sd:fim:status -->

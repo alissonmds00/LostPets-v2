@@ -5,9 +5,9 @@ Fonte: [issue 48](https://github.com/alissonmds00/LostPets-v2/issues/48) (preval
 ## Como rodar
 
 ```sh
-npx -y pnpm@12.30.1 run test:unit         # API: 25 verdes; web: 37 verdes
-npx -y pnpm@12.30.1 run test:integration  # API: 490 verdes, nenhum pulado
-npx -y pnpm@12.30.1 run test:e2e          # 69 verdes, com os 5 fluxos desta feature nos dois tamanhos
+npx -y pnpm@12.30.1 run test:unit         # API: 38 verdes; web: 49 verdes
+npx -y pnpm@12.30.1 run test:integration  # API: 493 verdes, nenhum pulado
+npx -y pnpm@12.30.1 run test:e2e          # 72 verdes, com os 5 fluxos desta feature nos dois tamanhos
 npx -y pnpm@12.30.1 run carga             # RNF-16
 ```
 

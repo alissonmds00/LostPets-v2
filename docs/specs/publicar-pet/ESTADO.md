@@ -23,7 +23,7 @@
 | 05 | Implementação | ☑ | 2026-12-25 | tickets 49 a 65; code review em 2 levas, 16 bugs corrigidos; na ponta `77453e3`: 493 testes de integração, 87 unitários e 71 E2E verdes; sobras em `bugs.md` |
 | 06 | Gates e testes | ☑ | 2026-12-25 | SHA `040270a`: G1 a G7 e G9 verdes (87 unitários, 493 de integração, 71 E2E, gitleaks); QA de tela: fluxos verdes, BUG-01 a 09 verificados, 3 bugs novos (BUG-23 alto, 24 e 25 baixos) |
 | 07 | Correção de bugs | ☑ | 2026-12-26 | BUG-23 a 25 corrigidos e conferidos no navegador em 1 rodada, com 1 ajuste; gates verdes em `372749e` (72 E2E) |
-| 08 | PR e merge | ☐ | | |
+| 08 | PR e merge | ☑ | 2026-12-26 | PR 67 por rebase em `main` (`5bdba3a`), CI verde; issues 48 a 65 fechadas; a 66 segue com o usuário |
 
 Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (registre o motivo)
 
@@ -35,12 +35,12 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 | Spec | [issue 48](https://github.com/alissonmds00/LostPets-v2/issues/48) |
 | Tickets | issues [49](https://github.com/alissonmds00/LostPets-v2/issues/49) a [66](https://github.com/alissonmds00/LostPets-v2/issues/66), ligadas à 48, com bloqueios nativos |
 | Plano de testes | `docs/specs/publicar-pet/plano-de-testes.md` |
-| Protótipo (código) | rotas em `apps/web/src/app/prototipo/` (índice em `/prototipo`); componentes reaproveitáveis em `apps/web/src/publicacao/`; `mocks/` é descartável |
+| Protótipo (código) | removido no ticket 65 (ver histórico); telas reais em `apps/web/src/publicacao/` |
 | Protótipo (capturas) | `docs/specs/publicar-pet/prototipo/` |
 | Relatório de gates | `docs/specs/publicar-pet/relatorio-gates.md` |
 | Bugs | `docs/specs/publicar-pet/bugs.md` |
 | ADRs desta feature | nenhum completo; 8 linhas no registro leve |
-| PR | |
+| PR | [67](https://github.com/alissonmds00/LostPets-v2/pull/67) |
 
 ## Tickets (preenchido durante a etapa 05)
 
@@ -70,11 +70,11 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 - Ver a seção 11 do `descoberta.md`.
 - Abertos em `bugs.md`: BUG-13 (só o CA-44, instável e não reproduzido), BUG-17 a 21, adiados, e BUG-26. Todos baixos.
 - Tela nova, fora do protótipo, a conferir com o usuário: "O envio anterior deu certo" (BUG-03).
-- Falta anotar na issue 65 o p95 da carga. A issue 66 é humana.
-- A branch é só local: nenhum push.
+- A issue 66 é humana: cronometrar uma publicação.
+- O rebase merge reescreveu os SHAs: os das tabelas, do `bugs.md` e do relatório são os da branch, não os de `main`. Procure pelo `Refs:`.
 - `.env` local: quem usa `pnpm run dev` precisa acrescentar `FOTO_TAMANHO_MAXIMO_EM_BYTES=3145728`, `ANUNCIOS_LIMITE=5` e `ANUNCIOS_PERIODO_EM_DIAS=30`.
 - Máquina: Node 24.24.0 instalado pelo nvm sem ativar (o ativo segue o 22). No Bash, ponha a pasta dele na frente do `PATH`. Os contêineres `lost-pets-*` são do usuário e têm o código anterior. Para o E2E sem pará-los, `bash .wf/e2e-portas.sh` troca as portas para 3200 a 3202 (não commitar), com `E2E_BASE_URL` e `E2E_BASE_URL_SEM_DEMONSTRACAO`.
 
 ## Próximo passo
 
-Molde `08`: push, PR e merge, com a confirmação do usuário.
+Feature concluída. Para o usuário: cronometrar uma publicação (issue 66). A próxima vem do roadmap, pelo molde `01`.
