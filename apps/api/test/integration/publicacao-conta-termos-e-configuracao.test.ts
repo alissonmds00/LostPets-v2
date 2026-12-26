@@ -1,6 +1,4 @@
 // Vínculo com a conta (CA-50), versão nova dos termos (CA-51) e configuração (RNF-13).
-// Para ativar um teste, complete o que ele usa em `suporte/publicacao.ts` e apague a linha
-// `skip('pendente: ...')`.
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { parseEnv } from 'node:util';

@@ -1,6 +1,4 @@
 // Editar o próprio anúncio (CA-47) e quem não pode editar (CA-48).
-// Para ativar um teste, complete o que ele usa em `suporte/publicacao.ts` e apague a linha
-// `skip('pendente: CA-xx')`.
 import { FOTO_NOVA, PARTE_DAS_FOTOS, PARTE_DOS_DADOS, type PaginaDeAnuncios } from '@lost-pets/contracts';
 import { describe, expect, test } from 'vitest';
 import { diaEmSaoPaulo, type Estado, type Resposta } from '../suporte/ambiente.js';

@@ -46,7 +46,7 @@ import { LocalizacaoDoAparelho } from './localizacao-do-aparelho';
 import { Opcoes } from './opcoes';
 import { ProgressoDoEnvio } from './progresso-do-envio';
 
-export interface EstadoDoFormulario {
+interface EstadoDoFormulario {
   rascunho: Rascunho;
   erros: Erros;
   emPreparo: number;
@@ -58,7 +58,7 @@ export interface EstadoDoFormulario {
 }
 
 interface Props {
-  inicial: Partial<EstadoDoFormulario> & Pick<EstadoDoFormulario, 'rascunho'>;
+  inicial: Pick<EstadoDoFormulario, 'rascunho'> & Partial<Pick<EstadoDoFormulario, 'erros' | 'recarregada'>>;
   passoInicial: Passo;
   /** O anúncio que está sendo editado. */
   edicao?: { publicadoEm: Date };
@@ -67,7 +67,7 @@ interface Props {
   servicos: ServicosDaPublicacao;
   /** `anuncio` só na edição. */
   enderecos: { lista: string; entrar: string; anuncio?: string };
-  aoGravar: (rascunho: Rascunho, id: string) => void;
+  aoGravar: (id: string) => void;
   /** O que veio do rascunho desta aba. Só ao publicar (CA-52). */
   retomada?: Pick<RascunhoGuardado, 'passo' | 'chave' | 'semResposta'>;
   /** Chamada a cada mudança do que sobrevive à recarga. Só ao publicar. */
@@ -276,7 +276,7 @@ export function FormularioDePublicacao(props: Props) {
     ocupado.current = false;
     if (resultado.em === 'gravado') {
       gravado.current = true;
-      return aoGravar(rascunho, resultado.id);
+      return aoGravar(resultado.id);
     }
     if (resultado.em === 'campos-recusados') return mostrarRecusa(resultado.erros);
     if (resultado.em === 'fotos-recusadas') {

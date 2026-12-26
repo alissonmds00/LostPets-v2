@@ -9,7 +9,7 @@ export interface Aviso {
 }
 
 /** O que a pessoa lê ao chegar em Entrar vinda do Google, de uma sessão encerrada ou de uma recusa. */
-export const AVISOS = {
+const AVISOS = {
   cancelado: {
     tipo: 'informacao',
     titulo: 'Você cancelou o login com o Google',

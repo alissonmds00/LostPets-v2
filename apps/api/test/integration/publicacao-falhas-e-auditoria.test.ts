@@ -1,6 +1,4 @@
 // Falha de dependência (CA-45) e registro de auditoria (CA-49).
-// Para ativar um teste, complete o que ele usa em `suporte/publicacao.ts` e apague a linha
-// `skip('pendente: CA-xx')`.
 import { describe, expect, test } from 'vitest';
 import type { Resposta } from '../suporte/ambiente.js';
 import { usuarioComAceite } from '../suporte/identidade.js';

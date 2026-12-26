@@ -100,7 +100,7 @@ export interface ArquivoEscolhido {
   nome: string;
 }
 
-/** O que a tela pede ao aparelho e à API. O protótipo entrega versões simuladas. */
+/** O que a tela pede ao aparelho e à API. */
 export interface ServicosDaPublicacao<A extends ArquivoEscolhido = ArquivoEscolhido> {
   escolherFotos: (origem: 'camera' | 'galeria') => Promise<A[]>;
   /** Reduz a foto no navegador ou diz por que ela não serve. */

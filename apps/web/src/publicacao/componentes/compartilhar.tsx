@@ -10,14 +10,13 @@ export interface PropsDoCompartilhar {
   link: string;
   /** Abre o menu do aparelho ou, sem ele, copia o link. */
   compartilhar: () => Promise<ResultadoDoCompartilhamento>;
-  resultadoInicial?: ResultadoDoCompartilhamento;
   /** Há outra ação principal ao lado. */
   secundario?: boolean;
 }
 
 /** Para o anunciante, em toda visita ao próprio anúncio (CA-53). */
-export function Compartilhar({ link, compartilhar, resultadoInicial, secundario }: PropsDoCompartilhar) {
-  const [resultado, setResultado] = useState(resultadoInicial);
+export function Compartilhar({ link, compartilhar, secundario }: PropsDoCompartilhar) {
+  const [resultado, setResultado] = useState<ResultadoDoCompartilhamento>();
   return (
     <div className="space-y-4">
       <BotaoDeAcao variante={secundario ? 'secundario' : 'principal'} onClick={async () => setResultado(await compartilhar())}>

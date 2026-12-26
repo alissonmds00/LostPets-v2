@@ -53,7 +53,7 @@ function PublicarNoNavegador({ nomeDaConta, marca, agora }: Props) {
       agora={agora}
       servicos={SERVICOS}
       enderecos={{ lista: RAIZ, entrar: `${urlComOrigem(ENTRAR, PUBLICAR)}&aviso=sessao-vencida` }}
-      aoGravar={(_rascunho, id) => {
+      aoGravar={(id) => {
         apagarRascunho();
         marcarRecemGravado(id, 'publicado');
         router.push(urlDoAnuncio(id));

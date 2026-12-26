@@ -165,7 +165,7 @@ components:
 
 # Design System: Lost Pets
 
-> Cores, fonte e componentes da lista e do anúncio foram aprovados na `listagem-publica`; os da conta (campo, comunicado, botão do Google, acesso no cabeçalho, seções do Perfil), na `autenticacao`. Os da publicação estão no protótipo da `publicar-pet`, à espera de aprovação.
+> Cores, fonte e componentes da lista e do anúncio foram aprovados na `listagem-publica`; os da conta (campo, comunicado, botão do Google, acesso no cabeçalho, seções do Perfil), na `autenticacao`. Os da publicação (ação no cabeçalho, passos do formulário, fotos, localização, conferência, envio e o que só o anunciante vê), na `publicar-pet`; o código está em `apps/web/src/publicacao/componentes/`.
 > Fonte executável dos tokens: `apps/web/src/app/globals.css`. Mude os dois juntos.
 
 ## 1. Overview
