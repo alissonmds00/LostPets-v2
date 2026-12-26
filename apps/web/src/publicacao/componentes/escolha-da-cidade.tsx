@@ -13,11 +13,13 @@ interface Props {
   /** Rejeita quando a lista não vem. */
   listarCidades: (uf: string) => Promise<string[]>;
   erro?: string;
+  /** A lista chegou, ou falhou. Precisa ser sempre a mesma função. */
+  onCarregar: () => void;
 }
 
 type Lista = { em: 'carregando' } | { em: 'falha' } | { em: 'pronta'; cidades: string[] };
 
-export function EscolhaDaCidade({ uf, cidade, onEscolher, listarCidades, erro }: Props) {
+export function EscolhaDaCidade({ uf, cidade, onEscolher, listarCidades, erro, onCarregar }: Props) {
   const [lista, setLista] = useState<Lista>({ em: 'carregando' });
   const [tentativa, setTentativa] = useState(0);
 
@@ -25,14 +27,19 @@ export function EscolhaDaCidade({ uf, cidade, onEscolher, listarCidades, erro }:
     // A resposta de um estado que já foi trocado não vale.
     let vale = true;
     setLista({ em: 'carregando' });
+    const chegar = (nova: Lista) => {
+      if (!vale) return;
+      setLista(nova);
+      onCarregar();
+    };
     listarCidades(uf).then(
-      (cidades) => vale && setLista({ em: 'pronta', cidades }),
-      () => vale && setLista({ em: 'falha' }),
+      (cidades) => chegar({ em: 'pronta', cidades }),
+      () => chegar({ em: 'falha' }),
     );
     return () => {
       vale = false;
     };
-  }, [uf, listarCidades, tentativa]);
+  }, [uf, listarCidades, tentativa, onCarregar]);
 
   if (lista.em === 'pronta') {
     return <CampoDaCidade key={uf} cidades={lista.cidades} cidade={cidade} onEscolher={onEscolher} erro={erro} />;
@@ -50,7 +57,8 @@ export function EscolhaDaCidade({ uf, cidade, onEscolher, listarCidades, erro }:
     );
   }
   return (
-    <div>
+    // Com a cidade recusada, o foco do erro espera por este campo.
+    <div data-aguardando={erro ? '' : undefined}>
       <p className="font-bold">Cidade</p>
       <p
         role="status"
