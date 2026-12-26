@@ -88,10 +88,13 @@ export type Envio =
   /** `proximaVaga` é o dia em Brasília, `AAAA-MM-DD`. */
   | { em: 'limite'; proximaVaga: string }
   | { em: 'nao-editavel' }
-  | { em: 'campos-recusados' };
+  | { em: 'campos-recusados' }
+  /** Um envio anterior já tinha publicado, e o que mudou depois dele não entrou (CA-41). */
+  | { em: 'ja-publicado'; id: string };
 
 export type ResultadoDoEnvio =
-  | { em: 'gravado'; id: string }
+  /** `jaPublicado`: quem gravou foi um envio anterior com a mesma chave, e o deste não entrou. */
+  | { em: 'gravado'; id: string; jaPublicado?: true }
   | { em: 'campos-recusados'; erros: Erros }
   /** A pessoa fica em Conferir, onde vê a foto que precisa trocar. */
   | { em: 'fotos-recusadas'; erro: string }

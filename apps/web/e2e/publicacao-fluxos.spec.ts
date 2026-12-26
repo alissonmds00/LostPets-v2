@@ -1,4 +1,4 @@
-// Os cinco fluxos críticos da publicação, com o sistema inteiro no ar. O nome do arquivo termina em
+// Os fluxos críticos da publicação, com o sistema inteiro no ar. O nome do arquivo termina em
 // `fluxos.spec.ts` para rodar também no projeto de desktop.
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import pg from 'pg';
@@ -366,6 +366,41 @@ test(
     await expect(principal(page).getByRole('status').filter({ hasText: 'Publicando o anúncio' })).toBeAttached();
     await expect(page).toHaveURL(/\/anuncios\/[0-9a-f-]{36}/, { timeout: 20_000 });
     expect(await sistema.contarAnunciosDe(conta.id)).toBe(1);
+  },
+);
+
+test(
+  'CA-41 CA-53 o que mudou depois de um envio sem resposta não se perde',
+  async ({ page, context }) => {
+    // Arrange: a API grava o primeiro envio, e a resposta se perde.
+    const sistema = await sistemaDePublicacao();
+    const conta = await sistema.gravarConta({ aceitouTermos: true });
+    await sistema.entrarPeloBanco(context, conta.id);
+    await permitirALocalizacao(context);
+    await page.goto('/publicar');
+    await preencherAteConferir(page, 'Sumiu o Thor no Rio Vermelho');
+    await sistema.perderARespostaDoProximoEnvio();
+    await publicarNaConferencia(page).click();
+    await expect(acao(page, 'Tentar de novo')).toBeVisible();
+
+    // Act: o título muda antes de tentar de novo.
+    await acao(page, /alterar.*título/i).click();
+    await page.getByLabel('Título', { exact: true }).fill('A Mel também sumiu');
+    await voltarAConferir(page);
+    await publicarNaConferencia(page).click();
+
+    // Assert: nada é dado por publicado, e o que foi escrito continua na tela e na aba.
+    await expect(principal(page)).toContainText('As mudanças que você fez depois não entraram nele.');
+    await expect(acao(page, 'Ver o anúncio publicado')).toBeVisible();
+    await expect(principal(page)).toContainText('A Mel também sumiu');
+    expect(await guardadoNaAba(page)).toContain('A Mel também sumiu');
+    expect(await sistema.contarAnunciosDe(conta.id)).toBe(1);
+
+    // Act e assert: como outro anúncio, com o que está na tela.
+    await acao(page, 'Publicar como outro anúncio').click();
+    await expect(page).toHaveURL(/\/anuncios\/[0-9a-f-]{36}/);
+    await expect(principal(page)).toContainText('A Mel também sumiu');
+    expect(await sistema.contarAnunciosDe(conta.id)).toBe(2);
   },
 );
 

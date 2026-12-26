@@ -1,5 +1,6 @@
 // O que o rascunho guarda e o que ele recusa ao ler (CA-52). O fluxo de navegador só alcança o caminho feliz.
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { resumoDoEnvio } from './envio-anterior';
 import { apagarRascunho, errosDoQueVoltou, guardarRascunho, lerRascunho, type RascunhoGuardado } from './rascunho';
 import { rascunhoInicial } from './regras';
 
@@ -23,6 +24,7 @@ const PREENCHIDO: RascunhoGuardado = {
     fotos: [{ id: 'foto-1', url: 'blob:foto-sentinela' }],
   },
 };
+PREENCHIDO.enviado = resumoDoEnvio(PREENCHIDO.rascunho);
 
 let guardados: Map<string, string>;
 
@@ -49,6 +51,7 @@ describe('CA-52 rascunho da aba', () => {
     expect(texto()).not.toMatch(/71900000001|12\.97|38\.51|margem|foto|whatsapp|localizacao/i);
     expect(lerRascunho('conta-a', vazio)).toEqual({
       ...PREENCHIDO,
+      enviado: { textos: PREENCHIDO.enviado!.textos },
       rascunho: { ...PREENCHIDO.rascunho, whatsapp: '', localizacao: undefined, fotos: [] },
     });
   });

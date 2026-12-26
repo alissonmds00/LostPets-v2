@@ -125,8 +125,12 @@ export const dadosDaEdicaoSchema = (anuncio: { tipo: Tipo; publicadoEm: Date }) 
       { when: () => true },
     );
 
-/** A resposta de publicar e de editar: nada além do identificador. */
-export const anuncioPublicadoSchema = z.object({ id: idDoAnuncioSchema });
+/** A resposta de publicar e de editar. */
+export const anuncioPublicadoSchema = z.object({
+  id: idDoAnuncioSchema,
+  /** Só ao publicar: a chave já tinha publicado este anúncio, e o que veio agora não foi gravado (CA-41). */
+  jaPublicado: z.literal(true).optional(),
+});
 
 export type DadosDaPublicacao = z.infer<typeof dadosDaPublicacaoSchema>;
 export type DadosDaEdicao = z.infer<ReturnType<typeof dadosDaEdicaoSchema>>;

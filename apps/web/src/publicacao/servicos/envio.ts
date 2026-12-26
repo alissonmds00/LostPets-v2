@@ -68,7 +68,7 @@ function resultadoDe({ status, responseText }: XMLHttpRequest, rascunho: Rascunh
   const corpo = lerJson(responseText);
   if (status === 201 || status === 200) {
     const gravado = anuncioPublicadoSchema.safeParse(corpo).data;
-    return gravado ? { em: 'gravado', id: gravado.id } : { em: 'sem-resposta' };
+    return gravado ? { em: 'gravado', ...gravado } : { em: 'sem-resposta' };
   }
   if (status === 401) return { em: 'sessao-vencida' };
   if (status === 413) {

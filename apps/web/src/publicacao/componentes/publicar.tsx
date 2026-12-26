@@ -71,9 +71,9 @@ function abrir(marca: string, nomeDaConta: string, agora: Date) {
   const vazio = rascunhoInicial(nomeDaConta, agora);
   const guardado = lerRascunho(marca, vazio);
   if (!guardado) return { inicial: { rascunho: vazio }, retomada: undefined };
-  const { rascunho, passo, chave, semResposta } = guardado;
+  const { rascunho, passo, chave, semResposta, enviado } = guardado;
   return {
     inicial: { rascunho, erros: errosDoQueVoltou(rascunho, hojeEmBrasilia(agora)), recarregada: true },
-    retomada: { passo, chave, semResposta },
+    retomada: { passo, chave, semResposta, enviado },
   };
 }
