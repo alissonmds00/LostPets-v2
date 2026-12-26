@@ -22,7 +22,7 @@
 | 04 | Tickets | ☑ | 2026-12-25 | 18 tickets (issues 49 a 66), aprovados pelo usuário e auditados; o ticket N é a issue N + 48 |
 | 05 | Implementação | ☑ | 2026-12-25 | tickets 49 a 65; code review em 2 levas, 16 bugs corrigidos; na ponta `77453e3`: 493 testes de integração, 87 unitários e 71 E2E verdes; sobras em `bugs.md` |
 | 06 | Gates e testes | ☑ | 2026-12-25 | SHA `040270a`: G1 a G7 e G9 verdes (87 unitários, 493 de integração, 71 E2E, gitleaks); QA de tela: fluxos verdes, BUG-01 a 09 verificados, 3 bugs novos (BUG-23 alto, 24 e 25 baixos) |
-| 07 | Correção de bugs | ◐ | 2026-12-25 | rodada 1: BUG-23 a 25 |
+| 07 | Correção de bugs | ☑ | 2026-12-26 | BUG-23 a 25 corrigidos e conferidos no navegador em 1 rodada, com 1 ajuste; gates verdes em `372749e` (72 E2E) |
 | 08 | PR e merge | ☐ | | |
 
 Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (registre o motivo)
@@ -68,7 +68,7 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 ## Pendências e decisões adiadas
 
 - Ver a seção 11 do `descoberta.md`.
-- Abertos em `bugs.md`: BUG-13 (só o CA-44, instável e não reproduzido) e BUG-17 a 21, adiados. Todos baixos.
+- Abertos em `bugs.md`: BUG-13 (só o CA-44, instável e não reproduzido), BUG-17 a 21, adiados, e BUG-26. Todos baixos.
 - Tela nova, fora do protótipo, a conferir com o usuário: "O envio anterior deu certo" (BUG-03).
 - Falta anotar na issue 65 o p95 da carga. A issue 66 é humana.
 - A branch é só local: nenhum push.
@@ -77,4 +77,4 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 
 ## Próximo passo
 
-Molde `07` em andamento: ver `bugs.md`. O sistema dos gates (`lost-pets-gates`, portas 3200, 3201, 4666 e 5533) segue no ar, a partir de `.claude/worktrees/gates`; derrubar ao fim.
+Molde `08`: push, PR e merge, com a confirmação do usuário.
