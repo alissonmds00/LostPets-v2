@@ -3,7 +3,7 @@
 import type { Tipo } from '@lost-pets/contracts';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useReducer, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Seta } from '@/anuncios/componentes/seta';
 import { botao } from '@/anuncios/componentes/botao';
 import { ROTULO_DA_ESPECIE, ROTULO_DO_PORTE, ROTULO_DO_SEXO } from '@/anuncios/rotulos';
@@ -133,6 +133,9 @@ export function FormularioDePublicacao(props: Props) {
   const passoVisto = useRef(passo);
   /** O passo cujo primeiro erro deve receber o foco assim que aparecer. */
   const focarNoErro = useRef<Passo | null>(null);
+  /** O campo do primeiro erro ainda não estava na tela. */
+  const aguardouOCampo = useRef(false);
+  const [, redesenhar] = useReducer((vezes: number) => vezes + 1, 0);
   const chave = useRef(retomada?.chave);
   /** O que foi nos envios com essa chave que podem ter sido gravados. */
   const enviado = useRef(retomada?.enviado);
@@ -189,8 +192,17 @@ export function FormularioDePublicacao(props: Props) {
 
   useEffect(() => {
     if (focarNoErro.current !== passo) return;
+    const alvo = tela.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalido], [data-aguardando]');
+    // A lista das cidades está a caminho: quando ela chega, a tela é desenhada de novo.
+    if (alvo?.matches('[data-aguardando]')) {
+      aguardouOCampo.current = true;
+      return;
+    }
     focarNoErro.current = null;
-    const alvo = tela.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalido]');
+    // Quem foi para outro campo durante a espera não é tirado dele.
+    const aguardou = aguardouOCampo.current;
+    aguardouOCampo.current = false;
+    if (aguardou && document.activeElement?.matches('input, textarea, select')) return;
     const controle = alvo?.matches('[role="radiogroup"], [role="group"]')
       ? // O primeiro à vista: no computador, o botão da câmera está escondido.
         [...alvo.querySelectorAll<HTMLElement>('input, button')].find((item) => item.offsetParent)
@@ -391,6 +403,7 @@ export function FormularioDePublicacao(props: Props) {
             erros={erros}
             escrever={escrever}
             listarCidades={servicos.listarCidades}
+            onCarregarAsCidades={redesenhar}
             ultimoDia={diaDaPublicacao()}
           />
         )}
@@ -639,10 +652,12 @@ interface PropsDoLocal extends PropsDoPasso {
   tipo: Tipo;
   editando: boolean;
   listarCidades: (uf: string) => Promise<string[]>;
+  onCarregarAsCidades: () => void;
   ultimoDia: string;
 }
 
-function PassoDoLocal({ rascunho, tipo, editando, erros, escrever, listarCidades, ultimoDia }: PropsDoLocal) {
+function PassoDoLocal(props: PropsDoLocal) {
+  const { rascunho, tipo, editando, erros, escrever, listarCidades, onCarregarAsCidades, ultimoDia } = props;
   return (
     <div className="space-y-6 border-t-2 border-tinta pt-6">
       <p className="text-pretty">
@@ -663,6 +678,7 @@ function PassoDoLocal({ rascunho, tipo, editando, erros, escrever, listarCidades
           onEscolher={(cidade) => escrever({ cidade })}
           listarCidades={listarCidades}
           erro={erros.cidade}
+          onCarregar={onCarregarAsCidades}
         />
       )}
       <Campo
