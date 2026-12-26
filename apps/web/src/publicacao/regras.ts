@@ -66,11 +66,11 @@ const VERBO_DA_DATA: Record<Tipo, string> = {
   doacao: '',
 };
 
-function erroDaData(r: Rascunho, diaDaPublicacao: string): string | undefined {
+function erroDaData(r: Rascunho, diaDaPublicacao: string, editando: boolean): string | undefined {
   if (!r.tipo || r.tipo === 'doacao') return;
   if (!r.dataDoOcorrido) return `Escolha o dia em que ${VERBO_DA_DATA[r.tipo]}.`;
   if (r.dataDoOcorrido > diaDaPublicacao) {
-    return diaDaPublicacao < diaEmBrasilia(new Date())
+    return editando && diaDaPublicacao < diaEmBrasilia(new Date())
       ? `O anúncio foi publicado em ${dataPorExtenso(diaDaPublicacao)}. Escolha esse dia ou um anterior.`
       : 'Este dia ainda não chegou. Escolha hoje ou um dia anterior.';
   }
@@ -93,7 +93,7 @@ export const CAMPOS_DO_PASSO: Record<Passo, Campo[]> = {
  * Todos os erros do rascunho.
  * @param diaDaPublicacao hoje ou, na edição, o dia em que o anúncio foi publicado
  */
-export function errosDoRascunho(r: Rascunho, diaDaPublicacao: string): Erros {
+export function errosDoRascunho(r: Rascunho, diaDaPublicacao: string, editando = false): Erros {
   const erros: Erros = {
     tipo: r.tipo ? undefined : 'Escolha o tipo do anúncio.',
     fotos: r.fotos.length > 0 ? undefined : 'Escolha pelo menos 1 foto.',
@@ -106,7 +106,7 @@ export function errosDoRascunho(r: Rascunho, diaDaPublicacao: string): Erros {
     cidade: !r.uf || r.cidade ? undefined : 'Escolha uma cidade da lista.',
     bairro: erroDoTamanho('bairro', r.bairro, 'Escreva o bairro.'),
     pontoDeReferencia: erroDoTamanho('pontoDeReferencia', r.pontoDeReferencia),
-    dataDoOcorrido: erroDaData(r, diaDaPublicacao),
+    dataDoOcorrido: erroDaData(r, diaDaPublicacao, editando),
     titulo: erroDoTamanho('titulo', tituloDoRascunho(r), 'Escreva um título.'),
     descricao: erroDoTamanho('descricao', r.descricao, 'Escreva uma descrição.'),
     nomeDoContato: erroDoTamanho('nomeDoContato', r.nomeDoContato, 'Escreva o nome de quem vai atender.'),
@@ -143,8 +143,8 @@ const CAMPO_DA_API: Partial<Record<string, Campo>> = {
 };
 
 /** Os campos que a API recusou, com a mensagem da regra da tela, se ela também os recusa. */
-export function errosDaRecusa(campos: string[], r: Rascunho, diaDaPublicacao: string): Erros {
-  const daTela = errosDoRascunho(r, diaDaPublicacao);
+export function errosDaRecusa(campos: string[], r: Rascunho, diaDaPublicacao: string, editando = false): Erros {
+  const daTela = errosDoRascunho(r, diaDaPublicacao, editando);
   const erros: Erros = {};
   for (const nome of campos) {
     const campo = CAMPO_DA_API[nome];

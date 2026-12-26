@@ -119,8 +119,11 @@ export function FormularioDePublicacao(props: Props) {
   }));
   const { rascunho, erros, envio } = estado;
   const tipo = rascunho.tipo ?? 'perdido';
-  const hoje = hojeEmBrasilia(agora);
-  const diaDaPublicacao = edicao ? hojeEmBrasilia(edicao.publicadoEm) : hoje;
+  // O de cada conferência: a aba pode ficar aberta de um dia para o outro (CA-39). Na edição, o servidor também monta a
+  // tela, e vale o instante dele.
+  const momento = edicao ? agora : new Date();
+  const diaDaPublicacao = () => hojeEmBrasilia(edicao?.publicadoEm ?? new Date());
+  const errosDoQueEstaEscrito = () => errosDoRascunho(rascunho, diaDaPublicacao(), editando);
 
   const tela = useRef<HTMLDivElement>(null);
   const passoVisto = useRef(passo);
@@ -198,7 +201,7 @@ export function FormularioDePublicacao(props: Props) {
 
   function continuar(evento: FormEvent) {
     evento.preventDefault();
-    const doPasso = errosDoPasso(passo, errosDoRascunho(rascunho, diaDaPublicacao));
+    const doPasso = errosDoPasso(passo, errosDoQueEstaEscrito());
     if (Object.keys(doPasso).length > 0) {
       focarNoErro.current = passo;
       return mudar({ erros: doPasso });
@@ -261,12 +264,13 @@ export function FormularioDePublicacao(props: Props) {
   const podeContinuar =
     passo === 'tipo' ? Boolean(rascunho.tipo) && !voltaAConferir : passo !== 'local' || Boolean(rascunho.localizacao);
 
-  const errosDaConferencia = { ...errosDoRascunho(rascunho, diaDaPublicacao), ...erros };
+  const errosDaConferencia = { ...errosDoQueEstaEscrito(), ...erros };
 
   /** @param comoOutro com chave nova: o envio anterior deu certo, e a pessoa quer publicar também o que está aqui. */
   async function enviar({ comoOutro = false } = {}) {
     if (ocupado.current) return;
-    if (Object.keys(errosDaConferencia).length > 0) {
+    // De novo no toque: a tela pode ter sido desenhada em outro dia.
+    if (Object.keys({ ...errosDoQueEstaEscrito(), ...erros }).length > 0) {
       focarNoErro.current = passo;
       return mudar({});
     }
@@ -369,7 +373,7 @@ export function FormularioDePublicacao(props: Props) {
             erros={erros}
             escrever={escrever}
             listarCidades={servicos.listarCidades}
-            ultimoDia={diaDaPublicacao}
+            ultimoDia={diaDaPublicacao()}
           />
         )}
       </>
@@ -422,8 +426,8 @@ export function FormularioDePublicacao(props: Props) {
             <Conferencia
               rascunho={rascunho}
               erros={errosDaConferencia}
-              publicadoEm={edicao?.publicadoEm ?? agora}
-              agora={agora}
+              publicadoEm={edicao?.publicadoEm ?? momento}
+              agora={momento}
               editando={editando}
               parado={envio.em === 'enviando'}
               // O que a API recusou em uma parte continua dito dentro dela.

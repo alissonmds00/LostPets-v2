@@ -26,7 +26,7 @@ const ESPERA_MS = 75_000;
 type Enviar = ServicosDaPublicacao['enviar'];
 
 export const enviar: Enviar = async (rascunho, aoAvancar, chave) =>
-  mandar({ metodo: 'POST', endereco: ENVIO, dados: dadosDaPublicacao(rascunho, chave) }, rascunho, aoAvancar, new Date());
+  mandar({ metodo: 'POST', endereco: ENVIO, dados: dadosDaPublicacao(rascunho, chave) }, rascunho, aoAvancar);
 
 /** Sem a chave do envio: repetir uma edição dá no mesmo. */
 export const enviarEdicao =
@@ -50,7 +50,8 @@ function mandar(
   { metodo, endereco, dados }: Pedido,
   rascunho: Rascunho,
   aoAvancar: (porcentagem: number) => void,
-  publicadoEm: Date,
+  /** Só na edição: o dia do anúncio. Ao publicar, vale o dia em que a resposta chega. */
+  publicadoEm?: Date,
 ): Promise<ResultadoDoEnvio> {
   return new Promise((resolver) => {
     const pedido = new XMLHttpRequest();
@@ -64,7 +65,7 @@ function mandar(
   });
 }
 
-function resultadoDe({ status, responseText }: XMLHttpRequest, rascunho: Rascunho, publicadoEm: Date): ResultadoDoEnvio {
+function resultadoDe({ status, responseText }: XMLHttpRequest, rascunho: Rascunho, publicadoEm?: Date): ResultadoDoEnvio {
   const corpo = lerJson(responseText);
   if (status === 201 || status === 200) {
     const gravado = anuncioPublicadoSchema.safeParse(corpo).data;
@@ -89,7 +90,7 @@ function resultadoDe({ status, responseText }: XMLHttpRequest, rascunho: Rascunh
     if (foto) {
       return { em: 'fotos-recusadas', erro: `A foto ${foto.numero} não foi aceita: ${POR_QUE_NAO[foto.motivo]}. Troque por outra.` };
     }
-    const erros = errosDaRecusa(campos, rascunho, hojeEmBrasilia(publicadoEm));
+    const erros = errosDaRecusa(campos, rascunho, hojeEmBrasilia(publicadoEm ?? new Date()), publicadoEm !== undefined);
     // Sem um campo para apontar, resta dizer que não deu certo.
     if (Object.keys(erros).length > 0) return { em: 'campos-recusados', erros };
   }
