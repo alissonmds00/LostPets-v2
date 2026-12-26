@@ -1,4 +1,5 @@
 import { especieSchema, porteSchema, sexoSchema, tipoSchema, ufSchema } from '@lost-pets/contracts';
+import type { Enviado } from './envio-anterior';
 import { errosDoRascunho } from './regras';
 import { PASSOS, type Campo, type Erros, type Passo, type Rascunho } from './tipos';
 
@@ -14,6 +15,8 @@ export interface RascunhoGuardado {
   chave?: string;
   /** Um envio ficou, ou ainda está, sem resposta. */
   semResposta: boolean;
+  /** O que ele levou. Ao armazenamento só vão os textos. */
+  enviado?: Enviado;
 }
 
 const ARMAZENAMENTO = 'lost-pets:rascunho';
@@ -33,7 +36,7 @@ const TEXTOS = [
 ] as const;
 
 /** @param conta a marca da conta, para o rascunho não ser oferecido a outra na mesma aba */
-export function guardarRascunho(conta: string, { rascunho: r, passo, chave, semResposta }: RascunhoGuardado): void {
+export function guardarRascunho(conta: string, { rascunho: r, passo, chave, semResposta, enviado }: RascunhoGuardado): void {
   // Sem o tipo, que é a primeira pergunta, não há o que guardar.
   if (!r.tipo) return;
   const guardado = {
@@ -42,6 +45,7 @@ export function guardarRascunho(conta: string, { rascunho: r, passo, chave, semR
     passo,
     chave,
     semResposta,
+    enviado: enviado?.textos,
     tipo: r.tipo,
     especie: r.especie,
     sexo: r.sexo,
@@ -107,7 +111,7 @@ function interpretar(texto: string, conta: string, vazio: Rascunho): RascunhoGua
     tipo &&
     typeof g.semResposta === 'boolean' &&
     TEXTOS.every((campo) => typeof g[campo] === 'string') &&
-    [g.chave, g.titulo].every((opcional) => opcional === undefined || typeof opcional === 'string');
+    [g.chave, g.titulo, g.enviado].every((opcional) => opcional === undefined || typeof opcional === 'string');
   if (!inteiro) return undefined;
 
   const textos = Object.fromEntries(TEXTOS.map((campo) => [campo, g[campo]])) as Pick<Rascunho, (typeof TEXTOS)[number]>;
@@ -117,6 +121,7 @@ function interpretar(texto: string, conta: string, vazio: Rascunho): RascunhoGua
     passo,
     chave: g.chave as string | undefined,
     semResposta: g.semResposta as boolean,
+    enviado: g.enviado === undefined ? undefined : { textos: g.enviado as string },
     rascunho: {
       ...vazio,
       ...textos,

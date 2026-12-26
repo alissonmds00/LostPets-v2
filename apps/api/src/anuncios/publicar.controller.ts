@@ -32,12 +32,11 @@ export class PublicarController {
     { dados }: z.infer<typeof envioSchema>,
     @UploadedFiles() fotos: FotoRecebida[],
   ): Promise<AnuncioPublicado> {
-    const id = await this.publicacao.publicar(
+    return this.publicacao.publicar(
       conta.id,
       validarPublicacao(dados, fotos.length),
       fotos.map(({ buffer }) => buffer),
       codigoDaRequisicao,
     );
-    return { id };
   }
 }

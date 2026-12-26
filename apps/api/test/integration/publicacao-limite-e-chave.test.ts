@@ -204,6 +204,20 @@ describe('CA-41 repetir um envio aceito devolve o mesmo anúncio', () => {
     expect(await cenario.despejarAnuncios()).toBe(antes);
   });
 
+  test('CA-41 só a repetição diz que o anúncio já tinha sido publicado', async () => {
+    // Arrange
+    const cenario = await cenarioDePublicacao();
+    const { aparelho } = await usuarioComAceite(cenario);
+    const envio = await novoEnvio();
+    // Act
+    const primeira = await anunciosDe(aparelho).publicar(envio);
+    const repetida = await anunciosDe(aparelho).publicar(envio);
+    // Assert
+    const { id } = primeira.json<{ id: string }>();
+    expect(primeira.json()).toEqual({ id });
+    expect(repetida.json()).toEqual({ id, jaPublicado: true });
+  });
+
   test('CA-41 a mesma chave em outra conta é um envio independente', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();

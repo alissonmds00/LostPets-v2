@@ -1,4 +1,4 @@
-import type { DadosDaPublicacao } from '@lost-pets/contracts';
+import type { AnuncioPublicado, DadosDaPublicacao } from '@lost-pets/contracts';
 import { Inject, Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { and, eq, sql } from 'drizzle-orm';
 import { registrarAuditoria } from '../auditoria/index.js';
@@ -24,20 +24,20 @@ export class Publicacao {
 
   /**
    * Devolve o id do anúncio. Anúncio, fotos, contato e auditoria: tudo ou nada. Repetir uma chave aceita devolve o mesmo
-   * id, sem gravar nada (CA-41), mesmo no limite. Fora isso, quem chegou ao limite é recusado (CA-40).
+   * id, com `jaPublicado` e sem gravar nada (CA-41), mesmo no limite. Fora isso, quem chegou ao limite é recusado (CA-40).
    */
   async publicar(
     contaId: string,
     dados: DadosDaPublicacao,
     arquivos: FotoRecebida['buffer'][],
     codigoDaRequisicao: string,
-  ): Promise<string> {
+  ): Promise<AnuncioPublicado> {
     const inicio = performance.now();
     // Antes de gravar fotos. A chave é procurada depois do limite: se outro envio com ela ocupou a última vaga entre as
     // duas consultas, a segunda já o vê. Na ordem contrária, um envio aceito seria recusado.
     const semVagaAte = await this.limite.proximaVaga(contaId);
     const jaPublicado = await this.procurar(contaId, dados.chave);
-    if (jaPublicado) return jaPublicado;
+    if (jaPublicado) return { id: jaPublicado, jaPublicado: true };
     if (semVagaAte) throw new LimiteAtingido(semVagaAte);
     const gasto = performance.now() - inicio;
 
@@ -66,7 +66,7 @@ export class Publicacao {
         });
         return anuncioId;
       });
-      if (novo) return novo;
+      if (novo) return { id: novo };
     } catch (erro) {
       // Quem perdeu a corrida não tem o que confirmar: segue para o anúncio do outro envio.
       if (!vencedor) {
@@ -79,7 +79,7 @@ export class Publicacao {
     // Outro envio com a mesma chave confirmou antes. As fotos dele têm outras chaves no armazenamento.
     await this.fotos.apagar(chaves);
     if (!vencedor) throw new ServiceUnavailableException();
-    return vencedor;
+    return { id: vencedor, jaPublicado: true };
   }
 
   /** O anúncio que a conta já publicou com esta chave. */

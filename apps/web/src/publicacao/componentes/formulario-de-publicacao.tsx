@@ -7,10 +7,12 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { Seta } from '@/anuncios/componentes/seta';
 import { botao } from '@/anuncios/componentes/botao';
 import { ROTULO_DA_ESPECIE, ROTULO_DO_PORTE, ROTULO_DO_SEXO } from '@/anuncios/rotulos';
+import { urlDoAnuncio } from '@/anuncios/rotas';
 import { BotaoDeAcao } from '@/identidade/componentes/botao-de-acao';
 import { Campo } from '@/identidade/componentes/campo';
 import { Comunicado } from '@/identidade/componentes/comunicado';
 import { PaginaEmDuasPartes } from '@/identidade/componentes/pagina-em-duas-partes';
+import { mudouDesde, resumoDoEnvio, somarEnvio } from '../envio-anterior';
 import { ESTADOS_DO_BRASIL } from '../estados-do-brasil';
 import {
   CAMPOS_DO_PASSO,
@@ -70,7 +72,7 @@ interface Props {
   enderecos: { lista: string; entrar: string; termos: string; anuncio?: string };
   aoGravar: (id: string) => void;
   /** O que veio do rascunho desta aba. Só ao publicar (CA-52). */
-  retomada?: Pick<RascunhoGuardado, 'passo' | 'chave' | 'semResposta'>;
+  retomada?: Pick<RascunhoGuardado, 'passo' | 'chave' | 'semResposta' | 'enviado'>;
   /** Chamada a cada mudança do que sobrevive à recarga. Só ao publicar. */
   guardar?: (rascunho: RascunhoGuardado) => void;
 }
@@ -125,6 +127,8 @@ export function FormularioDePublicacao(props: Props) {
   /** O passo cujo primeiro erro deve receber o foco assim que aparecer. */
   const focarNoErro = useRef<Passo | null>(null);
   const chave = useRef(retomada?.chave);
+  /** O que foi nos envios com essa chave que podem ter sido gravados. */
+  const enviado = useRef(retomada?.enviado);
   /** Um envio deste formulário ficou sem resposta: até a API confirmar, a tela não pode dizer que nada foi gravado. */
   const [podeEstarPublicado, setPodeEstarPublicado] = useState(retomada?.semResposta ?? false);
   const ocupado = useRef(false);
@@ -145,8 +149,9 @@ export function FormularioDePublicacao(props: Props) {
   // O envio em curso já conta como sem resposta: a página pode ser recarregada antes de ela chegar.
   const semResposta = podeEstarPublicado || envio.em === 'enviando';
   useEffect(() => {
-    if (!gravado.current) guardar?.({ rascunho, passo, chave: chave.current, semResposta });
-  }, [guardar, rascunho, passo, semResposta]);
+    if (!gravado.current) guardar?.({ rascunho, passo, chave: chave.current, semResposta, enviado: enviado.current });
+    // `envio.em`: a chave e o que foi enviado mudam com o envio, sem que o resto mude.
+  }, [guardar, rascunho, passo, semResposta, envio.em]);
 
   const mudar = (parte: Partial<EstadoDoFormulario>) => setEstado((antes) => ({ ...antes, ...parte }));
   /** Corrigir um campo apaga o erro dele. */
@@ -258,24 +263,37 @@ export function FormularioDePublicacao(props: Props) {
 
   const errosDaConferencia = { ...errosDoRascunho(rascunho, diaDaPublicacao), ...erros };
 
-  async function enviar() {
+  /** @param comoOutro com chave nova: o envio anterior deu certo, e a pessoa quer publicar também o que está aqui. */
+  async function enviar({ comoOutro = false } = {}) {
     if (ocupado.current) return;
     if (Object.keys(errosDaConferencia).length > 0) {
       focarNoErro.current = passo;
       return mudar({});
     }
     ocupado.current = true;
+    if (comoOutro) {
+      chave.current = enviado.current = undefined;
+      setPodeEstarPublicado(false);
+    }
+    const podiaEstarPublicado = podeEstarPublicado && !comoOutro;
+    const anterior = enviado.current;
+    const completo = { ...rascunho, titulo: tituloDoRascunho(rascunho) };
+    const levado = resumoDoEnvio(completo);
+    enviado.current = somarEnvio(anterior, levado);
     mudar({ envio: { em: 'enviando', porcentagem: 0 } });
     chave.current ??= crypto.randomUUID();
     const resultado = await servicos
-      .enviar(
-        { ...rascunho, titulo: tituloDoRascunho(rascunho) },
-        (porcentagem) => mudar({ envio: { em: 'enviando', porcentagem } }),
-        chave.current,
-      )
+      .enviar(completo, (porcentagem) => mudar({ envio: { em: 'enviando', porcentagem } }), chave.current)
       .catch(() => ({ em: 'sem-resposta' as const }));
     ocupado.current = false;
+    // Só o envio sem resposta pode ter sido gravado sem a tela saber.
+    if (resultado.em !== 'sem-resposta') enviado.current = anterior;
     if (resultado.em === 'gravado') {
+      // O que mudou depois não entrou: o anúncio não é dado por publicado, e o rascunho fica.
+      if (resultado.jaPublicado && anterior && mudouDesde(anterior, levado)) {
+        setPodeEstarPublicado(true);
+        return mudar({ envio: { em: 'ja-publicado', id: resultado.id } });
+      }
       gravado.current = true;
       return aoGravar(resultado.id);
     }
@@ -286,7 +304,7 @@ export function FormularioDePublicacao(props: Props) {
     }
     if (resultado.em === 'sem-resposta') setPodeEstarPublicado(true);
     // A falha desta tentativa não diz nada da anterior.
-    mudar({ envio: resultado.em === 'falha' && podeEstarPublicado ? { em: 'sem-resposta' } : resultado });
+    mudar({ envio: resultado.em === 'falha' && podiaEstarPublicado ? { em: 'sem-resposta' } : resultado });
   }
 
   /** Leva ao passo do primeiro campo recusado; sem um passo para ele, fica em Conferir. */
@@ -493,6 +511,18 @@ export function FormularioDePublicacao(props: Props) {
         </Link>
       );
     }
+    if (envio.em === 'ja-publicado') {
+      return (
+        <div className="flex flex-col gap-3">
+          <Link href={urlDoAnuncio(envio.id)} className={`${botao.principal} w-full sm:w-auto sm:min-w-52`}>
+            Ver o anúncio publicado
+          </Link>
+          <BotaoDeAcao variante="secundario" onClick={() => enviar({ comoOutro: true })}>
+            Publicar como outro anúncio
+          </BotaoDeAcao>
+        </div>
+      );
+    }
     const falhou = envio.em === 'falha' || envio.em === 'sem-resposta';
     return (
       <>
@@ -503,7 +533,7 @@ export function FormularioDePublicacao(props: Props) {
               : 'O anúncio aparece na lista assim que você publicar. Depois, você ainda pode corrigi-lo.'}
           </p>
         )}
-        <BotaoDeAcao onClick={enviar} aria-describedby={falhou ? undefined : 'consequencia'}>
+        <BotaoDeAcao onClick={() => enviar()} aria-describedby={falhou ? undefined : 'consequencia'}>
           {falhou ? 'Tentar de novo' : editando ? 'Salvar alterações' : 'Publicar anúncio'}
         </BotaoDeAcao>
       </>
@@ -765,6 +795,13 @@ function RecadoDoEnvio({
       return (
         <Comunicado tipo="erro" titulo="Este anúncio não pode mais ser alterado" focar>
           <p>Ele saiu do ar enquanto você editava{podeEstarPublicado ? '.' : ', e nada foi salvo.'}</p>
+        </Comunicado>
+      );
+    case 'ja-publicado':
+      return (
+        <Comunicado tipo="informacao" titulo="O envio anterior deu certo" focar>
+          <p>O anúncio já está na lista, como foi naquele envio. As mudanças que você fez depois não entraram nele.</p>
+          <p>Publicar como outro anúncio cria um segundo, com o que está nesta tela.</p>
         </Comunicado>
       );
     case 'campos-recusados':
