@@ -29,7 +29,7 @@ export function CartaoAnuncio({ anuncio, agora, prioridade }: Props) {
         prioridade={prioridade}
       />
       <div className="px-4 pt-3 md:px-0">
-        <h2 className="text-titulo-cartao font-bold">
+        <h2 className="text-titulo-cartao font-bold wrap-anywhere">
           {/* O link cobre o cartaz inteiro; o texto continua sendo só o título. */}
           <Link
             href={urlDoAnuncio(anuncio.id)}
@@ -40,7 +40,7 @@ export function CartaoAnuncio({ anuncio, agora, prioridade }: Props) {
             <IndicadorDeAbertura />
           </Link>
         </h2>
-        <p className="mt-1 text-corpo text-tinta-suave">
+        <p className="mt-1 text-corpo wrap-anywhere text-tinta-suave">
           {anuncio.bairro}, {anuncio.cidade}
         </p>
       </div>

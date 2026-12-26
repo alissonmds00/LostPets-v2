@@ -62,7 +62,7 @@ export function ListaDeAnuncios({ parteInicial, tipo, agora }: Props) {
     <>
       <ul
         ref={lista}
-        className="mx-auto grid max-w-pagina gap-x-8 gap-y-10 md:grid-cols-2 md:gap-y-14 md:px-10 lg:grid-cols-3"
+        className="mx-auto grid max-w-pagina grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-2 md:gap-y-14 md:px-10 lg:grid-cols-3"
       >
         {itens.map((anuncio, i) => (
           <li key={anuncio.id}>

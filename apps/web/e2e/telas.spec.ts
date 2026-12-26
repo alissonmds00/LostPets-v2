@@ -132,6 +132,20 @@ test.describe('lista vazia e endereço inválido', () => {
   }
 });
 
+test(
+  'CA-37 título e bairro compridos e sem espaços não alargam a lista no celular',
+  async ({ page }) => {
+    const sistema = await sistemaLimpo();
+    const semEspaco = 'Palavracompridademaissemespacoalgumparaquebrarlinha';
+    await sistema.inserirAnuncio({ titulo: semEspaco, bairro: semEspaco });
+
+    await page.goto('/');
+    await expect(page.locator(CARTOES)).toHaveCount(1);
+
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+  },
+);
+
 test.describe('detalhe', () => {
   test(
     'CA-07 com uma foto não há controles de galeria, e campo não informado não aparece',
