@@ -102,6 +102,8 @@ const ACEITOS = [
   { caso: 'em Boa Vista', local: { latitude: 2.8235, longitude: -60.6758, margemEmMetros: 50 } },
   { caso: 'em Porto Alegre', local: { latitude: -30.0346, longitude: -51.2177, margemEmMetros: 50 } },
   { caso: 'em Fernando de Noronha', local: { latitude: -3.8547, longitude: -32.4233, margemEmMetros: 50 } },
+  // A cerca de 11 km do contorno, que não acompanha o recorte daquele litoral: Praia de São Jorge, em Godofredo Viana.
+  { caso: 'no litoral recortado do Maranhão', local: { latitude: -1.1728, longitude: -45.6375, margemEmMetros: 50 } },
 ];
 
 const RECUSADOS = [
