@@ -91,7 +91,7 @@ export function EscolhaDasFotos(props: Props) {
       {recusadas.length > 0 && <FotosRecusadas recusadas={recusadas} tamanhoMaximo={props.tamanhoMaximo} />}
 
       {total + emPreparo > 0 && (
-        <ul ref={lista} aria-label="Fotos do anúncio, na ordem" className="space-y-4">
+        <ul ref={lista} data-foco="fotos" tabIndex={-1} aria-label="Fotos do anúncio, na ordem" className="space-y-4">
           {fotos.map((foto, i) => (
             <li
               key={foto.id}

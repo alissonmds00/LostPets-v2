@@ -100,6 +100,18 @@ const TITULO_DO_LOCAL: Record<Tipo, string> = {
   doacao: 'Onde o pet está?',
 };
 
+const PRIMEIRO_ERRO = '[aria-invalid="true"], [data-invalido], [data-aguardando]';
+
+interface PedidoDeFoco {
+  passo: Passo;
+  /** Seletor do que vai receber o foco. */
+  alvo: string;
+  /** O alvo toma o lugar do controle que foi usado. */
+  noLugar?: boolean;
+  /** O campo do primeiro erro ainda não estava na tela. */
+  aguardou?: boolean;
+}
+
 /**
  * Seis passos em um só estado: ir e voltar não perde nada. O passo fica no endereço (`passo`), e assim o "voltar" do
  * navegador funciona; `de=conferir` marca que a pessoa saiu de Conferir e volta para lá. Na edição, tudo parte de
@@ -138,10 +150,11 @@ export function FormularioDePublicacao(props: Props) {
 
   const tela = useRef<HTMLDivElement>(null);
   const passoVisto = useRef(passo);
-  /** O passo cujo primeiro erro deve receber o foco assim que aparecer. */
-  const focarNoErro = useRef<Passo | null>(null);
-  /** O campo do primeiro erro ainda não estava na tela. */
-  const aguardouOCampo = useRef(false);
+  /**
+   * O que deve receber o foco assim que aparecer no passo: o primeiro erro ou o que tomou o lugar do controle usado, que
+   * levou o foco junto (RNF-15).
+   */
+  const focoPedido = useRef<PedidoDeFoco | null>(null);
   const [, redesenhar] = useReducer((vezes: number) => vezes + 1, 0);
   const chave = useRef(retomada?.chave);
   /** O que foi nos envios com essa chave que podem ter sido gravados. */
@@ -198,26 +211,47 @@ export function FormularioDePublicacao(props: Props) {
   }, [passo]);
 
   useEffect(() => {
-    if (focarNoErro.current !== passo) return;
-    const alvo = tela.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalido], [data-aguardando]');
+    const pedido = focoPedido.current;
+    if (pedido?.passo !== passo) return;
+    const alvo = tela.current?.querySelector<HTMLElement>(pedido.alvo);
     // A lista das cidades está a caminho: quando ela chega, a tela é desenhada de novo.
     if (alvo?.matches('[data-aguardando]')) {
-      aguardouOCampo.current = true;
+      pedido.aguardou = true;
       return;
     }
-    focarNoErro.current = null;
-    // Quem foi para outro campo durante a espera não é tirado dele.
-    const aguardou = aguardouOCampo.current;
-    aguardouOCampo.current = false;
-    if (aguardou && document.activeElement?.matches('input, textarea, select')) return;
+    // O que toma o lugar pode demorar: o resultado de uma busca só aparece no fim dela.
+    if (pedido.noLugar && !alvo) return;
+    focoPedido.current = null;
+    // Quem foi para outro campo não é tirado dele. No lugar de um controle, só se o foco se perdeu com ele.
+    const seguiu = pedido.noLugar
+      ? document.activeElement !== document.body
+      : pedido.aguardou && document.activeElement?.matches('input, textarea, select');
+    if (seguiu) return;
     const controle = alvo?.matches('[role="radiogroup"], [role="group"]')
       ? // O primeiro à vista: no computador, o botão da câmera está escondido.
         [...alvo.querySelectorAll<HTMLElement>('input, button')].find((item) => item.offsetParent)
       : alvo;
     controle?.focus();
     // Mostra também o rótulo e o erro, que ficam acima do controle.
-    (alvo?.matches('[data-invalido]') ? alvo : alvo?.parentElement)?.scrollIntoView({ block: 'nearest' });
+    (pedido.noLugar || alvo?.matches('[data-invalido]') ? alvo : alvo?.parentElement)?.scrollIntoView({ block: 'nearest' });
   });
+
+  function focarNoErro(noPasso: Passo) {
+    focoPedido.current = { passo: noPasso, alvo: PRIMEIRO_ERRO };
+  }
+
+  /** Chamada antes de sair da tela o controle que a pessoa acabou de usar. */
+  function focarNoLugar(alvo: string) {
+    const pedido: PedidoDeFoco = { passo, alvo, noLugar: true };
+    focoPedido.current = pedido;
+    // Quem toca, digita ou rola enquanto espera já está em outra coisa.
+    const desistir = () => {
+      if (focoPedido.current === pedido) focoPedido.current = null;
+    };
+    for (const gesto of ['pointerdown', 'keydown', 'wheel']) {
+      window.addEventListener(gesto, desistir, { once: true, capture: true });
+    }
+  }
 
   function irPara(destino: Passo, { voltando = false, erros = {} as Erros } = {}) {
     const nova = new URLSearchParams(consulta);
@@ -234,7 +268,7 @@ export function FormularioDePublicacao(props: Props) {
     evento.preventDefault();
     const doPasso = errosDoPasso(passo, errosDoQueEstaEscrito());
     if (Object.keys(doPasso).length > 0) {
-      focarNoErro.current = passo;
+      focarNoErro(passo);
       return mudar({ erros: doPasso });
     }
     irPara(seguinte());
@@ -245,6 +279,8 @@ export function FormularioDePublicacao(props: Props) {
     if (arquivos.length === 0) return;
     const vagas = MAXIMO_DE_FOTOS - rascunho.fotos.length - estado.emPreparo;
     const aceitos = arquivos.slice(0, vagas);
+    // Sem vaga, os botões de adicionar saem da tela.
+    if (aceitos.length === vagas) focarNoLugar('[data-foco="fotos"]');
     setEstado((antes) => ({
       ...antes,
       emPreparo: antes.emPreparo + aceitos.length,
@@ -267,6 +303,8 @@ export function FormularioDePublicacao(props: Props) {
   }
 
   async function localizar() {
+    // Com o ponto obtido, quem chama é "Obter de novo", que sai da tela.
+    if (estado.localizacao.em === 'obtida') focarNoLugar('#localizacao-falha');
     // Até a nova busca dar certo, não há ponto: o anterior não pode ir no envio (CA-43).
     setEstado((antes) => ({
       ...antes,
@@ -289,6 +327,8 @@ export function FormularioDePublicacao(props: Props) {
   }
 
   function responderSobreOLocal(perto: boolean) {
+    // Na edição, "Trocar a localização" dá lugar à pergunta.
+    if (rascunho.localizacao?.origem === 'anuncio') focarNoLugar('[role="radiogroup"]');
     setEstado((antes) => ({
       ...antes,
       localizacao: { em: perto ? 'perto' : 'longe' },
@@ -308,7 +348,7 @@ export function FormularioDePublicacao(props: Props) {
     if (ocupado.current || estado.emPreparo > 0) return;
     // De novo no toque: a tela pode ter sido desenhada em outro dia.
     if (Object.keys({ ...errosDoQueEstaEscrito(), ...erros }).length > 0) {
-      focarNoErro.current = passo;
+      focarNoErro(passo);
       return mudar({});
     }
     ocupado.current = true;
@@ -342,7 +382,7 @@ export function FormularioDePublicacao(props: Props) {
     }
     if (resultado.em === 'campos-recusados') return mostrarRecusa(resultado.erros);
     if (resultado.em === 'fotos-recusadas') {
-      focarNoErro.current = passo;
+      focarNoErro(passo);
       return mudar({ erros: { fotos: resultado.erro }, envio: { em: 'campos-recusados' } });
     }
     if (resultado.em === 'sem-resposta') setPodeEstarPublicado(true);
@@ -353,7 +393,7 @@ export function FormularioDePublicacao(props: Props) {
   /** Leva ao passo do primeiro campo recusado; sem um passo para ele, fica em Conferir. */
   function mostrarRecusa(recusados: Erros) {
     const destino = passosAbertos.find((nome) => CAMPOS_DO_PASSO[nome].some((campo) => recusados[campo]));
-    focarNoErro.current = destino ?? passo;
+    focarNoErro(destino ?? passo);
     const { localizacao: pontoRecusado, ...outros } = recusados;
     if (pontoRecusado) {
       // A margem já foi conferida aqui: o que a API recusa é o ponto fora do Brasil, e a tela tem uma mensagem para isso.
@@ -400,7 +440,10 @@ export function FormularioDePublicacao(props: Props) {
           erro={erros.localizacao}
           onManter={
             editando
-              ? () => mudar({ localizacao: { em: 'obtida' }, rascunho: { ...rascunho, localizacao: { origem: 'anuncio' } } })
+              ? () => {
+                  focarNoLugar('[data-foco="mantida"]');
+                  mudar({ localizacao: { em: 'obtida' }, rascunho: { ...rascunho, localizacao: { origem: 'anuncio' } } });
+                }
               : undefined
           }
         />
@@ -414,6 +457,7 @@ export function FormularioDePublicacao(props: Props) {
             escrever={escrever}
             listarCidades={listarCidades}
             onCarregarAsCidades={redesenhar}
+            onTentarAsCidades={() => focarNoLugar('#cidade, #cidades-falha')}
             ultimoDia={diaDaPublicacao()}
           />
         )}
@@ -664,11 +708,13 @@ interface PropsDoLocal extends PropsDoPasso {
   editando: boolean;
   listarCidades: (uf: string) => Promise<string[]>;
   onCarregarAsCidades: () => void;
+  onTentarAsCidades: () => void;
   ultimoDia: string;
 }
 
 function PassoDoLocal(props: PropsDoLocal) {
-  const { rascunho, tipo, editando, erros, escrever, listarCidades, onCarregarAsCidades, ultimoDia } = props;
+  const { rascunho, tipo, editando, erros, escrever, listarCidades, ultimoDia } = props;
+  const { onCarregarAsCidades, onTentarAsCidades } = props;
   return (
     <div className="space-y-6 border-t-2 border-tinta pt-6">
       <p className="text-pretty">
@@ -690,6 +736,7 @@ function PassoDoLocal(props: PropsDoLocal) {
           listarCidades={listarCidades}
           erro={erros.cidade}
           onCarregar={onCarregarAsCidades}
+          onTentarDeNovo={onTentarAsCidades}
         />
       )}
       <Campo

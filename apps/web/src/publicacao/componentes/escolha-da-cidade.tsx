@@ -14,11 +14,14 @@ interface Props {
   erro?: string;
   /** A lista chegou, ou falhou. Precisa ser sempre a mesma função. */
   onCarregar: () => void;
+  /** A pessoa pediu a lista outra vez: o botão sai da tela. */
+  onTentarDeNovo: () => void;
 }
 
 type Lista = { em: 'carregando' } | { em: 'falha' } | { em: 'pronta'; cidades: string[] };
 
-export function EscolhaDaCidade({ uf, cidade, onEscolher, listarCidades, erro, onCarregar }: Props) {
+export function EscolhaDaCidade(props: Props) {
+  const { uf, cidade, onEscolher, listarCidades, erro, onCarregar, onTentarDeNovo } = props;
   const [lista, setLista] = useState<Lista>({ em: 'carregando' });
   const [tentativa, setTentativa] = useState(0);
 
@@ -46,10 +49,16 @@ export function EscolhaDaCidade({ uf, cidade, onEscolher, listarCidades, erro, o
   if (lista.em === 'falha') {
     return (
       <div className="space-y-4">
-        <Comunicado tipo="erro" titulo="As cidades não carregaram">
+        <Comunicado tipo="erro" titulo="As cidades não carregaram" id="cidades-falha">
           <p>Pode ser a sua conexão ou uma falha nossa. O que você já preencheu continua aqui.</p>
         </Comunicado>
-        <BotaoDeAcao variante="secundario" onClick={() => setTentativa(tentativa + 1)}>
+        <BotaoDeAcao
+          variante="secundario"
+          onClick={() => {
+            onTentarDeNovo();
+            setTentativa(tentativa + 1);
+          }}
+        >
           Tentar de novo
         </BotaoDeAcao>
       </div>
