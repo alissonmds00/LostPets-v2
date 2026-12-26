@@ -4,15 +4,15 @@ Achados do code review da etapa 05 e dos relatórios dos tickets. Caminhos a par
 
 | ID | Severidade | Status | Descrição |
 |---|---|---|---|
-| BUG-01 | alta | aberto | CA-37: "Publicar" e "Salvar" ficam mudos. Adicionar foto ou obter o ponto grava o erro do campo como `undefined`, e o envio conta as chaves. Cenário: Conferir, "Alterar as fotos", adicionar foto, "voltar" do navegador, Publicar: nada acontece e nenhum erro aparece. |
-| BUG-02 | alta | aberto | CA-38 e CA-51: `falta_aceite` no envio cai em "A falha é nossa", ao publicar e ao editar, e "Tentar de novo" nunca funciona. Deveria levar aos termos e voltar. |
-| BUG-03 | alta | aberto | CA-41 e CA-53: depois de um envio sem resposta que foi gravado, mudar os dados e publicar devolve o anúncio antigo, a tela diz "Anúncio publicado" e apaga o rascunho. O que mudou, ou o outro pet, se perde. |
-| BUG-04 | média | aberto | CA-39: "hoje" é o dia em que a página abriu. Com a aba aberta de um dia para o outro, a data de hoje é recusada com um texto de edição ("O anúncio foi publicado em…"). |
-| BUG-05 | média | aberto | CA-43: em "Obter de novo", se a localização falhar, o ponto anterior continua valendo e a tela deixa publicar, embora diga que não dá. |
-| BUG-06 | baixa | aberto | CA-47: foto ainda em preparo fica fora do envio, sem aviso, se a pessoa for logo a Conferir e salvar. |
-| BUG-07 | baixa | aberto | CA-52: "A página foi recarregada" aparece também ao voltar da lista ou de Entrar. |
-| BUG-08 | baixa | aberto | "Voltar" do navegador depois de publicar abre Conferir vazio, com a faixa "Perdido". |
-| BUG-09 | baixa | aberto | CA-39: se a API recusar só a cidade, o foco pode não chegar ao campo, porque a lista está recarregando. |
+| BUG-01 | alta | corrigido (570a1b5) | CA-37: "Publicar" e "Salvar" ficam mudos. Adicionar foto ou obter o ponto grava o erro do campo como `undefined`, e o envio conta as chaves. Cenário: Conferir, "Alterar as fotos", adicionar foto, "voltar" do navegador, Publicar: nada acontece e nenhum erro aparece. |
+| BUG-02 | alta | corrigido (e47a52f) | CA-38 e CA-51: `falta_aceite` no envio cai em "A falha é nossa", ao publicar e ao editar, e "Tentar de novo" nunca funciona. Deveria levar aos termos e voltar. |
+| BUG-03 | alta | corrigido (80be0db) | CA-41 e CA-53: depois de um envio sem resposta que foi gravado, mudar os dados e publicar devolve o anúncio antigo, a tela diz "Anúncio publicado" e apaga o rascunho. O que mudou, ou o outro pet, se perde. |
+| BUG-04 | média | corrigido (dc7bdb9) | CA-39: "hoje" é o dia em que a página abriu. Com a aba aberta de um dia para o outro, a data de hoje é recusada com um texto de edição ("O anúncio foi publicado em…"). |
+| BUG-05 | média | corrigido (a049b19) | CA-43: em "Obter de novo", se a localização falhar, o ponto anterior continua valendo e a tela deixa publicar, embora diga que não dá. |
+| BUG-06 | baixa | corrigido (9355747) | CA-47: foto ainda em preparo fica fora do envio, sem aviso, se a pessoa for logo a Conferir e salvar. |
+| BUG-07 | baixa | corrigido (c59d96f) | CA-52: "A página foi recarregada" aparece também ao voltar da lista ou de Entrar. |
+| BUG-08 | baixa | corrigido (5cc5640) | "Voltar" do navegador depois de publicar abre Conferir vazio, com a faixa "Perdido". |
+| BUG-09 | baixa | corrigido (76c5803) | CA-39: se a API recusar só a cidade, o foco pode não chegar ao campo, porque a lista está recarregando. |
 | BUG-10 | média | aberto | RNF-13: a tela fixa "5 anúncios em 30 dias" e os 3 MB da foto. Com outros valores no `.env`, o texto mente e a tela recusa foto que a API aceitaria. |
 | BUG-11 | média | aberto | CA-43: a folga de 10 km deixa fora ilhas do litoral do Maranhão, a até 17 km do contorno; a spec pede as ilhas habitadas. |
 | BUG-12 | baixa | aberto | CA-46: número colado da agenda com caracteres invisíveis de direção, espaço especial ou travessão é recusado, embora pareça certo. |
