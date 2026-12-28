@@ -106,6 +106,7 @@ function linhaDoAnuncio(exemplo: Exemplo, hoje: Date) {
     ...campos,
     estado,
     contaId: CONTA_DOS_EXEMPLOS.id,
+    origemDoPonto: 'aparelho' as const,
     // Campo ausente vira NULL também na atualização.
     nome: campos.nome ?? null,
     sexo: campos.sexo ?? null,

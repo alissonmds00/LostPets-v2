@@ -64,6 +64,13 @@
       "when": 1798237408059,
       "tag": "0008_chave_do_envio",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798497157548,
+      "tag": "0009_origem_do_ponto",
+      "breakpoints": true
     }
   ]
 }

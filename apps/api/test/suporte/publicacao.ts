@@ -29,6 +29,8 @@ export const VARIAVEL = {
 export const MAXIMO_DA_FOTO = 3 * 1024 * 1024;
 
 export interface Localizacao {
+  /** Sem ela só nos pontos soltos, como `PONTO_EXATO`: o envio a leva (CA-60). */
+  origem?: 'aparelho';
   latitude: number;
   longitude: number;
   margemEmMetros: number;
@@ -76,6 +78,7 @@ export interface ProprioAnuncio extends Omit<DadosDoAnuncio, 'localizacao'> {
   publicadoEm: string;
   estado: Estado;
   podeEditar: boolean;
+  origemDoPonto: 'aparelho' | 'cep' | 'cidade';
 }
 
 // Fim dos supostos.
@@ -344,7 +347,7 @@ export function novosDados(parcial: Partial<DadosDoAnuncio> = {}): DadosDoAnunci
     cidade: 'Salvador',
     uf: 'BA',
     dataDoOcorrido: tipo === 'doacao' ? undefined : diaEmSaoPaulo(new Date()),
-    localizacao: PONTO_EXATO,
+    localizacao: { origem: 'aparelho', ...PONTO_EXATO },
     contato: { nome: 'Joana Prado', whatsapp: WHATSAPP },
     ...parcial,
     tipo,
@@ -383,7 +386,7 @@ export async function edicaoDe(
   id: string,
   dados: Record<string, unknown> = {},
 ): Promise<Edicao> {
-  const { id: _id, fotos, publicadoEm: _publicadoEm, estado: _estado, podeEditar: _podeEditar, ...atuais } = await proprioAnuncio(aparelho, id);
+  const { id: _id, fotos, publicadoEm: _publicadoEm, estado: _estado, podeEditar: _podeEditar, origemDoPonto: _origemDoPonto, ...atuais } = await proprioAnuncio(aparelho, id);
   return { dados: { ...atuais, ...dados }, fotos: fotos.map((foto) => foto.id) };
 }
 

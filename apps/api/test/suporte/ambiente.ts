@@ -224,10 +224,12 @@ export async function criarAmbiente({
         const { rows } = await conexao.query<{ id: string }>(
           `INSERT INTO anuncio (
              tipo, estado, titulo, descricao, especie, nome, sexo, porte, cor, ponto_de_referencia,
-             bairro, cidade, uf, localizacao_aproximada, publicado_em, data_do_ocorrido, conta_id
+             bairro, cidade, uf, localizacao_aproximada, publicado_em, data_do_ocorrido, conta_id,
+             origem_do_ponto
            ) VALUES (
              $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
-             $11, $12, $13, ST_SetSRID(ST_MakePoint($14::float8, $15::float8), 4326), $16, $17, $18
+             $11, $12, $13, ST_SetSRID(ST_MakePoint($14::float8, $15::float8), 4326), $16, $17, $18,
+             'aparelho'
            ) RETURNING id`,
           [
             dados.tipo, dados.estado, dados.titulo, dados.descricao, dados.especie,

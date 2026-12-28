@@ -255,7 +255,7 @@ describe('CA-47 o anunciante edita o próprio anúncio', () => {
     const semLocalizacao = await cenario.lerPonto(id);
     esperarSucesso(
       await editar(aparelho, id, {
-        localizacao: { latitude: -23.5505199, longitude: -46.6333094, margemEmMetros: 40 },
+        localizacao: { origem: 'aparelho', latitude: -23.5505199, longitude: -46.6333094, margemEmMetros: 40 },
         cidade: 'São Paulo',
         uf: 'SP',
       }),
