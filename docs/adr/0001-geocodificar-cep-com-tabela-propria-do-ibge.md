@@ -71,6 +71,8 @@ Opção A, com o centro do município como reserva. O motivo decisivo é F1: com
 
 > **Nota de 2026-12-25 (`publicar-pet`):** a origem do ponto ainda não é registrada, porque por enquanto só existe a do aparelho. O registro entra com `endereco-por-cep`.
 
+> **Nota de 2026-12-26 (`endereco-por-cep`):** formato conferido no FTP do IBGE: os CSVs por UF de `Arquivos_CNEFE/` têm CEP, coordenada, `NV_GEO_COORD` e código da cidade, sem bairro. O ponto do CEP é a mediana dos níveis 1 a 4, e a tabela é gerada uma vez e versionada (registro leve). Origem do ponto gravada como `aparelho`, `cep` ou `cidade`.
+
 ## Gatilhos de revisão
 
 - Mais de 5% dos anúncios com endereço manual usando o centro do município.

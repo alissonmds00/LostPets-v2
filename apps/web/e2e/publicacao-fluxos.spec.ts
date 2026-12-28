@@ -425,3 +425,122 @@ test(
     await expect(acao(page, 'Continuar')).toHaveCount(0);
   },
 );
+
+// Endereço por CEP. Para ativar: ponha no E2E o ViaCEP falso e a tabela pequena de CEPs (ver o plano de testes
+// da feature) e troque `test.skip(titulo, pendente(...), corpo)` por `test(titulo, corpo)`.
+
+/** Recebe o motivo literal, para a busca textual achar cada CA pendente. */
+const pendente = (...motivos: string[]) => ({
+  annotation: motivos.map((description) => ({ type: 'skip', description })),
+});
+
+/** Da tabela do E2E, com o que o ViaCEP falso responde. */
+const CEP = { digitos: '40020000', comMascara: '40020-000', rua: 'Praça Municipal', bairro: 'Comércio' };
+
+async function lerLocalDoAnuncio(id: string) {
+  const { rows } = await banco!.query<{ origem: string; cidade: string }>(
+    'SELECT origem_do_ponto AS origem, cidade FROM anuncio WHERE id = $1',
+    [id],
+  );
+  return rows[0];
+}
+
+/** Com a sessão aberta, chega ao passo Onde e quando. */
+async function abrirOnde(page: Page, context: BrowserContext) {
+  const sistema = await sistemaDePublicacao();
+  const conta = await sistema.gravarConta({ aceitouTermos: true });
+  await sistema.entrarPeloBanco(context, conta.id);
+  await page.goto('/publicar');
+  await preencherAteOnde(page);
+}
+
+/** Do bairro preenchido até o anúncio publicado; devolve o identificador. */
+async function concluirEPublicar(page: Page, origemEmConferir: RegExp) {
+  await continuar(page);
+  await page.getByLabel('Título', { exact: true }).fill('Sumiu o Thor');
+  await page.getByLabel('Descrição', { exact: true }).fill('Porte médio, dócil, com coleira azul.');
+  await informarOContato(page);
+  await continuar(page);
+  await expect(principal(page)).toContainText(origemEmConferir);
+  await expect(principal(page)).not.toContainText(CEP.comMascara);
+  await publicarNaConferencia(page).click();
+  await expect(page).toHaveURL(/\/anuncios\/[0-9a-f-]{36}/);
+  return new URL(page.url()).pathname.split('/').at(-1)!;
+}
+
+test.skip(
+  'CA-54 CA-60 CA-62 longe do local, publicar pelo CEP',
+  pendente('pendente: CA-54', 'pendente: CA-60', 'pendente: CA-62'),
+  async ({ page, context }) => {
+    // Arrange
+    await abrirOnde(page, context);
+
+    // Act: CA-62, quem não está perto recebe o CEP e o caminho manual.
+    await marcar(page, /^não estou perto/i);
+    await expect(acao(page, 'Não sei o CEP')).toBeVisible();
+    await page.getByLabel('CEP do lugar', { exact: true }).fill(CEP.digitos);
+
+    // Assert: CA-54, o endereço para conferir e o bairro preenchido e editável.
+    await expect(principal(page)).toContainText(`${CEP.rua}, ${CEP.bairro}, Salvador–BA`);
+    await expect(acao(page, 'Trocar o CEP')).toBeVisible();
+    await expect(page.getByLabel('Bairro', { exact: true })).toHaveValue(CEP.bairro);
+    const id = await concluirEPublicar(page, /pelo CEP/i);
+
+    // Assert: CA-60.
+    expect(await lerLocalDoAnuncio(id)).toEqual({ origem: 'cep', cidade: 'Salvador' });
+    await expect(principal(page)).not.toContainText(CEP.comMascara);
+  },
+);
+
+test.skip(
+  'CA-56 CA-62 sem saber o CEP, escolher a cidade e publicar no centro dela',
+  pendente('pendente: CA-56', 'pendente: CA-62'),
+  async ({ page, context }) => {
+    // Arrange: sem conceder a permissão, o navegador de teste a nega.
+    await abrirOnde(page, context);
+
+    // Act: CA-62, a permissão negada leva ao CEP e ao caminho manual.
+    await usarALocalizacao(page);
+    await expect(principal(page)).toContainText('A localização está bloqueada');
+    await expect(page.getByLabel('CEP do lugar', { exact: true })).toBeVisible();
+    await acao(page, 'Não sei o CEP').click();
+    await page.getByLabel('Estado', { exact: true }).selectOption('BA');
+    await page.getByRole('combobox', { name: 'Cidade', exact: true }).fill('salva');
+    await page.getByRole('option', { name: 'Salvador', exact: true }).click();
+    await page.getByLabel('Bairro', { exact: true }).fill('Rio Vermelho');
+
+    // Assert: CA-56.
+    await expect(principal(page)).toContainText('O ponto do anúncio ficará no centro de Salvador');
+    const id = await concluirEPublicar(page, /no centro de Salvador/i);
+    expect(await lerLocalDoAnuncio(id)).toEqual({ origem: 'cidade', cidade: 'Salvador' });
+  },
+);
+
+test.skip(
+  'CA-61 com a localização do aparelho, a cidade vem preenchida e trocá-la só avisa',
+  pendente('pendente: CA-61'),
+  async ({ page, context }) => {
+    // Arrange
+    await permitirALocalizacao(context);
+    await abrirOnde(page, context);
+
+    // Act
+    await usarALocalizacao(page);
+
+    // Assert: a cidade do CEP mais próximo, sem aviso.
+    const cidade = page.getByRole('combobox', { name: 'Cidade', exact: true });
+    await expect(cidade).toHaveValue('Salvador');
+    await expect(page.getByLabel('Estado', { exact: true })).toHaveValue('BA');
+    await expect(principal(page)).not.toContainText(/não parece combinar/i);
+
+    // Act: trocar a cidade.
+    await cidade.fill('lauro');
+    await page.getByRole('option', { name: 'Lauro de Freitas', exact: true }).click();
+
+    // Assert: avisa e não impede.
+    await expect(principal(page)).toContainText(/não parece combinar/i);
+    await page.getByLabel('Bairro', { exact: true }).fill('Centro');
+    const id = await concluirEPublicar(page, /perto de você/i);
+    expect(await lerLocalDoAnuncio(id)).toEqual({ origem: 'aparelho', cidade: 'Lauro de Freitas' });
+  },
+);

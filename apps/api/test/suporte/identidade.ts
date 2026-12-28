@@ -95,6 +95,8 @@ export interface Aparelho {
   sairDeTodosOsAparelhos(): Promise<Resposta>;
   /** Um envio com fotos, em `multipart/form-data`. */
   enviarFormulario(metodo: 'POST' | 'PUT', caminho: string, formulario: FormData): Promise<Resposta>;
+  /** Um envio em JSON, para as operações que não têm método próprio aqui. */
+  enviarJson(metodo: 'POST', caminho: string, corpo: Record<string, unknown>): Promise<Resposta>;
   /** Leitura pública, com os cookies do aparelho. */
   get(caminho: string): Promise<Resposta>;
   /** Outro aparelho com os mesmos cookies: repete um cookie antigo ou muda a origem do pedido. */
@@ -474,6 +476,7 @@ function criarAparelho(
     sair: () => pedir('POST', '/sair'),
     sairDeTodosOsAparelhos: () => pedir('POST', '/sair/todos'),
     enviarFormulario: pedir,
+    enviarJson: pedir,
     get: (caminho) => pedir('GET', caminho),
 
     copiar: (opcoes) => criarAparelho(urlDaApi, google, { origem, cabecalhos, ...opcoes }, new Map(cookies)),
