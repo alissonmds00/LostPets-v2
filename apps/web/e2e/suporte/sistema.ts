@@ -115,10 +115,12 @@ function criarSistema(): Sistema {
         const { rows } = await conexao.query<{ id: string }>(
           `INSERT INTO anuncio (
              tipo, estado, titulo, descricao, especie, nome, sexo, cor, bairro, cidade, uf,
-             localizacao_aproximada, data_do_ocorrido, publicado_em, conta_id
+             localizacao_aproximada, data_do_ocorrido, publicado_em, conta_id,
+             origem_do_ponto
            ) VALUES (
              $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'BA',
-             ST_SetSRID(ST_MakePoint(-38.51, -12.97), 4326), $11, $12, $13
+             ST_SetSRID(ST_MakePoint(-38.51, -12.97), 4326), $11, $12, $13,
+             'aparelho'
            ) RETURNING id`,
           [
             tipo,

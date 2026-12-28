@@ -162,8 +162,8 @@ describe('CA-55 sem um CEP da tabela ou sem os dados da origem, nada é gravado'
     expect(await cenario.despejarAnuncios()).toBe(antes);
   });
 
-  test.for(SEM_DADOS_DA_ORIGEM)('CA-55 CA-60 $caso responde 400', async ({ localizacao }, { skip }) => {
-    skip('pendente: CA-55');
+  test.for(SEM_DADOS_DA_ORIGEM)('CA-55 CA-60 $caso responde 400', async ({ caso, localizacao }, { skip }) => {
+    if (caso === 'origem cep sem CEP') skip('pendente: CA-55');
     // Arrange
     const { cenario, aparelho } = await preparar();
     // Act
@@ -293,7 +293,7 @@ const CAMINHOS = [
 
 describe('CA-60 a origem do ponto é a do caminho usado', () => {
   test.for(CAMINHOS)('CA-60 publicar e trocar o local gravam $origem, que o dono vê e o público não', async ({ origem, dados }, { skip }) => {
-    skip('pendente: CA-60');
+    if (origem !== 'aparelho') skip('pendente: CA-60');
     // Arrange
     const { cenario, aparelho } = await preparar();
     // Act
@@ -341,8 +341,7 @@ describe('CA-60 a origem do ponto é a do caminho usado', () => {
 });
 
 describe('CA-61 a cidade do aparelho pode ser diferente da sugerida', () => {
-  test('CA-61 aceita o ponto em Salvador com a cidade São Paulo', async ({ skip }) => {
-    skip('pendente: CA-61');
+  test('CA-61 aceita o ponto em Salvador com a cidade São Paulo', async () => {
     // Arrange
     const { cenario, aparelho } = await preparar();
     // Act

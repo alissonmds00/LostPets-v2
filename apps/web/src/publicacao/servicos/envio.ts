@@ -147,6 +147,5 @@ function dadosDaEdicao(r: Rascunho): DadosDaEdicao {
 /** `undefined` quando o anúncio fica com a que já tem. */
 function localizacaoDoAparelho({ localizacao }: Rascunho): Localizacao | undefined {
   if (localizacao?.origem !== 'aparelho') return undefined;
-  const { latitude, longitude, margemEmMetros } = localizacao;
-  return { latitude, longitude, margemEmMetros };
+  return localizacao;
 }

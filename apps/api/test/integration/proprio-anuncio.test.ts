@@ -27,6 +27,7 @@ describe('CA-53 só o anunciante vê o próprio anúncio', () => {
     expect(visto).toEqual({
       ...enviados,
       contato: enviados.contato,
+      origemDoPonto: 'aparelho',
       id,
       fotos: publico.fotos.map((url) => ({ id: expect.any(String), url })),
       publicadoEm: publico.publicadoEm,

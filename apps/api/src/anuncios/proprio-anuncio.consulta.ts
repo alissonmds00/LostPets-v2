@@ -41,6 +41,7 @@ export class ProprioAnuncioConsulta {
         dataDoOcorrido: anuncio.dataDoOcorrido,
         publicadoEm: anuncio.publicadoEm,
         estado: anuncio.estado,
+        origemDoPonto: anuncio.origemDoPonto,
         contaId: anuncio.contaId,
       })
       .from(anuncio)

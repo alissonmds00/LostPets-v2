@@ -1,4 +1,4 @@
-import type { Especie, Porte, Sexo, Tipo } from '@lost-pets/contracts';
+import type { Especie, OrigemDoPonto, Porte, Sexo, Tipo } from '@lost-pets/contracts';
 import { sql } from 'drizzle-orm';
 import {
   check,
@@ -44,6 +44,7 @@ export const anuncio = pgTable(
     uf: text().notNull(),
     /** Nunca o ponto exato (ADR-0002). O drizzle-kit omite o SRID; a migration o traz escrito à mão. */
     localizacaoAproximada: geometry('localizacao_aproximada', { type: 'point', mode: 'xy', srid: 4326 }).notNull(),
+    origemDoPonto: text('origem_do_ponto').$type<OrigemDoPonto>().notNull(),
     dataDoOcorrido: date('data_do_ocorrido', { mode: 'string' }),
     publicadoEm: timestamp('publicado_em', { withTimezone: true }).notNull(),
     /** Vazio só fora do ar, depois que a conta é apagada (CA-50). */
@@ -69,6 +70,7 @@ export const anuncio = pgTable(
       sql`${t.estado} in ('em_analise', 'ativo', 'encerrado', 'expirado', 'suspenso')`,
     ),
     check('anuncio_especie_valida', sql`${t.especie} in ('cachorro', 'gato', 'outro')`),
+    check('anuncio_origem_do_ponto_valida', sql`${t.origemDoPonto} in ('aparelho', 'cep', 'cidade')`),
     check('anuncio_sexo_valido', sql`${t.sexo} in ('macho', 'femea')`),
     check('anuncio_porte_valido', sql`${t.porte} in ('pequeno', 'medio', 'grande')`),
     check('anuncio_titulo_tamanho', sql`char_length(${t.titulo}) <= 80`),

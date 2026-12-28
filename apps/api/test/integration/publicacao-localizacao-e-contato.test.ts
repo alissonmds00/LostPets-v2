@@ -17,7 +17,7 @@ import {
   type CenarioDePublicacao,
 } from '../suporte/publicacao.js';
 
-const OUTRO_PONTO_EXATO = { latitude: -13.0093417, longitude: -38.5322769, margemEmMetros: 30 };
+const OUTRO_PONTO_EXATO = { origem: 'aparelho', latitude: -13.0093417, longitude: -38.5322769, margemEmMetros: 30 };
 
 /** Os primeiros dígitos já denunciam o valor original: a grade de cerca de 1 km não os conserva. */
 const COORDENADAS_EXATAS = ['12.9714', '38.5108', '13.0093', '38.5322'];
@@ -98,27 +98,27 @@ describe('CA-42 o ponto exato não sobra em lugar algum', () => {
 });
 
 const ACEITOS = [
-  { caso: 'margem de 2 km', local: { ...PONTO_EXATO, margemEmMetros: 2_000 } },
-  { caso: 'em Boa Vista', local: { latitude: 2.8235, longitude: -60.6758, margemEmMetros: 50 } },
-  { caso: 'em Porto Alegre', local: { latitude: -30.0346, longitude: -51.2177, margemEmMetros: 50 } },
-  { caso: 'em Fernando de Noronha', local: { latitude: -3.8547, longitude: -32.4233, margemEmMetros: 50 } },
+  { caso: 'margem de 2 km', local: { origem: 'aparelho', ...PONTO_EXATO, margemEmMetros: 2_000 } },
+  { caso: 'em Boa Vista', local: { origem: 'aparelho', latitude: 2.8235, longitude: -60.6758, margemEmMetros: 50 } },
+  { caso: 'em Porto Alegre', local: { origem: 'aparelho', latitude: -30.0346, longitude: -51.2177, margemEmMetros: 50 } },
+  { caso: 'em Fernando de Noronha', local: { origem: 'aparelho', latitude: -3.8547, longitude: -32.4233, margemEmMetros: 50 } },
   // A cerca de 11 km do contorno, que não acompanha o recorte daquele litoral: Praia de São Jorge, em Godofredo Viana.
-  { caso: 'no litoral recortado do Maranhão', local: { latitude: -1.1728, longitude: -45.6375, margemEmMetros: 50 } },
+  { caso: 'no litoral recortado do Maranhão', local: { origem: 'aparelho', latitude: -1.1728, longitude: -45.6375, margemEmMetros: 50 } },
 ];
 
 const RECUSADOS = [
-  { caso: 'margem acima de 2 km', local: { ...PONTO_EXATO, margemEmMetros: 2_001 } },
-  { caso: 'margem ausente', local: { latitude: PONTO_EXATO.latitude, longitude: PONTO_EXATO.longitude } },
-  { caso: 'margem negativa', local: { ...PONTO_EXATO, margemEmMetros: -1 } },
-  { caso: 'em Lisboa', local: { latitude: 38.7223, longitude: -9.1393, margemEmMetros: 50 } },
-  { caso: 'em Buenos Aires', local: { latitude: -34.6037, longitude: -58.3816, margemEmMetros: 50 } },
+  { caso: 'margem acima de 2 km', local: { origem: 'aparelho', ...PONTO_EXATO, margemEmMetros: 2_001 } },
+  { caso: 'margem ausente', local: { origem: 'aparelho', latitude: PONTO_EXATO.latitude, longitude: PONTO_EXATO.longitude } },
+  { caso: 'margem negativa', local: { origem: 'aparelho', ...PONTO_EXATO, margemEmMetros: -1 } },
+  { caso: 'em Lisboa', local: { origem: 'aparelho', latitude: 38.7223, longitude: -9.1393, margemEmMetros: 50 } },
+  { caso: 'em Buenos Aires', local: { origem: 'aparelho', latitude: -34.6037, longitude: -58.3816, margemEmMetros: 50 } },
   // Dentro de um retângulo em volta do Brasil, mas fora do contorno.
-  { caso: 'em La Paz', local: { latitude: -16.4897, longitude: -68.1193, margemEmMetros: 50 } },
-  { caso: 'em Assunção', local: { latitude: -25.2637, longitude: -57.5759, margemEmMetros: 50 } },
-  { caso: 'no meio do Atlântico', local: { latitude: -13, longitude: -25, margemEmMetros: 50 } },
-  { caso: 'latitude fora da faixa', local: { latitude: -91, longitude: -38.5, margemEmMetros: 50 } },
-  { caso: 'longitude fora da faixa', local: { latitude: -12.9, longitude: 181, margemEmMetros: 50 } },
-  { caso: 'coordenada em texto', local: { latitude: 'aqui', longitude: 'ali', margemEmMetros: 50 } },
+  { caso: 'em La Paz', local: { origem: 'aparelho', latitude: -16.4897, longitude: -68.1193, margemEmMetros: 50 } },
+  { caso: 'em Assunção', local: { origem: 'aparelho', latitude: -25.2637, longitude: -57.5759, margemEmMetros: 50 } },
+  { caso: 'no meio do Atlântico', local: { origem: 'aparelho', latitude: -13, longitude: -25, margemEmMetros: 50 } },
+  { caso: 'latitude fora da faixa', local: { origem: 'aparelho', latitude: -91, longitude: -38.5, margemEmMetros: 50 } },
+  { caso: 'longitude fora da faixa', local: { origem: 'aparelho', latitude: -12.9, longitude: 181, margemEmMetros: 50 } },
+  { caso: 'coordenada em texto', local: { origem: 'aparelho', latitude: 'aqui', longitude: 'ali', margemEmMetros: 50 } },
 ];
 
 describe('CA-43 sem um ponto confiável no Brasil, não publica', () => {

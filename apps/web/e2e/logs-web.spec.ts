@@ -88,7 +88,7 @@ test('CA-42 CA-46 o log do web das rotas de envio tem método, caminho e código
     uf: 'BA',
     dataDoOcorrido: diaHa(0),
     contato: CONTATO_SENTINELA,
-    localizacao: { latitude: -12.9714217, longitude: -38.5108391, margemEmMetros: 30 },
+    localizacao: { origem: 'aparelho', latitude: -12.9714217, longitude: -38.5108391, margemEmMetros: 30 },
   };
   const chave = randomUUID();
   const foto = { name: 'arquivo-sentinela.jpg', mimeType: 'image/jpeg', buffer: await readFile(ARQUIVO_DA_FOTO) };

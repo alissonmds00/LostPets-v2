@@ -133,6 +133,7 @@ async function gravar(
       cidade: dados.cidade,
       uf: dados.uf,
       localizacaoAproximada: pontoAproximado(dados.localizacao),
+      origemDoPonto: dados.localizacao.origem,
       dataDoOcorrido: dados.dataDoOcorrido,
     })
     .returning({ id: anuncio.id });

@@ -101,7 +101,7 @@ export type ResultadoDoEnvio =
   | Extract<Envio, { em: 'falha' | 'sem-resposta' | 'sessao-vencida' | 'falta-aceite' | 'limite' | 'nao-editavel' }>;
 
 export type ResultadoDaLocalizacao =
-  | ({ em: 'obtida' } & Localizacao)
+  | ({ em: 'obtida' } & Omit<Localizacao, 'origem'>)
   | Extract<SituacaoDaLocalizacao, { em: 'negada' | 'indisponivel' | 'imprecisa' | 'fora-do-brasil' }>;
 
 /** Publica ou salva a edição. A `chave` é a mesma a cada envio do mesmo formulário (CA-41). */

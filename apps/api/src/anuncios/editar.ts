@@ -85,6 +85,7 @@ export class Edicao {
           uf: dados.uf,
           dataDoOcorrido: dados.dataDoOcorrido ?? null,
           localizacaoAproximada: dados.localizacao && pontoAproximado(dados.localizacao),
+          origemDoPonto: dados.localizacao?.origem,
         })
         .where(eq(anuncio.id, anuncioId));
 

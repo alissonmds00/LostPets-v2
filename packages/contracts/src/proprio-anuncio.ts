@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { detalheDoAnuncioSchema } from './detalhe.js';
+import { origemDoPontoSchema } from './localizacao.js';
 
 /**
  * O anúncio como o anunciante o vê, para reconhecê-lo e editá-lo. Traz o contato, então nunca é público; a coordenada
@@ -12,6 +13,7 @@ export const proprioAnuncioSchema = detalheDoAnuncioSchema.omit({ fotos: true })
   estado: z.enum(['em_analise', 'ativo', 'encerrado', 'expirado', 'suspenso']),
   /** Só Ativo ou Em análise (CA-48). */
   podeEditar: z.boolean(),
+  origemDoPonto: origemDoPontoSchema,
 });
 
 export type ProprioAnuncio = z.infer<typeof proprioAnuncioSchema>;
