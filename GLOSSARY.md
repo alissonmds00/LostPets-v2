@@ -112,6 +112,14 @@ _Avoid_: endereço, localização exata, coordenada do pet
 Município do anúncio, com a UF, escolhido na lista do IBGE e nunca digitado livremente.
 _Avoid_: município, localidade
 
+**CEP**:
+Código postal de 8 dígitos usado para achar a cidade e o ponto do anúncio. Nunca é gravado no anúncio nem exibido.
+_Avoid_: código postal, endereço
+
+**Origem do ponto**:
+De onde veio a localização aproximada do anúncio: do aparelho, do CEP ou do centro da cidade.
+_Avoid_: fonte da localização, tipo de localização
+
 **Ponto de referência**:
 Texto público e opcional em que o anunciante descreve o lugar, como "perto da praça da matriz".
 _Avoid_: endereço, complemento
