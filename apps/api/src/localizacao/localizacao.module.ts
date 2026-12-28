@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
+import { CepController } from './cep.controller.js';
+import { Ceps } from './cep.js';
 import { CidadesController } from './cidades.controller.js';
 
-@Module({ controllers: [CidadesController] })
+@Module({ controllers: [CidadesController, CepController], providers: [Ceps] })
 export class LocalizacaoModule {}

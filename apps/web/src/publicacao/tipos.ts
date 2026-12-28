@@ -1,4 +1,4 @@
-import type { Especie, LimiteDeAnuncios, Localizacao, MotivoDaFoto, Porte, Sexo, Tipo } from '@lost-pets/contracts';
+import type { CepConsultado, Especie, LimiteDeAnuncios, Localizacao, MotivoDaFoto, Porte, Sexo, Tipo } from '@lost-pets/contracts';
 
 export const PASSOS = ['tipo', 'fotos', 'pet', 'local', 'textos', 'conferir'] as const;
 export type Passo = (typeof PASSOS)[number];
@@ -11,8 +11,11 @@ export interface FotoDoAnuncio {
   arquivo?: Blob;
 }
 
-/** O ponto já arredondado no navegador ou, na edição, o que o anúncio já tem e a tela não recebe. */
-export type LocalizacaoDoAnuncio = ({ origem: 'aparelho' } & Localizacao) | { origem: 'anuncio' };
+/** Um CEP consultado, só com os dígitos, e o lugar dele. */
+export type ResultadoDoCep = { cep: string } & CepConsultado;
+
+/** O ponto já arredondado no navegador, o CEP consultado ou, na edição, o que o anúncio já tem e a tela não recebe. */
+export type LocalizacaoDoAnuncio = ({ origem: 'aparelho' } & Localizacao) | ResultadoDoCep | { origem: 'anuncio' };
 
 export interface Rascunho {
   tipo?: Tipo;
@@ -73,7 +76,7 @@ export type SituacaoDaLocalizacao =
   | { em: 'indisponivel' }
   | { em: 'imprecisa'; margemEmMetros: number }
   | { em: 'fora-do-brasil' }
-  /** Há um ponto no rascunho. */
+  /** Há um ponto no rascunho, do aparelho ou do anúncio. O CEP consultado fica em `longe`. */
   | { em: 'obtida' };
 
 export type Envio =

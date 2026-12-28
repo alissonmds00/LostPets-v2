@@ -1,5 +1,5 @@
 // Lógica pura do endereço por CEP: a normalização do CEP (CA-54, CA-55) e a mediana do script (CA-63).
-// A normalização ainda não existe. Para ativar: importe a função, troque o TODO pelo `expect` e apague o `skip`.
+import { normalizarCep } from '@lost-pets/contracts';
 import { describe, expect, test } from 'vitest';
 import { pontoDoCep } from '../../../../scripts/cep/ponto.js';
 
@@ -32,9 +32,8 @@ const MEDIANAS: { caso: string; enderecos: [number, number, number][]; ponto?: [
 ];
 
 describe('CA-54 CA-55 normalização do CEP', () => {
-  test.for(ENTRADAS)('CA-54 CA-55 %o', (_caso, { skip }) => {
-    skip('pendente: CA-55');
-    // TODO: expect(normalizarCep(entrada)).toBe(esperado)
+  test.for(ENTRADAS)('CA-54 CA-55 %o', ({ entrada, esperado }) => {
+    expect(normalizarCep(entrada)).toBe(esperado);
   });
 });
 
