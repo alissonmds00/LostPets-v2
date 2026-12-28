@@ -8,6 +8,7 @@
     "start": "node --env-file-if-exists=../../.env dist/main.js",
     "typecheck": "tsc -b ../../packages/contracts && tsc --noEmit",
     "migrate": "pnpm run build && node --env-file-if-exists=../../.env dist/banco/migrar.js",
+    "cep:carregar": "pnpm run build && node --env-file-if-exists=../../.env dist/localizacao/carregar.js",
     "seed": "pnpm run build && node --env-file-if-exists=../../.env dist/seed/main.js",
     "test:unit": "vitest run --project unit --passWithNoTests",
     "test:integration": "tsc -b ../../packages/contracts && vitest run --project integration"

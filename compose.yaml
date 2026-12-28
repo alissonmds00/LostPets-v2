@@ -44,7 +44,7 @@ services:
     build: &build-da-api
       context: .
       dockerfile: apps/api/Dockerfile
-    command: ['node', 'dist/banco/migrar.js']
+    command: ['sh', '-c', 'node dist/banco/migrar.js && node dist/localizacao/carregar.js']
     environment:
       DATABASE_URL: postgresql://lostpets:lostpets@banco:5432/lostpets
     depends_on:

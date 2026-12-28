@@ -1,6 +1,7 @@
 // Lógica pura do endereço por CEP: a normalização do CEP (CA-54, CA-55) e a mediana do script (CA-63).
-// Sem importar o que ainda não existe. Para ativar: importe a função, troque o TODO pelo `expect` e apague o `skip`.
-import { describe, test } from 'vitest';
+// A normalização ainda não existe. Para ativar: importe a função, troque o TODO pelo `expect` e apague o `skip`.
+import { describe, expect, test } from 'vitest';
+import { pontoDoCep } from '../../../../scripts/cep/ponto.js';
 
 /** `undefined`: não é um CEP. */
 const ENTRADAS = [
@@ -38,8 +39,7 @@ describe('CA-54 CA-55 normalização do CEP', () => {
 });
 
 describe('CA-63 ponto do CEP no script', () => {
-  test.for(MEDIANAS)('CA-63 $caso', (_caso, { skip }) => {
-    skip('pendente: CA-63');
-    // TODO: expect(pontoDoCep(enderecos)).toEqual(ponto)
+  test.for(MEDIANAS)('CA-63 $caso', ({ enderecos, ponto }) => {
+    expect(pontoDoCep(enderecos)).toEqual(ponto);
   });
 });

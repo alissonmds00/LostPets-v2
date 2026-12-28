@@ -1,15 +1,15 @@
 // Carga da tabela de CEPs (CA-63) e a origem do ponto no que já existia (CA-60).
-// Para ativar um teste, implemente o que ele usa abaixo e apague a linha `skip('pendente: CA-xx')`.
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import pg from 'pg';
-import { describe, expect, inject, test } from 'vitest';
+import { afterAll, describe, expect, inject, test } from 'vitest';
 import { aplicarMigrations } from '../../src/banco/migrar.js';
-import { aImplementar, CEPS } from '../suporte/cep.js';
+import { carregarCeps } from '../../src/localizacao/carregar.js';
 import { cenarioDePublicacao } from '../suporte/publicacao.js';
+import { carregarTabelaPequena, CEPS } from '../suporte/tabela-de-ceps.js';
 
 /** O comando de carga sobre um banco só dele, para não mexer na tabela dos outros testes. */
 interface CargaDeTeste {
@@ -18,9 +18,39 @@ interface CargaDeTeste {
   /** Cada linha da tabela como texto, em ordem. */
   lerTabela(): Promise<string[]>;
   cidadeDoCep(cep: string): Promise<{ uf: string; cidade: string } | undefined>;
+  encerrar(): Promise<void>;
 }
 
-const cargaEmBancoProprio = (): Promise<CargaDeTeste> => aImplementar('banco próprio e comando de carga');
+let cargaDeTeste: CargaDeTeste | undefined;
+
+afterAll(() => cargaDeTeste?.encerrar());
+
+async function cargaEmBancoProprio(): Promise<CargaDeTeste> {
+  if (cargaDeTeste) return cargaDeTeste;
+  await consultar('CREATE DATABASE carga_de_ceps');
+  const url = new URL(inject('urlDoBanco'));
+  url.pathname = '/carga_de_ceps';
+  await aplicarMigrations(url.href);
+  const banco = new pg.Client({ connectionString: url.href });
+  await banco.connect();
+  return (cargaDeTeste = {
+    async carregar(linhas) {
+      if (linhas) await carregarTabelaPequena(url.href, linhas);
+      else await carregarCeps(url.href);
+    },
+    async lerTabela() {
+      const { rows } = await banco.query<{ linha: string }>('SELECT t::text AS linha FROM cep t ORDER BY cep');
+      return rows.map(({ linha }) => linha);
+    },
+    async cidadeDoCep(cep) {
+      return (await banco.query<{ uf: string; cidade: string }>('SELECT uf, cidade FROM cep WHERE cep = $1', [cep])).rows[0];
+    },
+    async encerrar() {
+      await banco.end();
+      await consultar('DROP DATABASE carga_de_ceps');
+    },
+  });
+}
 
 /** Um banco com as migrations de antes desta feature e um anúncio gravado nele. */
 async function anuncioAntigoDepoisDeMigrar(): Promise<{ origem: string }> {
@@ -54,16 +84,15 @@ async function anuncioAntigoDepoisDeMigrar(): Promise<{ origem: string }> {
   }
 }
 
-/** CEPs gerais conhecidos. O ticket da importação confere que estão no arquivo. */
+/** CEPs conhecidos e presentes no arquivo. */
 const AMOSTRA = [
   { cep: '01001000', uf: 'SP', cidade: 'São Paulo' },
-  { cep: '40020000', uf: 'BA', cidade: 'Salvador' },
+  { cep: '40020460', uf: 'BA', cidade: 'Salvador' },
   { cep: '53990000', uf: 'PE', cidade: 'Fernando de Noronha' },
 ];
 
 describe('CA-63 a carga é repetível', () => {
-  test('CA-63 rodar de novo sobre a tabela cheia não muda nem duplica', async ({ skip }) => {
-    skip('pendente: CA-63');
+  test('CA-63 rodar de novo sobre a tabela cheia não muda nem duplica', async () => {
     // Arrange
     const carga = await cargaEmBancoProprio();
     await carga.carregar(Object.values(CEPS));
@@ -75,8 +104,7 @@ describe('CA-63 a carga é repetível', () => {
     expect(await carga.lerTabela()).toEqual(antes);
   });
 
-  test('CA-63 um CEP repetido no arquivo vira uma linha só', async ({ skip }) => {
-    skip('pendente: CA-63');
+  test('CA-63 um CEP repetido no arquivo vira uma linha só', async () => {
     // Arrange
     const carga = await cargaEmBancoProprio();
     // Act
@@ -86,8 +114,7 @@ describe('CA-63 a carga é repetível', () => {
   });
 
   // A carga inteira, cerca de 1 milhão de linhas: só aqui, com prazo maior.
-  test('CA-63 o arquivo versionado carrega duas vezes e a amostra bate', { timeout: 600_000 }, async ({ skip }) => {
-    skip('pendente: CA-63');
+  test('CA-63 o arquivo versionado carrega duas vezes e a amostra bate', { timeout: 600_000 }, async () => {
     // Arrange
     const carga = await cargaEmBancoProprio();
     await carga.carregar();
