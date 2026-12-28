@@ -1,0 +1,140 @@
+'use client';
+
+import { normalizarCep } from '@lost-pets/contracts';
+import { useEffect, useRef, useState } from 'react';
+import { BotaoDeAcao } from '@/identidade/componentes/botao-de-acao';
+import { Campo } from '@/identidade/componentes/campo';
+import { Comunicado } from '@/identidade/componentes/comunicado';
+import { mascararCep } from '../regras';
+import { consultarCep } from '../servicos/cep';
+import type { ResultadoDoCep } from '../tipos';
+import { LINK_DE_TEXTO } from './estilos';
+
+interface Props {
+  /** O que já foi entregue por `onEncontrar`: ir a outro passo e voltar não o perde. */
+  encontrado?: ResultadoDoCep;
+  onEncontrar: (resultado: ResultadoDoCep) => void;
+  onTrocar: () => void;
+}
+
+type Situacao = 'digitando' | 'invalido' | 'consultando' | 'nao-encontrado' | 'falha';
+
+/** A consulta parte sozinha ao completar os 8 dígitos (CA-54, CA-62). */
+export function CepDoLugar({ encontrado, onEncontrar, onTrocar }: Props) {
+  const [texto, setTexto] = useState('');
+  const [situacao, setSituacao] = useState<Situacao>('digitando');
+  const [trocando, setTrocando] = useState(false);
+  /** Só vale a resposta da última consulta, e só com o campo ainda na tela. */
+  const ultima = useRef(0);
+  useEffect(() => () => void ultima.current++, []);
+
+  async function consultar(cep: string) {
+    const esta = ++ultima.current;
+    setSituacao('consultando');
+    const resposta = await consultarCep(cep).catch(() => 'falha' as const);
+    if (esta !== ultima.current) return;
+    if (typeof resposta === 'string') return setSituacao(resposta);
+    setTexto('');
+    setSituacao('digitando');
+    onEncontrar({ cep, ...resposta });
+  }
+
+  function escrever(novo: string) {
+    const mascarado = mascararCep(novo);
+    // Um nono dígito não muda nada.
+    if (mascarado === texto) return;
+    setTexto(mascarado);
+    const cep = normalizarCep(mascarado);
+    if (cep) return void consultar(cep);
+    ultima.current++;
+    setSituacao('digitando');
+  }
+
+  /** Enter: o passo ainda não tem o que continuar. */
+  function confirmar() {
+    const cep = normalizarCep(texto);
+    if (!cep) setSituacao('invalido');
+    else if (situacao !== 'consultando') void consultar(cep);
+  }
+
+  if (encontrado) {
+    return (
+      <div className="space-y-3">
+        <Comunicado tipo="confirmacao" titulo={`Endereço do CEP ${mascararCep(encontrado.cep)}`} focar>
+          <p className="font-bold wrap-anywhere">
+            {encontrado.cidade}–{encontrado.uf}
+          </p>
+        </Comunicado>
+        <button
+          type="button"
+          onClick={() => {
+            setTrocando(true);
+            onTrocar();
+          }}
+          className={LINK_DE_TEXTO}
+        >
+          Trocar o CEP
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <Campo
+        id="cep"
+        rotulo="CEP do lugar"
+        ajuda="8 números, como 13015-100. O CEP não fica guardado."
+        erro={situacao === 'invalido' ? 'O CEP tem 8 números. Confira o que falta.' : undefined}
+        inputMode="numeric"
+        autoComplete="postal-code"
+        autoFocus={trocando}
+        value={texto}
+        aria-busy={situacao === 'consultando' || undefined}
+        onChange={(evento) => escrever(evento.target.value)}
+        onKeyDown={(evento) => {
+          if (evento.key !== 'Enter') return;
+          evento.preventDefault();
+          confirmar();
+        }}
+        onBlur={() => texto && !normalizarCep(texto) && setSituacao('invalido')}
+      />
+      {/* Sempre na página: uma região que já nasce com texto nem sempre é lida. */}
+      <span role="status" className="sr-only">
+        {situacao === 'consultando' && 'Buscando o CEP…'}
+      </span>
+      {situacao === 'consultando' && (
+        <p
+          aria-hidden
+          className="relative flex h-12 items-center overflow-hidden rounded-controle bg-superficie px-3 font-bold text-tinta-suave"
+        >
+          Buscando o CEP…
+          <span className="trilho-andamento absolute inset-x-0 bottom-0 h-1" />
+        </p>
+      )}
+      {situacao === 'nao-encontrado' && (
+        <Comunicado tipo="erro" titulo="Não encontramos este CEP">
+          <p>Confira os números. Se estiverem certos, escolha a cidade: o ponto do anúncio ficará no centro dela.</p>
+        </Comunicado>
+      )}
+      {situacao === 'falha' && (
+        <>
+          <Comunicado tipo="erro" titulo="Não conseguimos consultar o CEP">
+            <p>Pode ser a sua conexão ou uma falha nossa. O que você digitou continua aqui.</p>
+          </Comunicado>
+          <BotaoDeAcao variante="secundario" onClick={confirmar}>
+            Tentar de novo
+          </BotaoDeAcao>
+        </>
+      )}
+      {/* shortcut: os dois ainda não levam a lugar nenhum; o caminho sem o CEP é do ticket 75. */}
+      {situacao === 'nao-encontrado' ? (
+        <BotaoDeAcao variante="secundario">Escolher a cidade</BotaoDeAcao>
+      ) : (
+        <button type="button" className={LINK_DE_TEXTO}>
+          Não sei o CEP
+        </button>
+      )}
+    </div>
+  );
+}

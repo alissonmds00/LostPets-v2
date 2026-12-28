@@ -10,7 +10,7 @@ import {
   type MotivoDaFoto,
   type Uf,
 } from '@lost-pets/contracts';
-import { errosDaRecusa, hojeEmBrasilia } from '../regras';
+import { cepDoRascunho, errosDaRecusa, hojeEmBrasilia } from '../regras';
 import { ENVIO, urlDoEnvioDaEdicao } from '../rotas';
 import type { Enviar, Rascunho, ResultadoDoEnvio } from '../tipos';
 
@@ -23,19 +23,24 @@ const POR_QUE_NAO: Record<MotivoDaFoto, string> = {
 /** Mais que os 60 s do servidor do web: só vale quando nem ele responde, como na troca de rede do celular. */
 const ESPERA_MS = 75_000;
 
+// shortcut: a API ainda não aceita o CEP no envio, e nada é mandado com ele, aqui e na edição; o ticket 73 o acrescenta.
 export const enviar: Enviar = async (rascunho, aoAvancar, chave) =>
-  mandar({ metodo: 'POST', endereco: ENVIO, dados: dadosDaPublicacao(rascunho, chave) }, rascunho, aoAvancar);
+  cepDoRascunho(rascunho)
+    ? { em: 'falha' }
+    : mandar({ metodo: 'POST', endereco: ENVIO, dados: dadosDaPublicacao(rascunho, chave) }, rascunho, aoAvancar);
 
 /** Sem a chave do envio: repetir uma edição dá no mesmo. */
 export const enviarEdicao =
   (id: string, publicadoEm: Date): Enviar =>
-  (rascunho, aoAvancar) =>
-    mandar(
-      { metodo: 'PUT', endereco: urlDoEnvioDaEdicao(id), dados: dadosDaEdicao(rascunho) },
-      rascunho,
-      aoAvancar,
-      publicadoEm,
-    );
+  async (rascunho, aoAvancar) =>
+    cepDoRascunho(rascunho)
+      ? { em: 'falha' }
+      : mandar(
+          { metodo: 'PUT', endereco: urlDoEnvioDaEdicao(id), dados: dadosDaEdicao(rascunho) },
+          rascunho,
+          aoAvancar,
+          publicadoEm,
+        );
 
 interface Pedido {
   metodo: 'POST' | 'PUT';

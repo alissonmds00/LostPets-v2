@@ -236,7 +236,7 @@ test(
 );
 
 test(
-  'CA-43 com a localização negada, a tela orienta e não deixa publicar',
+  'CA-43 CA-62 longe do local ou com a localização negada, a tela oferece o CEP',
   async ({ page, context }) => {
     // Arrange: sem conceder a permissão, o navegador de teste a nega.
     const sistema = await sistemaDePublicacao();
@@ -255,21 +255,21 @@ test(
     await publicarNoCabecalho(page).click();
     await preencherAteOnde(page);
 
-    // Act e assert: quem não está perto é avisado antes de qualquer pedido de permissão.
+    // Act e assert: quem não está perto recebe o CEP, sem pedido de permissão.
     await marcar(page, /^não estou perto/i);
-    await expect(principal(page)).toContainText('Para publicar, é preciso estar perto');
+    const cep = page.getByLabel('CEP do lugar', { exact: true });
+    await expect(cep).toBeVisible();
+    await expect(acao(page, 'Não sei o CEP')).toBeVisible();
     await expect(acao(page, /usar (a )?minha localização/i)).toHaveCount(0);
     expect(await pedidos()).toBe(0);
 
     await usarALocalizacao(page);
-    // O motivo e o próximo passo.
+    // O motivo e os dois caminhos.
     await expect(principal(page)).toContainText('A localização está bloqueada');
-    await expect(principal(page)).toContainText(/para liberar/i);
     expect(await pedidos()).toBe(1);
     await expect(acao(page, 'Tentar de novo')).toBeVisible();
-    // Sem o ponto, não há como avançar nem publicar.
-    await expect(acao(page, 'Continuar')).toHaveCount(0);
-    await expect(acao(page, /^publicar/i).and(principal(page).locator('*'))).toHaveCount(0);
+    await acao(page, 'Informar o CEP do lugar').click();
+    await expect(cep).toBeFocused();
   },
 );
 

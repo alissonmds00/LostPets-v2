@@ -2,4 +2,5 @@
 export { aproximar } from '@lost-pets/contracts';
 export { ficaNoBrasil } from './brasil.js';
 export { cidadeExiste } from './cidades.js';
+export { GUARDAS_DA_CONTA } from './exigir-conta.js';
 export { LocalizacaoModule } from './localizacao.module.js';

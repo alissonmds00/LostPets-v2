@@ -25,17 +25,17 @@ interface Props {
   onManter?: () => void;
   /** A API recusou o ponto. */
   erro?: string;
+  /** O caminho de quem não está perto: o CEP do lugar (CA-62). */
+  children: ReactNode;
 }
 
 /** Pergunta, explica o que será mostrado e só então pede a permissão (CA-43). */
-export function LocalizacaoDoAparelho({ tipo, situacao, mantida, onResponder, onLocalizar, onManter, erro }: Props) {
+export function LocalizacaoDoAparelho({ tipo, situacao, mantida, onResponder, onLocalizar, onManter, erro, children }: Props) {
   if (mantida && situacao.em === 'obtida') {
     return (
       <div data-foco="mantida" tabIndex={-1} className="space-y-2">
         <p className="font-bold">Localização</p>
-        <p className="text-pretty">
-          O anúncio continua com a localização que já tem. Para trocar, você precisa estar perto do lugar certo.
-        </p>
+        <p className="text-pretty">O anúncio continua com a localização que já tem.</p>
         <button type="button" onClick={() => onResponder(true)} className={LINK_DE_TEXTO}>
           Trocar a localização
         </button>
@@ -45,13 +45,15 @@ export function LocalizacaoDoAparelho({ tipo, situacao, mantida, onResponder, on
 
   const falha = FALHAS[situacao.em as keyof typeof FALHAS];
   const buscando = situacao.em === 'buscando';
+  // Fora do Brasil, o CEP também não serviria.
+  const ofereceOCep = falha && situacao.em !== 'fora-do-brasil';
   return (
     <div className="space-y-5">
       <Opcoes
         id="localizacao"
         erro={erro}
         rotulo={PERGUNTA[tipo]}
-        ajuda="O local do anúncio vem do aparelho que você está usando."
+        ajuda="Perto, o local vem do aparelho. De longe, você informa o CEP do lugar."
         empilhadas
         opcoes={[
           ['sim', 'Sim, estou perto'],
@@ -61,17 +63,7 @@ export function LocalizacaoDoAparelho({ tipo, situacao, mantida, onResponder, on
         onEscolher={(resposta) => onResponder(resposta === 'sim')}
       />
 
-      {situacao.em === 'longe' && (
-        <Comunicado tipo="informacao" titulo={onManter ? 'Para trocar, é preciso estar perto' : 'Para publicar, é preciso estar perto'}>
-          <p>De longe, o ponto do anúncio ficaria no lugar errado e atrapalharia a busca.</p>
-          {!onManter && (
-            <p>
-              Volte ao lugar e publique de lá, ou peça a alguém que esteja perto. Essa pessoa pode pôr o seu nome e o
-              seu WhatsApp no contato.
-            </p>
-          )}
-        </Comunicado>
-      )}
+      {situacao.em === 'longe' && children}
 
       {situacao.em === 'obtida' && (
         <>
@@ -88,7 +80,7 @@ export function LocalizacaoDoAparelho({ tipo, situacao, mantida, onResponder, on
         <>
           {falha ? (
             <Comunicado tipo="erro" titulo={falha.titulo} id="localizacao-falha">
-              {falha.texto(situacao, onManter !== undefined)}
+              {falha.texto(situacao)}
             </Comunicado>
           ) : (
             <div className="space-y-2">
@@ -100,9 +92,16 @@ export function LocalizacaoDoAparelho({ tipo, situacao, mantida, onResponder, on
               <p className="text-pretty text-tinta-suave">Ao tocar no botão, o navegador vai pedir a sua permissão.</p>
             </div>
           )}
-          <BotaoDeAcao andamento={buscando && 'Buscando a localização…'} onClick={onLocalizar}>
-            {falha ? 'Tentar de novo' : 'Usar a minha localização'}
-          </BotaoDeAcao>
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            {ofereceOCep && <BotaoDeAcao onClick={() => onResponder(false)}>Informar o CEP do lugar</BotaoDeAcao>}
+            <BotaoDeAcao
+              variante={ofereceOCep ? 'secundario' : 'principal'}
+              andamento={buscando && 'Buscando a localização…'}
+              onClick={onLocalizar}
+            >
+              {falha ? 'Tentar de novo' : 'Usar a minha localização'}
+            </BotaoDeAcao>
+          </div>
         </>
       )}
 
@@ -120,30 +119,20 @@ const quilometros = (metros: number) => `${new Intl.NumberFormat('pt-BR').format
 
 const FALHAS: Record<
   'negada' | 'indisponivel' | 'imprecisa' | 'fora-do-brasil',
-  { titulo: string; texto: (situacao: SituacaoDaLocalizacao, editando: boolean) => ReactNode }
+  { titulo: string; texto: (situacao: SituacaoDaLocalizacao) => ReactNode }
 > = {
   negada: {
     titulo: 'A localização está bloqueada',
-    texto: (_situacao, editando) => (
-      <>
-        <p>Sem ela, não dá para {editando ? 'trocar o ponto do anúncio' : 'publicar'}. Para liberar:</p>
-        <ul className="list-disc space-y-1 pl-5">
-          <li>
-            <strong className="font-bold">Android ou computador:</strong> toque no ícone ao lado do endereço do site, abra
-            as permissões e permita a localização.
-          </li>
-          <li>
-            <strong className="font-bold">iPhone:</strong> em Ajustes, abra Privacidade e Segurança, Serviços de
-            Localização, e permita para o navegador.
-          </li>
-        </ul>
-        <p>Depois, volte aqui e tente de novo.</p>
-      </>
+    texto: () => (
+      <p>
+        Você pode publicar pelo CEP do lugar. Se preferir a localização, permita-a no ícone ao lado do endereço do site (no
+        iPhone, em Ajustes) e tente de novo.
+      </p>
     ),
   },
   indisponivel: {
     titulo: 'O aparelho não informou a localização',
-    texto: () => <p>Confira se a localização está ligada, vá para um lugar aberto ou perto de uma janela e tente de novo.</p>,
+    texto: () => <p>Use o CEP do lugar, ou ligue a localização, vá para um lugar aberto e tente de novo.</p>,
   },
   imprecisa: {
     titulo: 'A localização veio imprecisa demais',
@@ -152,7 +141,7 @@ const FALHAS: Record<
         {situacao.em === 'imprecisa' && (
           <p>A margem de erro foi de {quilometros(situacao.margemEmMetros)}, e o máximo é 2 km.</p>
         )}
-        <p>Ligue o Wi-Fi e a localização precisa, vá para um lugar aberto e tente de novo.</p>
+        <p>Use o CEP do lugar, ou ligue o Wi-Fi e a localização precisa e tente de novo.</p>
       </>
     ),
   },

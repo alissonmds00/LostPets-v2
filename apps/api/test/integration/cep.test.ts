@@ -36,8 +36,7 @@ function esperarSemCep(texto: string, cep: string) {
 }
 
 describe('CA-54 consultar um CEP da tabela', () => {
-  test.for(['40020000', '40020-000', '  40020-000  '])('CA-54 aceita "%s"', async (cep, { skip }) => {
-    skip('pendente: CA-54');
+  test.for(['40020000', '40020-000', '  40020-000  '])('CA-54 aceita "%s"', async (cep) => {
     // Arrange
     const cenario = await cenarioDeCep();
     const aparelho = await comConta(cenario);
@@ -62,8 +61,7 @@ describe('CA-54 consultar um CEP da tabela', () => {
     expect(cenario.viaCep.chamadas()).toBe(1);
   });
 
-  test('CA-54 com o banco indisponível, responde 503', async ({ skip }) => {
-    skip('pendente: CA-54');
+  test('CA-54 com o banco indisponível, responde 503', async () => {
     // Arrange
     const cenario = await cenarioDeCep();
     const aparelho = await comConta(cenario);
@@ -91,8 +89,7 @@ const NAO_ENCONTRADOS: { caso: string; cep: string; viaCep: ModoDoViaCep }[] = [
 ];
 
 describe('CA-55 CEP inválido ou não encontrado', () => {
-  test.for(INVALIDOS)('CA-55 $caso responde 400, sem chamar o ViaCEP', async ({ cep }, { skip }) => {
-    skip('pendente: CA-55');
+  test.for(INVALIDOS)('CA-55 $caso responde 400, sem chamar o ViaCEP', async ({ cep }) => {
     // Arrange
     const cenario = await cenarioDeCep();
     const aparelho = await comConta(cenario);
@@ -168,8 +165,7 @@ describe('CA-57 falha do ViaCEP não impede a consulta', () => {
 });
 
 describe('CA-58 sessão e limite de consultas por conta', () => {
-  test('CA-58 sem sessão responde 401, sem chamar o ViaCEP', async ({ skip }) => {
-    skip('pendente: CA-58');
+  test('CA-58 sem sessão responde 401, sem chamar o ViaCEP', async () => {
     // Arrange
     const cenario = await cenarioDeCep();
     // Act

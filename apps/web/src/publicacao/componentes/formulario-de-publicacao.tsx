@@ -18,6 +18,7 @@ import {
   CAMPOS_DO_PASSO,
   MAXIMO_DE_FOTOS,
   anunciosNoPeriodo,
+  cepDoRascunho,
   dataPorExtenso,
   errosDoPasso,
   errosDoRascunho,
@@ -42,6 +43,7 @@ import { listarCidades } from '../servicos/cidades';
 import { escolherFotos, prepararFoto } from '../servicos/fotos';
 import { localizar as localizarNoAparelho } from '../servicos/localizacao';
 import { AreaDeTexto } from './area-de-texto';
+import { CepDoLugar } from './cep-do-lugar';
 import { Conferencia } from './conferencia';
 import { EscolhaDaCidade } from './escolha-da-cidade';
 import { EscolhaDasFotos } from './escolha-das-fotos';
@@ -329,11 +331,18 @@ export function FormularioDePublicacao(props: Props) {
   function responderSobreOLocal(perto: boolean) {
     // Na edição, "Trocar a localização" dá lugar à pergunta.
     if (rascunho.localizacao?.origem === 'anuncio') focarNoLugar('[role="radiogroup"]');
+    // "Informar o CEP do lugar" dá lugar ao campo.
+    else if (!perto) focarNoLugar('#cep');
     setEstado((antes) => ({
       ...antes,
       localizacao: { em: perto ? 'perto' : 'longe' },
-      rascunho: { ...antes.rascunho, localizacao: undefined },
-          }));
+      rascunho: {
+        ...antes.rascunho,
+        // O lugar que veio de um CEP sai com ele.
+        ...(cepDoRascunho(antes.rascunho) && { uf: '', cidade: '', bairro: '' }),
+        localizacao: undefined,
+      },
+    }));
   }
 
   // Em Tipo, quem avança é a escolha; em Onde e quando, a ação do momento é obter a localização.
@@ -442,11 +451,25 @@ export function FormularioDePublicacao(props: Props) {
             editando
               ? () => {
                   focarNoLugar('[data-foco="mantida"]');
-                  mudar({ localizacao: { em: 'obtida' }, rascunho: { ...rascunho, localizacao: { origem: 'anuncio' } } });
+                  // O CEP consultado trocou o lugar inteiro.
+                  const { uf, cidade, bairro } = inicial.rascunho;
+                  mudar({
+                    localizacao: { em: 'obtida' },
+                    rascunho: { ...rascunho, uf, cidade, bairro, localizacao: { origem: 'anuncio' } },
+                  });
                 }
               : undefined
           }
-        />
+        >
+          <CepDoLugar
+            encontrado={cepDoRascunho(rascunho)}
+            onEncontrar={(resultado) => {
+              const { uf, cidade, bairro } = resultado;
+              escrever({ localizacao: resultado, uf, cidade, ...(bairro && { bairro }) });
+            }}
+            onTrocar={() => escrever({ localizacao: undefined, uf: '', cidade: '', bairro: '' })}
+          />
+        </LocalizacaoDoAparelho>
         {/* Sem o ponto não há como publicar: o resto só é pedido depois dele. */}
         {rascunho.localizacao && (
           <PassoDoLocal
@@ -715,20 +738,24 @@ interface PropsDoLocal extends PropsDoPasso {
 function PassoDoLocal(props: PropsDoLocal) {
   const { rascunho, tipo, editando, erros, escrever, listarCidades, ultimoDia } = props;
   const { onCarregarAsCidades, onTentarAsCidades } = props;
+  // A cidade é a do CEP: só muda com ele.
+  const peloCep = cepDoRascunho(rascunho) !== undefined;
   return (
     <div className="space-y-6 border-t-2 border-tinta pt-6">
       <p className="text-pretty">
         O que você escrever daqui para baixo é público. <strong className="font-bold">Não ponha a rua nem o número.</strong>
       </p>
-      <ListaSuspensa
-        id="uf"
-        rotulo="Estado"
-        opcoes={ESTADOS_DO_BRASIL}
-        value={rascunho.uf}
-        onChange={(evento) => escrever({ uf: evento.target.value, cidade: '' })}
-        erro={erros.uf}
-      />
-      {rascunho.uf && (
+      {!peloCep && (
+        <ListaSuspensa
+          id="uf"
+          rotulo="Estado"
+          opcoes={ESTADOS_DO_BRASIL}
+          value={rascunho.uf}
+          onChange={(evento) => escrever({ uf: evento.target.value, cidade: '' })}
+          erro={erros.uf}
+        />
+      )}
+      {!peloCep && rascunho.uf && (
         <EscolhaDaCidade
           uf={rascunho.uf}
           cidade={rascunho.cidade}

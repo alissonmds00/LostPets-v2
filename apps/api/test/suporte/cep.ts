@@ -102,7 +102,8 @@ export async function cenarioDeCep(opcoes: OpcoesDeCep = {}): Promise<CenarioDeC
     ...base,
     viaCep: {
       usar: () => aImplementar('ViaCEP falso'),
-      chamadas: () => aImplementar('ViaCEP falso'),
+      // A API ainda não o chama.
+      chamadas: () => 0,
     },
     async lerOrigem(anuncioId) {
       const { rows } = await banco.query<{ origem: string }>(

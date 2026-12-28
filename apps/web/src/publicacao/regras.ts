@@ -10,7 +10,7 @@ import {
   type ProprioAnuncio,
   type Tipo,
 } from '@lost-pets/contracts';
-import type { Campo, Erros, Passo, Rascunho } from './tipos';
+import type { Campo, Erros, Passo, Rascunho, ResultadoDoCep } from './tipos';
 
 export { MAXIMO_DE_FOTOS };
 
@@ -60,6 +60,16 @@ export function formatarWhatsapp(texto: string): string {
   if (!d) return texto;
   return `(${d.slice(0, 2)}) ${d.slice(2, -4)}-${d.slice(-4)}`;
 }
+
+/** `00000-000`, com só os dígitos do que foi digitado. */
+export function mascararCep(texto: string): string {
+  const digitos = texto.replace(/\D/g, '').slice(0, 8);
+  return digitos.length > 5 ? `${digitos.slice(0, 5)}-${digitos.slice(5)}` : digitos;
+}
+
+/** `undefined` quando o ponto não vem de um CEP. */
+export const cepDoRascunho = ({ localizacao }: Rascunho): ResultadoDoCep | undefined =>
+  localizacao && 'cep' in localizacao ? localizacao : undefined;
 
 function erroDoWhatsapp(texto: string): string | undefined {
   if (!texto.trim()) return 'Escreva o número do WhatsApp, com DDD.';
@@ -113,7 +123,7 @@ export function errosDoRascunho(r: Rascunho, diaDaPublicacao: string, editando =
     especie: r.especie ? undefined : 'Escolha a espécie.',
     nome: erroDoTamanho('nome', r.nome),
     cor: erroDoTamanho('cor', r.cor),
-    localizacao: r.localizacao ? undefined : 'Falta a localização. Ela só pode ser obtida perto do local.',
+    localizacao: r.localizacao ? undefined : 'Falta a localização. Use a do aparelho ou informe o CEP do lugar.',
     uf: r.uf ? undefined : 'Escolha o estado.',
     // Sem o estado, a lista de cidades ainda não existe: um erro por vez.
     cidade: !r.uf || r.cidade ? undefined : 'Escolha uma cidade da lista.',

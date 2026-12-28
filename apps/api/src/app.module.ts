@@ -7,8 +7,8 @@ import { AnunciosModule } from './anuncios/anuncios.module.js';
 import { BancoModule } from './banco/banco.module.js';
 import { CONFIG, type Config } from './config.js';
 import { FiltroDeErros } from './erros/filtro-de-erros.js';
-import { IdentidadeModule } from './identidade/index.js';
-import { LocalizacaoModule } from './localizacao/index.js';
+import { ConferirOrigem, ExigirAceite, IdentidadeModule, SessoesComAceite } from './identidade/index.js';
+import { GUARDAS_DA_CONTA, LocalizacaoModule } from './localizacao/index.js';
 import { SaudeModule } from './saude/saude.module.js';
 
 @Module({})
@@ -34,9 +34,14 @@ export class AppModule {
       ],
       providers: [
         { provide: CONFIG, useValue: config },
+        {
+          provide: GUARDAS_DA_CONTA,
+          inject: [SessoesComAceite],
+          useFactory: (comAceite: SessoesComAceite) => [new ConferirOrigem(config), new ExigirAceite(comAceite)],
+        },
         { provide: APP_FILTER, useClass: FiltroDeErros },
       ],
-      exports: [CONFIG],
+      exports: [CONFIG, GUARDAS_DA_CONTA],
     };
   }
 }
