@@ -14,6 +14,9 @@ import {
   type Envio,
   type OpcoesDaPublicacao,
 } from './publicacao.js';
+import { CEPS } from './tabela-de-ceps.js';
+
+export { CENTROS, CEPS } from './tabela-de-ceps.js';
 
 // SUPOSTOS: a spec não fixa estes valores. O ticket que os definir ajusta aqui.
 
@@ -47,27 +50,6 @@ export interface RecusaDaConsulta {
 }
 
 // Fim dos supostos.
-
-/**
- * A tabela pequena dos testes: CEP, cidade e ponto (3 casas). Os pontos da divisa são escolhidos para o
- * arredondamento mudar qual é o mais próximo (CA-61).
- */
-export const CEPS = {
-  salvador: { cep: '40020000', ibge: 2927408, uf: 'BA', cidade: 'Salvador', latitude: -12.973, longitude: -38.513 },
-  saoPaulo: { cep: '01001000', ibge: 3550308, uf: 'SP', cidade: 'São Paulo', latitude: -23.55, longitude: -46.634 },
-  divisaDeSalvador: { cep: '41650000', ibge: 2927408, uf: 'BA', cidade: 'Salvador', latitude: -12.91, longitude: -38.34 },
-  divisaDeLauro: { cep: '42700000', ibge: 2919207, uf: 'BA', cidade: 'Lauro de Freitas', latitude: -12.898, longitude: -38.34 },
-  noronha: { cep: '53990000', ibge: 2605459, uf: 'PE', cidade: 'Fernando de Noronha', latitude: -3.841, longitude: -32.411 },
-} as const;
-
-/** O centro de cada cidade, sempre diferente do ponto dos CEPs dela. */
-export const CENTROS = {
-  salvador: { ibge: 2927408, latitude: -12.938, longitude: -38.461 },
-  saoPaulo: { ibge: 3550308, latitude: -23.568, longitude: -46.646 },
-  lauro: { ibge: 2919207, latitude: -12.866, longitude: -38.326 },
-  noronha: { ibge: 2605459, latitude: -3.854, longitude: -32.424 },
-  feira: { ibge: 2910800, latitude: -12.256, longitude: -38.959 },
-} as const;
 
 /** Fora da tabela, e o ViaCEP falso o conhece: Feira de Santana, BA. */
 export const CEP_SO_DO_VIACEP = '44001999';

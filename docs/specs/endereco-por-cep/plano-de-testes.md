@@ -117,7 +117,7 @@ Quem mudar uma ajusta o teste no mesmo commit.
 - Banco: coluna `origem_do_ponto` e tabela de CEPs `cep`. A falha do ViaCEP gera um log que cita "viacep".
 - CEP fora da tabela com resposta inválida ou cidade fora da lista no ViaCEP: 404, como "indisponível".
 - Normalização: o hífen só vale uma vez, depois do quinto dígito. Mediana com quantidade par: média dos dois do meio.
-- Amostra do arquivo versionado: `01001000`, `40020000` e `53990000`.
+- Amostra do arquivo versionado: `01001000`, `40020460` (o `40020000` não está no CNEFE) e `53990000`.
 - Tela: "CEP do lugar", "Não sei o CEP", "Trocar o CEP", "Rua, bairro, Cidade–UF", "O ponto do anúncio ficará no centro de Cidade", "pelo CEP", "perto de você", "não parece combinar"; a consulta dispara ao completar os 8 dígitos.
 
 ## Sem teste automatizado

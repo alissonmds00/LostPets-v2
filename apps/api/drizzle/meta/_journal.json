@@ -71,6 +71,13 @@
       "when": 1798497157548,
       "tag": "0009_origem_do_ponto",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798498216546,
+      "tag": "0010_tabela_de_cep",
+      "breakpoints": true
     }
   ]
 }

@@ -4,6 +4,7 @@ import { GenericContainer, Wait } from 'testcontainers';
 import type { TestProject } from 'vitest/node';
 import { aplicarMigrations } from '../../src/banco/migrar.js';
 import { criarClienteS3, type Armazenamento } from '../../src/armazenamento/armazenamento.js';
+import { carregarTabelaPequena } from './tabela-de-ceps.js';
 
 declare module 'vitest' {
   export interface ProvidedContext {
@@ -13,7 +14,7 @@ declare module 'vitest' {
 }
 
 /**
- * Um PostGIS, com as migrations aplicadas, e um LocalStack com o bucket de fotos vazio por execução.
+ * Um PostGIS, com as migrations aplicadas e a tabela pequena de CEPs, e um LocalStack com o bucket de fotos vazio por execução.
  * Os testes os recebem por `inject('urlDoBanco')` e `inject('armazenamento')`.
  */
 export default async function setup(projeto: TestProject) {
@@ -25,6 +26,7 @@ export default async function setup(projeto: TestProject) {
     .withCommand(['postgres', '-c', 'deadlock_timeout=10s'])
     .start();
   await aplicarMigrations(banco.getConnectionUri());
+  await carregarTabelaPequena(banco.getConnectionUri());
   projeto.provide('urlDoBanco', banco.getConnectionUri());
 
   // A mesma imagem do compose.yaml.
