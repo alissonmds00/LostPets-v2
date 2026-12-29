@@ -95,7 +95,7 @@ export function CepDoLugar({ encontrado, onEncontrar, onTrocar, onSemCep, editan
             <p className="text-tinta-suave">A rua só serve para você conferir: ela não aparece no anúncio.</p>
           )}
           {!encontrado.rua && !encontrado.bairro && (
-            <p>Não conseguimos a rua e o bairro agora. Escreva o bairro logo abaixo.</p>
+            <p>Não temos a rua e o bairro deste CEP. Escreva o bairro logo abaixo.</p>
           )}
         </Comunicado>
         {encontrado.origem === 'cidade' && (
