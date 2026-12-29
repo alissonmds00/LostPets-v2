@@ -3,7 +3,7 @@ import { Catch, HttpException, Logger, type ArgumentsHost, type ExceptionFilter 
 import { HttpAdapterHost } from '@nestjs/core';
 import { bancoIndisponivel } from '../banco/indisponivel.js';
 import { causaDe } from './causa.js';
-import { CamposRecusados, FotoRecusada, LimiteAtingido, Recusa } from './recusa.js';
+import { CamposRecusados, FotoRecusada, LimiteAtingido, LimiteDeConsultasAtingido, Recusa } from './recusa.js';
 
 const ERROS = {
   400: ['requisicao_invalida', 'Não entendemos o pedido.'],
@@ -53,6 +53,9 @@ export class FiltroDeErros implements ExceptionFilter {
       ...(excecao instanceof LimiteAtingido && {
         proximaVaga: excecao.proximaVaga.toISOString(),
         limite: excecao.limite,
+      }),
+      ...(excecao instanceof LimiteDeConsultasAtingido && {
+        proximaConsulta: excecao.proximaConsulta.toISOString(),
       }),
     };
     this.adaptador.httpAdapter.reply(contexto.getResponse(), corpo, status);

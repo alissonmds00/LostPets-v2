@@ -37,6 +37,10 @@ export const configDaApiSchema = z.object({
   SENHA_BLOQUEIO_EM_MINUTOS: z.coerce.number().int().min(1),
   /** Sem o `/ws` dos caminhos. */
   VIACEP_URL: urlBase,
+  /** Consultas de CEP que cada conta faz dentro do período. */
+  CEP_LIMITE: z.coerce.number().int().min(1),
+  /** Minutos contados para trás a partir de cada consulta. */
+  CEP_PERIODO_EM_MINUTOS: z.coerce.number().int().min(1),
   /** De cada foto enviada; o do envio inteiro é calculado a partir dele. */
   FOTO_TAMANHO_MAXIMO_EM_BYTES: z.coerce.number().int().min(1),
   /** Quantos anúncios cada conta publica dentro do período. */

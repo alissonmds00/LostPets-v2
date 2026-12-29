@@ -42,6 +42,8 @@ export const erroDaApiSchema = z.object({
   proximaVaga: z.iso.datetime().optional(),
   /** Só em `limite_atingido`: o limite em vigor. */
   limite: limiteDeAnunciosSchema.optional(),
+  /** Só em `limite_de_consultas`: o instante em que a conta poderá consultar um CEP de novo. */
+  proximaConsulta: z.iso.datetime().optional(),
 });
 
 export type CodigoDeErro = z.infer<typeof codigoDeErroSchema>;

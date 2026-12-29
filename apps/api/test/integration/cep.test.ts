@@ -183,8 +183,7 @@ describe('CA-58 sessão e limite de consultas por conta', () => {
     expect(cenario.viaCep.chamadas()).toBe(0);
   });
 
-  test('CA-58 consulta com formato inválido não conta no limite; a não encontrada conta', async ({ skip }) => {
-    skip('pendente: CA-58');
+  test('CA-58 consulta com formato inválido não conta no limite; a não encontrada conta', async () => {
     // Arrange
     const cenario = await cenarioDeCep({ limiteDeConsultas: 2 });
     const aparelho = await comConta(cenario);
@@ -222,8 +221,7 @@ describe('CA-58 sessão e limite de consultas por conta', () => {
     esperarSucesso(await consultarCep(aparelho, CEPS.salvador.cep));
   });
 
-  test('CA-58 consultas simultâneas na última vaga não passam do limite', async ({ skip }) => {
-    skip('pendente: CA-58');
+  test('CA-58 consultas simultâneas na última vaga não passam do limite', async () => {
     // Arrange
     const cenario = await cenarioDeCep({ limiteDeConsultas: 2 });
     const aparelho = await comConta(cenario);
@@ -350,8 +348,7 @@ describe('CA-61 sugerir a cidade do CEP mais próximo', () => {
 const EXEMPLO = resolve(import.meta.dirname, '../../../../.env.example');
 
 describe('CA-58 RNF-18 o limite, o período e o endereço do ViaCEP vêm do ambiente', () => {
-  test.for(Object.values(VARIAVEL_DO_CEP))('CA-58 RNF-18 sem %s, a API não sobe e a mensagem cita o nome', async (nome, { skip }) => {
-    if (nome !== VARIAVEL_DO_CEP.viaCep) skip('pendente: CA-58');
+  test.for(Object.values(VARIAVEL_DO_CEP))('CA-58 RNF-18 sem %s, a API não sobe e a mensagem cita o nome', async (nome) => {
     // Arrange
     const exemplo = parseEnv(await readFile(EXEMPLO, 'utf8')) as Record<string, string>;
     expect(exemplo[nome]).toBeTruthy();

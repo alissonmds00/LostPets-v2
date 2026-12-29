@@ -179,6 +179,7 @@ export interface OpcoesDaPublicacao {
   limiteDeAnuncios?: number;
   periodoEmDias?: number;
   tamanhoDaFoto?: number;
+  limiteDeConsultas?: number;
 }
 
 let conexoes: pg.Pool | undefined;

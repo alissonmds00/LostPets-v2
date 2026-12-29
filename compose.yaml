@@ -69,6 +69,8 @@ services:
       SENHA_LIMITE_DE_ERROS: ${SENHA_LIMITE_DE_ERROS:-5}
       SENHA_BLOQUEIO_EM_MINUTOS: ${SENHA_BLOQUEIO_EM_MINUTOS:-15}
       VIACEP_URL: ${VIACEP_URL:-https://viacep.com.br}
+      CEP_LIMITE: ${CEP_LIMITE:-30}
+      CEP_PERIODO_EM_MINUTOS: ${CEP_PERIODO_EM_MINUTOS:-10}
       # Também para os exemplos: `docker compose --profile app exec api node dist/seed/main.js`.
       S3_ENDPOINT: http://armazenamento:4566
       S3_BUCKET: ${S3_BUCKET:-lost-pets-fotos}
