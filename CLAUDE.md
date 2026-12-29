@@ -14,7 +14,7 @@ Contexto único ("single-context"): `GLOSSARY.md` e `docs/adr/` na raiz. Ver `do
 
 ## Resumo
 <!-- sd:inicio:resumo -->
-PWA em pt-BR para divulgar pets perdidos, encontrados e para doação, buscar por proximidade e obter o contato do anunciante com auditoria. Pronto: `listagem-publica` (lista, filtro por tipo e detalhe, sem conta), `autenticacao` (conta pelo Google, senha, termos, Perfil e auditoria; login com o Google real não conferido, issue 45) e `publicar-pet` (publicar com fotos e localização do aparelho, limite por conta, editar o próprio anúncio). Ainda não há distância, contato, moderação, alertas nem PWA.
+PWA em pt-BR para divulgar pets perdidos, encontrados e para doação, buscar por proximidade e obter o contato do anunciante com auditoria. Pronto: `listagem-publica` (lista, filtro por tipo e detalhe, sem conta), `autenticacao` (conta pelo Google, senha, termos, Perfil e auditoria; login com o Google real não conferido, issue 45) e `publicar-pet` (publicar com fotos e localização do aparelho, limite por conta, editar o próprio anúncio) e `endereco-por-cep` (publicar e editar pelo CEP, pela cidade ou pelo aparelho; conferência de 30 CEPs no mapa pendente, issue 80). Ainda não há distância, contato, moderação, alertas nem PWA.
 <!-- sd:fim:resumo -->
 
 ## Stack e arquitetura
@@ -25,6 +25,7 @@ Node 24 · pnpm 12 · TypeScript 6.0:
 - Contratos: esquemas Zod 4 em `packages/contracts`
 - Dados: PostgreSQL 18 com PostGIS · Drizzle 0.45 · fotos em armazenamento S3 (LocalStack 4.12 em dev e CI)
 - Conta: Better Auth (Google, sessão no banco)
+- CEP: tabela própria do CNEFE 2022, carregada por comando; o ViaCEP dá só rua e bairro
 - Testes: Vitest 5 · Testcontainers · Playwright
 - Execução: Docker Compose (infra por padrão, perfil `app` para tudo); CI no GitHub Actions
 - Decidido e ainda não implementado: Redis com BullMQ, PWA, fotos no R2, deploy em um VPS com web e API em subdomínios (adiado: por ora, só local)
@@ -37,6 +38,7 @@ Node 24 · pnpm 12 · TypeScript 6.0:
 - `apps/api/`: API em NestJS; um diretório por módulo em `src/`, migrations em `drizzle/`, testes em `test/`
 - `packages/contracts/`: esquemas usados por web e API, consumidos de `dist/`
 - `scripts/carga/`: teste de carga da lista
+- `scripts/cep/`: gera a tabela de CEP a partir do CNEFE
 - `infra/`: scripts dos contêineres de desenvolvimento
 - `docs/produto/`: descoberta e roadmap
 - `docs/adr/`: decisões de arquitetura

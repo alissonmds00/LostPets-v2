@@ -8,10 +8,10 @@ Quem perde ou encontra um pet precisa falar rápido com a pessoa certa, perto da
 
 ## Funcionalidades
 <!-- sd:inicio:funcionalidades -->
-Planejadas para o MVP. Já existem a consulta sem conta, com lista, filtro por tipo e detalhe, e a publicação com fotos e localização do aparelho, com edição do próprio anúncio; a distância, o CEP e os demais itens ainda não. Também já existe a conta: entrar com o Google ou com senha, aceitar os termos, editar o nome e sair:
+Planejadas para o MVP. Já existem a consulta sem conta, com lista, filtro por tipo e detalhe, e a publicação com fotos e localização do aparelho, pelo CEP ou pela cidade, com edição do próprio anúncio; a distância e os demais itens ainda não. Também já existe a conta: entrar com o Google ou com senha, aceitar os termos, editar o nome e sair:
 
 - Consultar anúncios sem criar conta e filtrar por distância
-- Publicar com fotos, usando a localização do aparelho ou o CEP
+- Publicar com fotos, usando a localização do aparelho, o CEP ou a cidade
 - Obter o contato do anunciante, com limite de uso e auditoria
 - Denunciar anúncios e usuários, com moderação de fotos
 - Instalar no celular e receber alertas de novos anúncios na região
@@ -62,6 +62,7 @@ O login e a publicação usam estas variáveis, todas obrigatórias na API. Quem
 | `SENHA_BLOQUEIO_EM_MINUTOS` | minutos em que os erros somam, e também a duração do bloqueio |
 | `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID` e `S3_SECRET_ACCESS_KEY` | armazenamento das fotos |
 | `VIACEP_URL` | endereço do ViaCEP, de onde vêm a rua e o bairro na consulta de CEP |
+| `CEP_LIMITE` e `CEP_PERIODO_EM_MINUTOS` | quantos CEPs cada conta consulta, e em quantos minutos |
 | `FOTO_TAMANHO_MAXIMO_EM_BYTES` | tamanho máximo de cada foto; o web também a exige |
 | `ANUNCIOS_LIMITE` e `ANUNCIOS_PERIODO_EM_DIAS` | quantos anúncios cada conta publica, e em quantos dias |
 
@@ -125,5 +126,5 @@ Concluída: `autenticacao` ([`ESTADO.md`](docs/specs/autenticacao/ESTADO.md)). F
 
 Concluída: `publicar-pet`, publicação e edição de anúncios ([`ESTADO.md`](docs/specs/publicar-pet/ESTADO.md)). Falta cronometrar uma publicação pelo celular ([issue 66](https://github.com/alissonmds00/LostPets-v2/issues/66)).
 
-Em andamento: `endereco-por-cep`, localização pelo CEP ou pela cidade ([`ESTADO.md`](docs/specs/endereco-por-cep/ESTADO.md)). Descoberta concluída; a próxima etapa é a spec.
+Concluída: `endereco-por-cep`, localização pelo CEP ou pela cidade ([`ESTADO.md`](docs/specs/endereco-por-cep/ESTADO.md)). Falta conferir 30 CEPs no mapa ([issue 80](https://github.com/alissonmds00/LostPets-v2/issues/80)).
 <!-- sd:fim:status -->
