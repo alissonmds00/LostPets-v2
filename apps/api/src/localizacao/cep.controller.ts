@@ -30,6 +30,6 @@ export class CepController {
   ): Promise<CepConsultado> {
     const encontrado = await this.ceps.buscar(cep);
     if (!encontrado) throw new Recusa('cep_nao_encontrado');
-    return { ...encontrado, origem: 'cep' };
+    return { uf: encontrado.uf, cidade: encontrado.cidade, origem: 'cep' };
   }
 }

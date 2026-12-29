@@ -14,8 +14,10 @@ export interface FotoDoAnuncio {
 /** Um CEP consultado, só com os dígitos, e o lugar dele. */
 export type ResultadoDoCep = { cep: string } & CepConsultado;
 
+type PontoDoAparelho = Extract<Localizacao, { origem: 'aparelho' }>;
+
 /** O ponto já arredondado no navegador, o CEP consultado ou, na edição, o que o anúncio já tem e a tela não recebe. */
-export type LocalizacaoDoAnuncio = ({ origem: 'aparelho' } & Localizacao) | ResultadoDoCep | { origem: 'anuncio' };
+export type LocalizacaoDoAnuncio = PontoDoAparelho | ResultadoDoCep | { origem: 'anuncio' };
 
 export interface Rascunho {
   tipo?: Tipo;
@@ -70,7 +72,8 @@ export interface FotoRecusada {
 export type SituacaoDaLocalizacao =
   | { em: 'sem-resposta' }
   | { em: 'perto' }
-  | { em: 'longe' }
+  /** `cepRecusado`: o CEP do envio não está na tabela, e nada foi gravado (CA-55). */
+  | { em: 'longe'; cepRecusado?: true }
   | { em: 'buscando' }
   | { em: 'negada' }
   | { em: 'indisponivel' }
@@ -99,12 +102,14 @@ export type ResultadoDoEnvio =
   /** `jaPublicado`: quem gravou foi um envio anterior com a mesma chave, e o deste não entrou. */
   | { em: 'gravado'; id: string; jaPublicado?: true }
   | { em: 'campos-recusados'; erros: Erros }
+  /** O CEP não está na tabela: a pessoa volta a Onde e quando (CA-55). */
+  | { em: 'cep-recusado' }
   /** A pessoa fica em Conferir, onde vê a foto que precisa trocar. */
   | { em: 'fotos-recusadas'; erro: string }
   | Extract<Envio, { em: 'falha' | 'sem-resposta' | 'sessao-vencida' | 'falta-aceite' | 'limite' | 'nao-editavel' }>;
 
 export type ResultadoDaLocalizacao =
-  | ({ em: 'obtida' } & Omit<Localizacao, 'origem'>)
+  | ({ em: 'obtida' } & Omit<PontoDoAparelho, 'origem'>)
   | Extract<SituacaoDaLocalizacao, { em: 'negada' | 'indisponivel' | 'imprecisa' | 'fora-do-brasil' }>;
 
 /** Publica ou salva a edição. A `chave` é a mesma a cada envio do mesmo formulário (CA-41). */

@@ -5,10 +5,11 @@ import { registrarAuditoria } from '../auditoria/index.js';
 import { BANCO, type Banco } from '../banco/banco.module.js';
 import { LimiteAtingido, SemConfirmacao } from '../erros/recusa.js';
 import { anuncio, anuncioContato, anuncioFoto, type Estado } from './esquema.js';
+import { Ceps } from '../localizacao/index.js';
 import { Fotos } from './fotos.js';
 import type { FotoRecebida } from './ler-envio.js';
 import { LimiteDeAnuncios } from './limite.js';
-import { pontoAproximado } from './ponto.js';
+import { colunasDoLocal } from './ponto.js';
 import { emTransacao, type Transacao } from './transacao.js';
 
 /** O único ponto que escolhe o estado de um anúncio novo: `moderacao-fotos` o troca por Em análise. */
@@ -20,6 +21,7 @@ export class Publicacao {
     @Inject(BANCO) private readonly banco: Banco,
     private readonly fotos: Fotos,
     private readonly limite: LimiteDeAnuncios,
+    private readonly ceps: Ceps,
   ) {}
 
   /**
@@ -39,6 +41,7 @@ export class Publicacao {
     const jaPublicado = await this.procurar(contaId, dados.chave);
     if (jaPublicado) return { id: jaPublicado, jaPublicado: true };
     if (semVagaAte) throw new LimiteAtingido(semVagaAte, this.limite.emVigor);
+    const local = await colunasDoLocal(this.ceps, dados);
     const gasto = performance.now() - inicio;
 
     // As fotos vão antes: nenhum anúncio gravado aponta para um arquivo que não existe.
@@ -56,7 +59,7 @@ export class Publicacao {
         const vaga = await this.limite.proximaVaga(contaId, transacao);
         if (vaga) throw new LimiteAtingido(vaga, this.limite.emVigor);
 
-        const anuncioId = await gravar(transacao, contaId, dados, chaves, conferirPrazo);
+        const anuncioId = await gravar(transacao, contaId, dados, local, chaves, conferirPrazo);
         await registrarAuditoria(transacao, {
           contaId,
           anuncioId,
@@ -108,6 +111,7 @@ async function gravar(
   transacao: Transacao,
   contaId: string,
   dados: DadosDaPublicacao,
+  local: Awaited<ReturnType<typeof colunasDoLocal>>,
   chaves: string[],
   conferirPrazo: () => void,
 ): Promise<string> {
@@ -130,10 +134,7 @@ async function gravar(
       cor: dados.cor,
       pontoDeReferencia: dados.pontoDeReferencia,
       bairro: dados.bairro,
-      cidade: dados.cidade,
-      uf: dados.uf,
-      localizacaoAproximada: pontoAproximado(dados.localizacao),
-      origemDoPonto: dados.localizacao.origem,
+      ...local,
       dataDoOcorrido: dados.dataDoOcorrido,
     })
     .returning({ id: anuncio.id });

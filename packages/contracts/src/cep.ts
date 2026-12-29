@@ -1,12 +1,5 @@
 import { z } from 'zod';
-import { origemDoPontoSchema } from './localizacao.js';
-
-/** 8 dígitos, com ou sem o hífen depois do quinto e espaços nas pontas. Sai só com os dígitos. */
-export const cepSchema = z
-  .string()
-  .trim()
-  .regex(/^\d{5}-?\d{3}$/)
-  .transform((cep) => cep.replace('-', ''));
+import { cepSchema, origemDoPontoSchema } from './localizacao.js';
 
 /** `undefined` quando não é um CEP. */
 export const normalizarCep = (entrada: string): string | undefined => cepSchema.safeParse(entrada).data;

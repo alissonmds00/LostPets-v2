@@ -19,7 +19,8 @@ interface Props {
   situacao: SituacaoDaLocalizacao;
   /** O anúncio publicado já tem um ponto, e nada foi pedido ao aparelho. */
   mantida: boolean;
-  onResponder: (perto: boolean) => void;
+  /** Sem resposta, só abre a pergunta. */
+  onResponder: (perto?: boolean) => void;
   onLocalizar: () => void;
   /** Na edição: desiste da troca e fica com a que o anúncio já tem. */
   onManter?: () => void;
@@ -36,7 +37,7 @@ export function LocalizacaoDoAparelho({ tipo, situacao, mantida, onResponder, on
       <div data-foco="mantida" tabIndex={-1} className="space-y-2">
         <p className="font-bold">Localização</p>
         <p className="text-pretty">O anúncio continua com a localização que já tem.</p>
-        <button type="button" onClick={() => onResponder(true)} className={LINK_DE_TEXTO}>
+        <button type="button" onClick={() => onResponder()} className={LINK_DE_TEXTO}>
           Trocar a localização
         </button>
       </div>

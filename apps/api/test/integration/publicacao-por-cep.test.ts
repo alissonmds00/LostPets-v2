@@ -76,8 +76,7 @@ const ENVIOS_PELO_CEP = [
 ];
 
 describe('CA-54 com origem cep, a cidade e o ponto são os da tabela', () => {
-  test.for(ENVIOS_PELO_CEP)('CA-54 publicar mandando $caso', async ({ dados }, { skip }) => {
-    skip('pendente: CA-54');
+  test.for(ENVIOS_PELO_CEP)('CA-54 publicar mandando $caso', async ({ dados }) => {
     // Arrange
     const { cenario, aparelho } = await preparar();
     // Act
@@ -86,8 +85,7 @@ describe('CA-54 com origem cep, a cidade e o ponto são os da tabela', () => {
     await esperarLocal(cenario, id, PELO_CEP_DE_SALVADOR);
   });
 
-  test.for(ENVIOS_PELO_CEP)('CA-54 editar mandando $caso', async ({ dados }, { skip }) => {
-    skip('pendente: CA-54');
+  test.for(ENVIOS_PELO_CEP)('CA-54 editar mandando $caso', async ({ dados }) => {
     // Arrange
     const { cenario, aparelho } = await preparar();
     // Act
@@ -97,8 +95,7 @@ describe('CA-54 com origem cep, a cidade e o ponto são os da tabela', () => {
     await esperarLocal(cenario, id, PELO_CEP_DE_SALVADOR);
   });
 
-  test('CA-54 o bairro continua obrigatório', async ({ skip }) => {
-    skip('pendente: CA-54');
+  test('CA-54 o bairro continua obrigatório', async () => {
     // Arrange
     const { cenario, aparelho } = await preparar();
     // Act
@@ -108,8 +105,7 @@ describe('CA-54 com origem cep, a cidade e o ponto são os da tabela', () => {
     await esperarNadaGravado(cenario);
   });
 
-  test('CA-54 repetir o mesmo envio não duplica', async ({ skip }) => {
-    skip('pendente: CA-54');
+  test('CA-54 repetir o mesmo envio não duplica', async () => {
     // Arrange
     const { cenario, aparelho } = await preparar();
     const envio = await envioPeloCep();
@@ -137,8 +133,7 @@ const SEM_DADOS_DA_ORIGEM = [
 ];
 
 describe('CA-55 sem um CEP da tabela ou sem os dados da origem, nada é gravado', () => {
-  test.for(CEPS_RECUSADOS)('CA-55 publicar com $caso responde $status', async ({ cep, status }, { skip }) => {
-    skip('pendente: CA-55');
+  test.for(CEPS_RECUSADOS)('CA-55 publicar com $caso responde $status', async ({ cep, status }) => {
     // Arrange
     const { cenario, aparelho } = await preparar();
     // Act
@@ -149,8 +144,7 @@ describe('CA-55 sem um CEP da tabela ou sem os dados da origem, nada é gravado'
     await esperarNadaGravado(cenario);
   });
 
-  test.for(CEPS_RECUSADOS)('CA-55 editar com $caso responde $status, sem efeito', async ({ cep, status }, { skip }) => {
-    skip('pendente: CA-55');
+  test.for(CEPS_RECUSADOS)('CA-55 editar com $caso responde $status, sem efeito', async ({ cep, status }) => {
     // Arrange
     const { cenario, aparelho } = await preparar();
     const id = await publicar(aparelho, await novoEnvio(peloAparelho()));
@@ -162,8 +156,7 @@ describe('CA-55 sem um CEP da tabela ou sem os dados da origem, nada é gravado'
     expect(await cenario.despejarAnuncios()).toBe(antes);
   });
 
-  test.for(SEM_DADOS_DA_ORIGEM)('CA-55 CA-60 $caso responde 400', async ({ caso, localizacao }, { skip }) => {
-    if (caso === 'origem cep sem CEP') skip('pendente: CA-55');
+  test.for(SEM_DADOS_DA_ORIGEM)('CA-55 CA-60 $caso responde 400', async ({ localizacao }) => {
     // Arrange
     const { cenario, aparelho } = await preparar();
     // Act
@@ -293,7 +286,7 @@ const CAMINHOS = [
 
 describe('CA-60 a origem do ponto é a do caminho usado', () => {
   test.for(CAMINHOS)('CA-60 publicar e trocar o local gravam $origem, que o dono vê e o público não', async ({ origem, dados }, { skip }) => {
-    if (origem !== 'aparelho') skip('pendente: CA-60');
+    if (origem === 'cidade') skip('pendente: CA-60');
     // Arrange
     const { cenario, aparelho } = await preparar();
     // Act

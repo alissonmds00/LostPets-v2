@@ -6,7 +6,7 @@ import { PalavraDoTipo } from '@/anuncios/componentes/palavra-do-tipo';
 import { descricaoDaFoto } from '@/anuncios/rotulos';
 import { tempoDecorrido } from '@/anuncios/tempo-decorrido';
 import { Icone } from '@/identidade/componentes/icone';
-import { errosDoPasso, formatarWhatsapp, tituloDoRascunho } from '../regras';
+import { cepDoRascunho, errosDoPasso, formatarWhatsapp, tituloDoRascunho } from '../regras';
 import type { Campo, Erros, FotoRecusada, Passo, Rascunho } from '../tipos';
 import { FotosRecusadas, fotosEmPreparo } from './escolha-das-fotos';
 import { LINK_DE_TEXTO } from './estilos';
@@ -129,9 +129,11 @@ export function Conferencia(props: Props) {
               <p className="text-pretty">
                 {rascunho.localizacao?.origem === 'anuncio'
                   ? 'Continua a mesma, de cerca de 1 km.'
-                  : 'Obtida deste aparelho, de cerca de 1 km. O ponto exato foi descartado.'}
+                  : cepDoRascunho(rascunho)
+                    ? 'Obtida pelo CEP, de cerca de 1 km. O CEP não fica guardado.'
+                    : 'Obtida perto de você, de cerca de 1 km. O ponto exato foi descartado.'}
               </p>
-              {alterar('local', editando ? 'Trocar a localização' : 'Obter de novo')}
+              {alterar('local', 'Trocar a localização')}
             </>
           )}
         </section>

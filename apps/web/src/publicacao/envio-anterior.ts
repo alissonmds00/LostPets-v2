@@ -9,7 +9,7 @@ import type { Rascunho } from './tipos';
 export interface Enviado {
   /** Vai para o rascunho da aba. Vazio quando envios diferentes ficaram sem resposta: não se sabe qual foi gravado. */
   textos: string;
-  /** As fotos, o ponto e o WhatsApp. Não sobrevivem à recarga, e informá-los de novo não é mudança (CA-52). */
+  /** As fotos, o ponto ou o CEP e o WhatsApp. Não sobrevivem à recarga, e informá-los de novo não é mudança (CA-52). */
   resto?: string;
 }
 
@@ -31,7 +31,7 @@ export function resumoDoEnvio(r: Rascunho): Enviado {
     resto: JSON.stringify([
       r.fotos.map(({ id }) => id),
       // Sem a margem, que muda a cada medida do mesmo lugar.
-      ponto?.origem === 'aparelho' && [ponto.latitude, ponto.longitude],
+      ponto && 'cep' in ponto ? ponto.cep : ponto?.origem === 'aparelho' && [ponto.latitude, ponto.longitude],
       normalizarWhatsapp(r.whatsapp),
     ]),
   };

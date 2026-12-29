@@ -23,24 +23,19 @@ const POR_QUE_NAO: Record<MotivoDaFoto, string> = {
 /** Mais que os 60 s do servidor do web: só vale quando nem ele responde, como na troca de rede do celular. */
 const ESPERA_MS = 75_000;
 
-// shortcut: a API ainda não aceita o CEP no envio, e nada é mandado com ele, aqui e na edição; o ticket 73 o acrescenta.
 export const enviar: Enviar = async (rascunho, aoAvancar, chave) =>
-  cepDoRascunho(rascunho)
-    ? { em: 'falha' }
-    : mandar({ metodo: 'POST', endereco: ENVIO, dados: dadosDaPublicacao(rascunho, chave) }, rascunho, aoAvancar);
+  mandar({ metodo: 'POST', endereco: ENVIO, dados: dadosDaPublicacao(rascunho, chave) }, rascunho, aoAvancar);
 
 /** Sem a chave do envio: repetir uma edição dá no mesmo. */
 export const enviarEdicao =
   (id: string, publicadoEm: Date): Enviar =>
   async (rascunho, aoAvancar) =>
-    cepDoRascunho(rascunho)
-      ? { em: 'falha' }
-      : mandar(
-          { metodo: 'PUT', endereco: urlDoEnvioDaEdicao(id), dados: dadosDaEdicao(rascunho) },
-          rascunho,
-          aoAvancar,
-          publicadoEm,
-        );
+    mandar(
+      { metodo: 'PUT', endereco: urlDoEnvioDaEdicao(id), dados: dadosDaEdicao(rascunho) },
+      rascunho,
+      aoAvancar,
+      publicadoEm,
+    );
 
 interface Pedido {
   metodo: 'POST' | 'PUT';
@@ -88,6 +83,7 @@ function resultadoDe({ status, responseText }: XMLHttpRequest, rascunho: Rascunh
   if (recusa.codigo === 'limite_atingido' && recusa.proximaVaga && recusa.limite) {
     return { em: 'limite', proximaVaga: hojeEmBrasilia(new Date(recusa.proximaVaga)), limite: recusa.limite };
   }
+  if (recusa.codigo === 'cep_fora_da_tabela') return { em: 'cep-recusado' };
   if (status === 400) {
     const { campos = [], foto } = recusa;
     if (foto) {
@@ -128,16 +124,16 @@ function camposDe(r: Rascunho) {
     cor: r.cor.trim() || undefined,
     pontoDeReferencia: r.pontoDeReferencia.trim() || undefined,
     bairro: r.bairro.trim(),
-    cidade: r.cidade,
-    uf: r.uf as Uf,
+    // Com o CEP, quem diz a cidade é a API.
+    ...(!cepDoRascunho(r) && { cidade: r.cidade, uf: r.uf as Uf }),
     dataDoOcorrido: r.tipo === 'doacao' ? undefined : r.dataDoOcorrido,
     contato: { nome: r.nomeDoContato.trim(), whatsapp: r.whatsapp },
   };
 }
 
 function dadosDaPublicacao(r: Rascunho, chave: string): DadosDaPublicacao {
-  const localizacao = localizacaoDoAparelho(r);
-  if (!localizacao) throw new Error('Publicação sem a localização do aparelho');
+  const localizacao = localizacaoDoEnvio(r);
+  if (!localizacao) throw new Error('Publicação sem a localização');
   return { chave, tipo: r.tipo!, ...camposDe(r), localizacao };
 }
 
@@ -145,12 +141,12 @@ function dadosDaEdicao(r: Rascunho): DadosDaEdicao {
   return {
     ...camposDe(r),
     fotos: r.fotos.map(({ id, arquivo }) => (arquivo ? FOTO_NOVA : id)),
-    localizacao: localizacaoDoAparelho(r),
+    localizacao: localizacaoDoEnvio(r),
   };
 }
 
 /** `undefined` quando o anúncio fica com a que já tem. */
-function localizacaoDoAparelho({ localizacao }: Rascunho): Localizacao | undefined {
-  if (localizacao?.origem !== 'aparelho') return undefined;
-  return localizacao;
+function localizacaoDoEnvio({ localizacao }: Rascunho): Localizacao | undefined {
+  if (!localizacao || localizacao.origem === 'anuncio') return undefined;
+  return 'cep' in localizacao ? { origem: 'cep', cep: localizacao.cep } : localizacao;
 }
