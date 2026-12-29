@@ -1,11 +1,13 @@
 'use client';
 
 import { normalizarCep } from '@lost-pets/contracts';
+import Link from 'next/link';
 import { Fragment, useEffect, useRef, useState } from 'react';
+import { botao } from '@/anuncios/componentes/botao';
 import { BotaoDeAcao } from '@/identidade/componentes/botao-de-acao';
 import { Campo } from '@/identidade/componentes/campo';
 import { Comunicado } from '@/identidade/componentes/comunicado';
-import { mascararCep } from '../regras';
+import { mascararCep, oQueSePerdeAoSair } from '../regras';
 import { consultarCep } from '../servicos/cep';
 import type { ResultadoDoCep } from '../tipos';
 import { LINK_DE_TEXTO } from './estilos';
@@ -17,12 +19,23 @@ interface Props {
   onTrocar: () => void;
   /** Quem não sabe o CEP, ou não o achou, escolhe a cidade (CA-56). */
   onSemCep: () => void;
+  editando: boolean;
+  /** Para onde vai quem perdeu a sessão ou não aceitou os termos atuais. */
+  enderecos: { entrar: string; termos: string };
 }
 
-type Situacao = 'digitando' | 'invalido' | 'consultando' | 'nao-encontrado' | 'limite' | 'falha';
+type Situacao =
+  | 'digitando'
+  | 'invalido'
+  | 'consultando'
+  | 'nao-encontrado'
+  | 'limite'
+  | 'sessao-vencida'
+  | 'falta-aceite'
+  | 'falha';
 
 /** A consulta parte sozinha ao completar os 8 dígitos (CA-54, CA-62). */
-export function CepDoLugar({ encontrado, onEncontrar, onTrocar, onSemCep }: Props) {
+export function CepDoLugar({ encontrado, onEncontrar, onTrocar, onSemCep, editando, enderecos }: Props) {
   const [texto, setTexto] = useState('');
   const [situacao, setSituacao] = useState<Situacao>('digitando');
   const [trocando, setTrocando] = useState(false);
@@ -146,6 +159,25 @@ export function CepDoLugar({ encontrado, onEncontrar, onTrocar, onSemCep }: Prop
         <Comunicado tipo="erro" titulo="Você consultou muitos CEPs seguidos">
           <p>Aguarde alguns minutos e tente de novo, ou escolha a cidade.</p>
         </Comunicado>
+      )}
+      {(situacao === 'sessao-vencida' || situacao === 'falta-aceite') && (
+        <>
+          <Comunicado tipo="informacao" titulo={situacao === 'sessao-vencida' ? 'A sua sessão terminou' : 'Falta aceitar os termos'} focar>
+            <p>
+              O CEP não foi consultado.{' '}
+              {situacao === 'sessao-vencida'
+                ? 'Entre de novo e você volta para cá.'
+                : 'Aceite a versão atual e você volta para cá.'}
+            </p>
+            <p>{oQueSePerdeAoSair(editando)}</p>
+          </Comunicado>
+          <Link
+            href={situacao === 'sessao-vencida' ? enderecos.entrar : enderecos.termos}
+            className={`${botao.principal} w-full sm:w-auto sm:min-w-52`}
+          >
+            {situacao === 'sessao-vencida' ? 'Entrar de novo' : 'Ler e aceitar os termos'}
+          </Link>
+        </>
       )}
       {situacao === 'falha' && (
         <>

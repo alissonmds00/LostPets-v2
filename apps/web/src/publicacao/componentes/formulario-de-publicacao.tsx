@@ -24,6 +24,7 @@ import {
   errosDoRascunho,
   formatarWhatsapp,
   hojeEmBrasilia,
+  oQueSePerdeAoSair,
   semOsErrosDe,
   tituloDoRascunho,
   umAnoAntes,
@@ -526,6 +527,8 @@ export function FormularioDePublicacao(props: Props) {
           ) : (
             <CepDoLugar
               encontrado={cepDoRascunho(rascunho)}
+              editando={editando}
+              enderecos={enderecos}
               onEncontrar={(resultado) => {
                 const { uf, cidade, bairro } = resultado;
                 escrever({ localizacao: resultado, uf, cidade, ...(bairro && { bairro }) });
@@ -1020,11 +1023,7 @@ function RecadoDoEnvio({
               ? 'Entre de novo e você volta para cá.'
               : 'Aceite a versão atual e você volta para cá.'}
           </p>
-          <p>
-            {editando
-              ? 'O que você mudou aqui precisará ser mudado outra vez.'
-              : 'Os textos continuam nesta aba. As fotos novas, o WhatsApp e a localização precisarão ser informados outra vez.'}
-          </p>
+          <p>{oQueSePerdeAoSair(editando)}</p>
         </Comunicado>
       );
     case 'limite':

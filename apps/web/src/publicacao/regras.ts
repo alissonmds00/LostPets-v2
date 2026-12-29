@@ -61,6 +61,12 @@ export function formatarWhatsapp(texto: string): string {
   return `(${d.slice(0, 2)}) ${d.slice(2, -4)}-${d.slice(-4)}`;
 }
 
+/** Para quem sai do formulário para entrar de novo ou aceitar os termos. */
+export const oQueSePerdeAoSair = (editando: boolean): string =>
+  editando
+    ? 'O que você mudou aqui precisará ser mudado outra vez.'
+    : 'Os textos continuam nesta aba. As fotos novas, o WhatsApp e a localização precisarão ser informados outra vez.';
+
 /** `00000-000`, com só os dígitos do que foi digitado. */
 export function mascararCep(texto: string): string {
   const digitos = texto.replace(/\D/g, '').slice(0, 8);
