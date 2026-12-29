@@ -21,8 +21,8 @@
 | 03 | Protótipo e testes | ☑ | 2026-12-26 | protótipo (26 estados) e 4 respostas aprovados pelo usuário; spec atualizada; 88 testes de integração, 16 unitários e 3 fluxos E2E pendentes |
 | 04 | Tickets | ☑ | 2026-12-26 | 11 tickets (issues 70 a 80), aprovados pelo usuário e auditados (8 correções); o ticket N é a issue N + 69 |
 | 05 | Implementação | ☑ | 2026-12-28 | tickets 70 a 79 integrados; uma rodada de code review, BUG-01 a BUG-06 corrigidos |
-| 06 | Gates e testes | ☐ | | |
-| 07 | Correção de bugs | ☐ | | |
+| 06 | Gates e testes | ☑ | 2026-12-28 | G1 a G9 verdes em 4f55e0d; BUG-12 a BUG-14 (baixa) abertos |
+| 07 | Correção de bugs | ☑ | 2026-12-29 | BUG-12 a BUG-15 corrigidos em 3 rodadas; gates completos verdes em 8949d76 e navegador confirmado |
 | 08 | PR e merge | ☐ | | |
 
 Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (registre o motivo)
@@ -61,7 +61,8 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 ## Pendências e decisões adiadas
 
 - Ver a seção 11 do `descoberta.md`.
-- Para a etapa 06: sessão vencida na sugestão de cidade ainda aparece como falha de sugestão; depois de recarregar, a cidade do rascunho conta como escolha.
+- BUG-12 a BUG-15 corrigidos; BUG-13 a 15 sem teste de regressão (fora dos fluxos críticos).
+- Gates rodados em clone com portas trocadas (a pilha `lost-pets` ocupava as do projeto) e Node 24.24.0.
 - `.env` local: `VIACEP_URL`, `CEP_LIMITE` e `CEP_PERIODO_EM_MINUTOS`; aplicar as migrations 0009 a 0011.
 - BUG-07 a BUG-11 adiados em `bugs.md`.
 - O CA-62 substitui no CA-43 da `publicar-pet` a parte de quem está longe ou nega a permissão: os testes do CA-43 mudam junto.
@@ -69,4 +70,4 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 
 ## Próximo passo
 
-Molde `06` (gates e testes), em sessão nova. A 80 é humana e pode ser feita a qualquer momento.
+Molde `08` (PR e merge). A 80 é humana e pode ser feita a qualquer momento.
