@@ -873,8 +873,8 @@ function PassoDoLocal(props: PropsDoLocal) {
           )}
         </div>
       )}
-      {semCep && (
-        <Comunicado tipo="informacao" titulo={`O ponto do anúncio ficará no centro de ${rascunho.cidade || 'cidade escolhida'}`}>
+      {semCep && rascunho.cidade && (
+        <Comunicado tipo="informacao" titulo={`O ponto do anúncio ficará no centro de ${rascunho.cidade}`}>
           <p>Sem o CEP, usamos o centro da cidade. Quem buscar perto do lugar pode não encontrar o anúncio.</p>
         </Comunicado>
       )}
