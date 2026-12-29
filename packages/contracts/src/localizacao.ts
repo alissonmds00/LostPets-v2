@@ -10,15 +10,19 @@ export const cepSchema = z
   .regex(/^\d{5}-?\d{3}$/)
   .transform((cep) => cep.replace('-', ''));
 
+export const pontoSchema = z.object({
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+});
+export type Ponto = z.infer<typeof pontoSchema>;
+
 /**
  * De onde a API tira o ponto. O do aparelho chega já aproximado pelo navegador, e a API o aproxima de novo (ADR-0002).
  * Que ele fica no Brasil e que o CEP está na tabela, quem confere é a API.
  */
 export const localizacaoSchema = z.discriminatedUnion('origem', [
-  z.object({
+  pontoSchema.extend({
     origem: z.literal('aparelho'),
-    latitude: z.number().min(-90).max(90),
-    longitude: z.number().min(-180).max(180),
     /** A margem de erro informada pelo aparelho. Não é gravada. */
     margemEmMetros: z.number().min(0).max(MARGEM_MAXIMA_EM_METROS),
   }),
@@ -33,10 +37,6 @@ export const origemDoPontoSchema = z.enum(['aparelho', 'cep', 'cidade']);
 export type OrigemDoPonto = z.infer<typeof origemDoPontoSchema>;
 
 export type Localizacao = z.infer<typeof localizacaoSchema>;
-export interface Ponto {
-  latitude: number;
-  longitude: number;
-}
 
 /** Encaixa o ponto em uma grade fixa de 0,01 grau, cerca de 1 km (ADR-0002). O navegador e a API usam a mesma. */
 export function aproximar({ latitude, longitude }: Ponto): Ponto {

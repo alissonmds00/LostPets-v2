@@ -110,6 +110,8 @@ async function preencherAteOnde(page: Page) {
 async function preencherAteConferir(page: Page, titulo: string) {
   await preencherAteOnde(page);
   await usarALocalizacao(page);
+  // CA-61: a sugestão vem antes da escolha.
+  await expect(page.getByRole('combobox', { name: 'Cidade', exact: true })).toHaveValue('Salvador');
   await page.getByLabel('Estado', { exact: true }).selectOption('BA');
   await page.getByRole('combobox', { name: 'Cidade', exact: true }).fill('salva');
   await page.getByRole('option', { name: 'Salvador', exact: true }).click();
@@ -426,12 +428,7 @@ test(
   },
 );
 
-// Endereço por CEP. Para ativar, troque `test.skip(titulo, pendente(...), corpo)` por `test(titulo, corpo)`.
-
-/** Recebe o motivo literal, para a busca textual achar cada CA pendente. */
-const pendente = (...motivos: string[]) => ({
-  annotation: motivos.map((description) => ({ type: 'skip', description })),
-});
+// Endereço por CEP.
 
 /** Da tabela do E2E, com o que o ViaCEP falso responde. */
 const CEP = { digitos: '40020000', comMascara: '40020-000', rua: 'Praça Municipal', bairro: 'Comércio' };
@@ -517,9 +514,8 @@ test(
   },
 );
 
-test.skip(
+test(
   'CA-61 com a localização do aparelho, a cidade vem preenchida e trocá-la só avisa',
-  pendente('pendente: CA-61'),
   async ({ page, context }) => {
     // Arrange
     await permitirALocalizacao(context);

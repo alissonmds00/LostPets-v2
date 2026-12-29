@@ -18,3 +18,8 @@ export const cepConsultadoSchema = z.object({
 });
 
 export type CepConsultado = z.infer<typeof cepConsultadoSchema>;
+
+/** O que `POST /localizacao/cidade` devolve: a cidade do CEP mais próximo do ponto (CA-61). */
+export const cidadeSugeridaSchema = cepConsultadoSchema.pick({ uf: true, cidade: true });
+
+export type CidadeSugerida = z.infer<typeof cidadeSugeridaSchema>;

@@ -1,4 +1,14 @@
-import type { CepConsultado, Especie, LimiteDeAnuncios, Localizacao, MotivoDaFoto, Porte, Sexo, Tipo } from '@lost-pets/contracts';
+import type {
+  CepConsultado,
+  CidadeSugerida,
+  Especie,
+  LimiteDeAnuncios,
+  Localizacao,
+  MotivoDaFoto,
+  Porte,
+  Sexo,
+  Tipo,
+} from '@lost-pets/contracts';
 
 export const PASSOS = ['tipo', 'fotos', 'pet', 'local', 'textos', 'conferir'] as const;
 export type Passo = (typeof PASSOS)[number];
@@ -82,8 +92,8 @@ export type SituacaoDaLocalizacao =
   | { em: 'indisponivel' }
   | { em: 'imprecisa'; margemEmMetros: number }
   | { em: 'fora-do-brasil' }
-  /** Há um ponto no rascunho, do aparelho ou do anúncio. O CEP consultado fica em `longe`. */
-  | { em: 'obtida' };
+  /** Há um ponto no rascunho, do aparelho ou do anúncio. O CEP consultado fica em `longe`. `sugerida`: a cidade do ponto (CA-61). */
+  | { em: 'obtida'; sugerida?: CidadeSugerida };
 
 export type Envio =
   | { em: 'parado' }

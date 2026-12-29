@@ -1,6 +1,6 @@
 'use client';
 
-import type { Tipo } from '@lost-pets/contracts';
+import type { CidadeSugerida, Tipo } from '@lost-pets/contracts';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useReducer, useRef, useState, type FormEvent, type ReactNode } from 'react';
@@ -39,6 +39,7 @@ import {
   type Rascunho,
   type SituacaoDaLocalizacao,
 } from '../tipos';
+import { sugerirCidade } from '../servicos/cep';
 import { listarCidades } from '../servicos/cidades';
 import { escolherFotos, prepararFoto } from '../servicos/fotos';
 import { localizar as localizarNoAparelho } from '../servicos/localizacao';
@@ -314,6 +315,11 @@ export function FormularioDePublicacao(props: Props) {
       rascunho: { ...antes.rascunho, localizacao: undefined },
     }));
     const resultado = await localizarNoAparelho();
+    // Antes de mostrar os campos, para a sugestão não passar por cima do que a pessoa escolher.
+    const sugestao =
+      resultado.em === 'obtida' &&
+      (await sugerirCidade({ latitude: resultado.latitude, longitude: resultado.longitude }).catch(() => 'falha' as const));
+    const sugerida = typeof sugestao === 'object' ? sugestao : undefined;
     setEstado((antes) => {
       // Durante a busca, a pessoa pode ter dito que não está perto: o ponto não vale mais.
       if (antes.localizacao.em !== 'buscando') return antes;
@@ -321,9 +327,15 @@ export function FormularioDePublicacao(props: Props) {
       const { latitude, longitude, margemEmMetros } = resultado;
       return {
         ...antes,
-        erros: semOsErrosDe(antes.erros, ['localizacao']),
-        localizacao: { em: 'obtida' },
-        rascunho: { ...antes.rascunho, localizacao: { origem: 'aparelho', latitude, longitude, margemEmMetros } },
+        erros: semOsErrosDe(antes.erros, ['localizacao', 'uf', 'cidade']),
+        localizacao: { em: 'obtida', sugerida },
+        rascunho: {
+          ...antes.rascunho,
+          // Sem sugestão, a cidade fica vazia: a anterior podia ser de outro ponto.
+          uf: sugerida?.uf ?? '',
+          cidade: sugerida?.cidade ?? '',
+          localizacao: { origem: 'aparelho', latitude, longitude, margemEmMetros },
+        },
       };
     });
   }
@@ -338,7 +350,8 @@ export function FormularioDePublicacao(props: Props) {
       localizacao: { em: perto === undefined ? 'sem-resposta' : perto ? 'perto' : 'longe' },
       rascunho: {
         ...antes.rascunho,
-        // O lugar que veio de um CEP sai com ele.
+        // O lugar que veio de um CEP sai com ele, e a cidade sugerida, com o ponto.
+        ...(antes.localizacao.em === 'obtida' && antes.localizacao.sugerida && { uf: '', cidade: '' }),
         ...(cepDoRascunho(antes.rascunho) && { uf: '', cidade: '', bairro: '' }),
         localizacao: undefined,
       },
@@ -517,6 +530,7 @@ export function FormularioDePublicacao(props: Props) {
         {rascunho.localizacao && (
           <PassoDoLocal
             rascunho={rascunho}
+            sugerida={estado.localizacao.em === 'obtida' ? estado.localizacao.sugerida : undefined}
             tipo={tipo}
             editando={editando}
             erros={erros}
@@ -770,6 +784,8 @@ const ROTULO_DA_DATA: Record<Tipo, string> = {
 };
 
 interface PropsDoLocal extends PropsDoPasso {
+  /** A cidade do ponto do aparelho; ausente quando a sugestão falhou. */
+  sugerida?: CidadeSugerida;
   tipo: Tipo;
   editando: boolean;
   listarCidades: (uf: string) => Promise<string[]>;
@@ -779,11 +795,12 @@ interface PropsDoLocal extends PropsDoPasso {
 }
 
 function PassoDoLocal(props: PropsDoLocal) {
-  const { rascunho, tipo, editando, erros, escrever, listarCidades, ultimoDia } = props;
+  const { rascunho, sugerida, tipo, editando, erros, escrever, listarCidades, ultimoDia } = props;
   const { onCarregarAsCidades, onTentarAsCidades } = props;
   // A cidade é a do CEP: só muda com ele.
   const peloCep = cepDoRascunho(rascunho);
   const semCep = rascunho.localizacao?.origem === 'cidade' && !peloCep;
+  const ehASugerida = rascunho.uf === sugerida?.uf && rascunho.cidade === sugerida.cidade;
   return (
     <div className="space-y-6 border-t-2 border-tinta pt-6">
       <p className="text-pretty">
@@ -799,16 +816,32 @@ function PassoDoLocal(props: PropsDoLocal) {
           erro={erros.uf}
         />
       )}
+      {rascunho.localizacao?.origem === 'aparelho' && !sugerida && (
+        <p className="text-pretty text-tinta-suave">Não conseguimos sugerir a cidade. Escolha o estado e a cidade na lista.</p>
+      )}
       {!peloCep && rascunho.uf && (
-        <EscolhaDaCidade
-          uf={rascunho.uf}
-          cidade={rascunho.cidade}
-          onEscolher={(cidade) => escrever({ cidade })}
-          listarCidades={listarCidades}
-          erro={erros.cidade}
-          onCarregar={onCarregarAsCidades}
-          onTentarDeNovo={onTentarAsCidades}
-        />
+        <div className="space-y-3">
+          <EscolhaDaCidade
+            uf={rascunho.uf}
+            cidade={rascunho.cidade}
+            onEscolher={(cidade) => escrever({ cidade })}
+            listarCidades={listarCidades}
+            erro={erros.cidade}
+            onCarregar={onCarregarAsCidades}
+            onTentarDeNovo={onTentarAsCidades}
+          />
+          {ehASugerida && (
+            <p className="text-legenda text-tinta-suave">Sugerida pela localização obtida. Troque se não for esta.</p>
+          )}
+          {sugerida && rascunho.cidade && !ehASugerida && (
+            <Comunicado tipo="informacao" titulo="Esta cidade não parece combinar com a localização">
+              <p>
+                A localização obtida fica em {sugerida.cidade}–{sugerida.uf}. Se você tem certeza da cidade, pode continuar
+                assim mesmo.
+              </p>
+            </Comunicado>
+          )}
+        </div>
       )}
       {semCep && (
         <Comunicado tipo="informacao" titulo={`O ponto do anúncio ficará no centro de ${rascunho.cidade || 'cidade escolhida'}`}>
