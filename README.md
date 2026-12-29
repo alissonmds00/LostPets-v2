@@ -61,6 +61,7 @@ O login e a publicação usam estas variáveis, todas obrigatórias na API. Quem
 | `SENHA_LIMITE_DE_ERROS` | erros de senha na mesma conta que bloqueiam a senha dela |
 | `SENHA_BLOQUEIO_EM_MINUTOS` | minutos em que os erros somam, e também a duração do bloqueio |
 | `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID` e `S3_SECRET_ACCESS_KEY` | armazenamento das fotos |
+| `VIACEP_URL` | endereço do ViaCEP, de onde vêm a rua e o bairro na consulta de CEP |
 | `FOTO_TAMANHO_MAXIMO_EM_BYTES` | tamanho máximo de cada foto; o web também a exige |
 | `ANUNCIOS_LIMITE` e `ANUNCIOS_PERIODO_EM_DIAS` | quantos anúncios cada conta publica, e em quantos dias |
 

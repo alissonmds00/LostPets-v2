@@ -1,7 +1,7 @@
 'use client';
 
 import { normalizarCep } from '@lost-pets/contracts';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { BotaoDeAcao } from '@/identidade/componentes/botao-de-acao';
 import { Campo } from '@/identidade/componentes/campo';
 import { Comunicado } from '@/identidade/componentes/comunicado';
@@ -61,10 +61,33 @@ export function CepDoLugar({ encontrado, onEncontrar, onTrocar }: Props) {
     return (
       <div className="space-y-3">
         <Comunicado tipo="confirmacao" titulo={`Endereço do CEP ${mascararCep(encontrado.cep)}`} focar>
-          <p className="font-bold wrap-anywhere">
-            {encontrado.cidade}–{encontrado.uf}
+          <p className="wrap-anywhere">
+            {(['rua', 'bairro'] as const).map(
+              (parte) =>
+                encontrado[parte] && (
+                  <Fragment key={parte}>
+                    {encontrado[parte]}
+                    <span className="sr-only">, </span>
+                    <br />
+                  </Fragment>
+                ),
+            )}
+            <strong className="font-bold">
+              {encontrado.cidade}–{encontrado.uf}
+            </strong>
           </p>
+          {encontrado.rua && (
+            <p className="text-tinta-suave">A rua só serve para você conferir: ela não aparece no anúncio.</p>
+          )}
+          {!encontrado.rua && !encontrado.bairro && (
+            <p>Não conseguimos a rua e o bairro agora. Escreva o bairro logo abaixo.</p>
+          )}
         </Comunicado>
+        {encontrado.origem === 'cidade' && (
+          <Comunicado tipo="informacao" titulo={`O ponto do anúncio ficará no centro de ${encontrado.cidade}`}>
+            <p>Este CEP é mais novo que a nossa tabela. Quem buscar perto do lugar pode não encontrar o anúncio.</p>
+          </Comunicado>
+        )}
         <button
           type="button"
           onClick={() => {
