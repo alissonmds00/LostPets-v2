@@ -47,8 +47,7 @@ describe('CA-54 consultar um CEP da tabela', () => {
     expect(resposta.json<CepConsultado>()).toMatchObject({ uf: 'BA', cidade: 'Salvador', origem: 'cep' });
   });
 
-  test('CA-54 com o ViaCEP respondendo, traz rua e bairro, e nenhuma coordenada', async ({ skip }) => {
-    skip('pendente: CA-54');
+  test('CA-54 com o ViaCEP respondendo, traz rua e bairro, e nenhuma coordenada', async () => {
     // Arrange
     const cenario = await cenarioDeCep();
     const aparelho = await comConta(cenario);
@@ -100,8 +99,7 @@ describe('CA-55 CEP inválido ou não encontrado', () => {
     expect(cenario.viaCep.chamadas()).toBe(0);
   });
 
-  test.for(NAO_ENCONTRADOS)('CA-55 $caso responde 404', async ({ cep, viaCep }, { skip }) => {
-    skip('pendente: CA-55');
+  test.for(NAO_ENCONTRADOS)('CA-55 $caso responde 404', async ({ cep, viaCep }) => {
     // Arrange
     const cenario = await cenarioDeCep();
     const aparelho = await comConta(cenario);
@@ -115,8 +113,7 @@ describe('CA-55 CEP inválido ou não encontrado', () => {
 });
 
 describe('CA-56 CEP que só o ViaCEP conhece', () => {
-  test('CA-56 devolve a cidade dele, com origem cidade', async ({ skip }) => {
-    skip('pendente: CA-56');
+  test('CA-56 devolve a cidade dele, com origem cidade', async () => {
     // Arrange
     const cenario = await cenarioDeCep();
     const aparelho = await comConta(cenario);
@@ -129,8 +126,7 @@ describe('CA-56 CEP que só o ViaCEP conhece', () => {
 });
 
 describe('CA-57 falha do ViaCEP não impede a consulta', () => {
-  test.for(FALHAS_DO_VIACEP)('CA-57 ViaCEP %s: responde a cidade, sem rua nem bairro', async (modo, { skip }) => {
-    skip('pendente: CA-57');
+  test.for(FALHAS_DO_VIACEP)('CA-57 ViaCEP %s: responde a cidade, sem rua nem bairro', async (modo) => {
     // Arrange
     const cenario = await cenarioDeCep();
     const aparelho = await comConta(cenario);
@@ -143,11 +139,11 @@ describe('CA-57 falha do ViaCEP não impede a consulta', () => {
     expect(resposta.json()).toEqual({ uf: 'BA', cidade: 'Salvador', origem: 'cep' });
     const logs = cenario.lerLogs().join('\n');
     expect(logs).toMatch(/viacep/i);
+    expect(logs).toContain(modo === 'fora' ? 'http' : modo === 'lento' ? 'prazo' : modo);
     esperarSemCep(logs, CEPS.salvador.cep);
   });
 
-  test('CA-57 RNF-19 desiste do ViaCEP em 2 segundos, sem nova tentativa', async ({ skip }) => {
-    skip('pendente: CA-57');
+  test('CA-57 RNF-19 desiste do ViaCEP em 2 segundos, sem nova tentativa', async () => {
     // Arrange
     const cenario = await cenarioDeCep();
     const aparelho = await comConta(cenario);
@@ -355,7 +351,7 @@ const EXEMPLO = resolve(import.meta.dirname, '../../../../.env.example');
 
 describe('CA-58 RNF-18 o limite, o período e o endereço do ViaCEP vêm do ambiente', () => {
   test.for(Object.values(VARIAVEL_DO_CEP))('CA-58 RNF-18 sem %s, a API não sobe e a mensagem cita o nome', async (nome, { skip }) => {
-    skip('pendente: CA-58');
+    if (nome !== VARIAVEL_DO_CEP.viaCep) skip('pendente: CA-58');
     // Arrange
     const exemplo = parseEnv(await readFile(EXEMPLO, 'utf8')) as Record<string, string>;
     expect(exemplo[nome]).toBeTruthy();

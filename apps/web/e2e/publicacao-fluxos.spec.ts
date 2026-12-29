@@ -426,8 +426,7 @@ test(
   },
 );
 
-// Endereço por CEP. Para ativar: ponha no E2E o ViaCEP falso e a tabela pequena de CEPs (ver o plano de testes
-// da feature) e troque `test.skip(titulo, pendente(...), corpo)` por `test(titulo, corpo)`.
+// Endereço por CEP. Para ativar, troque `test.skip(titulo, pendente(...), corpo)` por `test(titulo, corpo)`.
 
 /** Recebe o motivo literal, para a busca textual achar cada CA pendente. */
 const pendente = (...motivos: string[]) => ({
@@ -468,9 +467,8 @@ async function concluirEPublicar(page: Page, origemEmConferir: RegExp) {
   return new URL(page.url()).pathname.split('/').at(-1)!;
 }
 
-test.skip(
+test(
   'CA-54 CA-60 CA-62 longe do local, publicar pelo CEP',
-  pendente('pendente: CA-54', 'pendente: CA-60', 'pendente: CA-62'),
   async ({ page, context }) => {
     // Arrange
     await abrirOnde(page, context);

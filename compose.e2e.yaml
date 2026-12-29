@@ -19,6 +19,8 @@ services:
     extends: { file: compose.yaml, service: migracoes }
     profiles: !reset []
     image: lostpets-e2e-api
+    # Os CEPs, em vez dos versionados, são os da tabela pequena, gravados em `preparacao.ts`.
+    command: ['node', 'dist/banco/migrar.js']
 
   api:
     extends: { file: compose.yaml, service: api }
@@ -36,6 +38,8 @@ services:
       SEGREDO_DA_SESSAO: valor-ficticio-so-para-os-testes-e2e
       SENHA_LIMITE_DE_ERROS: '5'
       SENHA_BLOQUEIO_EM_MINUTOS: '15'
+      # O falso, no contêiner do proxy.
+      VIACEP_URL: http://proxy:3004
       FOTO_TAMANHO_MAXIMO_EM_BYTES: '3145728'
       ANUNCIOS_LIMITE: '5'
       ANUNCIOS_PERIODO_EM_DIAS: '30'

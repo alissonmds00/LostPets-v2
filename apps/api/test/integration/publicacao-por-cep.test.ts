@@ -215,8 +215,7 @@ describe('CA-56 com origem cidade, o ponto é o centro da cidade', () => {
 });
 
 describe('CA-57 a publicação segue com o ViaCEP fora do ar', () => {
-  test('CA-57 publicar pelo CEP depois de uma consulta sem rua nem bairro', async ({ skip }) => {
-    skip('pendente: CA-57');
+  test('CA-57 publicar pelo CEP depois de uma consulta sem rua nem bairro', async () => {
     // Arrange
     const { cenario, aparelho } = await preparar();
     cenario.viaCep.usar('fora');

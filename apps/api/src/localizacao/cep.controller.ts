@@ -14,11 +14,15 @@ import type { z } from 'zod';
 import { Recusa } from '../erros/recusa.js';
 import { Ceps } from './cep.js';
 import { ExigirConta } from './exigir-conta.js';
+import { ViaCep } from './viacep.js';
 
 @Controller('localizacao/cep')
 @UseGuards(ExigirConta)
 export class CepController {
-  constructor(private readonly ceps: Ceps) {}
+  constructor(
+    private readonly ceps: Ceps,
+    private readonly viaCep: ViaCep,
+  ) {}
 
   @Post()
   @HttpCode(200)
@@ -28,8 +32,17 @@ export class CepController {
     @Body({ schema: consultaDeCepSchema, pipes: [new StandardSchemaValidationPipe()] })
     { cep }: z.infer<typeof consultaDeCepSchema>,
   ): Promise<CepConsultado> {
-    const encontrado = await this.ceps.buscar(cep);
+    const daTabela = await this.ceps.buscar(cep);
+    const doViaCep = await this.viaCep.buscar(cep);
+    // A cidade da tabela vale mais: é dela que sai o ponto.
+    const encontrado = daTabela ?? doViaCep;
     if (!encontrado) throw new Recusa('cep_nao_encontrado');
-    return { uf: encontrado.uf, cidade: encontrado.cidade, origem: 'cep' };
+    return {
+      uf: encontrado.uf,
+      cidade: encontrado.cidade,
+      origem: daTabela ? 'cep' : 'cidade',
+      rua: doViaCep?.rua,
+      bairro: doViaCep?.bairro,
+    };
   }
 }

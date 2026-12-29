@@ -2,6 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { connect } from 'node:net';
 import { resolve } from 'node:path';
+import { carregarTabelaPequena } from '../../../api/test/suporte/tabela-de-ceps.js';
 import { BUCKET, VARIAVEIS } from './sistema.js';
 
 const RAIZ = resolve(import.meta.dirname, '../../../..');
@@ -17,7 +18,9 @@ export default async function preparar() {
     process.env.E2E_FOTOS_URL_BASE = `${armazenamento}/${BUCKET}`;
     compose('up', '--detach', '--wait', '--build');
 
-    process.env[VARIAVEIS.banco] = `postgresql://lostpets:lostpets@${enderecoPublicado('banco', 5432)}/lostpets`;
+    const banco = `postgresql://lostpets:lostpets@${enderecoPublicado('banco', 5432)}/lostpets`;
+    await carregarTabelaPequena(banco);
+    process.env[VARIAVEIS.banco] = banco;
     process.env[VARIAVEIS.armazenamento] = armazenamento;
     process.env[VARIAVEIS.proxy] = `http://${enderecoPublicado('proxy', 3001)}`;
     process.env[VARIAVEIS.controleDoProxy] = `http://${enderecoPublicado('proxy', 3003)}`;

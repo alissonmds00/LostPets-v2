@@ -135,6 +135,7 @@ async function subirApi(urlDoBanco: string): Promise<string> {
       SEGREDO_DA_SESSAO: 'valor-ficticio-so-para-o-teste-de-carga',
       SENHA_LIMITE_DE_ERROS: '5',
       SENHA_BLOQUEIO_EM_MINUTOS: '15',
+      VIACEP_URL: 'http://viacep.test',
       FOTO_TAMANHO_MAXIMO_EM_BYTES: '3145728',
       ANUNCIOS_LIMITE: '5',
       ANUNCIOS_PERIODO_EM_DIAS: '30',

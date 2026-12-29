@@ -1,7 +1,5 @@
 // Harness do endereço por CEP: o cenário da publicação mais a consulta, a sugestão, o ViaCEP falso e a tabela
 // pequena de CEPs conhecidos.
-// O que só depende do HTTP e do SQL já está pronto. O resto chama `aImplementar`, e o ticket completa aqui:
-// nenhum teste chega lá enquanto estiver pendente.
 import pg from 'pg';
 import { afterAll, inject } from 'vitest';
 import type { Resposta } from './ambiente.js';
@@ -17,6 +15,7 @@ import {
 import { CEPS } from './tabela-de-ceps.js';
 
 export { CENTROS, CEPS } from './tabela-de-ceps.js';
+export { CEP_SO_DO_VIACEP, ENDERECO_DO_VIACEP, type ModoDoViaCep } from './viacep-falso.js';
 
 // SUPOSTOS: a spec não fixa estes valores. O ticket que os definir ajusta aqui.
 
@@ -51,29 +50,10 @@ export interface RecusaDaConsulta {
 
 // Fim dos supostos.
 
-/** Fora da tabela, e o ViaCEP falso o conhece: Feira de Santana, BA. */
-export const CEP_SO_DO_VIACEP = '44001999';
 /** Fora da tabela e desconhecido do ViaCEP falso. */
 export const CEP_DESCONHECIDO = '99999999';
-/** O que o ViaCEP falso responde para os CEPs que conhece. */
-export const ENDERECO_DO_VIACEP = { rua: 'Praça Municipal', bairro: 'Comércio' } as const;
-
-export type ModoDoViaCep =
-  | 'responde'
-  | 'fora'
-  /** Não responde antes dos 2 s (RNF-19). */
-  | 'lento'
-  | 'resposta-invalida'
-  | 'cidade-fora-da-lista';
-
-export interface ViaCepFalso {
-  usar(modo: ModoDoViaCep): void;
-  /** Quantos pedidos chegaram desde o começo do cenário. */
-  chamadas(): number;
-}
 
 export interface CenarioDeCep extends CenarioDePublicacao {
-  viaCep: ViaCepFalso;
   lerOrigem(anuncioId: string): Promise<string>;
   /** Todas as tabelas como texto, menos a de CEPs: para procurar um CEP gravado onde não devia. */
   despejarBanco(): Promise<string>;
@@ -82,10 +62,6 @@ export interface CenarioDeCep extends CenarioDePublicacao {
 export interface OpcoesDeCep extends OpcoesDaPublicacao {
   /** Consultas por conta no período. O ticket a leva até `criarAmbiente` e à chave do cenário. */
   limiteDeConsultas?: number;
-}
-
-export function aImplementar(oQue: string): never {
-  throw new Error(`A implementar pelo ticket: ${oQue}`);
 }
 
 let conexoes: pg.Pool | undefined;
@@ -97,14 +73,10 @@ afterAll(async () => {
 
 export async function cenarioDeCep(opcoes: OpcoesDeCep = {}): Promise<CenarioDeCep> {
   const base = await cenarioDePublicacao(opcoes);
+  base.viaCep.reiniciar();
   const banco = (conexoes ??= new pg.Pool({ connectionString: inject('urlDoBanco') }));
   return {
     ...base,
-    viaCep: {
-      usar: () => aImplementar('ViaCEP falso'),
-      // A API ainda não o chama.
-      chamadas: () => 0,
-    },
     async lerOrigem(anuncioId) {
       const { rows } = await banco.query<{ origem: string }>(
         'SELECT origem_do_ponto AS origem FROM anuncio WHERE id = $1',

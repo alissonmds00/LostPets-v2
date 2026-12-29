@@ -12,6 +12,7 @@ import { CONTA_DOS_EXEMPLOS } from '../../src/seed/conta-dos-exemplos.js';
 import { criarProxy, operacoesDeFalha, type Proxy } from './ambiente-falhas.js';
 import { operacoesDoSeed } from './ambiente-seed.js';
 import type { Especie, Porte, Sexo, Tipo } from './contrato.js';
+import { criarViaCepFalso, type ViaCepFalso } from './viacep-falso.js';
 
 export type { Estado };
 
@@ -98,6 +99,7 @@ export interface Ambiente {
   contarConsultasBloqueadas(): Promise<number>;
   /** O PostgreSQL as cancela agora, com o mesmo SQLSTATE do prazo da consulta (57014). Devolve quantas eram. */
   cancelarConsultasBloqueadas(): Promise<number>;
+  viaCep: ViaCepFalso;
   lerLogs(): string[];
   limparLogs(): void;
 }
@@ -162,6 +164,9 @@ export async function criarAmbiente({
   const proxyDoArmazenamento = await criarProxy(armazenamento.endpoint);
   encerramentos.push(() => proxyDoArmazenamento.fechar());
 
+  const viaCep = await criarViaCepFalso();
+  encerramentos.push(() => viaCep.fechar());
+
   const logs: string[] = [];
   const config = lerConfig(configDaApiSchema, {
     DATABASE_URL: proxy.url,
@@ -178,6 +183,7 @@ export async function criarAmbiente({
     SEGREDO_DA_SESSAO: 'valor-ficticio-dos-testes-de-integracao',
     SENHA_LIMITE_DE_ERROS: String(limiteDeErrosDeSenha),
     SENHA_BLOQUEIO_EM_MINUTOS: '15',
+    VIACEP_URL: viaCep.url,
     FOTO_TAMANHO_MAXIMO_EM_BYTES: String(tamanhoDaFoto),
     ANUNCIOS_LIMITE: String(limiteDeAnuncios),
     ANUNCIOS_PERIODO_EM_DIAS: String(periodoEmDias),
@@ -266,6 +272,7 @@ export async function criarAmbiente({
       await banco.query('UPDATE anuncio SET estado = $2 WHERE id = $1', [anuncioId, estado]);
     },
 
+    viaCep,
     lerLogs: () => [...logs],
     limparLogs() {
       logs.length = 0;

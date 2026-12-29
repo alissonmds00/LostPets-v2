@@ -2,6 +2,7 @@
 // Node: por isso não importa nada do projeto além de tipos.
 // Porta 3001: repassa os pedidos à API. Porta 3003, só com PUT: `/` com o modo no corpo, que também desfaz os outros dois;
 // `/perder-resposta`, para o próximo envio com fotos; `/atrasar-envios` com os milissegundos no corpo.
+// Porta 3004: o ViaCEP falso, para onde aponta o `VIACEP_URL` da API.
 import { createServer, request, type IncomingMessage, type ServerResponse } from 'node:http';
 import { text } from 'node:stream/consumers';
 import type { ModoDaApi } from './sistema.js';
@@ -80,3 +81,14 @@ createServer(async (pedido, resposta) => {
   atrasoDosEnviosMs = 0;
   resposta.writeHead(204).end();
 }).listen(3003);
+
+createServer((pedido, resposta) => {
+  const conhecido = pedido.url === '/ws/40020000/json/';
+  resposta.setHeader('content-type', 'application/json; charset=utf-8').end(
+    JSON.stringify(
+      conhecido
+        ? { logradouro: 'Praça Municipal', bairro: 'Comércio', localidade: 'Salvador', uf: 'BA' }
+        : { erro: 'true' },
+    ),
+  );
+}).listen(3004);

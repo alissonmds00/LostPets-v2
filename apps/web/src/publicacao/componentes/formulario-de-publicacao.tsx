@@ -760,7 +760,7 @@ function PassoDoLocal(props: PropsDoLocal) {
   const { rascunho, tipo, editando, erros, escrever, listarCidades, ultimoDia } = props;
   const { onCarregarAsCidades, onTentarAsCidades } = props;
   // A cidade é a do CEP: só muda com ele.
-  const peloCep = cepDoRascunho(rascunho) !== undefined;
+  const peloCep = cepDoRascunho(rascunho);
   return (
     <div className="space-y-6 border-t-2 border-tinta pt-6">
       <p className="text-pretty">
@@ -790,6 +790,7 @@ function PassoDoLocal(props: PropsDoLocal) {
       <Campo
         id="bairro"
         rotulo="Bairro"
+        ajuda={peloCep?.bairro && 'Veio do CEP. Corrija se precisar.'}
         autoComplete="off"
         value={rascunho.bairro}
         onChange={(evento) => escrever({ bairro: evento.target.value })}
