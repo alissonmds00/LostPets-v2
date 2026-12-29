@@ -64,6 +64,11 @@ interface EstadoDoFormulario {
   localizacao: SituacaoDaLocalizacao;
   /** Só na edição: o bairro como estava ao tocar em "Trocar a localização", para "Manter" devolvê-lo. */
   bairroAntesDaTroca?: string;
+  /**
+   * A cidade que não foi a pessoa quem escolheu: a sugerida pelo ponto ou, na edição, a do anúncio. Outra no rascunho é
+   * escolha dela, também a que voltou depois de recarregar.
+   */
+  cidadeAutomatica?: CidadeSugerida;
   envio: Envio;
   /**
    * O rascunho desta aba foi reencontrado, depois de uma recarga ou de sair da página: voltaram os textos, mas não as
@@ -105,6 +110,8 @@ const TITULO_DO_LOCAL: Record<Tipo, string> = {
   doacao: 'Onde o pet está?',
 };
 
+const mesmaCidade = ({ uf, cidade }: Rascunho, outra?: CidadeSugerida) => uf === outra?.uf && cidade === outra.cidade;
+
 const PRIMEIRO_ERRO = '[aria-invalid="true"], [data-invalido], [data-aguardando]';
 
 interface PedidoDeFoco {
@@ -140,6 +147,7 @@ export function FormularioDePublicacao(props: Props) {
     recusadas: [],
     localizacao: inicial.rascunho.localizacao ? { em: 'obtida' } : { em: 'sem-resposta' },
     envio: { em: 'parado' },
+    ...(edicao && { cidadeAutomatica: { uf: inicial.rascunho.uf, cidade: inicial.rascunho.cidade } }),
     ...inicial,
   }));
   const { rascunho, erros, envio } = estado;
@@ -327,15 +335,16 @@ export function FormularioDePublicacao(props: Props) {
       if (antes.localizacao.em !== 'buscando') return antes;
       if (resultado.em !== 'obtida') return { ...antes, localizacao: resultado };
       const { latitude, longitude, margemEmMetros } = resultado;
+      const escolhida = antes.rascunho.cidade && !mesmaCidade(antes.rascunho, antes.cidadeAutomatica);
       return {
         ...antes,
         erros: semOsErrosDe(antes.erros, ['localizacao', 'uf', 'cidade']),
         localizacao: { em: 'obtida', sugerida },
+        cidadeAutomatica: sugerida,
         rascunho: {
           ...antes.rascunho,
-          // Sem sugestão, a cidade fica vazia: a anterior podia ser de outro ponto.
-          uf: sugerida?.uf ?? '',
-          cidade: sugerida?.cidade ?? '',
+          // A escolha da pessoa fica. Sem ela nem sugestão, vazia: a automática podia ser de outro ponto.
+          ...(!escolhida && { uf: sugerida?.uf ?? '', cidade: sugerida?.cidade ?? '' }),
           localizacao: { origem: 'aparelho', latitude, longitude, margemEmMetros },
         },
       };
@@ -354,7 +363,7 @@ export function FormularioDePublicacao(props: Props) {
       rascunho: {
         ...antes.rascunho,
         // O lugar que veio de um CEP sai com ele, e a cidade sugerida, com o ponto.
-        ...(antes.localizacao.em === 'obtida' && antes.localizacao.sugerida && { uf: '', cidade: '' }),
+        ...(antes.localizacao.em === 'obtida' && mesmaCidade(antes.rascunho, antes.localizacao.sugerida) && { uf: '', cidade: '' }),
         ...(cepDoRascunho(antes.rascunho) && { uf: '', cidade: '', bairro: '' }),
         localizacao: undefined,
       },
@@ -485,6 +494,7 @@ export function FormularioDePublicacao(props: Props) {
                   const bairro = estado.bairroAntesDaTroca ?? rascunho.bairro;
                   mudar({
                     localizacao: { em: 'obtida' },
+                    cidadeAutomatica: { uf, cidade },
                     rascunho: { ...rascunho, uf, cidade, bairro, localizacao: { origem: 'anuncio' } },
                   });
                 }
@@ -808,7 +818,7 @@ function PassoDoLocal(props: PropsDoLocal) {
   // Sem trocar a localização, a API ignora a cidade: a tela não a deixa mudar (CA-60).
   const mantida = rascunho.localizacao?.origem === 'anuncio';
   const escolhe = !peloCep && !mantida;
-  const ehASugerida = rascunho.uf === sugerida?.uf && rascunho.cidade === sugerida.cidade;
+  const ehASugerida = mesmaCidade(rascunho, sugerida);
   return (
     <div className="space-y-6 border-t-2 border-tinta pt-6">
       <p className="text-pretty">
@@ -833,7 +843,7 @@ function PassoDoLocal(props: PropsDoLocal) {
           erro={erros.uf}
         />
       )}
-      {rascunho.localizacao?.origem === 'aparelho' && !sugerida && (
+      {rascunho.localizacao?.origem === 'aparelho' && !sugerida && !rascunho.cidade && (
         <p className="text-pretty text-tinta-suave">Não conseguimos sugerir a cidade. Escolha o estado e a cidade na lista.</p>
       )}
       {escolhe && rascunho.uf && (

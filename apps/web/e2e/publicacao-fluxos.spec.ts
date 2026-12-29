@@ -539,6 +539,9 @@ test(
 
     // Assert: avisa e não impede.
     await expect(principal(page)).toContainText(/não parece combinar/i);
+    // A escolha não é desfeita ao obter o ponto de novo.
+    await acao(page, 'Obter de novo').click();
+    await expect(cidade).toHaveValue('Lauro de Freitas');
     await page.getByLabel('Bairro', { exact: true }).fill('Centro');
     const id = await concluirEPublicar(page, /perto de você/i);
     expect(await lerLocalDoAnuncio(id)).toEqual({ origem: 'aparelho', cidade: 'Lauro de Freitas' });
