@@ -19,7 +19,7 @@ interface Props {
   onSemCep: () => void;
 }
 
-type Situacao = 'digitando' | 'invalido' | 'consultando' | 'nao-encontrado' | 'falha';
+type Situacao = 'digitando' | 'invalido' | 'consultando' | 'nao-encontrado' | 'limite' | 'falha';
 
 /** A consulta parte sozinha ao completar os 8 dígitos (CA-54, CA-62). */
 export function CepDoLugar({ encontrado, onEncontrar, onTrocar, onSemCep }: Props) {
@@ -142,6 +142,11 @@ export function CepDoLugar({ encontrado, onEncontrar, onTrocar, onSemCep }: Prop
           <p>Confira os números. Se estiverem certos, escolha a cidade: o ponto do anúncio ficará no centro dela.</p>
         </Comunicado>
       )}
+      {situacao === 'limite' && (
+        <Comunicado tipo="erro" titulo="Você consultou muitos CEPs seguidos">
+          <p>Aguarde alguns minutos e tente de novo, ou escolha a cidade.</p>
+        </Comunicado>
+      )}
       {situacao === 'falha' && (
         <>
           <Comunicado tipo="erro" titulo="Não conseguimos consultar o CEP">
@@ -154,7 +159,7 @@ export function CepDoLugar({ encontrado, onEncontrar, onTrocar, onSemCep }: Prop
       )}
       {/* Sem tirar o foco do campo: o erro do CEP incompleto empurraria o alvo antes do clique. */}
       <div onPointerDown={(evento) => evento.preventDefault()}>
-        {situacao === 'nao-encontrado' ? (
+        {situacao === 'nao-encontrado' || situacao === 'limite' ? (
           <BotaoDeAcao variante="secundario" onClick={onSemCep}>
             Escolher a cidade
           </BotaoDeAcao>

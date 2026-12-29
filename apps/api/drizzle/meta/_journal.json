@@ -78,6 +78,13 @@
       "when": 1798498216546,
       "tag": "0010_tabela_de_cep",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798505656668,
+      "tag": "0011_consulta_de_cep",
+      "breakpoints": true
     }
   ]
 }

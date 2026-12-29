@@ -138,6 +138,7 @@ export async function criarAmbiente({
   tamanhoDaFoto = 3 * 1024 * 1024,
   limiteDeAnuncios = 5,
   periodoEmDias = 30,
+  limiteDeConsultas = 30,
 } = {}): Promise<{
   ambiente: Ambiente;
   urlDaApi: string;
@@ -184,6 +185,8 @@ export async function criarAmbiente({
     SENHA_LIMITE_DE_ERROS: String(limiteDeErrosDeSenha),
     SENHA_BLOQUEIO_EM_MINUTOS: '15',
     VIACEP_URL: viaCep.url,
+    CEP_LIMITE: String(limiteDeConsultas),
+    CEP_PERIODO_EM_MINUTOS: '10',
     FOTO_TAMANHO_MAXIMO_EM_BYTES: String(tamanhoDaFoto),
     ANUNCIOS_LIMITE: String(limiteDeAnuncios),
     ANUNCIOS_PERIODO_EM_DIAS: String(periodoEmDias),
@@ -209,7 +212,7 @@ export async function criarAmbiente({
       await banco.query(`
         ALTER TABLE registro_de_auditoria DISABLE TRIGGER USER;
         TRUNCATE anuncio, anuncio_foto, anuncio_contato, conta, credencial, sessao, aceite, tentativa_de_senha,
-          registro_de_auditoria;
+          registro_de_auditoria, consulta_de_cep;
         ALTER TABLE registro_de_auditoria ENABLE TRIGGER USER;
       `);
       // Como a migration a deixa em um banco novo.

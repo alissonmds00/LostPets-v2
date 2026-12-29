@@ -59,10 +59,7 @@ export interface CenarioDeCep extends CenarioDePublicacao {
   despejarBanco(): Promise<string>;
 }
 
-export interface OpcoesDeCep extends OpcoesDaPublicacao {
-  /** Consultas por conta no período. O ticket a leva até `criarAmbiente` e à chave do cenário. */
-  limiteDeConsultas?: number;
-}
+export type OpcoesDeCep = OpcoesDaPublicacao;
 
 let conexoes: pg.Pool | undefined;
 

@@ -58,6 +58,13 @@ export class LimiteAtingido extends Recusa {
   }
 }
 
+/** A conta já fez todas as consultas de CEP do período: diz quando poderá consultar de novo (CA-58). */
+export class LimiteDeConsultasAtingido extends Recusa {
+  constructor(readonly proximaConsulta: Date) {
+    super('limite_de_consultas');
+  }
+}
+
 /** O banco não confirmou o que já tinha sido pedido a ele: dizer que nada foi gravado pode ser falso (CA-41). */
 export class SemConfirmacao extends Recusa {
   constructor(override readonly cause: unknown) {

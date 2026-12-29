@@ -1,4 +1,4 @@
-import { geometry, index, pgTable, primaryKey, text } from 'drizzle-orm/pg-core';
+import { geometry, index, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 
 // O drizzle-kit omite o SRID do ponto; a migration o traz escrito à mão.
 const ponto = () => geometry({ type: 'point', mode: 'xy', srid: 4326 }).notNull();
@@ -16,4 +16,11 @@ export const centroDaCidade = pgTable(
   'centro_da_cidade',
   { uf: text().notNull(), cidade: text().notNull(), ponto: ponto() },
   (t) => [primaryKey({ columns: [t.uf, t.cidade] })],
+);
+
+/** Uma consulta que conta no limite da conta, sem o CEP (CA-58, CA-59). Sem chave estrangeira: a conta é de `identidade`. */
+export const consultaDeCep = pgTable(
+  'consulta_de_cep',
+  { contaId: uuid('conta_id').notNull(), momento: timestamp({ withTimezone: true }).notNull() },
+  (t) => [index('consulta_de_cep_conta_idx').on(t.contaId, t.momento)],
 );
