@@ -481,15 +481,37 @@ export function FormularioDePublicacao(props: Props) {
               </p>
             </Comunicado>
           )}
-          <CepDoLugar
-            encontrado={cepDoRascunho(rascunho)}
-            onEncontrar={(resultado) => {
-              const { uf, cidade, bairro } = resultado;
-              escrever({ localizacao: resultado, uf, cidade, ...(bairro && { bairro }) });
-              mudar({ localizacao: { em: 'longe' } });
-            }}
-            onTrocar={() => escrever({ localizacao: undefined, uf: '', cidade: '', bairro: '' })}
-          />
+          {rascunho.localizacao?.origem === 'cidade' && !cepDoRascunho(rascunho) ? (
+            <div className="space-y-2">
+              <p className="text-pretty">Sem o CEP, escolha o estado e a cidade logo abaixo.</p>
+              <button
+                type="button"
+                onClick={() => {
+                  focarNoLugar('#cep');
+                  escrever({ localizacao: undefined });
+                }}
+                className={LINK_DE_TEXTO}
+              >
+                Informar o CEP
+              </button>
+            </div>
+          ) : (
+            <CepDoLugar
+              encontrado={cepDoRascunho(rascunho)}
+              onEncontrar={(resultado) => {
+                const { uf, cidade, bairro } = resultado;
+                escrever({ localizacao: resultado, uf, cidade, ...(bairro && { bairro }) });
+                mudar({ localizacao: { em: 'longe' } });
+              }}
+              onTrocar={() => escrever({ localizacao: undefined, uf: '', cidade: '', bairro: '' })}
+              onSemCep={() => {
+                focarNoLugar('#uf');
+                escrever({ localizacao: { origem: 'cidade' } });
+                // Sai o aviso do CEP recusado.
+                mudar({ localizacao: { em: 'longe' } });
+              }}
+            />
+          )}
         </LocalizacaoDoAparelho>
         {/* Sem o ponto não há como publicar: o resto só é pedido depois dele. */}
         {rascunho.localizacao && (
@@ -761,6 +783,7 @@ function PassoDoLocal(props: PropsDoLocal) {
   const { onCarregarAsCidades, onTentarAsCidades } = props;
   // A cidade é a do CEP: só muda com ele.
   const peloCep = cepDoRascunho(rascunho);
+  const semCep = rascunho.localizacao?.origem === 'cidade' && !peloCep;
   return (
     <div className="space-y-6 border-t-2 border-tinta pt-6">
       <p className="text-pretty">
@@ -786,6 +809,11 @@ function PassoDoLocal(props: PropsDoLocal) {
           onCarregar={onCarregarAsCidades}
           onTentarDeNovo={onTentarAsCidades}
         />
+      )}
+      {semCep && (
+        <Comunicado tipo="informacao" titulo={`O ponto do anúncio ficará no centro de ${rascunho.cidade || 'cidade escolhida'}`}>
+          <p>Sem o CEP, usamos o centro da cidade. Quem buscar perto do lugar pode não encontrar o anúncio.</p>
+        </Comunicado>
       )}
       <Campo
         id="bairro"

@@ -16,8 +16,11 @@ export type ResultadoDoCep = { cep: string } & CepConsultado;
 
 type PontoDoAparelho = Extract<Localizacao, { origem: 'aparelho' }>;
 
-/** O ponto já arredondado no navegador, o CEP consultado ou, na edição, o que o anúncio já tem e a tela não recebe. */
-export type LocalizacaoDoAnuncio = PontoDoAparelho | ResultadoDoCep | { origem: 'anuncio' };
+/**
+ * O ponto já arredondado no navegador, o CEP consultado, a cidade escolhida por quem não sabe o CEP ou, na edição, o que
+ * o anúncio já tem e a tela não recebe.
+ */
+export type LocalizacaoDoAnuncio = PontoDoAparelho | ResultadoDoCep | { origem: 'cidade' } | { origem: 'anuncio' };
 
 export interface Rascunho {
   tipo?: Tipo;

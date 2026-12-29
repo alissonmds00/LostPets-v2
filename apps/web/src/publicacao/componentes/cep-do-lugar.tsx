@@ -15,12 +15,14 @@ interface Props {
   encontrado?: ResultadoDoCep;
   onEncontrar: (resultado: ResultadoDoCep) => void;
   onTrocar: () => void;
+  /** Quem não sabe o CEP, ou não o achou, escolhe a cidade (CA-56). */
+  onSemCep: () => void;
 }
 
 type Situacao = 'digitando' | 'invalido' | 'consultando' | 'nao-encontrado' | 'falha';
 
 /** A consulta parte sozinha ao completar os 8 dígitos (CA-54, CA-62). */
-export function CepDoLugar({ encontrado, onEncontrar, onTrocar }: Props) {
+export function CepDoLugar({ encontrado, onEncontrar, onTrocar, onSemCep }: Props) {
   const [texto, setTexto] = useState('');
   const [situacao, setSituacao] = useState<Situacao>('digitando');
   const [trocando, setTrocando] = useState(false);
@@ -150,14 +152,18 @@ export function CepDoLugar({ encontrado, onEncontrar, onTrocar }: Props) {
           </BotaoDeAcao>
         </>
       )}
-      {/* shortcut: os dois ainda não levam a lugar nenhum; o caminho sem o CEP é do ticket 75. */}
-      {situacao === 'nao-encontrado' ? (
-        <BotaoDeAcao variante="secundario">Escolher a cidade</BotaoDeAcao>
-      ) : (
-        <button type="button" className={LINK_DE_TEXTO}>
-          Não sei o CEP
-        </button>
-      )}
+      {/* Sem tirar o foco do campo: o erro do CEP incompleto empurraria o alvo antes do clique. */}
+      <div onPointerDown={(evento) => evento.preventDefault()}>
+        {situacao === 'nao-encontrado' ? (
+          <BotaoDeAcao variante="secundario" onClick={onSemCep}>
+            Escolher a cidade
+          </BotaoDeAcao>
+        ) : (
+          <button type="button" onClick={onSemCep} className={LINK_DE_TEXTO}>
+            Não sei o CEP
+          </button>
+        )}
+      </div>
     </div>
   );
 }

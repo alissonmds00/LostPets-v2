@@ -36,7 +36,10 @@ export class CepController {
     const doViaCep = await this.viaCep.buscar(cep);
     // A cidade da tabela vale mais: é dela que sai o ponto.
     const encontrado = daTabela ?? doViaCep;
-    if (!encontrado) throw new Recusa('cep_nao_encontrado');
+    // Sem o centro da cidade, um CEP fora da tabela não teria como ser publicado.
+    if (!encontrado || (!daTabela && !(await this.ceps.centro(encontrado.uf, encontrado.cidade)))) {
+      throw new Recusa('cep_nao_encontrado');
+    }
     return {
       uf: encontrado.uf,
       cidade: encontrado.cidade,
