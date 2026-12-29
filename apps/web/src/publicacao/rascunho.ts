@@ -19,6 +19,8 @@ export interface RascunhoGuardado {
   enviado?: Enviado;
   /** A cidade do rascunho é a sugerida pelo ponto: depois de recarregar, continua sem contar como escolha (CA-61). */
   cidadeAutomatica?: boolean;
+  /** A cidade e o bairro do rascunho vieram de um CEP, que não é guardado: com o aparelho, saem como ele sairia (CA-61). */
+  lugarDoCep?: boolean;
 }
 
 const ARMAZENAMENTO = 'lost-pets:rascunho';
@@ -38,7 +40,7 @@ const TEXTOS = [
 ] as const;
 
 /** @param conta a marca da conta, para o rascunho não ser oferecido a outra na mesma aba */
-export function guardarRascunho(conta: string, { rascunho: r, passo, chave, semResposta, enviado, cidadeAutomatica }: RascunhoGuardado): void {
+export function guardarRascunho(conta: string, { rascunho: r, passo, chave, semResposta, enviado, cidadeAutomatica, lugarDoCep }: RascunhoGuardado): void {
   // Sem o tipo, que é a primeira pergunta, não há o que guardar.
   if (!r.tipo) return;
   const guardado = {
@@ -57,6 +59,7 @@ export function guardarRascunho(conta: string, { rascunho: r, passo, chave, semR
     uf: r.uf,
     cidade: r.cidade,
     cidadeAutomatica,
+    lugarDoCep,
     bairro: r.bairro,
     pontoDeReferencia: r.pontoDeReferencia,
     dataDoOcorrido: r.dataDoOcorrido,
@@ -125,6 +128,7 @@ function interpretar(texto: string, conta: string, vazio: Rascunho): RascunhoGua
     chave: g.chave as string | undefined,
     semResposta: g.semResposta as boolean,
     cidadeAutomatica: g.cidadeAutomatica === true || undefined,
+    lugarDoCep: g.lugarDoCep === true || undefined,
     enviado: g.enviado === undefined ? undefined : { textos: g.enviado as string },
     rascunho: {
       ...vazio,
