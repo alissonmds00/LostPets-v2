@@ -45,7 +45,7 @@ import { listarCidades } from '../servicos/cidades';
 import { escolherFotos, prepararFoto } from '../servicos/fotos';
 import { localizar as localizarNoAparelho } from '../servicos/localizacao';
 import { AreaDeTexto } from './area-de-texto';
-import { CepDoLugar } from './cep-do-lugar';
+import { AvisoSemAcesso, CepDoLugar } from './cep-do-lugar';
 import { Conferencia } from './conferencia';
 import { EscolhaDaCidade } from './escolha-da-cidade';
 import { EscolhaDasFotos } from './escolha-das-fotos';
@@ -333,6 +333,7 @@ export function FormularioDePublicacao(props: Props) {
       resultado.em === 'obtida' &&
       (await sugerirCidade({ latitude: resultado.latitude, longitude: resultado.longitude }).catch(() => 'falha' as const));
     const sugerida = typeof sugestao === 'object' ? sugestao : undefined;
+    const semAcesso = sugestao === 'sessao-vencida' || sugestao === 'falta-aceite' ? sugestao : undefined;
     setEstado((antes) => {
       // Durante a busca, a pessoa pode ter dito que não está perto: o ponto não vale mais.
       if (antes.localizacao.em !== 'buscando') return antes;
@@ -342,7 +343,7 @@ export function FormularioDePublicacao(props: Props) {
       return {
         ...antes,
         erros: semOsErrosDe(antes.erros, ['localizacao', 'uf', 'cidade']),
-        localizacao: { em: 'obtida', sugerida },
+        localizacao: { em: 'obtida', sugerida, semAcesso },
         cidadeAutomatica: sugerida,
         rascunho: {
           ...antes.rascunho,
@@ -546,11 +547,20 @@ export function FormularioDePublicacao(props: Props) {
             />
           )}
         </LocalizacaoDoAparelho>
+        {estado.localizacao.em === 'obtida' && estado.localizacao.semAcesso && (
+          <AvisoSemAcesso
+            motivo={estado.localizacao.semAcesso}
+            oQueFaltou="A cidade não foi sugerida."
+            editando={editando}
+            enderecos={enderecos}
+          />
+        )}
         {/* Sem o ponto não há como publicar: o resto só é pedido depois dele. */}
         {rascunho.localizacao && (
           <PassoDoLocal
             rascunho={rascunho}
             sugerida={estado.localizacao.em === 'obtida' ? estado.localizacao.sugerida : undefined}
+            semAcesso={estado.localizacao.em === 'obtida' && Boolean(estado.localizacao.semAcesso)}
             tipo={tipo}
             editando={editando}
             erros={erros}
@@ -806,6 +816,8 @@ const ROTULO_DA_DATA: Record<Tipo, string> = {
 interface PropsDoLocal extends PropsDoPasso {
   /** A cidade do ponto do aparelho; ausente quando a sugestão falhou. */
   sugerida?: CidadeSugerida;
+  /** A sugestão foi recusada, e o aviso disso já está na tela. */
+  semAcesso: boolean;
   tipo: Tipo;
   editando: boolean;
   listarCidades: (uf: string) => Promise<string[]>;
@@ -815,7 +827,7 @@ interface PropsDoLocal extends PropsDoPasso {
 }
 
 function PassoDoLocal(props: PropsDoLocal) {
-  const { rascunho, sugerida, tipo, editando, erros, escrever, listarCidades, ultimoDia } = props;
+  const { rascunho, sugerida, semAcesso, tipo, editando, erros, escrever, listarCidades, ultimoDia } = props;
   const { onCarregarAsCidades, onTentarAsCidades } = props;
   // A cidade é a do CEP: só muda com ele.
   const peloCep = cepDoRascunho(rascunho);
@@ -848,7 +860,7 @@ function PassoDoLocal(props: PropsDoLocal) {
           erro={erros.uf}
         />
       )}
-      {rascunho.localizacao?.origem === 'aparelho' && !sugerida && !rascunho.cidade && (
+      {rascunho.localizacao?.origem === 'aparelho' && !sugerida && !semAcesso && !rascunho.cidade && (
         <p className="text-pretty text-tinta-suave">Não conseguimos sugerir a cidade. Escolha o estado e a cidade na lista.</p>
       )}
       {escolhe && rascunho.uf && (

@@ -82,6 +82,9 @@ export interface FotoRecusada {
   motivo: MotivoDaRecusa;
 }
 
+/** A consulta recusada por falta de sessão (401) ou do aceite atual dos termos (403). */
+export type SemAcesso = 'sessao-vencida' | 'falta-aceite';
+
 export type SituacaoDaLocalizacao =
   | { em: 'sem-resposta' }
   | { em: 'perto' }
@@ -93,7 +96,7 @@ export type SituacaoDaLocalizacao =
   | { em: 'imprecisa'; margemEmMetros: number }
   | { em: 'fora-do-brasil' }
   /** Há um ponto no rascunho, do aparelho ou do anúncio. O CEP consultado fica em `longe`. `sugerida`: a cidade do ponto (CA-61). */
-  | { em: 'obtida'; sugerida?: CidadeSugerida };
+  | { em: 'obtida'; sugerida?: CidadeSugerida; semAcesso?: SemAcesso };
 
 export type Envio =
   | { em: 'parado' }

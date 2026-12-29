@@ -9,7 +9,7 @@ import { Campo } from '@/identidade/componentes/campo';
 import { Comunicado } from '@/identidade/componentes/comunicado';
 import { mascararCep, oQueSePerdeAoSair } from '../regras';
 import { consultarCep } from '../servicos/cep';
-import type { ResultadoDoCep } from '../tipos';
+import type { ResultadoDoCep, SemAcesso } from '../tipos';
 import { LINK_DE_TEXTO } from './estilos';
 
 interface Props {
@@ -24,15 +24,36 @@ interface Props {
   enderecos: { entrar: string; termos: string };
 }
 
-type Situacao =
-  | 'digitando'
-  | 'invalido'
-  | 'consultando'
-  | 'nao-encontrado'
-  | 'limite'
-  | 'sessao-vencida'
-  | 'falta-aceite'
-  | 'falha';
+type Situacao = 'digitando' | 'invalido' | 'consultando' | 'nao-encontrado' | 'limite' | SemAcesso | 'falha';
+
+/** O caminho para Entrar ou para os termos, quando a consulta é recusada. */
+export function AvisoSemAcesso(props: {
+  motivo: SemAcesso;
+  /** A frase sobre o que deixou de ser feito. */
+  oQueFaltou: string;
+  editando: boolean;
+  enderecos: { entrar: string; termos: string };
+}) {
+  const { motivo, oQueFaltou, editando, enderecos } = props;
+  const semSessao = motivo === 'sessao-vencida';
+  return (
+    <>
+      <Comunicado tipo="informacao" titulo={semSessao ? 'A sua sessão terminou' : 'Falta aceitar os termos'} focar>
+        <p>
+          {oQueFaltou}{' '}
+          {semSessao ? 'Entre de novo e você volta para cá.' : 'Aceite a versão atual e você volta para cá.'}
+        </p>
+        <p>{oQueSePerdeAoSair(editando)}</p>
+      </Comunicado>
+      <Link
+        href={semSessao ? enderecos.entrar : enderecos.termos}
+        className={`${botao.principal} w-full sm:w-auto sm:min-w-52`}
+      >
+        {semSessao ? 'Entrar de novo' : 'Ler e aceitar os termos'}
+      </Link>
+    </>
+  );
+}
 
 /** A consulta parte sozinha ao completar os 8 dígitos (CA-54, CA-62). */
 export function CepDoLugar({ encontrado, onEncontrar, onTrocar, onSemCep, editando, enderecos }: Props) {
@@ -161,23 +182,12 @@ export function CepDoLugar({ encontrado, onEncontrar, onTrocar, onSemCep, editan
         </Comunicado>
       )}
       {(situacao === 'sessao-vencida' || situacao === 'falta-aceite') && (
-        <>
-          <Comunicado tipo="informacao" titulo={situacao === 'sessao-vencida' ? 'A sua sessão terminou' : 'Falta aceitar os termos'} focar>
-            <p>
-              O CEP não foi consultado.{' '}
-              {situacao === 'sessao-vencida'
-                ? 'Entre de novo e você volta para cá.'
-                : 'Aceite a versão atual e você volta para cá.'}
-            </p>
-            <p>{oQueSePerdeAoSair(editando)}</p>
-          </Comunicado>
-          <Link
-            href={situacao === 'sessao-vencida' ? enderecos.entrar : enderecos.termos}
-            className={`${botao.principal} w-full sm:w-auto sm:min-w-52`}
-          >
-            {situacao === 'sessao-vencida' ? 'Entrar de novo' : 'Ler e aceitar os termos'}
-          </Link>
-        </>
+        <AvisoSemAcesso
+          motivo={situacao}
+          oQueFaltou="O CEP não foi consultado."
+          editando={editando}
+          enderecos={enderecos}
+        />
       )}
       {situacao === 'falha' && (
         <>
