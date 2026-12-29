@@ -800,13 +800,25 @@ function PassoDoLocal(props: PropsDoLocal) {
   // A cidade é a do CEP: só muda com ele.
   const peloCep = cepDoRascunho(rascunho);
   const semCep = rascunho.localizacao?.origem === 'cidade' && !peloCep;
+  // Sem trocar a localização, a API ignora a cidade: a tela não a deixa mudar (CA-60).
+  const mantida = rascunho.localizacao?.origem === 'anuncio';
+  const escolhe = !peloCep && !mantida;
   const ehASugerida = rascunho.uf === sugerida?.uf && rascunho.cidade === sugerida.cidade;
   return (
     <div className="space-y-6 border-t-2 border-tinta pt-6">
       <p className="text-pretty">
         O que você escrever daqui para baixo é público. <strong className="font-bold">Não ponha a rua nem o número.</strong>
       </p>
-      {!peloCep && (
+      {mantida && (
+        <div>
+          <p className="font-bold">Cidade</p>
+          <p>
+            {rascunho.cidade}–{rascunho.uf}
+          </p>
+          <p className="text-legenda text-tinta-suave">Só muda junto com a localização: use “Trocar a localização”.</p>
+        </div>
+      )}
+      {escolhe && (
         <ListaSuspensa
           id="uf"
           rotulo="Estado"
@@ -819,7 +831,7 @@ function PassoDoLocal(props: PropsDoLocal) {
       {rascunho.localizacao?.origem === 'aparelho' && !sugerida && (
         <p className="text-pretty text-tinta-suave">Não conseguimos sugerir a cidade. Escolha o estado e a cidade na lista.</p>
       )}
-      {!peloCep && rascunho.uf && (
+      {escolhe && rascunho.uf && (
         <div className="space-y-3">
           <EscolhaDaCidade
             uf={rascunho.uf}

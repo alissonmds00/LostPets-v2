@@ -310,6 +310,9 @@ test(
     await expect(principal(page)).toContainText('Continua a mesma, de cerca de 1 km.');
     await acao(page, 'Trocar a localização').click();
     await expect(principal(page)).toContainText('O anúncio continua com a localização que já tem.');
+    // Sem a troca, a cidade é só texto: a API ignoraria outra.
+    await expect(principal(page)).toContainText('Salvador–BA');
+    await expect(page.getByLabel('Estado', { exact: true })).toHaveCount(0);
     await acao(page, 'Trocar a localização').click();
     await usarALocalizacao(page);
     await acao(page, 'Voltar a Conferir').click();
