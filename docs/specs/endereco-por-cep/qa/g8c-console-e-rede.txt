@@ -1,0 +1,7 @@
+G8c, 390 e 1440 px, pilha lostpets-gates (4f55e0d). Entradas de console/rede registradas nos roteiros:
+- 1 POST /publicar?passo=local abortado de proposito por largura (simulacao de falha de rede): net::ERR_FAILED.
+- 1 POST /publicar/envio com 422 por largura (CEP recusado, provocado) + o console.error correspondente do navegador.
+- Nenhum pageerror, warning ou outra requisicao com falha.
+Teclado (pergunta -> CEP -> Trocar o CEP -> Bairro -> ponto de referencia -> data): ordem correta, foco com contorno de 3px.
+Sem rolagem horizontal; nenhum alvo de acao abaixo de 44 px nas telas medidas.
+CEPs consultados ausentes dos logs de api e web, de registro_de_auditoria e de anuncio; CEP ausente do HTML publico do anuncio.
