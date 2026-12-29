@@ -178,11 +178,11 @@ const ENVIOS_PELA_CIDADE = [
 const CIDADES_RECUSADAS = [
   { caso: 'cidade fora da lista', uf: 'BA', cidade: 'Cidade Inventada' },
   { caso: 'cidade de outra UF', uf: 'BA', cidade: 'São Paulo' },
+  { caso: 'cidade da lista sem centro', uf: 'MT', cidade: 'Boa Esperança do Norte' },
 ];
 
 describe('CA-56 com origem cidade, o ponto é o centro da cidade', () => {
-  test.for(ENVIOS_PELA_CIDADE)('CA-56 publicar $caso', async ({ dados }, { skip }) => {
-    skip('pendente: CA-56');
+  test.for(ENVIOS_PELA_CIDADE)('CA-56 publicar $caso', async ({ dados }) => {
     // Arrange
     const { cenario, aparelho } = await preparar();
     // Act
@@ -191,8 +191,7 @@ describe('CA-56 com origem cidade, o ponto é o centro da cidade', () => {
     await esperarLocal(cenario, id, NO_CENTRO_DE_SAO_PAULO);
   });
 
-  test.for(ENVIOS_PELA_CIDADE)('CA-56 editar $caso', async ({ dados }, { skip }) => {
-    skip('pendente: CA-56');
+  test.for(ENVIOS_PELA_CIDADE)('CA-56 editar $caso', async ({ dados }) => {
     // Arrange
     const { cenario, aparelho } = await preparar();
     // Act
@@ -202,8 +201,7 @@ describe('CA-56 com origem cidade, o ponto é o centro da cidade', () => {
     await esperarLocal(cenario, id, NO_CENTRO_DE_SAO_PAULO);
   });
 
-  test.for(CIDADES_RECUSADAS)('CA-56 recusa $caso', async ({ uf, cidade }, { skip }) => {
-    skip('pendente: CA-56');
+  test.for(CIDADES_RECUSADAS)('CA-56 recusa $caso', async ({ uf, cidade }) => {
     // Arrange
     const { cenario, aparelho } = await preparar();
     // Act
@@ -284,8 +282,7 @@ const CAMINHOS = [
 ] as const;
 
 describe('CA-60 a origem do ponto é a do caminho usado', () => {
-  test.for(CAMINHOS)('CA-60 publicar e trocar o local gravam $origem, que o dono vê e o público não', async ({ origem, dados }, { skip }) => {
-    if (origem === 'cidade') skip('pendente: CA-60');
+  test.for(CAMINHOS)('CA-60 publicar e trocar o local gravam $origem, que o dono vê e o público não', async ({ origem, dados }) => {
     // Arrange
     const { cenario, aparelho } = await preparar();
     // Act

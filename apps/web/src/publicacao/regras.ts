@@ -171,7 +171,14 @@ export function errosDaRecusa(campos: string[], r: Rascunho, diaDaPublicacao: st
   const erros: Erros = {};
   for (const nome of campos) {
     const campo = CAMPO_DA_API[nome];
-    if (campo) erros[campo] = daTela[campo] ?? 'Não foi aceito. Confira e informe de novo.';
+    if (!campo) continue;
+    // Uma cidade da lista só é recusada quando o ponto viria do centro dela, e ela não tem um.
+    const semCentro = campo === 'cidade' && r.localizacao?.origem === 'cidade';
+    erros[campo] =
+      daTela[campo] ??
+      (semCentro
+        ? 'Ainda não temos o centro desta cidade. Use o CEP do lugar ou a localização do aparelho.'
+        : 'Não foi aceito. Confira e informe de novo.');
   }
   return erros;
 }

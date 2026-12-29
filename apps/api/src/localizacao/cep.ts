@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { BANCO, type Banco } from '../banco/banco.module.js';
-import { cep as tabela } from './esquema.js';
+import { centroDaCidade, cep as tabela } from './esquema.js';
 
 @Injectable()
 export class Ceps {
@@ -14,5 +14,14 @@ export class Ceps {
       .from(tabela)
       .where(eq(tabela.cep, cep));
     return encontrado;
+  }
+
+  /** `undefined` para a cidade mais nova que os dados, como Boa Esperança do Norte (MT). */
+  async centro(uf: string, cidade: string) {
+    const [encontrado] = await this.banco
+      .select({ ponto: centroDaCidade.ponto })
+      .from(centroDaCidade)
+      .where(and(eq(centroDaCidade.uf, uf), eq(centroDaCidade.cidade, cidade)));
+    return encontrado?.ponto;
   }
 }

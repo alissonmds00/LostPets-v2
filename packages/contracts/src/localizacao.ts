@@ -24,6 +24,8 @@ export const localizacaoSchema = z.discriminatedUnion('origem', [
   }),
   /** O CEP não é gravado (CA-59). */
   z.object({ origem: z.literal('cep'), cep: cepSchema }),
+  /** O ponto é o centro da cidade escolhida (CA-56). */
+  z.object({ origem: z.literal('cidade') }),
 ]);
 
 /** De onde veio o ponto gravado (CA-60). */

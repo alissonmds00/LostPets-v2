@@ -490,9 +490,8 @@ test(
   },
 );
 
-test.skip(
+test(
   'CA-56 CA-62 sem saber o CEP, escolher a cidade e publicar no centro dela',
-  pendente('pendente: CA-56', 'pendente: CA-62'),
   async ({ page, context }) => {
     // Arrange: sem conceder a permissão, o navegador de teste a nega.
     await abrirOnde(page, context);
@@ -500,7 +499,11 @@ test.skip(
     // Act: CA-62, a permissão negada leva ao CEP e ao caminho manual.
     await usarALocalizacao(page);
     await expect(principal(page)).toContainText('A localização está bloqueada');
-    await expect(page.getByLabel('CEP do lugar', { exact: true })).toBeVisible();
+    await acao(page, 'Informar o CEP do lugar').click();
+    const cep = page.getByLabel('CEP do lugar', { exact: true });
+    await expect(cep).toBeVisible();
+    // Com o CEP pela metade, o erro que surge ao sair do campo não pode engolir o toque.
+    await cep.fill('4002');
     await acao(page, 'Não sei o CEP').click();
     await page.getByLabel('Estado', { exact: true }).selectOption('BA');
     await page.getByRole('combobox', { name: 'Cidade', exact: true }).fill('salva');

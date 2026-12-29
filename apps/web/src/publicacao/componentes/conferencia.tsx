@@ -129,9 +129,11 @@ export function Conferencia(props: Props) {
               <p className="text-pretty">
                 {rascunho.localizacao?.origem === 'anuncio'
                   ? 'Continua a mesma, de cerca de 1 km.'
-                  : cepDoRascunho(rascunho)
-                    ? 'Obtida pelo CEP, de cerca de 1 km. O CEP não fica guardado.'
-                    : 'Obtida perto de você, de cerca de 1 km. O ponto exato foi descartado.'}
+                  : rascunho.localizacao?.origem === 'cidade'
+                    ? `No centro de ${rascunho.cidade || 'cidade escolhida'}. Quem buscar perto do lugar pode não encontrar o anúncio.`
+                    : cepDoRascunho(rascunho)
+                      ? 'Obtida pelo CEP, de cerca de 1 km. O CEP não fica guardado.'
+                      : 'Obtida perto de você, de cerca de 1 km. O ponto exato foi descartado.'}
               </p>
               {alterar('local', 'Trocar a localização')}
             </>

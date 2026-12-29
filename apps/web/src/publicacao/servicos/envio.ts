@@ -10,7 +10,7 @@ import {
   type MotivoDaFoto,
   type Uf,
 } from '@lost-pets/contracts';
-import { cepDoRascunho, errosDaRecusa, hojeEmBrasilia } from '../regras';
+import { errosDaRecusa, hojeEmBrasilia } from '../regras';
 import { ENVIO, urlDoEnvioDaEdicao } from '../rotas';
 import type { Enviar, Rascunho, ResultadoDoEnvio } from '../tipos';
 
@@ -124,8 +124,8 @@ function camposDe(r: Rascunho) {
     cor: r.cor.trim() || undefined,
     pontoDeReferencia: r.pontoDeReferencia.trim() || undefined,
     bairro: r.bairro.trim(),
-    // Com o CEP, quem diz a cidade é a API.
-    ...(!cepDoRascunho(r) && { cidade: r.cidade, uf: r.uf as Uf }),
+    // Com o CEP da tabela, quem diz a cidade é a API.
+    ...(localizacaoDoEnvio(r)?.origem !== 'cep' && { cidade: r.cidade, uf: r.uf as Uf }),
     dataDoOcorrido: r.tipo === 'doacao' ? undefined : r.dataDoOcorrido,
     contato: { nome: r.nomeDoContato.trim(), whatsapp: r.whatsapp },
   };
@@ -148,5 +148,7 @@ function dadosDaEdicao(r: Rascunho): DadosDaEdicao {
 /** `undefined` quando o anúncio fica com a que já tem. */
 function localizacaoDoEnvio({ localizacao }: Rascunho): Localizacao | undefined {
   if (!localizacao || localizacao.origem === 'anuncio') return undefined;
-  return 'cep' in localizacao ? { origem: 'cep', cep: localizacao.cep } : localizacao;
+  if (!('cep' in localizacao)) return localizacao;
+  // O CEP que só o ViaCEP conhece publica pela cidade dele (CA-56).
+  return localizacao.origem === 'cidade' ? { origem: 'cidade' } : { origem: 'cep', cep: localizacao.cep };
 }
