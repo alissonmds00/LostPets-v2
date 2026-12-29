@@ -171,8 +171,7 @@ describe('CA-58 sessão e limite de consultas por conta', () => {
     expect(cenario.viaCep.chamadas()).toBe(0);
   });
 
-  test('CA-58 CA-61 sem o aceite atual dos termos, consultar e sugerir respondem 403, sem chamar o ViaCEP', async ({ skip }) => {
-    skip('pendente: CA-58');
+  test('CA-58 CA-61 sem o aceite atual dos termos, consultar e sugerir respondem 403, sem chamar o ViaCEP', async () => {
     // Arrange
     const cenario = await cenarioDeCep();
     const { aparelho } = await usuarioSemAceite(cenario);
@@ -197,8 +196,7 @@ describe('CA-58 sessão e limite de consultas por conta', () => {
     expect(excedente.status).toBe(429);
   });
 
-  test('CA-58 aceita até o limite, recusa a seguinte com o momento, e depois dele volta a aceitar', async ({ skip }) => {
-    skip('pendente: CA-58');
+  test('CA-58 aceita até o limite, recusa a seguinte com o momento, e depois dele volta a aceitar', async () => {
     // Arrange: a sugestão de cidade não conta.
     const cenario = await cenarioDeCep({ limiteDeConsultas: 2 });
     const aparelho = await comConta(cenario);
@@ -283,8 +281,7 @@ const PONTOS_RECUSADOS = [
 ];
 
 describe('CA-61 sugerir a cidade do CEP mais próximo', () => {
-  test.for(PONTOS)('CA-61 ponto $caso: $cidade', async ({ ponto, cidade }, { skip }) => {
-    skip('pendente: CA-61');
+  test.for(PONTOS)('CA-61 ponto $caso: $cidade', async ({ ponto, cidade }) => {
     // Arrange
     const cenario = await cenarioDeCep();
     const aparelho = await comConta(cenario);
@@ -296,8 +293,7 @@ describe('CA-61 sugerir a cidade do CEP mais próximo', () => {
     expect(cenario.viaCep.chamadas()).toBe(0);
   });
 
-  test('CA-61 o ponto recebido, com muitas casas, não vai para os logs nem para o banco', async ({ skip }) => {
-    skip('pendente: CA-61');
+  test('CA-61 o ponto recebido, com muitas casas, não vai para os logs nem para o banco', async () => {
     // Arrange
     const cenario = await cenarioDeCep();
     const aparelho = await comConta(cenario);
@@ -310,8 +306,7 @@ describe('CA-61 sugerir a cidade do CEP mais próximo', () => {
     expect(lugares).not.toContain('38.5108');
   });
 
-  test.for(PONTOS_RECUSADOS)('CA-61 ponto $caso responde 400', async ({ ponto }, { skip }) => {
-    skip('pendente: CA-61');
+  test.for(PONTOS_RECUSADOS)('CA-61 ponto $caso responde 400', async ({ ponto }) => {
     // Arrange
     const cenario = await cenarioDeCep();
     const aparelho = await comConta(cenario);
@@ -321,8 +316,7 @@ describe('CA-61 sugerir a cidade do CEP mais próximo', () => {
     expect(resposta.status).toBe(400);
   });
 
-  test('CA-61 sem sessão responde 401', async ({ skip }) => {
-    skip('pendente: CA-61');
+  test('CA-61 sem sessão responde 401', async () => {
     // Arrange
     const cenario = await cenarioDeCep();
     // Act
@@ -331,8 +325,7 @@ describe('CA-61 sugerir a cidade do CEP mais próximo', () => {
     expect(resposta.status).toBe(401);
   });
 
-  test('CA-61 com o banco indisponível, responde 503', async ({ skip }) => {
-    skip('pendente: CA-61');
+  test('CA-61 com o banco indisponível, responde 503', async () => {
     // Arrange
     const cenario = await cenarioDeCep();
     const aparelho = await comConta(cenario);
