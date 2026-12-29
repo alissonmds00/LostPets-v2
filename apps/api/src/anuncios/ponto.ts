@@ -1,9 +1,27 @@
-import type { Localizacao } from '@lost-pets/contracts';
+import type { DadosDaPublicacao, Ponto } from '@lost-pets/contracts';
 import { sql, type SQL } from 'drizzle-orm';
-import { aproximar } from '../localizacao/index.js';
+import { Recusa } from '../erros/recusa.js';
+import { aproximar, type Ceps } from '../localizacao/index.js';
 
 /** O que vai para a coluna: só o ponto aproximado (ADR-0002). O Drizzle não manda o SRID, e a coluna o exige. */
-export function pontoAproximado(recebida: Localizacao): SQL {
-  const { latitude, longitude } = aproximar(recebida);
+function pontoAproximado(recebido: Ponto): SQL {
+  const { latitude, longitude } = aproximar(recebido);
   return sql`ST_SetSRID(ST_MakePoint(${longitude}::float8, ${latitude}::float8), 4326)`;
+}
+
+/** As colunas do lugar, conforme a origem. Com o CEP, a cidade e o ponto são os da tabela (CA-54). */
+export async function colunasDoLocal(ceps: Ceps, { localizacao, uf, cidade }: Pick<DadosDaPublicacao, 'localizacao' | 'uf' | 'cidade'>) {
+  if (localizacao.origem === 'aparelho') {
+    // `validar` já exigiu as duas.
+    return { uf: uf!, cidade: cidade!, localizacaoAproximada: pontoAproximado(localizacao), origemDoPonto: localizacao.origem };
+  }
+  const encontrado = await ceps.buscar(localizacao.cep);
+  if (!encontrado) throw new Recusa('cep_fora_da_tabela');
+  const { x: longitude, y: latitude } = encontrado.ponto;
+  return {
+    uf: encontrado.uf,
+    cidade: encontrado.cidade,
+    localizacaoAproximada: pontoAproximado({ latitude, longitude }),
+    origemDoPonto: localizacao.origem,
+  };
 }

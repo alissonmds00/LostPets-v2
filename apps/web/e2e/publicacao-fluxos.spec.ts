@@ -311,7 +311,7 @@ test(
     await acao(page, 'Trocar a localização').click();
     await usarALocalizacao(page);
     await acao(page, 'Voltar a Conferir').click();
-    await expect(principal(page)).toContainText('Obtida deste aparelho');
+    await expect(principal(page)).toContainText('perto de você');
     await acao(page, 'Salvar alterações').click();
 
     // Assert

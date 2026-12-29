@@ -33,15 +33,21 @@ function fotosBatem(lista: unknown[], quantosArquivos: number, atuais: string[])
 
 /** Junta o que o contrato recusa com o que só a API confere, para a resposta citar todos os campos de uma vez. */
 function validar<T>(esquema: z.ZodType<T>, dados: unknown, fotosCertas: boolean): T {
-  const lidos = esquema.safeParse(dados);
+  const recebidos = (dados ?? {}) as { cidade?: unknown; uf?: unknown; localizacao?: { origem?: unknown } | null };
+  const { localizacao } = recebidos;
+  const peloCep = localizacao?.origem === 'cep';
+  // Com o CEP, a cidade e a UF enviadas são ignoradas, até erradas (CA-54).
+  const { cidade, uf } = peloCep ? {} : recebidos;
+  const lidos = esquema.safeParse(peloCep ? { ...recebidos, cidade, uf } : dados);
   const campos = new Set(lidos.error?.issues.map(({ path }) => nomeDoCampo(path)));
-  const { cidade, uf, localizacao } = (dados ?? {}) as { cidade?: unknown; uf?: unknown; localizacao?: unknown };
+  if (!peloCep && uf === undefined) campos.add('uf');
+  if (!peloCep && cidade === undefined) campos.add('cidade');
   // Sem uma UF válida não há lista onde procurar: o erro é o da UF.
   if (!campos.has('uf') && typeof cidade === 'string' && typeof uf === 'string' && !cidadeExiste(cidade, uf)) {
     campos.add('cidade');
   }
   const ponto = localizacaoSchema.safeParse(localizacao);
-  if (ponto.success && !ficaNoBrasil(ponto.data)) campos.add('localizacao');
+  if (ponto.data?.origem === 'aparelho' && !ficaNoBrasil(ponto.data)) campos.add('localizacao');
   if (!fotosCertas) campos.add('fotos');
   // O caminho vazio é o do corpo que nem é um objeto: não há campo a citar.
   campos.delete('');

@@ -328,14 +328,14 @@ export function FormularioDePublicacao(props: Props) {
     });
   }
 
-  function responderSobreOLocal(perto: boolean) {
+  function responderSobreOLocal(perto?: boolean) {
     // Na edição, "Trocar a localização" dá lugar à pergunta.
     if (rascunho.localizacao?.origem === 'anuncio') focarNoLugar('[role="radiogroup"]');
     // "Informar o CEP do lugar" dá lugar ao campo.
     else if (!perto) focarNoLugar('#cep');
     setEstado((antes) => ({
       ...antes,
-      localizacao: { em: perto ? 'perto' : 'longe' },
+      localizacao: { em: perto === undefined ? 'sem-resposta' : perto ? 'perto' : 'longe' },
       rascunho: {
         ...antes.rascunho,
         // O lugar que veio de um CEP sai com ele.
@@ -390,6 +390,7 @@ export function FormularioDePublicacao(props: Props) {
       return aoGravar(resultado.id);
     }
     if (resultado.em === 'campos-recusados') return mostrarRecusa(resultado.erros);
+    if (resultado.em === 'cep-recusado') return mostrarCepRecusado();
     if (resultado.em === 'fotos-recusadas') {
       focarNoErro(passo);
       return mudar({ erros: { fotos: resultado.erro }, envio: { em: 'campos-recusados' } });
@@ -397,6 +398,17 @@ export function FormularioDePublicacao(props: Props) {
     if (resultado.em === 'sem-resposta') setPodeEstarPublicado(true);
     // A falha desta tentativa não diz nada da anterior.
     mudar({ envio: resultado.em === 'falha' && podiaEstarPublicado ? { em: 'sem-resposta' } : resultado });
+  }
+
+  /** De volta à escolha do lugar, sem o que veio do CEP (CA-55). */
+  function mostrarCepRecusado() {
+    focoPedido.current = { passo: 'local', alvo: '#cep-recusado' };
+    setEstado((antes) => ({
+      ...antes,
+      localizacao: { em: 'longe', cepRecusado: true },
+      rascunho: { ...antes.rascunho, localizacao: undefined, uf: '', cidade: '', bairro: '' },
+    }));
+    irPara('local');
   }
 
   /** Leva ao passo do primeiro campo recusado; sem um passo para ele, fica em Conferir. */
@@ -461,11 +473,20 @@ export function FormularioDePublicacao(props: Props) {
               : undefined
           }
         >
+          {estado.localizacao.em === 'longe' && estado.localizacao.cepRecusado && (
+            <Comunicado tipo="erro" titulo="Este CEP não pôde ser usado" id="cep-recusado">
+              <p>
+                Ele não está na nossa tabela, e {editando ? 'as alterações não foram salvas' : 'o anúncio não foi publicado'}.
+                Informe outro CEP ou escolha a cidade.
+              </p>
+            </Comunicado>
+          )}
           <CepDoLugar
             encontrado={cepDoRascunho(rascunho)}
             onEncontrar={(resultado) => {
               const { uf, cidade, bairro } = resultado;
               escrever({ localizacao: resultado, uf, cidade, ...(bairro && { bairro }) });
+              mudar({ localizacao: { em: 'longe' } });
             }}
             onTrocar={() => escrever({ localizacao: undefined, uf: '', cidade: '', bairro: '' })}
           />

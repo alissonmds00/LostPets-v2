@@ -4,11 +4,12 @@ import { eq } from 'drizzle-orm';
 import { registrarAuditoria } from '../auditoria/index.js';
 import { BANCO, type Banco } from '../banco/banco.module.js';
 import { CamposRecusados, SemConfirmacao } from '../erros/recusa.js';
+import { Ceps } from '../localizacao/index.js';
 import { conferirEditavel } from './editavel.js';
 import { anuncio, anuncioContato, anuncioFoto } from './esquema.js';
 import { Fotos } from './fotos.js';
 import type { FotoRecebida } from './ler-envio.js';
-import { pontoAproximado } from './ponto.js';
+import { colunasDoLocal } from './ponto.js';
 import { emTransacao, type Transacao } from './transacao.js';
 
 @Injectable()
@@ -16,6 +17,7 @@ export class Edicao {
   constructor(
     @Inject(BANCO) private readonly banco: Banco,
     private readonly fotos: Fotos,
+    private readonly ceps: Ceps,
   ) {}
 
   /**
@@ -30,13 +32,18 @@ export class Edicao {
     arquivos: FotoRecebida['buffer'][],
     { codigoDaRequisicao, gastoNoBancoMs }: { codigoDaRequisicao: string; gastoNoBancoMs: number },
   ): Promise<void> {
+    const inicio = performance.now();
+    const { localizacao, uf, cidade } = dados;
+    const local = localizacao ? await colunasDoLocal(this.ceps, { localizacao, uf, cidade }) : { uf, cidade };
+    const gastoMs = gastoNoBancoMs + performance.now() - inicio;
+
     // As novas vão antes, como na publicação. As removidas só saem depois da confirmação.
     const lugares = dados.fotos.flatMap((foto, i) => (foto === FOTO_NOVA ? i + 1 : []));
     const novas = await this.fotos.guardar(arquivos, lugares);
 
     let removidas: string[];
     try {
-      removidas = await this.gravar(anuncioId, contaId, dados, novas, codigoDaRequisicao, gastoNoBancoMs);
+      removidas = await this.gravar(anuncioId, contaId, dados, local, novas, codigoDaRequisicao, gastoMs);
     } catch (erro) {
       // Com o `commit` já pedido, o anúncio pode apontar para as novas ou ainda para as antigas: nenhuma sai.
       if (!(erro instanceof SemConfirmacao)) await this.fotos.apagar(novas);
@@ -50,6 +57,7 @@ export class Edicao {
     anuncioId: string,
     contaId: string,
     dados: DadosDaEdicao,
+    local: Partial<Awaited<ReturnType<typeof colunasDoLocal>>>,
     novas: string[],
     codigoDaRequisicao: string,
     gastoNoBancoMs: number,
@@ -81,11 +89,8 @@ export class Edicao {
           cor: dados.cor ?? null,
           pontoDeReferencia: dados.pontoDeReferencia ?? null,
           bairro: dados.bairro,
-          cidade: dados.cidade,
-          uf: dados.uf,
+          ...local,
           dataDoOcorrido: dados.dataDoOcorrido ?? null,
-          localizacaoAproximada: dados.localizacao && pontoAproximado(dados.localizacao),
-          origemDoPonto: dados.localizacao?.origem,
         })
         .where(eq(anuncio.id, anuncioId));
 

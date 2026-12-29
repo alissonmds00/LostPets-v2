@@ -10,7 +10,7 @@ export class Ceps {
   /** @param cep só os dígitos */
   async buscar(cep: string) {
     const [encontrado] = await this.banco
-      .select({ uf: tabela.uf, cidade: tabela.cidade })
+      .select({ uf: tabela.uf, cidade: tabela.cidade, ponto: tabela.ponto })
       .from(tabela)
       .where(eq(tabela.cep, cep));
     return encontrado;

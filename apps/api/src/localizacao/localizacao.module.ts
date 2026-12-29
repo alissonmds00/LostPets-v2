@@ -3,5 +3,5 @@ import { CepController } from './cep.controller.js';
 import { Ceps } from './cep.js';
 import { CidadesController } from './cidades.controller.js';
 
-@Module({ controllers: [CidadesController, CepController], providers: [Ceps] })
+@Module({ controllers: [CidadesController, CepController], providers: [Ceps], exports: [Ceps] })
 export class LocalizacaoModule {}

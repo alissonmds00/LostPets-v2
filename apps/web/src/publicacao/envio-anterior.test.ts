@@ -43,6 +43,7 @@ describe('CA-41 mudança depois de um envio sem resposta', () => {
     ['o sexo', { sexo: 'macho' }],
     ['as fotos', { fotos: informadoDeNovo.fotos! }],
     ['o ponto', { localizacao: informadoDeNovo.localizacao }],
+    ['o CEP no lugar do ponto', { localizacao: { origem: 'cep', cep: '40020460', uf: 'BA', cidade: 'Salvador' } }],
     ['o WhatsApp', { whatsapp: informadoDeNovo.whatsapp! }],
   ])('CA-41 %s é mudança', ([, parte]) => {
     expect(mudou(parte)).toBe(true);
