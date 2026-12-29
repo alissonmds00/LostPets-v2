@@ -79,7 +79,7 @@ interface EstadoDoFormulario {
 }
 
 interface Props {
-  inicial: Pick<EstadoDoFormulario, 'rascunho'> & Partial<Pick<EstadoDoFormulario, 'erros' | 'retomado'>>;
+  inicial: Pick<EstadoDoFormulario, 'rascunho'> & Partial<Pick<EstadoDoFormulario, 'erros' | 'retomado' | 'cidadeAutomatica'>>;
   passoInicial: Passo;
   /** O anúncio que está sendo editado. */
   edicao?: { publicadoEm: Date };
@@ -200,10 +200,12 @@ export function FormularioDePublicacao(props: Props) {
 
   // O envio em curso já conta como sem resposta: a página pode ser recarregada antes de ela chegar.
   const semResposta = podeEstarPublicado || envio.em === 'enviando';
+  const cidadeAutomatica = mesmaCidade(rascunho, estado.cidadeAutomatica);
   useEffect(() => {
-    if (!gravado.current) guardar?.({ rascunho, passo, chave: chave.current, semResposta, enviado: enviado.current });
+    if (gravado.current) return;
+    guardar?.({ rascunho, passo, chave: chave.current, semResposta, enviado: enviado.current, cidadeAutomatica });
     // `envio.em`: a chave e o que foi enviado mudam com o envio, sem que o resto mude.
-  }, [guardar, rascunho, passo, semResposta, envio.em]);
+  }, [guardar, rascunho, passo, semResposta, cidadeAutomatica, envio.em]);
 
   const mudar = (parte: Partial<EstadoDoFormulario>) => setEstado((antes) => ({ ...antes, ...parte }));
   /** Corrigir um campo apaga o erro dele. */
