@@ -3,6 +3,7 @@
 import {
   cepConsultadoSchema,
   cidadeSugeridaSchema,
+  erroDaApiSchema,
   type CepConsultado,
   type CidadeSugerida,
   type Ponto,
@@ -20,11 +21,18 @@ async function postar(caminho: string, corpo: object) {
 }
 
 /** Pedida pelo navegador. Quem valida o CEP é a API. */
-export async function consultarCep(cep: string): Promise<CepConsultado | 'nao-encontrado' | 'limite' | 'falha'> {
+export async function consultarCep(
+  cep: string,
+): Promise<CepConsultado | 'nao-encontrado' | 'limite' | 'sessao-vencida' | 'falta-aceite' | 'falha'> {
   try {
     const resposta = await postar('/localizacao/cep', { cep });
     if (resposta.status === 404) return 'nao-encontrado';
     if (resposta.status === 429) return 'limite';
+    if (resposta.status === 401) return 'sessao-vencida';
+    // O outro 403 é o pedido vindo de outro site.
+    if (resposta.status === 403 && erroDaApiSchema.parse(await resposta.json()).codigo === 'falta_aceite') {
+      return 'falta-aceite';
+    }
     if (!resposta.ok) throw respostaInesperada(resposta.status, '/localizacao/cep');
     return cepConsultadoSchema.parse(await resposta.json());
   } catch (erro) {
