@@ -505,6 +505,9 @@ test(
     // Com o CEP pela metade, o erro que surge ao sair do campo não pode engolir o toque.
     await cep.fill('4002');
     await acao(page, 'Não sei o CEP').click();
+    // Sem a cidade, não há centro a anunciar.
+    await expect(page.getByLabel('Estado', { exact: true })).toBeVisible();
+    await expect(principal(page)).not.toContainText(/no centro de/i);
     await page.getByLabel('Estado', { exact: true }).selectOption('BA');
     await page.getByRole('combobox', { name: 'Cidade', exact: true }).fill('salva');
     await page.getByRole('option', { name: 'Salvador', exact: true }).click();
