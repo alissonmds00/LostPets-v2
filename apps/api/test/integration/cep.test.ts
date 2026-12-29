@@ -234,8 +234,7 @@ describe('CA-58 sessão e limite de consultas por conta', () => {
 });
 
 describe('CA-59 o CEP consultado não fica guardado nem registrado', () => {
-  test('CA-59 sucesso, recusas e falhas não deixam o CEP no banco, nos logs nem na auditoria', async ({ skip }) => {
-    skip('pendente: CA-59');
+  test('CA-59 sucesso, recusas e falhas não deixam o CEP no banco, nos logs nem na auditoria', async () => {
     // Arrange
     const cenario = await cenarioDeCep({ limiteDeConsultas: 4 });
     const aparelho = await comConta(cenario);

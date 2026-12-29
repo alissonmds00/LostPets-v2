@@ -226,8 +226,7 @@ describe('CA-57 a publicação segue com o ViaCEP fora do ar', () => {
 });
 
 describe('CA-59 o CEP informado não fica guardado nem registrado', () => {
-  test('CA-59 publicar, editar e as recusas não deixam o CEP no banco, em log, na auditoria nem em resposta', async ({ skip }) => {
-    skip('pendente: CA-59');
+  test('CA-59 publicar, editar e as recusas não deixam o CEP no banco, em log, na auditoria nem em resposta', async () => {
     // Arrange
     const { cenario, aparelho } = await preparar();
     cenario.limparLogs();
@@ -299,8 +298,7 @@ describe('CA-60 a origem do ponto é a do caminho usado', () => {
     }
   });
 
-  test.for(CAMINHOS)('CA-60 editar sem trocar o local mantém ponto, cidade e origem $origem', async ({ origem, dados }, { skip }) => {
-    skip('pendente: CA-60');
+  test.for(CAMINHOS)('CA-60 editar sem trocar o local mantém ponto, cidade e origem $origem', async ({ origem, dados }) => {
     // Arrange
     const { cenario, aparelho } = await preparar();
     const id = await publicar(aparelho, await novoEnvio(dados));
@@ -314,8 +312,7 @@ describe('CA-60 a origem do ponto é a do caminho usado', () => {
     expect(await cenario.lerOrigem(id)).toBe(origem);
     expect(await cenario.lerAnuncios()).toMatchObject([{ uf: antes!.uf, cidade: antes!.cidade, bairro: 'Barra' }]);
   });
-  test.for(CAMINHOS)('CA-60 editar sem trocar o local ignora outra UF e cidade enviadas, na origem $origem', async ({ origem, dados }, { skip }) => {
-    skip('pendente: CA-60');
+  test.for(CAMINHOS)('CA-60 editar sem trocar o local ignora outra UF e cidade enviadas, na origem $origem', async ({ origem, dados }) => {
     // Arrange
     const { cenario, aparelho } = await preparar();
     const id = await publicar(aparelho, await novoEnvio(dados));
@@ -341,8 +338,7 @@ describe('CA-61 a cidade do aparelho pode ser diferente da sugerida', () => {
 });
 
 describe('CA-63 Fernando de Noronha é aceito', () => {
-  test('CA-63 publicar com o CEP de Fernando de Noronha', async ({ skip }) => {
-    skip('pendente: CA-63');
+  test('CA-63 publicar com o CEP de Fernando de Noronha', async () => {
     // Arrange
     const { cenario, aparelho } = await preparar();
     // Act

@@ -34,7 +34,8 @@ export class Edicao {
   ): Promise<void> {
     const inicio = performance.now();
     const { localizacao, uf, cidade } = dados;
-    const local = localizacao ? await colunasDoLocal(this.ceps, { localizacao, uf, cidade }) : { uf, cidade };
+    // Sem localização nova, a cidade e a UF enviadas são ignoradas: o lugar fica como está (CA-60).
+    const local = localizacao ? await colunasDoLocal(this.ceps, { localizacao, uf, cidade }) : {};
     const gastoMs = gastoNoBancoMs + performance.now() - inicio;
 
     // As novas vão antes, como na publicação. As removidas só saem depois da confirmação.
@@ -76,7 +77,7 @@ export class Edicao {
 
       conferirPrazo();
       // As colunas são citadas uma a uma, como na publicação. O Drizzle pula `undefined`: o opcional apagado vai como
-      // `null`, e sem localização nova o ponto fica como está.
+      // `null`, e sem localização nova `local` vem vazio.
       await transacao
         .update(anuncio)
         .set({
