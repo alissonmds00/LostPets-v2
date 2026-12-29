@@ -165,7 +165,7 @@ components:
 
 # Design System: Lost Pets
 
-> Cores, fonte e componentes da lista e do anúncio foram aprovados na `listagem-publica`; os da conta (campo, comunicado, botão do Google, acesso no cabeçalho, seções do Perfil), na `autenticacao`. Os da publicação (ação no cabeçalho, passos do formulário, fotos, localização, conferência, envio e o que só o anunciante vê), na `publicar-pet`; o código está em `apps/web/src/publicacao/componentes/`.
+> Cores, fonte e componentes da lista e do anúncio foram aprovados na `listagem-publica`; os da conta (campo, comunicado, botão do Google, acesso no cabeçalho, seções do Perfil), na `autenticacao`. Os da publicação (ação no cabeçalho, passos do formulário, fotos, localização, conferência, envio e o que só o anunciante vê), na `publicar-pet`; os do CEP, da cidade sem CEP e da cidade sugerida, na `endereco-por-cep`. O código está em `apps/web/src/publicacao/componentes/`.
 > Fonte executável dos tokens: `apps/web/src/app/globals.css`. Mude os dois juntos.
 
 ## 1. Overview
@@ -321,9 +321,17 @@ O código está em `apps/web/src/publicacao/componentes/`.
 
 **Fotos (`escolha-das-fotos`).** A principal ocupa a largura toda, como na lista; as outras são linhas com miniatura. Ordem por setas de 44 px e "Usar como principal", sem arrastar; o foco acompanha a foto e a mudança é anunciada. Uma recusa cita o nome do arquivo, o motivo e a saída. "Tirar uma foto" só existe em aparelho de toque.
 
-**Localização (`localizacao-do-aparelho`).** Uma coisa por vez: a pergunta, o que será mostrado, o pedido de permissão e, só com o ponto obtido, os outros campos e "Continuar". Cada falha tem título, causa e saída, e o botão passa a "Tentar de novo".
+**Localização (`localizacao-do-aparelho`).** Uma coisa por vez: a pergunta "Você está perto do lugar?", o caminho escolhido e, só com o lugar definido (ponto do aparelho, CEP ou cidade), os outros campos e "Continuar". "Sim" explica o que será mostrado e pede a permissão; "Não estou perto" leva ao CEP. Cada falha tem título, causa e saída, e o botão passa a "Tentar de novo"; com permissão negada, sem sinal ou imprecisa demais, "Informar o CEP do lugar" é a ação principal.
 
-**Conferência (`conferencia`).** O público fica em um cartaz com moldura de 2 px em tinta, com as peças do detalhe e "Alterar…" sob cada parte. O que não é público fica fora dele, em superfície cinza com cadeado. O que falta aparece no lugar em que o dado estaria, com o losango de erro. "Alterar" leva ao passo e volta direto para Conferir.
+**CEP do lugar (`cep-do-lugar`).** Campo com máscara `00000-000` e teclado numérico; a consulta parte sozinha no oitavo dígito e é anunciada. O resultado é um comunicado de confirmação com rua, bairro e Cidade–UF para conferir, e "Trocar o CEP": a cidade fica fixa, e o bairro vem preenchido e editável. Sem rua e bairro, o texto pede o bairro sem afirmar que algo falhou. CEP mais novo que a tabela avisa que o ponto ficará no centro da cidade. Formato inválido aparece no campo; CEP não encontrado e limite de consultas oferecem "Escolher a cidade"; falha de rede, "Tentar de novo"; sessão vencida ou termos por aceitar, o link para Entrar ou para os termos. "Não sei o CEP" está sempre à mão.
+
+**Cidade sem CEP.** Estado, cidade da lista e bairro, com o aviso de que o ponto do anúncio ficará no centro da cidade e "Informar o CEP" para voltar.
+
+**Cidade sugerida.** Com o ponto do aparelho, Estado e Cidade vêm preenchidos, com a nota de que são uma sugestão. Trocar gera um aviso de que a cidade não parece combinar, sem impedir. A escolha da pessoa continua ao obter o ponto de novo. Sem sugestão, a tela pede que se escolha na lista.
+
+**Cidade na edição.** Sem trocar a localização, "Cidade–UF" é só texto, com a explicação de que muda junto com ela.
+
+**Conferência (`conferencia`).** O público fica em um cartaz com moldura de 2 px em tinta, com as peças do detalhe e "Alterar…" sob cada parte. O que não é público fica fora dele, em superfície cinza com cadeado. O que falta aparece no lugar em que o dado estaria, com o losango de erro. A localização diz de onde veio o ponto (perto de você, pelo CEP ou no centro da cidade), e o CEP não aparece. "Alterar" leva ao passo e volta direto para Conferir.
 
 **Progresso do envio (`progresso-do-envio`).** Toma o lugar do botão, com a porcentagem e a barra; durante o envio, "Alterar" e "Voltar" ficam parados. Sem resposta não é falha: a tela diz que pode ter dado certo e que tentar de novo não duplica.
 
@@ -350,5 +358,5 @@ O código está em `apps/web/src/publicacao/componentes/`.
 - **Don't** pôr texto, selo ou botão sobre a foto.
 - **Don't** dizer, em Entrar, se o e-mail tem conta, se ela tem senha ou se está bloqueada: a senha não aceita tem uma só mensagem (CA-27).
 - **Don't** usar fundo creme, sombra ou borda lateral colorida.
-- **Don't** prometer o que ainda não existe, como o pedido de contato ou a publicação por CEP.
+- **Don't** prometer o que ainda não existe, como o pedido de contato.
 - **Don't** criar `loading.tsx` acima do detalhe: com streaming, o anúncio indisponível responderia 200 em vez de 404 (CA-08).
