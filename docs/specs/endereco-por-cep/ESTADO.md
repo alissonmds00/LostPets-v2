@@ -20,7 +20,7 @@
 | 02 | Spec | ☑ | 2026-12-26 | issue 69; a partir daqui, os CAs valem como estão na spec |
 | 03 | Protótipo e testes | ☑ | 2026-12-26 | protótipo (26 estados) e 4 respostas aprovados pelo usuário; spec atualizada; 88 testes de integração, 16 unitários e 3 fluxos E2E pendentes |
 | 04 | Tickets | ☑ | 2026-12-26 | 11 tickets (issues 70 a 80), aprovados pelo usuário e auditados (8 correções); o ticket N é a issue N + 69 |
-| 05 | Implementação | ☐ | | |
+| 05 | Implementação | ☑ | 2026-12-28 | tickets 70 a 79 integrados; uma rodada de code review, BUG-01 a BUG-06 corrigidos |
 | 06 | Gates e testes | ☐ | | |
 | 07 | Correção de bugs | ☐ | | |
 | 08 | PR e merge | ☐ | | |
@@ -35,7 +35,7 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 | Spec | [issue 69](https://github.com/alissonmds00/LostPets-v2/issues/69) |
 | Tickets | issues [70](https://github.com/alissonmds00/LostPets-v2/issues/70) a [80](https://github.com/alissonmds00/LostPets-v2/issues/80), sub-issues da 69, com bloqueios nativos |
 | Plano de testes | `docs/specs/endereco-por-cep/plano-de-testes.md` |
-| Protótipo (código) | `apps/web/src/app/prototipo/localizacao/` (rota `/prototipo/localizacao`) |
+| Protótipo (código) | retirado no ticket 79 (ea2d649); ficam as capturas |
 | Protótipo (capturas) | `docs/specs/endereco-por-cep/prototipo/` |
 | Relatório de gates | `docs/specs/endereco-por-cep/relatorio-gates.md` |
 | Bugs | `docs/specs/endereco-por-cep/bugs.md` |
@@ -46,24 +46,27 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 
 | Ticket | Complexidade | Status | Commit | Observação |
 |---|---|---|---|---|
-| [70](https://github.com/alissonmds00/LostPets-v2/issues/70) Todo anúncio passa a ter origem do ponto | média | ☐ | | |
-| [71](https://github.com/alissonmds00/LostPets-v2/issues/71) Tabela de CEP gerada do CNEFE e carregada por comando | alta | ☐ | | |
-| [72](https://github.com/alissonmds00/LostPets-v2/issues/72) Esqueleto: consultar o CEP na tela | alta | ☐ | | |
-| [73](https://github.com/alissonmds00/LostPets-v2/issues/73) Publicar e editar pelo CEP | alta | ☐ | | |
-| [74](https://github.com/alissonmds00/LostPets-v2/issues/74) ViaCEP preenche rua e bairro | alta | ☐ | | |
-| [75](https://github.com/alissonmds00/LostPets-v2/issues/75) "Não sei o CEP": publicar pela cidade | média | ☐ | | |
-| [76](https://github.com/alissonmds00/LostPets-v2/issues/76) Limite de consultas de CEP por conta | média | ☐ | | |
-| [77](https://github.com/alissonmds00/LostPets-v2/issues/77) Cidade sugerida pela localização do aparelho | alta | ☐ | | |
-| [78](https://github.com/alissonmds00/LostPets-v2/issues/78) CEP fora dos registros, Noronha e edição sem trocar o local | média | ☐ | | |
-| [79](https://github.com/alissonmds00/LostPets-v2/issues/79) Retirar o protótipo da localização | baixa | ☐ | | |
+| [70](https://github.com/alissonmds00/LostPets-v2/issues/70) Todo anúncio passa a ter origem do ponto | média | ☑ | 9763357 | pilha de dev precisa aplicar a migration 0009 |
+| [71](https://github.com/alissonmds00/LostPets-v2/issues/71) Tabela de CEP gerada do CNEFE e carregada por comando | alta | ☑ | 236bbe6 | amostra 40020460; riscos para a 80: CEP geral longe do lugar |
+| [72](https://github.com/alissonmds00/LostPets-v2/issues/72) Esqueleto: consultar o CEP na tela | alta | ☑ | 4dc19b8 | guardas injetadas em `localizacao` (exigir-conta) |
+| [73](https://github.com/alissonmds00/LostPets-v2/issues/73) Publicar e editar pelo CEP | alta | ☑ | 8ac58e9 | recusado, o CEP volta vazio (protótipo: preenchido) |
+| [74](https://github.com/alissonmds00/LostPets-v2/issues/74) ViaCEP preenche rua e bairro | alta | ☑ | 9ef057c | `.env` local precisa de `VIACEP_URL` |
+| [75](https://github.com/alissonmds00/LostPets-v2/issues/75) "Não sei o CEP": publicar pela cidade | média | ☑ | a20dc77 | cidade sem centro (Boa Esperança do Norte) dá 400 |
+| [76](https://github.com/alissonmds00/LostPets-v2/issues/76) Limite de consultas de CEP por conta | média | ☑ | 64e3378 | `.env` local precisa de `CEP_LIMITE` e `CEP_PERIODO_EM_MINUTOS` |
+| [77](https://github.com/alissonmds00/LostPets-v2/issues/77) Cidade sugerida pela localização do aparelho | alta | ☑ | 1b0b3f4 | RNF-20 anotado na issue |
+| [78](https://github.com/alissonmds00/LostPets-v2/issues/78) CEP fora dos registros, Noronha e edição sem trocar o local | média | ☑ | 4916e37 | E2E não rodado (mudança só na API) |
+| [79](https://github.com/alissonmds00/LostPets-v2/issues/79) Retirar o protótipo da localização | baixa | ☑ | ea2d649 | |
 | [80](https://github.com/alissonmds00/LostPets-v2/issues/80) Conferir 30 CEPs no mapa | baixa | ☐ humano | | |
 
 ## Pendências e decisões adiadas
 
 - Ver a seção 11 do `descoberta.md`.
+- Para a etapa 06: sessão vencida na sugestão de cidade ainda aparece como falha de sugestão; depois de recarregar, a cidade do rascunho conta como escolha.
+- `.env` local: `VIACEP_URL`, `CEP_LIMITE` e `CEP_PERIODO_EM_MINUTOS`; aplicar as migrations 0009 a 0011.
+- BUG-07 a BUG-11 adiados em `bugs.md`.
 - O CA-62 substitui no CA-43 da `publicar-pet` a parte de quem está longe ou nega a permissão: os testes do CA-43 mudam junto.
 - Ao implementar, seguir as regras da skill ponytail (pedido do usuário em 2026-12-26), inclusive nos prompts de `wf-implementador` e `wf-corretor`.
 
 ## Próximo passo
 
-Molde `05` (implementação), em sessão nova. Ordem pelos bloqueios: 70 → 71 → 72 → 73 → 74 → {75, 76} → 77 → 78 → 79; a 80 é humana, depois da 71.
+Molde `06` (gates e testes), em sessão nova. A 80 é humana e pode ser feita a qualquer momento.
