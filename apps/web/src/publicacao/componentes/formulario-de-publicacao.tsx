@@ -62,6 +62,8 @@ interface EstadoDoFormulario {
   emPreparo: number;
   recusadas: FotoRecusada[];
   localizacao: SituacaoDaLocalizacao;
+  /** Só na edição: o bairro como estava ao tocar em "Trocar a localização", para "Manter" devolvê-lo. */
+  bairroAntesDaTroca?: string;
   envio: Envio;
   /**
    * O rascunho desta aba foi reencontrado, depois de uma recarga ou de sair da página: voltaram os textos, mas não as
@@ -348,6 +350,7 @@ export function FormularioDePublicacao(props: Props) {
     setEstado((antes) => ({
       ...antes,
       localizacao: { em: perto === undefined ? 'sem-resposta' : perto ? 'perto' : 'longe' },
+      ...(antes.rascunho.localizacao?.origem === 'anuncio' && { bairroAntesDaTroca: antes.rascunho.bairro }),
       rascunho: {
         ...antes.rascunho,
         // O lugar que veio de um CEP sai com ele, e a cidade sugerida, com o ponto.
@@ -476,8 +479,10 @@ export function FormularioDePublicacao(props: Props) {
             editando
               ? () => {
                   focarNoLugar('[data-foco="mantida"]');
-                  // O CEP consultado trocou o lugar inteiro.
-                  const { uf, cidade, bairro } = inicial.rascunho;
+                  // O CEP consultado trocou o lugar inteiro. A cidade é a do anúncio; o bairro, o de antes da troca,
+                  // que a pessoa pode ter corrigido.
+                  const { uf, cidade } = inicial.rascunho;
+                  const bairro = estado.bairroAntesDaTroca ?? rascunho.bairro;
                   mudar({
                     localizacao: { em: 'obtida' },
                     rascunho: { ...rascunho, uf, cidade, bairro, localizacao: { origem: 'anuncio' } },
