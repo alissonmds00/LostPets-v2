@@ -120,11 +120,11 @@ function criarSistema(): Sistema {
           `INSERT INTO anuncio (
              tipo, estado, titulo, descricao, especie, nome, sexo, cor, bairro, cidade, uf,
              localizacao_aproximada, data_do_ocorrido, publicado_em, conta_id,
-             origem_do_ponto
+             origem_do_ponto, desfecho, encerrado_em
            ) VALUES (
              $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'BA',
              ST_SetSRID(ST_MakePoint($14::float8, $15::float8), 4326), $11, $12, $13,
-             $16
+             $16, $17, $18
            ) RETURNING id`,
           [
             tipo,
@@ -143,6 +143,9 @@ function criarSistema(): Sistema {
             dados.longitude ?? -38.51,
             dados.latitude ?? -12.97,
             dados.origemDoPonto ?? 'aparelho',
+            // O banco exige os dois em Encerrado (CA-80).
+            dados.estado === 'encerrado' ? 'outro' : null,
+            dados.estado === 'encerrado' ? new Date().toISOString() : null,
           ],
         );
         const { id } = rows[0]!;

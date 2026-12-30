@@ -1,4 +1,4 @@
-import type { Especie, Porte, Sexo, Tipo } from '@lost-pets/contracts';
+import type { Desfecho, Especie, Porte, Sexo, Tipo } from '@lost-pets/contracts';
 import type { Estado } from '../anuncios/esquema.js';
 
 export interface Exemplo {
@@ -7,6 +7,8 @@ export interface Exemplo {
   tipo: Tipo;
   /** Sem ele, o anúncio é Ativo. */
   estado?: Estado;
+  /** Só em Encerrado; `ha` são os dias entre o encerramento e o dia de referência. */
+  encerramento?: { desfecho: Desfecho; ha: number };
   titulo: string;
   descricao: string;
   especie: Especie;
@@ -91,7 +93,7 @@ export const EXEMPLOS: Exemplo[] = [
     descricao: 'Está calmo e come bem. Ninguém do prédio o reconheceu.',
   },
   {
-    slug: 'bento', tipo: 'perdido', estado: 'encerrado', titulo: 'Bento se perdeu na feira de domingo', especie: 'cachorro', nome: 'Bento', sexo: 'macho', porte: 'pequeno', cor: 'Preto e caramelo',
+    slug: 'bento', tipo: 'perdido', estado: 'encerrado', encerramento: { desfecho: 'reencontrado', ha: 2 }, titulo: 'Bento se perdeu na feira de domingo', especie: 'cachorro', nome: 'Bento', sexo: 'macho', porte: 'pequeno', cor: 'Preto e caramelo',
     bairro: 'Centro', cidade: 'Ouro Preto', uf: 'MG', latitude: -20.39, longitude: -43.5, ocorridoHa: 6, publicadoHa: 5,
     descricao: 'Soltou-se da guia no meio da feira.',
   },

@@ -175,8 +175,7 @@ describe('CA-80 desfecho inválido é recusado pela API', () => {
 });
 
 describe('CA-80 o banco também recusa', () => {
-  test.for(COMBINACOES_ACEITAS)('CA-80 aceita $tipo Encerrado como $desfecho', async ({ tipo, desfecho }, { skip }) => {
-    skip('pendente: CA-80');
+  test.for(COMBINACOES_ACEITAS)('CA-80 aceita $tipo Encerrado como $desfecho', async ({ tipo, desfecho }) => {
     // Arrange: controle positivo dos testes de recusa.
     const { id } = await comAnuncio({ tipo });
     // Act
@@ -198,8 +197,7 @@ describe('CA-80 o banco também recusa', () => {
     ]),
   ] as const;
 
-  test.for(INVALIDAS)('CA-80 recusa $caso', async ({ tipo, estado, desfecho, comData }, { skip }) => {
-    skip('pendente: CA-80');
+  test.for(INVALIDAS)('CA-80 recusa $caso', async ({ tipo, estado, desfecho, comData }) => {
     // Arrange
     const { id } = await comAnuncio({ tipo });
     // Act
@@ -208,8 +206,7 @@ describe('CA-80 o banco também recusa', () => {
     await expect(gravacao).rejects.toMatchObject(RECUSA_DO_BANCO);
   });
 
-  test('CA-80 a migration dá Outro e o momento dela aos Encerrados que já existiam, e só a eles', async ({ skip }) => {
-    skip('pendente: CA-80');
+  test('CA-80 a migration dá Outro e o momento dela aos Encerrados que já existiam, e só a eles', async () => {
     // Arrange: um banco anterior à feature, com um Encerrado de cada tipo e um Expirado.
     const antigo = await bancoAnteriorAoEncerramento();
     try {
@@ -250,8 +247,7 @@ describe('CA-80 o banco também recusa', () => {
     }
   });
 
-  test('CA-80 nos dados de exemplo, o Bento passa a Reencontrado, mesmo com o seed repetido', async ({ skip }) => {
-    skip('pendente: CA-80');
+  test('CA-80 nos dados de exemplo, o Bento passa a Reencontrado, mesmo com o seed repetido', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     // Act

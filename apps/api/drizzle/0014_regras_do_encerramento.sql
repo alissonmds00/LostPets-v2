@@ -1,0 +1,4 @@
+-- Escrito à mão: os Encerrados anteriores ganham Outro e o momento desta migration, antes das regras (CA-80).
+UPDATE "anuncio" SET "desfecho" = 'outro', "encerrado_em" = now() WHERE "estado" = 'encerrado' AND "desfecho" IS NULL;--> statement-breakpoint
+ALTER TABLE "anuncio" ADD CONSTRAINT "anuncio_encerramento_completo" CHECK (("anuncio"."estado" = 'encerrado') = ("anuncio"."desfecho" is not null) and ("anuncio"."estado" = 'encerrado') = ("anuncio"."encerrado_em" is not null));--> statement-breakpoint
+ALTER TABLE "anuncio" ADD CONSTRAINT "anuncio_desfecho_conforme_tipo" CHECK (case "anuncio"."desfecho" when 'reencontrado' then "anuncio"."tipo" <> 'doacao' when 'adotado' then "anuncio"."tipo" <> 'perdido' else "anuncio"."desfecho" = 'outro' end);

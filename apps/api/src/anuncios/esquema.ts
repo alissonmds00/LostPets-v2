@@ -74,6 +74,15 @@ export const anuncio = pgTable(
       'anuncio_estado_valido',
       sql`${t.estado} in ('em_analise', 'ativo', 'encerrado', 'expirado', 'suspenso')`,
     ),
+    check(
+      'anuncio_encerramento_completo',
+      sql`(${t.estado} = 'encerrado') = (${t.desfecho} is not null) and (${t.estado} = 'encerrado') = (${t.encerradoEm} is not null)`,
+    ),
+    // Sem desfecho, `case` dá nulo e passa: quem o exige é a regra acima.
+    check(
+      'anuncio_desfecho_conforme_tipo',
+      sql`case ${t.desfecho} when 'reencontrado' then ${t.tipo} <> 'doacao' when 'adotado' then ${t.tipo} <> 'perdido' else ${t.desfecho} = 'outro' end`,
+    ),
     check('anuncio_especie_valida', sql`${t.especie} in ('cachorro', 'gato', 'outro')`),
     check('anuncio_origem_do_ponto_valida', sql`${t.origemDoPonto} in ('aparelho', 'cep', 'cidade')`),
     check('anuncio_sexo_valido', sql`${t.sexo} in ('macho', 'femea')`),
