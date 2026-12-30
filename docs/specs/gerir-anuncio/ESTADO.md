@@ -20,7 +20,7 @@
 | 02 | Spec | ☑ | 2026-12-30 | issue 95; a partir daqui, os CAs valem como estão na spec; RNF-27 a RNF-30 |
 | 03 | Protótipo e testes | ☑ | 2026-12-30 | protótipo (27 estados) aprovado, com 5 decisões aplicadas à spec e aos testes; 92 testes de integração e 3 fluxos E2E pendentes |
 | 04 | Tickets | ☑ | 2026-12-30 | 10 tickets aprovados e publicados (issues 96 a 105); auditados, com 5 achados corrigidos nos tickets 01, 02, 03, 06 e 08 |
-| 05 | Implementação | ☐ | | |
+| 05 | Implementação | ☑ | 2026-12-30 | 10 tickets integrados; code review sem bug de autorização, concorrência ou vazamento; 5 achados corrigidos; suítes completas ficam para a 06 |
 | 06 | Gates e testes | ☐ | | |
 | 07 | Correção de bugs | ☐ | | |
 | 08 | PR e merge | ☐ | | |
@@ -35,10 +35,10 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 | Spec | [issue 95](https://github.com/alissonmds00/LostPets-v2/issues/95) |
 | Tickets | issues 96 a 105, sub-issues da 95, com bloqueios nativos |
 | Plano de testes | `docs/specs/gerir-anuncio/plano-de-testes.md` |
-| Protótipo (código) | `apps/web/src/app/prototipo/gerir-anuncio/` |
+| Protótipo (código) | retirado no ticket 105 |
 | Protótipo (capturas) | `docs/specs/gerir-anuncio/prototipo/` |
 | Relatório de gates | `docs/specs/gerir-anuncio/relatorio-gates.md` |
-| Bugs | `docs/specs/gerir-anuncio/bugs.md` |
+| Bugs | `docs/specs/gerir-anuncio/bugs.md` (BUG-01 e BUG-02 abertos, baixos) |
 | ADRs desta feature | nenhum completo; 4 linhas no registro leve |
 | PR | |
 
@@ -46,23 +46,28 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 
 | Ticket | Complexidade | Status | Commit | Observação |
 |---|---|---|---|---|
-| #96 Esqueleto: encerrar pelo próprio anúncio | alta | ☐ | | livre |
-| #97 "Meus anúncios" com estado e ações | alta | ☐ | | depois de #96 |
-| #98 Recusar desfecho inválido e quem não pode encerrar | média | ☐ | | depois de #96 |
-| #99 O banco recusa encerramento incoerente | média | ☐ | | depois de #96 |
-| #100 "Ver mais" e falhas de "Meus anúncios" | média | ☐ | | depois de #97 |
-| #101 Caminhos até "Meus anúncios" | média | ☐ | | depois de #97 |
-| #102 Anúncio já encerrado: repetição e concorrência | alta | ☐ | | depois de #98 |
-| #103 Falha ao encerrar e "Tentar de novo" | média | ☐ | | depois de #101, #102 |
-| #104 "Meus anúncios" no teste de carga | média | ☐ | | depois de #99, #100 |
-| #105 Retirar o protótipo | baixa | ☐ | | depois de #103, #104 |
+| #96 Esqueleto: encerrar pelo próprio anúncio | alta | ☑ | f5281c3 | suíte 681 verdes; a falha ao gravar segue provisória até o #103 |
+| #97 "Meus anúncios" com estado e ações | alta | ☑ | d4ecafa | suíte 688 verdes antes do rebase; CA-60 instável |
+| #98 Recusar desfecho inválido e quem não pode encerrar | média | ☑ | cea11b1 | rebaseado sobre o #101, typecheck verde; suíte inteira e E2E não rodados neste ticket |
+| #99 O banco recusa encerramento incoerente | média | ☑ | a111862 | suíte 703 verdes; CA-60 estourou 30 s e passou isolado; banco de dev não migrado |
+| #100 "Ver mais" e falhas de "Meus anúncios" | média | ☑ | 98d5025 | integração afetada 154/154; `ver-mais.tsx` passou a servir também a lista pública; estouro de 30 s no CA-15 do seed, verde isolado |
+| #101 Caminhos até "Meus anúncios" | média | ☑ | 63e1c84 | E2E 87 verdes e 4 pendentes; recusa com o formulário aberto não conferida no navegador |
+| #102 Anúncio já encerrado: repetição e concorrência | alta | ☑ | 7f14188 | integração 742 verdes; sobra: segunda leitura na página do já Encerrado, a trocar pelo `pick` de `paraEncerrar` depois do #100 |
+| #103 Falha ao encerrar e "Tentar de novo" | média | ☑ | 18f1972 | os 3 fluxos E2E verdes em 390 e 1440; achado fora do escopo: nome, senha e aceite tratam `sem_confirmacao` como falha certa |
+| #104 "Meus anúncios" no teste de carga | média | ☑ | b167014 | "Meus anúncios" p95 19,1 ms com 10 mil (i5-14600K, 16 GB, Windows 11); falta anotar no ticket (pede o ok do usuário) |
+| #105 Retirar o protótipo | baixa | ☑ | 0498718 | protótipo retirado; capturas mantidas |
 
 ## Pendências e decisões adiadas
 
 - Ver a seção 11 do `descoberta.md`.
 - Fora da spec, decidido pelo usuário em 2026-12-30 e incluído na #101: em um anúncio Em análise, salvar a edição ou sair sem salvar leva a "Meus anúncios", e não ao detalhe público, que responde "não está disponível". "Meus anúncios" não ganha aviso de alterações salvas.
 - Ao implementar, seguir as regras da skill ponytail, inclusive nos prompts de `wf-implementador` e `wf-corretor`.
+- O p95 do #104 (19,1 ms) ainda não foi anotado na issue 104: publicar pede o ok do usuário.
+- O banco de desenvolvimento (5433) não recebeu as migrations `0013` e `0014`.
+- Não testado: no `pnpm run dev`, o modo estrito do React pode esconder a confirmação depois de "Tentar de novo" (o build de produção mostra).
+- Instáveis por tempo na integração: CA-60 (`carga-de-ceps`) e CA-15 (seed), verdes isolados.
+- Ambiente dos subagents e E2E com portas próprias: `.wf/guia-implementador.md` e `.wf/e2e-isolado.sh` (fora do git).
 
 ## Próximo passo
 
-Em sessão nova (`/clear`), Molde `05`, começando pela #96. O planejamento está commitado em `feat/gerir-anuncio`, sem push.
+Em sessão nova (`/clear`), Molde `06` (gates e testes). A branch `feat/gerir-anuncio` está sem push.
