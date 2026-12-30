@@ -2,7 +2,7 @@ import 'server-only';
 import { detalheDoAnuncioSchema, idDoAnuncioSchema, type DetalheDoAnuncio } from '@lost-pets/contracts';
 import { cookies } from 'next/headers';
 import { cache } from 'react';
-import { pedirAApi, respostaInesperada } from './api';
+import { parametrosDoPonto, pedirAApi, respostaInesperada } from './api';
 import { COOKIE_DO_PONTO } from './cookie-do-ponto';
 import { lerPontoDePartida } from './ponto-de-partida';
 
@@ -16,7 +16,7 @@ export const buscarDetalhe = cache(async (id: string): Promise<DetalheDoAnuncio 
   if (!idDoAnuncioSchema.safeParse(id).success) return null;
 
   const ponto = lerPontoDePartida((await cookies()).get(COOKIE_DO_PONTO)?.value);
-  const busca = ponto ? `?latitude=${ponto.latitude}&longitude=${ponto.longitude}` : '';
+  const busca = ponto ? `?${parametrosDoPonto(ponto)}` : '';
   let resposta = await pedirAApi(`/anuncios/${id}${busca}`);
   // Um ponto que a API recusa vale como nenhum: o anúncio abre sem a distância (CA-73).
   if (resposta.status === 400 && ponto) resposta = await pedirAApi(`/anuncios/${id}`);
