@@ -41,9 +41,8 @@ async function gravarVizinhanca(sistema: Sistema) {
   await sistema.inserirAnuncio({ titulo: 'Luna do outro lado', latitude: -13.17, longitude: -38.51, publicadoEm: ha(4) });
 }
 
-test.skip(
+test(
   'CA-65 CA-66 CA-67 CA-70 CA-71 CA-73 perto de mim, ver as distâncias, trocar o raio e limpar',
-  pendente('pendente: CA-65', 'pendente: CA-66', 'pendente: CA-67', 'pendente: CA-70', 'pendente: CA-71', 'pendente: CA-73'),
   async ({ page, context }) => {
     test.setTimeout(90_000);
     // Arrange: a permissão já concedida no navegador não faz a página pedir o local.

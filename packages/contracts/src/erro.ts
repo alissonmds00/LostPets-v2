@@ -25,6 +25,7 @@ export const codigoDeErroSchema = z.enum([
   'cep_nao_encontrado',
   'cep_fora_da_tabela',
   'limite_de_consultas',
+  'ponto_fora_do_brasil',
 ]);
 
 /** Formato de todo erro da API. Não leva detalhe interno. */

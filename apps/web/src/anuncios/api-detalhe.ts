@@ -17,7 +17,9 @@ export const buscarDetalhe = cache(async (id: string): Promise<DetalheDoAnuncio 
 
   const ponto = lerPontoDePartida((await cookies()).get(COOKIE_DO_PONTO)?.value);
   const busca = ponto ? `?latitude=${ponto.latitude}&longitude=${ponto.longitude}` : '';
-  const resposta = await pedirAApi(`/anuncios/${id}${busca}`);
+  let resposta = await pedirAApi(`/anuncios/${id}${busca}`);
+  // Um ponto que a API recusa vale como nenhum: o anúncio abre sem a distância (CA-73).
+  if (resposta.status === 400 && ponto) resposta = await pedirAApi(`/anuncios/${id}`);
   if (resposta.status === 404) return null;
   if (!resposta.ok) throw respostaInesperada(resposta.status, '/anuncios/{id}');
   return detalheDoAnuncioSchema.parse(await resposta.json());

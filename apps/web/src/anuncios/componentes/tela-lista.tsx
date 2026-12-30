@@ -14,7 +14,7 @@ export const TITULO_DO_ENDERECO_INVALIDO = 'Não entendemos este endereço';
 interface Props {
   pagina: PaginaDeAnuncios;
   tipo?: Tipo;
-  /** Só existe com ponto de partida. */
+  /** Sem ponto de partida, é o do link, ainda sem filtrar. */
   raio?: Raio;
   ponto?: PontoDePartida;
   /** O da URL, quando a tela não começa pela primeira parte. */

@@ -188,8 +188,7 @@ const PONTOS_INVALIDOS: { caso: string; ponto: Busca['ponto'] }[] = [
 const LISBOA = { latitude: 38.72, longitude: -9.14 };
 
 describe('CA-66 entrada inválida', () => {
-  test.for(RAIOS_INVALIDOS)('CA-66 raio $caso responde 400', async ({ raio }, { skip }) => {
-    skip('pendente: CA-66');
+  test.for(RAIOS_INVALIDOS)('CA-66 raio $caso responde 400', async ({ raio }) => {
     // Arrange
     const amb = await ambienteLimpo();
     // Act
@@ -198,8 +197,7 @@ describe('CA-66 entrada inválida', () => {
     esperarRecusa(resposta, CODIGO.invalido);
   });
 
-  test('CA-66 raio sem ponto responde 400', async ({ skip }) => {
-    skip('pendente: CA-66');
+  test('CA-66 raio sem ponto responde 400', async () => {
     // Arrange
     const amb = await ambienteLimpo();
     // Act
@@ -208,8 +206,7 @@ describe('CA-66 entrada inválida', () => {
     esperarRecusa(resposta, CODIGO.invalido);
   });
 
-  test.for(PONTOS_INVALIDOS)('CA-66 ponto com $caso responde 400, na lista e no detalhe', async ({ ponto }, { skip }) => {
-    skip('pendente: CA-66');
+  test.for(PONTOS_INVALIDOS)('CA-66 ponto com $caso responde 400, na lista e no detalhe', async ({ ponto }) => {
     // Arrange
     const amb = await ambienteLimpo();
     const id = await amb.inserirAnuncio(anuncioEm(BASE));
@@ -223,8 +220,7 @@ describe('CA-66 entrada inválida', () => {
     for (const resposta of respostas) esperarRecusa(resposta, CODIGO.invalido);
   });
 
-  test('CA-66 ponto fora do Brasil responde 400 com código próprio', async ({ skip }) => {
-    skip('pendente: CA-66');
+  test('CA-66 ponto fora do Brasil responde 400 com código próprio', async () => {
     // Arrange
     const amb = await ambienteLimpo();
     const id = await amb.inserirAnuncio(anuncioEm(BASE));
