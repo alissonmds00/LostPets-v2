@@ -335,7 +335,7 @@ O código está em `apps/web/src/publicacao/componentes/`.
 
 **Progresso do envio (`progresso-do-envio`).** Toma o lugar do botão, com a porcentagem e a barra; durante o envio, "Alterar" e "Voltar" ficam parados. Sem resposta não é falha: a tela diz que pode ter dado certo e que tentar de novo não duplica.
 
-**Anúncio publicado e seu anúncio (`anuncio-publicado`, `seu-anuncio`, `compartilhar`).** Logo depois de publicar, a confirmação e "Compartilhar" ficam acima do cartaz; nas outras visitas, "Compartilhar" vem sob "Editar anúncio", como ação secundária. "Este anúncio é seu" ocupa o bloco do contato, com "Editar anúncio", que é secundário enquanto "Compartilhar" for a ação principal.
+**Anúncio publicado (`anuncio-publicado`, `compartilhar`).** Logo depois de publicar, a confirmação e "Compartilhar", como ação principal, ficam acima do cartaz. Sem o menu de compartilhar do aparelho, o link é copiado; se a cópia falha, ele aparece na tela. Depois de salvar uma edição, o mesmo lugar diz "Alterações salvas" (`alteracoes-salvas`). O bloco do anunciante está em "Componentes de gerir anúncio".
 
 ### Componentes da busca por raio
 
@@ -353,19 +353,21 @@ Os componentes ficam em `apps/web/src/anuncios/componentes/`. Não há token nov
 
 ### Componentes de gerir anúncio
 
-Aprovados em 2026-12-30 no protótipo da `gerir-anuncio`, em `apps/web/src/app/prototipo/gerir-anuncio/`; ainda não implementados. Não há token novo.
+O código está em `apps/web/src/publicacao/componentes/`. Não há token novo.
+
+**Meus anúncios (`tela-meus-anuncios`, `lista-dos-proprios`).** Chega-se pela seção "Meus anúncios" do Perfil e pelo bloco do anunciante no detalhe. A lista continua com "Ver mais anúncios", e o foco vai para o primeiro título novo. Sem anúncio, o próprio recado é o título da página, com "Publicar anúncio"; se a lista não carrega, "Tentar de novo"; um endereço com cursor inválido leva de volta ao começo.
 
 **Cartaz pequeno (`cartaz-pequeno`).** O cartaz da lista em miniatura: a palavra do tipo colada na foto 4:3, com 7rem de largura e, a partir de 768 px, 10rem. Identifica o anúncio em "Meus anúncios" e em Encerrar. A foto é decorativa, porque o título está ao lado; se falhar, o espaço cinza diz "A foto não carregou".
 
-**Item do anunciante (`item-do-anunciante`).** Uma linha com cartaz pequeno, título, Cidade–UF e "Publicado em…", o estado em negrito com o motivo embaixo e as ações. Divisória fina entre os itens; a partir de 1024 px, estado e ações viram colunas. Só o título que abre a página pública é sublinhado, e a linha inteira o abre; nos outros, ele é texto comum. "Editar" e "Encerrar" são texto sublinhado de 44 px e não existem quando o estado não os permite. O estado nunca ganha cor, selo ou ícone.
+**Item do anunciante (`item-do-anunciante`).** Uma linha com cartaz pequeno, título, Cidade–UF e "Publicado em…", o estado em negrito com o motivo embaixo e as ações. Divisória fina entre os itens; a partir de 1024 px, estado e ações viram colunas. Só o anúncio Ativo tem o título sublinhado, que abre a página pública: a linha inteira o abre e, enquanto abre, diz "Abrindo o anúncio…". Nos outros estados, o título é texto comum. "Editar" e "Encerrar" são texto sublinhado de 44 px e não existem quando o estado não os permite. O estado nunca ganha cor, selo ou ícone.
 
-**Desfechos (`desfechos`).** As opções empilhadas da publicação com uma frase sob cada nome, que diz o que ele significa naquele tipo. Nada vem marcado. "Outro" avisa que não é preciso explicar.
+**Desfechos (`desfechos`).** As opções empilhadas da publicação com uma frase sob cada nome, que diz o que ele significa naquele tipo. Nada vem marcado. "Outro" avisa que não é preciso explicar. Sem escolha, o erro aparece no grupo e o foco vai para a primeira opção.
 
-**Encerrar anúncio (`encerrar`).** Página em duas partes: qual anúncio, à esquerda; a pergunta, a consequência em três itens, o botão e "Cancelar", à direita. Segue "Consequência antes do toque". A falha aparece entre a consequência e o botão, com a escolha mantida.
+**Encerrar anúncio (`tela-encerrar`, `encerrar`).** Página em duas partes: qual anúncio, à esquerda; a pergunta, a consequência em três itens, o botão e "Cancelar", à direita. Segue "Consequência antes do toque". Durante o envio, o botão diz "Encerrando o anúncio…", e a escolha e "Cancelar" ficam parados. A falha aparece entre a consequência e o botão, que passa a "Tentar de novo", com a escolha mantida; sem resposta, o texto avisa que o anúncio pode ter sido encerrado e que tentar de novo não o encerra duas vezes. Anúncio já encerrado, expirado, suspenso ou de outra conta mostra um recado com "Ver meus anúncios", sem a pergunta.
 
-**Bloco "Este anúncio é seu", com encerrar (`seu-anuncio`).** Quatro saídas em três pesos: "Editar anúncio" cheio, "Encerrar anúncio" com borda e, em texto, "Compartilhar" e "Ver meus anúncios". Logo depois de publicar, "Compartilhar" é a ação principal no alto e sai do bloco, e "Editar anúncio" passa a ter borda. Quando implementado, substitui a descrição de "Componentes da publicação".
+**Bloco "Este anúncio é seu" (`do-anunciante`, `seu-anuncio`).** Ocupa o bloco do contato. Quatro saídas em três pesos: "Editar anúncio" cheio, "Encerrar anúncio" com borda e, em texto, "Compartilhar" e "Ver meus anúncios". Logo depois de publicar, "Compartilhar" é a ação principal no alto e sai do bloco, e "Editar anúncio" passa a ter borda. Quando o estado não permite editar nem encerrar, os dois botões não existem.
 
-**Confirmação do encerramento.** O `comunicado` de confirmação, acima da lista, com o título do anúncio e o desfecho gravado. O tom é o mesmo para os três desfechos, sem parabéns, porque Outro pode ser uma notícia ruim.
+**Confirmação do encerramento (`anuncio-encerrado`).** O `comunicado` de confirmação, acima da lista, com o título do anúncio e o desfecho gravado, só na chegada logo depois de encerrar. O tom é o mesmo para os três desfechos, sem parabéns, porque Outro pode ser uma notícia ruim.
 
 ## 6. Do's and Don'ts
 
