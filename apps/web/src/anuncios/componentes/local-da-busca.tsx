@@ -42,6 +42,10 @@ const INDISPONIVEL: Falha = {
   titulo: 'O aparelho não informou a localização',
   texto: 'Informe um CEP, ou ligue a localização e tente de novo.',
 };
+const SEM_CONEXAO: Falha = {
+  titulo: 'Não conseguimos conferir o local',
+  texto: 'Pode ser a sua conexão ou uma falha nossa. Informe um CEP, ou tente de novo.',
+};
 const imprecisa = (margem: string): Falha => ({
   titulo: 'A localização veio imprecisa demais',
   texto: `A margem de erro foi de ${margem}, e o máximo é 2 km. Informe um CEP, ou ligue o Wi-Fi e tente de novo.`,
@@ -111,7 +115,8 @@ export function LocalDaBusca() {
     setCep(CEP_VAZIO);
     setFalha(undefined);
     setBuscando(true);
-    let motivo = INDISPONIVEL;
+    // O que lança aqui é a rede: os módulos ou a conferência do ponto não chegam.
+    let motivo = SEM_CONEXAO;
     try {
       const { localizar: pedirAoAparelho, quilometros } = await import('@/publicacao/servicos/localizacao');
       const resposta = await pedirAoAparelho();
@@ -122,8 +127,9 @@ export function LocalDaBusca() {
         if (onde === 'fora') motivo = FORA_DO_BRASIL;
       } else if (resposta.em === 'negada') motivo = NEGADA;
       else if (resposta.em === 'imprecisa') motivo = imprecisa(quilometros(resposta.margemEmMetros));
+      else motivo = INDISPONIVEL;
     } catch {
-      // Sem rede ou sem a API do navegador: para a pessoa, é a localização indisponível.
+      // Fica a falha de conexão.
     }
     if (este !== pedido.current) return;
     setBuscando(false);

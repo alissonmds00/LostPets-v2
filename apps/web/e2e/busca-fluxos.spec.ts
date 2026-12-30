@@ -179,6 +179,17 @@ test(
     await falha(TEXTO.indisponivel);
     await falharALocalizacao(page, 3);
     await falha(TEXTO.indisponivel);
+
+    // Com o ponto obtido e sem a API para conferi-lo, o motivo é a conexão, e não o aparelho.
+    await page.evaluate((coords) => {
+      navigator.geolocation.getCurrentPosition = (sucesso) => sucesso({ coords } as GeolocationPosition);
+    }, AQUI);
+    await sistema.simularApi('fora');
+    await pertoDeMim(page).click();
+    await expect(principal(page)).toContainText(TEXTO.semConexao);
+    await expect(campoDoCep(page)).toBeVisible();
+    await expect(pertoDeMim(page)).toHaveText('Tentar de novo');
+    await sistema.simularApi('normal');
   },
 );
 
