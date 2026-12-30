@@ -43,6 +43,8 @@ export function NavegacaoDaLista({ tipo, raio, ponto, resultado, children }: Pro
     foco.current = novoFoco;
     setEscolhida(nova);
     iniciar(() => {
+      // "Limpar" apagou o cookie: o que o navegador guardou para o voltar não vale mais (CA-73).
+      if ('ponto' in mudanca && !mudanca.ponto) router.refresh();
       // No mesmo endereço, só o cookie mudou: `replace` busca de novo sem repetir a página no histórico.
       if (url === location.pathname + location.search) router.replace(url, { scroll: false });
       else router.push(url, { scroll: false });
