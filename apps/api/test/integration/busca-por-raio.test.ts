@@ -389,8 +389,7 @@ describe('CA-71 distância aproximada', () => {
 });
 
 describe('CA-72 raio sem anúncios', () => {
-  test.for(RAIOS)('CA-72 raio de %i km sem anúncios devolve lista vazia, sem cursor', async (raio, { skip }) => {
-    skip('pendente: CA-72');
+  test.for(RAIOS)('CA-72 raio de %i km sem anúncios devolve lista vazia, sem cursor', async (raio) => {
     // Arrange: o único anúncio está a mais de 1000 km; o raio não aumenta sozinho.
     const amb = await ambienteLimpo();
     await amb.inserirAnuncio(anuncioEm({ latitude: -23.55, longitude: -46.63 }));
