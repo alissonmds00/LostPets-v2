@@ -49,7 +49,7 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 | [84](https://github.com/alissonmds00/LostPets-v2/issues/84) Esqueleto: "Perto de mim" filtra a lista em 10 km | alta | ☑ | da7f491 | bloqueia todos |
 | [85](https://github.com/alissonmds00/LostPets-v2/issues/85) Índice espacial e teste de carga da busca por raio | média | ☐ | | depois da 84; registrar o p95 na issue |
 | [86](https://github.com/alissonmds00/LostPets-v2/issues/86) Distância na lista e no detalhe | alta | ☐ | | depois da 84 |
-| [87](https://github.com/alissonmds00/LostPets-v2/issues/87) Trocar o raio, combinar com o tipo e limpar | alta | ☐ | | depois da 84 |
+| [87](https://github.com/alissonmds00/LostPets-v2/issues/87) Trocar o raio, combinar com o tipo e limpar | alta | ☑ | 3ab2e64 | depois da 84 |
 | [88](https://github.com/alissonmds00/LostPets-v2/issues/88) Informar um CEP sem conta | alta | ☐ | | depois da 87 |
 | [89](https://github.com/alissonmds00/LostPets-v2/issues/89) Link sem local, raio inválido e ponto recusado | média | ☐ | | depois da 86 e da 88; ativa o fluxo 1 |
 | [90](https://github.com/alissonmds00/LostPets-v2/issues/90) Raio sem anúncios e "Ver o Brasil todo" | média | ☐ | | depois da 89; ativa o fluxo 3 |
