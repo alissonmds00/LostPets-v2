@@ -3,6 +3,7 @@ export * from './cidades.js';
 export * from './conta.js';
 export * from './detalhe.js';
 export * from './distancia.js';
+export * from './encerramento.js';
 export * from './erro.js';
 export * from './fotos.js';
 export * from './lista.js';

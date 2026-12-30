@@ -6,6 +6,8 @@ import { DetalheController } from './detalhe.controller.js';
 import { ExigirEditavel } from './editavel.js';
 import { EditarController } from './editar.controller.js';
 import { Edicao } from './editar.js';
+import { EncerrarController } from './encerrar.controller.js';
+import { Encerramentos } from './encerrar.js';
 import { Fotos } from './fotos.js';
 import { LimiteDeAnuncios } from './limite.js';
 import { ListaConsulta } from './lista.consulta.js';
@@ -18,7 +20,7 @@ import { Publicacao } from './publicar.js';
 
 @Module({
   imports: [IdentidadeModule, LocalizacaoModule],
-  controllers: [ListaController, DetalheController, PublicarController, PermissaoController, ProprioAnuncioController, EditarController],
-  providers: [ListaConsulta, DetalheConsulta, Publicacao, LimiteDeAnuncios, Fotos, ProprioAnuncioConsulta, ExigirEditavel, Edicao],
+  controllers: [ListaController, DetalheController, PublicarController, PermissaoController, ProprioAnuncioController, EditarController, EncerrarController],
+  providers: [ListaConsulta, DetalheConsulta, Publicacao, LimiteDeAnuncios, Fotos, ProprioAnuncioConsulta, ExigirEditavel, Edicao, Encerramentos],
 })
 export class AnunciosModule {}

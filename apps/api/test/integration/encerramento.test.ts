@@ -84,8 +84,7 @@ async function emFila(
 describe('CA-79 o anunciante encerra o próprio anúncio', () => {
   test.for(COMBINACOES_ACEITAS.flatMap((caso) => (['ativo', 'em_analise'] as const).map((estado) => ({ ...caso, estado }))))(
     'CA-79 $tipo $estado encerrado como $desfecho fica Encerrado, com o desfecho e a data',
-    async ({ tipo, estado, desfecho }, { skip }) => {
-      skip('pendente: CA-79');
+    async ({ tipo, estado, desfecho }) => {
       // Arrange
       const { aparelho, id } = await comAnuncio({ tipo, estado });
       // Act
@@ -96,8 +95,7 @@ describe('CA-79 o anunciante encerra o próprio anúncio', () => {
     },
   );
 
-  test('CA-79 sai da lista, da busca e do detalhe, inclusive para o anunciante, sem apagar fotos nem contato', async ({ skip }) => {
-    skip('pendente: CA-79');
+  test('CA-79 sai da lista, da busca e do detalhe, inclusive para o anunciante, sem apagar fotos nem contato', async () => {
     // Arrange: publicado pela API, com a foto no armazenamento.
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
@@ -120,8 +118,7 @@ describe('CA-79 o anunciante encerra o próprio anúncio', () => {
     expect(await cenario.listarArquivos()).toEqual(arquivos);
   });
 
-  test('CA-79 a vaga do limite não volta', async ({ skip }) => {
-    skip('pendente: CA-79');
+  test('CA-79 a vaga do limite não volta', async () => {
     // Arrange: no limite, e o mais antigo é o que define a próxima vaga.
     const cenario = await cenarioDePublicacao();
     const { aparelho, conta } = await usuarioComAceite(cenario);
@@ -136,8 +133,7 @@ describe('CA-79 o anunciante encerra o próprio anúncio', () => {
     esperarRecusa(await anunciosDe(aparelho).publicar(await novoEnvio()), 409, 'limite_atingido');
   });
 
-  test('CA-79 a data é o momento do servidor, e o que mais vier no pedido é ignorado', async ({ skip }) => {
-    skip('pendente: CA-79');
+  test('CA-79 a data é o momento do servidor, e o que mais vier no pedido é ignorado', async () => {
     // Arrange
     const { aparelho, id } = await comAnuncio();
     const inicio = Date.now();

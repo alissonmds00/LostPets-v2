@@ -1,3 +1,5 @@
+import type { Desfecho } from '@lost-pets/contracts';
+
 export type Gravacao = 'publicado' | 'editado';
 
 /**
@@ -16,4 +18,24 @@ export function recemGravado(id: string): Gravacao | undefined {
 
 export function esquecerRecemGravado(): void {
   gravado = undefined;
+}
+
+export interface Encerrado {
+  titulo: string;
+  desfecho: Desfecho;
+}
+
+/** Como `gravado`, para "Meus anúncios" confirmar o encerramento uma única vez (CA-84). */
+let encerrado: Encerrado | undefined;
+
+export function marcarRecemEncerrado(anuncio: Encerrado): void {
+  encerrado = anuncio;
+}
+
+export function recemEncerrado(): Encerrado | undefined {
+  return encerrado;
+}
+
+export function esquecerRecemEncerrado(): void {
+  encerrado = undefined;
 }

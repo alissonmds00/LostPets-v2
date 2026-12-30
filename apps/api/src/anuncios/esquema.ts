@@ -1,4 +1,4 @@
-import type { Especie, OrigemDoPonto, Porte, Sexo, Tipo } from '@lost-pets/contracts';
+import type { Desfecho, Especie, OrigemDoPonto, Porte, Sexo, Tipo } from '@lost-pets/contracts';
 import { sql } from 'drizzle-orm';
 import {
   check,
@@ -47,6 +47,9 @@ export const anuncio = pgTable(
     origemDoPonto: text('origem_do_ponto').$type<OrigemDoPonto>().notNull(),
     dataDoOcorrido: date('data_do_ocorrido', { mode: 'string' }),
     publicadoEm: timestamp('publicado_em', { withTimezone: true }).notNull(),
+    desfecho: text().$type<Desfecho>(),
+    /** Do relógio da API. */
+    encerradoEm: timestamp('encerrado_em', { withTimezone: true }),
     /** Vazio só fora do ar, depois que a conta é apagada (CA-50). */
     contaId: uuid('conta_id').references(() => conta.id, { onDelete: 'set null' }),
     /** Gerada pela tela (CA-41). Vazia nos anúncios que não vieram de um envio, como os exemplos. */
