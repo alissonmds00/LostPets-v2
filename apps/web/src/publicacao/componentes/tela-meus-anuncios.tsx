@@ -6,7 +6,7 @@ import { Recado } from '@/anuncios/componentes/recado';
 import { TITULO_DO_ENDERECO_INVALIDO } from '@/anuncios/componentes/tela-lista';
 import { TentarDeNovo } from '@/anuncios/componentes/tentar-de-novo';
 import { MEUS_ANUNCIOS, PUBLICAR } from '../rotas';
-import { AnuncioEncerrado } from './anuncio-encerrado';
+import { AnuncioEncerrado, EsquecerEncerramentoAoSair } from './anuncio-encerrado';
 import { ListaDosProprios } from './lista-dos-proprios';
 
 export function TelaMeusAnuncios({ pagina }: { pagina: PaginaDosProprios }) {
@@ -69,6 +69,7 @@ export function MeusAnunciosNaoCarregaram() {
           texto="Pode ser a sua conexão ou uma falha nossa. Eles não mudaram. Espere alguns segundos e tente de novo."
           acao={<TentarDeNovo href={MEUS_ANUNCIOS} />}
         />
+        <EsquecerEncerramentoAoSair />
       </div>
     </Moldura>
   );
