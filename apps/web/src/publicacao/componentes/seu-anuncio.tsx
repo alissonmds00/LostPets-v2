@@ -1,16 +1,21 @@
 import Link from 'next/link';
 import { botao } from '@/anuncios/componentes/botao';
+import { urlDeEditar, urlDeEncerrar } from '../rotas';
 import { Compartilhar, type PropsDoCompartilhar } from './compartilhar';
 
 interface Props {
-  /** Ausente quando o estado do anúncio não permite editar. */
-  editar?: string;
+  id: string;
+  /** Vale também para encerrar: os dois dependem do mesmo estado. */
+  podeEditar: boolean;
   /** Ausente logo depois de publicar, quando "Compartilhar" já está no alto, como ação principal. */
   compartilhamento?: Omit<PropsDoCompartilhar, 'secundario'>;
 }
 
+/** Lado a lado só onde os dois cabem: a partir de 1024 px, o bloco fica na coluna estreita. */
+const LARGURA = 'w-full whitespace-nowrap sm:w-auto lg:w-full xl:w-auto xl:flex-1';
+
 /** Para o anunciante, no lugar da explicação do contato (CA-53). */
-export function SeuAnuncio({ editar, compartilhamento }: Props) {
+export function SeuAnuncio({ id, podeEditar, compartilhamento }: Props) {
   return (
     <section aria-labelledby="seu-anuncio" className="mt-8 bg-superficie p-5">
       <h2 id="seu-anuncio" className="text-titulo-cartao font-bold">
@@ -20,13 +25,18 @@ export function SeuAnuncio({ editar, compartilhamento }: Props) {
         Só você vê esta parte. O contato que você informou não aparece no anúncio, e ainda não pode ser pedido por
         ninguém.
       </p>
-      {editar && (
-        <Link href={editar} className={`${botao[compartilhamento ? 'principal' : 'secundario']} mt-5 w-full sm:w-auto sm:min-w-52`}>
-          Editar anúncio
-        </Link>
+      {podeEditar && (
+        <div className="mt-5 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
+          <Link href={urlDeEditar(id)} className={`${botao[compartilhamento ? 'principal' : 'secundario']} ${LARGURA}`}>
+            Editar anúncio
+          </Link>
+          <Link href={urlDeEncerrar(id)} className={`${botao.secundario} ${LARGURA}`}>
+            Encerrar anúncio
+          </Link>
+        </div>
       )}
       {compartilhamento && (
-        <div className={editar ? 'mt-3' : 'mt-5'}>
+        <div className={podeEditar ? 'mt-3' : 'mt-5'}>
           <Compartilhar {...compartilhamento} secundario />
         </div>
       )}

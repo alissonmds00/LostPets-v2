@@ -1,5 +1,5 @@
 import 'server-only';
-import { erroDaApiSchema, idDoAnuncioSchema, proprioAnuncioSchema, type ProprioAnuncio } from '@lost-pets/contracts';
+import { erroDaApiSchema, idDoAnuncioSchema, proprioAnuncioSchema } from '@lost-pets/contracts';
 import { cookieDeSessao } from '@/identidade/api';
 import { pedirAApi, registrarFalha, respostaInesperada } from './api';
 
@@ -29,8 +29,30 @@ export async function buscarSeuAnuncio(id: string): Promise<SeuProprioAnuncio | 
   }
 }
 
-/** Para a página de edição, de quem já tem sessão e aceite: só ela recebe o contato. Na falha, a causa fica no registro. */
-export async function buscarParaEditar(id: string): Promise<ProprioAnuncio | 'nao-existe' | 'de-outra-conta' | 'falha'> {
+/** Para a página de edição, de quem já tem sessão e aceite: só ela recebe o contato. */
+export const buscarParaEditar = (id: string) => buscarProprio(id, proprioAnuncioSchema);
+
+/** O contato, que a resposta traz, é descartado aqui, como em `paraATela`. */
+const paraEncerrar = proprioAnuncioSchema.pick({
+  id: true,
+  tipo: true,
+  titulo: true,
+  cidade: true,
+  uf: true,
+  fotos: true,
+  estado: true,
+  podeEditar: true,
+});
+
+export type AnuncioAEncerrar = ReturnType<typeof paraEncerrar.parse>;
+
+export const buscarParaEncerrar = (id: string) => buscarProprio(id, paraEncerrar);
+
+/** Só o que está no `esquema` sai daqui. Na falha, a causa fica no registro. */
+async function buscarProprio<T>(
+  id: string,
+  esquema: { parse(corpo: unknown): T },
+): Promise<T | 'nao-existe' | 'de-outra-conta' | 'falha'> {
   // Um id malformado nem vira endereço: poderia apontar para outro caminho da API.
   if (!idDoAnuncioSchema.safeParse(id).success) return 'nao-existe';
   try {
@@ -41,7 +63,7 @@ export async function buscarParaEditar(id: string): Promise<ProprioAnuncio | 'na
       return 'de-outra-conta';
     }
     if (!resposta.ok) throw respostaInesperada(resposta.status, '/conta/anuncios/{id}');
-    return proprioAnuncioSchema.parse(await resposta.json());
+    return esquema.parse(await resposta.json());
   } catch (erro) {
     return registrarFalha(erro);
   }

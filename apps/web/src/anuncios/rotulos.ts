@@ -1,4 +1,4 @@
-import type { Especie, ItemDaLista, PontoDePartida, Porte, Raio, Sexo, Tipo } from '@lost-pets/contracts';
+import type { Desfecho, Especie, ItemDaLista, PontoDePartida, Porte, Raio, Sexo, Tipo } from '@lost-pets/contracts';
 
 export const ROTULO_DO_TIPO: Record<Tipo, string> = {
   perdido: 'Perdido',
@@ -22,6 +22,15 @@ export const ROTULO_DO_PORTE: Record<Porte, string> = {
   medio: 'Médio',
   grande: 'Grande',
 };
+
+export const ROTULO_DO_DESFECHO: Record<Desfecho, string> = {
+  reencontrado: 'Reencontrado',
+  adotado: 'Adotado',
+  outro: 'Outro',
+};
+
+/** O caractere invisível depois do traço impede que a UF fique sozinha na linha de baixo. */
+export const cidadeComUf = ({ cidade, uf }: Pick<ItemDaLista, 'cidade' | 'uf'>): string => `${cidade}–\u2060${uf}`;
 
 /** Os de `raioSchema`, repetidos para o Zod não ir para o navegador. */
 export const RAIOS: Raio[] = [2, 5, 10, 25, 50];

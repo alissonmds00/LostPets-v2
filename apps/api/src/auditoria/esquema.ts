@@ -11,7 +11,8 @@ export type Acao =
   | 'nome_alterado'
   | 'saida_de_todos_os_aparelhos'
   | 'anuncio_publicado'
-  | 'anuncio_editado';
+  | 'anuncio_editado'
+  | 'anuncio_encerrado';
 
 export type Resultado = 'sucesso' | 'falha';
 
@@ -39,7 +40,7 @@ export const registroDeAuditoria = pgTable(
   (t) => [
     check(
       'registro_de_auditoria_acao_valida',
-      sql`${t.acao} in ('login', 'falha_de_login', 'aceite', 'recusa', 'senha_definida', 'senha_trocada', 'nome_alterado', 'saida_de_todos_os_aparelhos', 'anuncio_publicado', 'anuncio_editado')`,
+      sql`${t.acao} in ('login', 'falha_de_login', 'aceite', 'recusa', 'senha_definida', 'senha_trocada', 'nome_alterado', 'saida_de_todos_os_aparelhos', 'anuncio_publicado', 'anuncio_editado', 'anuncio_encerrado')`,
     ),
     check('registro_de_auditoria_resultado_valido', sql`${t.resultado} in ('sucesso', 'falha')`),
   ],

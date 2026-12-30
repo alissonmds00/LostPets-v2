@@ -6,7 +6,6 @@ import { Moldura } from '@/anuncios/componentes/moldura';
 import { Recado } from '@/anuncios/componentes/recado';
 import { TentarDeNovo } from '@/anuncios/componentes/tentar-de-novo';
 import { RAIZ, urlDoAnuncio } from '@/anuncios/rotas';
-import { urlDeEditar } from '../rotas';
 import { Editar } from './editar';
 
 export function TelaEditar(props: { anuncio: ProprioAnuncio; tamanhoMaximoDaFoto: number }) {
@@ -45,12 +44,13 @@ export function AnuncioDeOutraConta({ id }: { id: string }) {
   );
 }
 
-export function EdicaoNaoAbriu({ id }: { id: string }) {
+/** Ao editar e ao encerrar. */
+export function AnuncioNaoAbriu({ href }: { href: string }) {
   return (
     <SemFormulario
       titulo="Não foi possível abrir o seu anúncio agora"
       texto="Pode ser a sua conexão ou uma falha nossa. Ele não mudou. Espere alguns segundos e tente de novo."
-      acao={<TentarDeNovo href={urlDeEditar(id)} />}
+      acao={<TentarDeNovo href={href} />}
     />
   );
 }

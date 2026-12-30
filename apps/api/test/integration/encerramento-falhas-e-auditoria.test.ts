@@ -52,8 +52,7 @@ const FALHAS = [
 ];
 
 describe('CA-83 o encerramento é auditado, sem o desfecho', () => {
-  test('CA-83 grava um registro com a conta e o identificador do anúncio, e mais nada dele', async ({ skip }) => {
-    skip('pendente: CA-83');
+  test('CA-83 grava um registro com a conta e o identificador do anúncio, e mais nada dele', async () => {
     // Arrange
     const { cenario, aparelho, conta, id } = await comAnuncio();
     // Act

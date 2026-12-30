@@ -5,7 +5,6 @@ import { useEffect, useState } from 'react';
 import { urlDoAnuncio } from '@/anuncios/rotas';
 import { compartilharLink } from '../compartilhar-link';
 import { esquecerRecemGravado, recemGravado, type Gravacao } from '../recem-gravado';
-import { urlDeEditar } from '../rotas';
 import { AlteracoesSalvas } from './alteracoes-salvas';
 import { AnuncioPublicado } from './anuncio-publicado';
 import { SeuAnuncio } from './seu-anuncio';
@@ -44,7 +43,8 @@ export function BlocoDoAnunciante({ podeEditar, ...props }: Props & { podeEditar
   const recem = useRecemGravado(props.id);
   return (
     <SeuAnuncio
-      editar={podeEditar ? urlDeEditar(props.id) : undefined}
+      id={props.id}
+      podeEditar={podeEditar}
       compartilhamento={recem === 'publicado' ? undefined : compartilhamentoDe(props)}
     />
   );
