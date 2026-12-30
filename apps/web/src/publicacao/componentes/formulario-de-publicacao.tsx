@@ -29,6 +29,7 @@ import {
   tituloDoRascunho,
   umAnoAntes,
 } from '../regras';
+import { MEUS_ANUNCIOS } from '../rotas';
 import type { RascunhoGuardado } from '../rascunho';
 import {
   PASSOS,
@@ -715,8 +716,8 @@ export function FormularioDePublicacao(props: Props) {
     }
     if (envio.em === 'limite' || envio.em === 'nao-editavel') {
       return (
-        <Link href={enderecos.lista} className={`${botao.principal} w-full sm:w-auto sm:min-w-52`}>
-          Ver todos os anúncios
+        <Link href={MEUS_ANUNCIOS} className={`${botao.principal} w-full sm:w-auto sm:min-w-52`}>
+          Ver meus anúncios
         </Link>
       );
     }
