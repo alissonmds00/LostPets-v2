@@ -35,7 +35,7 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 | Spec | [issue 83](https://github.com/alissonmds00/LostPets-v2/issues/83) |
 | Tickets | issues [84](https://github.com/alissonmds00/LostPets-v2/issues/84) a [92](https://github.com/alissonmds00/LostPets-v2/issues/92) |
 | Plano de testes | `docs/specs/busca-por-raio/plano-de-testes.md` |
-| Protótipo (código) | `apps/web/src/app/prototipo/busca/` |
+| Protótipo (código) | retirado no ticket 92 |
 | Protótipo (capturas) | `docs/specs/busca-por-raio/prototipo/` |
 | Relatório de gates | `docs/specs/busca-por-raio/relatorio-gates.md` |
 | Bugs | `docs/specs/busca-por-raio/bugs.md` |
@@ -54,7 +54,7 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 | [89](https://github.com/alissonmds00/LostPets-v2/issues/89) Link sem local, raio inválido e ponto recusado | média | ☑ | ceef429 | depois da 86 e da 88; ativa o fluxo 1 |
 | [90](https://github.com/alissonmds00/LostPets-v2/issues/90) Raio sem anúncios e "Ver o Brasil todo" | média | ☑ | 3447719 | depois da 89; ativa o fluxo 3 |
 | [91](https://github.com/alissonmds00/LostPets-v2/issues/91) Quando a localização do aparelho falha | média | ☑ | 0a1aed5 | depois da 89; ativa o fluxo 2 |
-| [92](https://github.com/alissonmds00/LostPets-v2/issues/92) Retirar o protótipo da busca | baixa | ☐ | | depois da 85, da 90 e da 91 |
+| [92](https://github.com/alissonmds00/LostPets-v2/issues/92) Retirar o protótipo da busca | baixa | ☑ | 6fde748 | depois da 85, da 90 e da 91 |
 
 ## Pendências e decisões adiadas
 
