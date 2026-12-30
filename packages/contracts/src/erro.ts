@@ -22,6 +22,8 @@ export const codigoDeErroSchema = z.enum([
   'envio_grande_demais',
   'anuncio_de_outra_conta',
   'anuncio_nao_editavel',
+  /** Com outro desfecho: o gravado não muda. */
+  'anuncio_ja_encerrado',
   'cep_nao_encontrado',
   'cep_fora_da_tabela',
   'limite_de_consultas',

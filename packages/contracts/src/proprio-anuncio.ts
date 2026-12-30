@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { detalheDoAnuncioSchema } from './detalhe.js';
+import { encerramentoSchema } from './encerramento.js';
 import { origemDoPontoSchema } from './localizacao.js';
 
 /**
@@ -14,6 +15,8 @@ export const proprioAnuncioSchema = detalheDoAnuncioSchema.omit({ fotos: true, d
   /** Só Ativo ou Em análise (CA-48). */
   podeEditar: z.boolean(),
   origemDoPonto: origemDoPontoSchema,
+  /** Os dois só no Encerrado (CA-82). */
+  ...encerramentoSchema.partial().shape,
 });
 
 export type ProprioAnuncio = z.infer<typeof proprioAnuncioSchema>;

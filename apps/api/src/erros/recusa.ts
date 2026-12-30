@@ -25,6 +25,7 @@ const RECUSAS = {
   envio_grande_demais: [413, 'As fotos passam do tamanho máximo.'],
   anuncio_de_outra_conta: [403, 'Este anúncio é de outra conta.'],
   anuncio_nao_editavel: [409, 'Este anúncio não pode mais ser alterado.'],
+  anuncio_ja_encerrado: [409, 'Este anúncio já foi encerrado com outro desfecho.'],
   cep_nao_encontrado: [404, 'Não encontramos este CEP.'],
   cep_fora_da_tabela: [422, 'Este CEP não pode ser usado no anúncio.'],
   limite_de_consultas: [429, 'Muitas consultas de CEP. Aguarde alguns minutos.'],
