@@ -16,6 +16,15 @@ export const pontoSchema = z.object({
 });
 export type Ponto = z.infer<typeof pontoSchema>;
 
+/** De onde o visitante busca. A cidade e a UF só vêm com o CEP, que não entra (CA-70). */
+export const pontoDePartidaSchema = pontoSchema.extend({ cidade: z.string().optional(), uf: z.string().optional() });
+export type PontoDePartida = z.infer<typeof pontoDePartidaSchema>;
+
+/** Até onde a busca vai a partir do ponto de partida, em quilômetros (CA-64). */
+export const raioSchema = z.literal([2, 5, 10, 25, 50]);
+export type Raio = z.infer<typeof raioSchema>;
+export const RAIO_PADRAO: Raio = 10;
+
 /**
  * De onde a API tira o ponto. O do aparelho chega já aproximado pelo navegador, e a API o aproxima de novo (ADR-0002).
  * Que ele fica no Brasil e que o CEP está na tabela, quem confere é a API.

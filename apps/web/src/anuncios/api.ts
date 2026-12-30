@@ -3,6 +3,8 @@ import {
   CABECALHO_DO_CODIGO,
   paginaDeAnunciosSchema,
   type PaginaDeAnuncios,
+  type Ponto,
+  type Raio,
   type Tipo,
 } from '@lost-pets/contracts';
 import { headers } from 'next/headers';
@@ -63,10 +65,20 @@ export function urlDaApi(caminho: string): string {
 /**
  * `null` quando a API não entende o pedido (CA-06); lança quando ela falha ou demora.
  */
-export async function buscarLista({ tipo, cursor }: { tipo?: Tipo; cursor?: string } = {}): Promise<PaginaDeAnuncios | null> {
+export async function buscarLista({
+  tipo,
+  cursor,
+  raio,
+  ponto,
+}: { tipo?: Tipo; cursor?: string; raio?: Raio; ponto?: Ponto } = {}): Promise<PaginaDeAnuncios | null> {
   const busca = new URLSearchParams();
   if (tipo !== undefined) busca.set('tipo', tipo);
   if (cursor !== undefined) busca.set('cursor', cursor);
+  if (ponto) {
+    busca.set('latitude', String(ponto.latitude));
+    busca.set('longitude', String(ponto.longitude));
+    if (raio !== undefined) busca.set('raio', String(raio));
+  }
   const resposta = await pedirAApi(`/anuncios?${busca}`);
   if (resposta.status === 400) return null;
   if (!resposta.ok) throw respostaInesperada(resposta.status, '/anuncios');
