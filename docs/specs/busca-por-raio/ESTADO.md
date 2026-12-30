@@ -23,7 +23,7 @@
 | 05 | Implementação | ☑ | 2026-12-30 | 9 tickets integrados; code review e 4 correções; lint, typecheck, unitários e integração (662 de 663; o CA-60 estourou 30 s e passou isolado) |
 | 06 | Gates e testes | ☑ | 2026-12-30 | G1 a G9 verdes, sem bug novo; CA-60 e dois CA-44 instáveis (BUG-06). Ver `relatorio-gates.md` |
 | 07 | Correção de bugs | ⤳ | | os gates não abriram bug; BUG-01 a BUG-06 são de gravidade baixa e seguem abertos |
-| 08 | PR e merge | ☐ | | |
+| 08 | PR e merge | ☑ | 2026-12-30 | PR 93 mesclado por rebase com a CI verde |
 
 Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (registre o motivo)
 
@@ -40,7 +40,7 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 | Relatório de gates | `docs/specs/busca-por-raio/relatorio-gates.md` |
 | Bugs | `docs/specs/busca-por-raio/bugs.md` |
 | ADRs desta feature | nenhum completo; 5 linhas no registro leve |
-| PR | |
+| PR | [93](https://github.com/alissonmds00/LostPets-v2/pull/93) |
 
 ## Tickets (preenchido durante a etapa 05)
 
@@ -66,4 +66,4 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 
 ## Próximo passo
 
-Molde `08` (PR e merge), na branch `feat/busca-por-raio`. Antes, commitar o relatório, o `bugs.md`, este arquivo e decidir o que versionar de `qa/` (12 MB de capturas). O banco de desenvolvimento está atrasado nas migrations e sem a tabela `cep`: migrar antes de conferir à mão.
+Feature entregue. O banco de desenvolvimento precisa das migrations e da carga de CEP antes de conferir à mão. As capturas e os logs citados no `relatorio-gates.md` (`qa/`) não foram versionados.
