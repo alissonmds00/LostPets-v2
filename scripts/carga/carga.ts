@@ -1,4 +1,4 @@
-// `pnpm run carga`: mede o p95 de `GET /anuncios` com 10 mil anúncios (RNF-01). Fora da CI.
+// `pnpm run carga`: mede o p95 de `GET /anuncios` com 10 mil anúncios, sem raio (RNF-01) e por raio (RNF-23). Fora da CI.
 // Sobe um PostGIS próprio e descartável: não lê o `.env` nem toca no banco de desenvolvimento.
 import { execFileSync, spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import { once } from 'node:events';
@@ -19,10 +19,14 @@ const IMAGEM = 'postgis/postgis:18-3.6-alpine';
 const CONTEINER = `lostpets-carga-${process.pid}`;
 const API = resolve(import.meta.dirname, '../../apps/api/dist');
 const TIPOS = [undefined, 'perdido', 'encontrado', 'doacao'] as const;
+const RAIOS = [2, 50] as const;
+/** O meio da área dos sintéticos e de onde as buscas por raio partem. */
+const PARTIDA = { latitude: -12.5, longitude: -38 };
 
 interface Cenario {
   nome: string;
-  indice: string;
+  /** Vazio no raio, em que o índice é escolha do planejador: o uso do espacial é provado pelo CA-74. */
+  indice?: string;
   seguinte: boolean;
   /** Um só na primeira parte; nas seguintes, um por parte da lista inteira. */
   caminhos: string[];
@@ -80,7 +84,10 @@ async function subirBanco(): Promise<string> {
   return `postgresql://lostpets:lostpets@127.0.0.1:${porta}/lostpets`;
 }
 
-/** Todos Ativos, um terço de cada tipo, três fotos cada, gravados em ordem embaralhada. */
+/**
+ * Todos Ativos, um terço de cada tipo, três fotos cada, gravados em ordem embaralhada. Um em cada dez fica na
+ * partida, para o raio de 2 km também ter partes seguintes.
+ */
 function criarAnuncios(): void {
   sql(`
     INSERT INTO anuncio (tipo, estado, titulo, descricao, especie, bairro, cidade, uf,
@@ -88,7 +95,8 @@ function criarAnuncios(): void {
                          origem_do_ponto)
     SELECT tipo, 'ativo', 'Anúncio sintético ' || n, repeat('Texto sintético. ', 30),
            (ARRAY['cachorro', 'gato', 'outro'])[1 + n / 3 % 3], 'Bairro ' || n % 200, 'Salvador', 'BA',
-           ST_SetSRID(ST_MakePoint(-38.5 + n % 100 / 100.0, -13 + n / 100 % 100 / 100.0), 4326),
+           ST_SetSRID(CASE WHEN n % 10 = 0 THEN ST_MakePoint(${PARTIDA.longitude}, ${PARTIDA.latitude})
+                          ELSE ST_MakePoint(-38.5 + n % 100 / 100.0, -13 + n / 100 % 100 / 100.0) END, 4326),
            publicado_em,
            CASE WHEN tipo <> 'doacao' THEN (publicado_em AT TIME ZONE 'America/Sao_Paulo')::date END,
            '${CONTA_DOS_EXEMPLOS.id}',
@@ -158,24 +166,33 @@ async function pedir(url: string): Promise<{ itens: unknown[]; proximoCursor?: s
 
 /** Percorre a lista inteira de cada filtro e guarda o caminho de cada parte. */
 async function montarCenarios(base: string): Promise<Cenario[]> {
+  const semRaio = TIPOS.map((tipo) => ({
+    filtro: tipo ? `tipo=${tipo}` : 'sem filtro',
+    inicio: tipo ? `/anuncios?tipo=${tipo}` : '/anuncios',
+    // Sem isto, uma lista vazia ou cortada passaria por rápida.
+    minimo: tipo ? Math.floor(ANUNCIOS / 3) : ANUNCIOS,
+    indice: tipo ? 'anuncio_lista_por_tipo_idx' : 'anuncio_lista_idx',
+  }));
+  const porRaio = RAIOS.map((raio) => ({
+    filtro: `raio de ${raio} km`,
+    inicio: `/anuncios?latitude=${PARTIDA.latitude}&longitude=${PARTIDA.longitude}&raio=${raio}`,
+    minimo: ANUNCIOS / 10,
+    indice: undefined,
+  }));
+
   const cenarios: Cenario[] = [];
-  for (const tipo of TIPOS) {
-    const inicio = tipo ? `/anuncios?tipo=${tipo}` : '/anuncios';
+  for (const { filtro, inicio, minimo, indice } of [...semRaio, ...porRaio]) {
     const seguintes: string[] = [];
     let total = 0;
     let caminho: string | undefined = inicio;
     while (caminho) {
       const { itens, proximoCursor }: Awaited<ReturnType<typeof pedir>> = await pedir(base + caminho);
       total += itens.length;
-      caminho = proximoCursor && `${inicio}${tipo ? '&' : '?'}cursor=${proximoCursor}`;
+      caminho = proximoCursor && `${inicio}${inicio.includes('?') ? '&' : '?'}cursor=${proximoCursor}`;
       if (caminho) seguintes.push(caminho);
     }
-    // Sem isto, uma lista vazia ou cortada passaria por rápida.
-    const esperado = tipo ? Math.floor(ANUNCIOS / 3) : ANUNCIOS;
-    if (total < esperado) throw new Error(`${inicio} trouxe ${total} anúncios, e não ${esperado}`);
+    if (total < minimo) throw new Error(`${inicio} trouxe ${total} anúncios, e não ${minimo}`);
 
-    const filtro = tipo ? `tipo=${tipo}` : 'sem filtro';
-    const indice = tipo ? 'anuncio_lista_por_tipo_idx' : 'anuncio_lista_idx';
     cenarios.push({ nome: `${filtro}, primeira parte`, indice, seguinte: false, caminhos: [inicio] });
     cenarios.push({ nome: `${filtro}, partes seguintes`, indice, seguinte: true, caminhos: seguintes });
   }
@@ -206,14 +223,19 @@ async function conferirPlanos(urlDoBanco: string, cenarios: Cenario[]): Promise<
       if (!plano) throw new Error('plano ainda não registrado');
     });
 
-    const problemas = [
-      !plano.includes(indice) && `não usa ${indice}`,
-      !plano.includes('anuncio_foto_ordem_unica') && 'não usa anuncio_foto_ordem_unica',
-      /Seq Scan/.test(plano) && 'lê uma tabela inteira (Seq Scan)',
-      /\bSort\b/.test(plano) && 'ordena fora do índice (Sort)',
-      seguinte && !/Index Cond: .*ROW\(/.test(plano) && 'o cursor não posiciona a leitura do índice',
-    ].filter((problema) => problema !== false);
-    console.log(`  ${problemas.length ? 'FALTA' : 'ok   '} ${nome}: ${problemas.join('; ') || indice}`);
+    // No raio, ordenar o que o índice espacial trouxe é esperado: só não pode ler a tabela inteira.
+    const daLista = indice
+      ? [
+          !plano.includes(indice) && `não usa ${indice}`,
+          !plano.includes('anuncio_foto_ordem_unica') && 'não usa anuncio_foto_ordem_unica',
+          /\bSort\b/.test(plano) && 'ordena fora do índice (Sort)',
+          seguinte && !/Index Cond: .*ROW\(/.test(plano) && 'o cursor não posiciona a leitura do índice',
+        ]
+      : [];
+    const problemas = [/Seq Scan/.test(plano) && 'lê uma tabela inteira (Seq Scan)', ...daLista].filter(
+      (problema) => problema !== false,
+    );
+    console.log(`  ${problemas.length ? 'FALTA' : 'ok   '} ${nome}: ${problemas.join('; ') || (indice ?? 'sem Seq Scan')}`);
     if (problemas.length) faltas.push(`${nome}: ${problemas.join('; ')}\n${plano}`);
   }
 
@@ -281,8 +303,11 @@ async function medir(): Promise<boolean> {
   console.log(`\nMáquina: ${cpus()[0]?.model.trim()}, ${cpus().length} CPUs lógicas, ` +
     `${Math.round(totalmem() / 2 ** 30)} GB, ${sistema()} ${release()}, Node ${process.versions.node}`);
   console.log(`p95 geral: ${total.toFixed(1)} ms em ${todas.length} pedidos (limite: ${LIMITE_P95_MS} ms)`);
-  if (total > LIMITE_P95_MS) console.error('FALHOU: o p95 passou do limite.');
-  return total <= LIMITE_P95_MS;
+  // O RNF-23 vale para cada cenário de raio, e não só para o conjunto.
+  const passou = total <= LIMITE_P95_MS &&
+    cenarios.every(({ indice }, i) => indice || p95(duracoes[i]!) <= LIMITE_P95_MS);
+  if (!passou) console.error('FALHOU: o p95 passou do limite.');
+  return passou;
 }
 
 for (const sinal of ['SIGINT', 'SIGTERM'] as const) {

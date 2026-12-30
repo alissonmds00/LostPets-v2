@@ -85,6 +85,13 @@
       "when": 1798505656668,
       "tag": "0011_consulta_de_cep",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798593749522,
+      "tag": "0012_indice_do_local",
+      "breakpoints": true
     }
   ]
 }
