@@ -11,6 +11,7 @@ export const TEXTO = {
   indisponivel: 'O aparelho não informou a localização',
   imprecisa: 'A localização veio imprecisa demais',
   foraDoBrasil: 'Este ponto fica fora do Brasil',
+  semConexao: 'Não conseguimos conferir o local',
   cepInvalido: 'O CEP tem 8 números',
   cepNaoEncontrado: 'Não encontramos este CEP',
   vazio: 'Não há anúncios',
