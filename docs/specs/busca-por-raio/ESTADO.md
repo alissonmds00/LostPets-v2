@@ -20,7 +20,7 @@
 | 02 | Spec | ☑ | 2026-12-29 | issue 83; a partir daqui, os CAs valem como estão na spec; RNF-23 a RNF-26 |
 | 03 | Protótipo e testes | ☑ | 2026-12-29 | protótipo (27 estados) aprovado, com 7 decisões aplicadas à spec e aos testes; 79 testes de integração, 16 unitários e 3 fluxos E2E pendentes |
 | 04 | Tickets | ☑ | 2026-12-29 | 9 tickets (84 a 92), sub-issues da 83, com bloqueios nativos; auditados |
-| 05 | Implementação | ◐ | 2026-12-29 | |
+| 05 | Implementação | ☑ | 2026-12-30 | 9 tickets integrados; code review e 4 correções; lint, typecheck, unitários e integração (662 de 663; o CA-60 estourou 30 s e passou isolado) |
 | 06 | Gates e testes | ☐ | | |
 | 07 | Correção de bugs | ☐ | | |
 | 08 | PR e merge | ☐ | | |
@@ -60,11 +60,10 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 
 - Ver a seção 11 do `descoberta.md`.
 - Paralelo: 85, 86 e 87; depois 90 e 91. Os tickets 84, 86, 87, 88 e 89 podem passar da meta de tamanho (aceito: dividir criaria tickets só de API ou só de tela).
-- Os arquivos do planejamento (documentos, protótipo e testes pendentes) ainda não foram commitados: precisam entrar em `feat/busca-por-raio` antes do Molde 05, porque as worktrees partem dela.
 - O CA-71 substitui a regra da `endereco-por-cep` de que as leituras públicas não mostram a origem do ponto (só `cidade` fica visível).
 - Termos: o texto não cita a distância; revisar em `conta-e-privacidade`, porque versão nova exige novo aceite.
 - Ao implementar, seguir as regras da skill ponytail, inclusive nos prompts de `wf-implementador` e `wf-corretor`.
 
 ## Próximo passo
 
-Commitar o planejamento em `feat/busca-por-raio` e seguir para o Molde `05` (implementação), em sessão nova. O E2E desta feature ainda não rodou: as portas são as da pilha de desenvolvimento.
+Molde `06` (gates e testes), em sessão nova, na branch `feat/busca-por-raio` (worktree `.claude/worktrees/busca-integracao`). O E2E completo ainda não rodou sobre a ponta final. Falta comentar o p95 na issue 85. O banco de desenvolvimento está atrasado nas migrations e sem a tabela `cep`: migrar antes de conferir à mão.
