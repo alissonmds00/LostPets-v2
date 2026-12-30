@@ -5,8 +5,8 @@ import { BANCO, type Banco } from '../banco/banco.module.js';
 import { CONFIG, type Config } from '../config.js';
 import { codificarCursor, type Posicao } from './cursor.js';
 import { colunasDaDistancia, distanciaPublica } from './distancia.js';
-import { anuncio, anuncioFoto } from './esquema.js';
-import { urlDaFoto } from './foto.js';
+import { anuncio } from './esquema.js';
+import { fotoPrincipalDoAnuncio, urlDaFoto } from './foto.js';
 import { pontoAproximado } from './ponto.js';
 
 @Injectable()
@@ -21,13 +21,7 @@ export class ListaConsulta {
     limite: number,
     { tipo, ponto, raio, depoisDe }: { tipo?: Tipo; ponto?: Ponto; raio?: Raio; depoisDe?: Posicao } = {},
   ) {
-    const fotoPrincipal = this.banco
-      .select({ chave: anuncioFoto.chave })
-      .from(anuncioFoto)
-      .where(eq(anuncioFoto.anuncioId, anuncio.id))
-      .orderBy(anuncioFoto.ordem)
-      .limit(1)
-      .as('foto_principal');
+    const fotoPrincipal = fotoPrincipalDoAnuncio(this.banco);
 
     // As colunas são citadas uma a uma para a coordenada nunca sair do banco.
     const linhas = await this.banco

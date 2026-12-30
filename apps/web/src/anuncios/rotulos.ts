@@ -1,4 +1,14 @@
-import type { Desfecho, Especie, ItemDaLista, PontoDePartida, Porte, Raio, Sexo, Tipo } from '@lost-pets/contracts';
+import type {
+  Desfecho,
+  Especie,
+  ItemDaLista,
+  PontoDePartida,
+  Porte,
+  ProprioAnuncio,
+  Raio,
+  Sexo,
+  Tipo,
+} from '@lost-pets/contracts';
 
 export const ROTULO_DO_TIPO: Record<Tipo, string> = {
   perdido: 'Perdido',
@@ -21,6 +31,14 @@ export const ROTULO_DO_PORTE: Record<Porte, string> = {
   pequeno: 'Pequeno',
   medio: 'Médio',
   grande: 'Grande',
+};
+
+export const ROTULO_DO_ESTADO: Record<ProprioAnuncio['estado'], string> = {
+  ativo: 'Ativo',
+  em_analise: 'Em análise',
+  encerrado: 'Encerrado',
+  expirado: 'Expirado',
+  suspenso: 'Suspenso',
 };
 
 export const ROTULO_DO_DESFECHO: Record<Desfecho, string> = {

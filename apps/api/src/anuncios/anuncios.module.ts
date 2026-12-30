@@ -16,11 +16,13 @@ import { PermissaoController } from './permissao.controller.js';
 import { PublicarController } from './publicar.controller.js';
 import { ProprioAnuncioConsulta } from './proprio-anuncio.consulta.js';
 import { ProprioAnuncioController } from './proprio-anuncio.controller.js';
+import { PropriosAnunciosConsulta } from './proprios-anuncios.consulta.js';
+import { PropriosAnunciosController } from './proprios-anuncios.controller.js';
 import { Publicacao } from './publicar.js';
 
 @Module({
   imports: [IdentidadeModule, LocalizacaoModule],
-  controllers: [ListaController, DetalheController, PublicarController, PermissaoController, ProprioAnuncioController, EditarController, EncerrarController],
-  providers: [ListaConsulta, DetalheConsulta, Publicacao, LimiteDeAnuncios, Fotos, ProprioAnuncioConsulta, ExigirEditavel, Edicao, Encerramentos],
+  controllers: [ListaController, DetalheController, PublicarController, PermissaoController, ProprioAnuncioController, PropriosAnunciosController, EditarController, EncerrarController],
+  providers: [ListaConsulta, DetalheConsulta, Publicacao, LimiteDeAnuncios, Fotos, ProprioAnuncioConsulta, PropriosAnunciosConsulta, ExigirEditavel, Edicao, Encerramentos],
 })
 export class AnunciosModule {}

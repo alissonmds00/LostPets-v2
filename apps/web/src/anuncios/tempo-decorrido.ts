@@ -30,15 +30,24 @@ export function tempoDecorrido(anuncio: DatasDoAnuncio, agora: Date): string {
   return contar(dia, hoje);
 }
 
-/** Para o detalhe: "há 2 dias (21 de dezembro)". O ano entra quando não é o corrente. */
-export function tempoDecorridoComData(anuncio: DatasDoAnuncio, agora: Date): string {
-  const { dia, hoje } = diasDoAnuncio(anuncio, agora);
-  const data = new Intl.DateTimeFormat('pt-BR', {
+/** "21 de dezembro", de um dia `AAAA-MM-DD`. O ano entra quando não é o corrente. */
+function dataPorExtenso(dia: string, hoje: string): string {
+  return new Intl.DateTimeFormat('pt-BR', {
     day: 'numeric',
     month: 'long',
     year: dia.slice(0, 4) === hoje.slice(0, 4) ? undefined : 'numeric',
     // O dia já está resolvido: formatá-lo em outro fuso o deslocaria.
     timeZone: 'UTC',
   }).format(new Date(dia));
-  return `${contar(dia, hoje)} (${data})`;
+}
+
+/** O dia de um instante no fuso de Brasília, por extenso. */
+export function diaPorExtenso(instante: string, agora: Date): string {
+  return dataPorExtenso(formatoDoDia.format(new Date(instante)), formatoDoDia.format(agora));
+}
+
+/** Para o detalhe: "há 2 dias (21 de dezembro)". */
+export function tempoDecorridoComData(anuncio: DatasDoAnuncio, agora: Date): string {
+  const { dia, hoje } = diasDoAnuncio(anuncio, agora);
+  return `${contar(dia, hoje)} (${dataPorExtenso(dia, hoje)})`;
 }
