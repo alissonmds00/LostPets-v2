@@ -21,7 +21,7 @@ export async function buscarPermissao(): Promise<PermissaoDePublicar | 'falha'> 
   }
 }
 
-export type RespostaDoEncerramento = 'encerrado' | 'sem-sessao' | 'falta-aceite' | 'falha';
+export type RespostaDoEncerramento = 'encerrado' | 'sem-sessao' | 'falta-aceite' | 'recusado' | 'falha';
 
 export async function gravarEncerramento(id: string, desfecho: Desfecho): Promise<RespostaDoEncerramento> {
   // Um id malformado nem vira endereço: poderia apontar para outro caminho da API.
@@ -36,8 +36,12 @@ export async function gravarEncerramento(id: string, desfecho: Desfecho): Promis
     });
     if (resposta.ok) return 'encerrado';
     if (resposta.status === 401) return 'sem-sessao';
-    if (resposta.status === 403 && erroDaApiSchema.parse(await resposta.json()).codigo === 'falta_aceite') {
-      return 'falta-aceite';
+    // O anúncio mudou com a tela aberta: saiu do estado, sumiu ou não é desta conta.
+    if (resposta.status === 404 || resposta.status === 409) return 'recusado';
+    if (resposta.status === 403) {
+      const { codigo } = erroDaApiSchema.parse(await resposta.json());
+      if (codigo === 'falta_aceite') return 'falta-aceite';
+      if (codigo === 'anuncio_de_outra_conta') return 'recusado';
     }
     throw respostaInesperada(resposta.status, '/conta/anuncios/{id}/encerramento');
   } catch (erro) {

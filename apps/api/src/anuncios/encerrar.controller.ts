@@ -19,6 +19,7 @@ import {
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
+import { CamposRecusados } from '../erros/recusa.js';
 import { ConferirOrigem, ExigirAceite, type PedidoComConta } from '../identidade/index.js';
 import { Encerramentos } from './encerrar.js';
 
@@ -34,7 +35,10 @@ export class EncerrarController {
   async encerrar(
     @Req() { conta, id: codigoDaRequisicao }: PedidoComConta,
     @Param('id') id: string,
-    @Body({ schema: pedidoDeEncerramentoSchema, pipes: [new StandardSchemaValidationPipe()] })
+    @Body({
+      schema: pedidoDeEncerramentoSchema,
+      pipes: [new StandardSchemaValidationPipe({ exceptionFactory: () => new CamposRecusados(['desfecho']) })],
+    })
     { desfecho }: PedidoDeEncerramento,
   ): Promise<Encerramento> {
     if (!idDoAnuncioSchema.safeParse(id).success) throw new NotFoundException();

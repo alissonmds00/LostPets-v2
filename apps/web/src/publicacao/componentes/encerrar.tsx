@@ -40,7 +40,7 @@ export function Encerrar({ anuncio: { id, tipo, titulo, estado }, opcoes }: Prop
     setGravando(true);
     // Na transição, o redirecionamento da ação chega a quem navega.
     iniciar(async () => {
-      let resposta: 'encerrado' | 'falha' = 'falha';
+      let resposta: Awaited<ReturnType<typeof encerrarAnuncio>> = 'falha';
       try {
         resposta = await encerrarAnuncio(id, desfecho);
       } catch (excecao) {
@@ -55,6 +55,8 @@ export function Encerrar({ anuncio: { id, tipo, titulo, estado }, opcoes }: Prop
       }
       iniciar(() => {
         setGravando(false);
+        // Lido de novo, o anúncio mostra a mesma tela de quem abre agora.
+        if (resposta === 'recusado') return router.refresh();
         setFalhou(true);
       });
     });

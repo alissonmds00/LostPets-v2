@@ -4,7 +4,7 @@ import { buscarParaEncerrar } from '@/anuncios/api-proprio';
 import { buscarPropriaConta, temCookieDeSessao } from '@/identidade/api';
 import { ENTRAR, TERMOS, urlComOrigem } from '@/identidade/rotas';
 import { AnuncioNaoAbriu } from '@/publicacao/componentes/tela-editar';
-import { TelaEncerrar } from '@/publicacao/componentes/tela-encerrar';
+import { EncerrarDeOutraConta, TelaEncerrar, telaDoQueNaoSeEncerra } from '@/publicacao/componentes/tela-encerrar';
 import { urlDeEncerrar } from '@/publicacao/rotas';
 
 export const metadata: Metadata = { title: 'Encerrar anúncio' };
@@ -21,7 +21,9 @@ export default async function Pagina({ params }: PageProps<'/anuncios/[id]/encer
   if (conta.faltaAceite) redirect(urlComOrigem(TERMOS, urlDeEncerrar(id)));
   const anuncio = await buscarParaEncerrar(id);
   if (anuncio === 'falha') return <AnuncioNaoAbriu href={urlDeEncerrar(id)} />;
+  if (anuncio === 'nao-existe') notFound();
+  if (anuncio === 'de-outra-conta') return <EncerrarDeOutraConta />;
   // Encerrar vale nos mesmos estados que editar.
-  if (anuncio === 'nao-existe' || anuncio === 'de-outra-conta' || !anuncio.podeEditar) notFound();
+  if (!anuncio.podeEditar) return telaDoQueNaoSeEncerra(anuncio.estado) || notFound();
   return <TelaEncerrar anuncio={anuncio} />;
 }

@@ -1,8 +1,12 @@
 import { DESFECHOS_DO_TIPO } from '@lost-pets/contracts';
+import Link from 'next/link';
 import type { AnuncioAEncerrar } from '@/anuncios/api-proprio';
+import { botao } from '@/anuncios/componentes/botao';
 import { Moldura } from '@/anuncios/componentes/moldura';
+import { Recado } from '@/anuncios/componentes/recado';
 import { cidadeComUf } from '@/anuncios/rotulos';
 import { PaginaEmDuasPartes } from '@/identidade/componentes/pagina-em-duas-partes';
+import { MEUS_ANUNCIOS } from '../rotas';
 import { CartazPequeno } from './cartaz-pequeno';
 import { Encerrar } from './encerrar';
 
@@ -24,6 +28,50 @@ export function TelaEncerrar({ anuncio }: { anuncio: AnuncioAEncerrar }) {
       >
         <Encerrar anuncio={{ id, tipo, titulo, estado }} opcoes={DESFECHOS_DO_TIPO[tipo]} />
       </PaginaEmDuasPartes>
+    </Moldura>
+  );
+}
+
+const MOTIVO: Partial<Record<AnuncioAEncerrar['estado'], string>> = {
+  expirado: 'Ele está Expirado: saiu do ar pelo prazo.',
+  suspenso: 'Ele está Suspenso: foi retirado do ar pela administração.',
+};
+
+/** `undefined` para o estado sem tela própria. */
+export function telaDoQueNaoSeEncerra(estado: AnuncioAEncerrar['estado']) {
+  const motivo = MOTIVO[estado];
+  return (
+    motivo && (
+      <SemPergunta
+        titulo="Este anúncio não pode mais ser encerrado"
+        texto={`${motivo} Só dá para encerrar um anúncio enquanto ele está no ar ou em análise.`}
+      />
+    )
+  );
+}
+
+export function EncerrarDeOutraConta() {
+  return (
+    <SemPergunta
+      titulo="Este anúncio é de outra conta"
+      texto="Só quem publicou pode encerrar. Se ele é seu, entre com a conta que você usou para publicar."
+    />
+  );
+}
+
+function SemPergunta(recado: { titulo: string; texto: string }) {
+  return (
+    <Moldura>
+      <div className="margem-pagina">
+        <Recado
+          {...recado}
+          acao={
+            <Link href={MEUS_ANUNCIOS} className={`${botao.principal} w-full sm:w-auto sm:min-w-52`}>
+              Ver meus anúncios
+            </Link>
+          }
+        />
+      </div>
     </Moldura>
   );
 }
