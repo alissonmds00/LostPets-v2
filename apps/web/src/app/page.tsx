@@ -11,7 +11,8 @@ import {
   TelaFalhaDaLista,
   TelaLista,
 } from '@/anuncios/componentes/tela-lista';
-import { COOKIE_DO_PONTO, lerPontoDePartida } from '@/anuncios/ponto-de-partida';
+import { COOKIE_DO_PONTO } from '@/anuncios/cookie-do-ponto';
+import { lerPontoDePartida } from '@/anuncios/ponto-de-partida';
 
 /** A página e o título dela dividem a mesma consulta. */
 const buscarDaVisita = cache((tipo?: Tipo, cursor?: string, raio?: Raio, ponto?: Ponto) =>
@@ -54,7 +55,7 @@ export default async function Pagina({ searchParams }: PageProps<'/'>) {
   const { tipo, cursor, raio, ponto } = await lerConsulta(searchParams);
   if (!tipo.success) return <TelaEnderecoInvalido />;
   const pagina = await buscarDaVisita(tipo.data, cursor, raio, ponto).catch(registrarFalha);
-  if (pagina === 'falha') return <TelaFalhaDaLista tipo={tipo.data} raio={raio} cursor={cursor} />;
+  if (pagina === 'falha') return <TelaFalhaDaLista tipo={tipo.data} raio={raio} ponto={ponto} cursor={cursor} />;
   if (!pagina) return <TelaEnderecoInvalido />;
   return <TelaLista pagina={pagina} tipo={tipo.data} raio={raio} ponto={ponto} cursor={cursor} />;
 }

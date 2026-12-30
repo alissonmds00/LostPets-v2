@@ -1,7 +1,7 @@
-import type { PaginaDeAnuncios, Ponto, Raio, Tipo } from '@lost-pets/contracts';
+import type { PaginaDeAnuncios, PontoDePartida, Raio, Tipo } from '@lost-pets/contracts';
 import Link from 'next/link';
 import { RAIZ, urlDaLista } from '../rotas';
-import { ROTULO_DO_TIPO } from '../rotulos';
+import { ROTULO_DO_TIPO, rotuloDoPonto } from '../rotulos';
 import { botao } from './botao';
 import { FalhaAoCarregar } from './falha-ao-carregar';
 import { ListaDeAnuncios } from './lista-de-anuncios';
@@ -16,16 +16,18 @@ interface Props {
   tipo?: Tipo;
   /** Só existe com ponto de partida. */
   raio?: Raio;
-  ponto?: Ponto;
+  ponto?: PontoDePartida;
   /** O da URL, quando a tela não começa pela primeira parte. */
   cursor?: string;
 }
 
 export function TelaLista({ pagina, tipo, raio, ponto, cursor }: Props) {
-  const resultado = raio && `${pagina.itens.length ? 'Anúncios' : 'Nenhum anúncio'} a até ${raio} km de você`;
+  const lugar = raio && ponto ? `a até ${raio} km de ${rotuloDoPonto(ponto)}` : 'do Brasil todo';
+  // Toda troca vai ao começo da lista: a partir de um cursor, não achar nada não quer dizer que não há anúncio.
+  const resultado = cursor ? undefined : `${pagina.itens.length ? 'Anúncios' : 'Nenhum anúncio'} ${lugar}`;
   return (
     <Moldura>
-      <NavegacaoDaLista tipo={tipo} raio={raio} resultado={resultado}>
+      <NavegacaoDaLista tipo={tipo} raio={raio} ponto={ponto} resultado={resultado}>
         {pagina.itens.length === 0 ? (
           <div className="margem-pagina">
             {cursor ? (
@@ -34,7 +36,7 @@ export function TelaLista({ pagina, tipo, raio, ponto, cursor }: Props) {
                 nivel="h2"
                 titulo={tipo ? `Não há anúncios de ${ROTULO_DO_TIPO[tipo]} mais antigos` : 'Não há anúncios mais antigos'}
                 texto="Não sobrou anúncio a partir deste ponto da lista. Volte ao começo para ver os que estão no ar."
-                acao={<VoltarAosRecentes tipo={tipo} />}
+                acao={<VoltarAosRecentes tipo={tipo} raio={raio} />}
               />
             ) : tipo ? (
               <Recado
@@ -55,14 +57,14 @@ export function TelaLista({ pagina, tipo, raio, ponto, cursor }: Props) {
           <>
             {cursor && (
               <p className="margem-pagina pb-6">
-                <VoltarAosRecentes tipo={tipo} />
+                <VoltarAosRecentes tipo={tipo} raio={raio} />
               </p>
             )}
             {/* A chave recomeça a lista quando a navegação muda de filtro, de ponto ou de parte sem recarregar a página. */}
             <ListaDeAnuncios
               key={[tipo, raio, ponto?.latitude, ponto?.longitude, cursor].join()}
               parteInicial={pagina}
-              tipo={tipo}
+              busca={{ tipo, raio, ponto }}
               agora={new Date()}
             />
           </>
@@ -73,10 +75,10 @@ export function TelaLista({ pagina, tipo, raio, ponto, cursor }: Props) {
 }
 
 /** A lista não veio (CA-14): o título e o filtro em uso ficam, e a nova tentativa é do mesmo endereço. */
-export function TelaFalhaDaLista({ tipo, raio, cursor }: { tipo?: Tipo; raio?: Raio; cursor?: string }) {
+export function TelaFalhaDaLista({ tipo, raio, ponto, cursor }: Omit<Props, 'pagina'>) {
   return (
     <Moldura>
-      <NavegacaoDaLista tipo={tipo} raio={raio}>
+      <NavegacaoDaLista tipo={tipo} raio={raio} ponto={ponto} resultado="Não foi possível carregar os anúncios">
         <div className="margem-pagina">
           <FalhaAoCarregar nivel="h2" href={urlDaLista({ tipo, raio, cursor })} />
         </div>
@@ -100,11 +102,11 @@ export function TelaEnderecoInvalido() {
   );
 }
 
-/** Para quem está além da primeira parte: o começo da lista, com o filtro em uso. */
-function VoltarAosRecentes({ tipo }: { tipo?: Tipo }) {
+/** Para quem está além da primeira parte: o começo da lista, com os filtros em uso. */
+function VoltarAosRecentes({ tipo, raio }: { tipo?: Tipo; raio?: Raio }) {
   return (
     <Link
-      href={urlDaLista({ tipo })}
+      href={urlDaLista({ tipo, raio })}
       className="inline-flex min-h-11 items-center font-bold underline underline-offset-4 hover:decoration-2"
     >
       Voltar aos anúncios mais recentes
