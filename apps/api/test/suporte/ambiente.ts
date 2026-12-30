@@ -230,23 +230,25 @@ export async function criarAmbiente({
 
     async inserirAnuncio(dados, contaId = CONTA_DOS_EXEMPLOS.id) {
       const conexao = await banco.connect();
+      const { desfecho, encerradoEm } = encerramentoDe(dados.estado);
       try {
         await conexao.query('BEGIN');
         const { rows } = await conexao.query<{ id: string }>(
           `INSERT INTO anuncio (
              tipo, estado, titulo, descricao, especie, nome, sexo, porte, cor, ponto_de_referencia,
              bairro, cidade, uf, localizacao_aproximada, publicado_em, data_do_ocorrido, conta_id,
-             origem_do_ponto
+             origem_do_ponto, desfecho, encerrado_em
            ) VALUES (
              $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
              $11, $12, $13, ST_SetSRID(ST_MakePoint($14::float8, $15::float8), 4326), $16, $17, $18,
-             $19
+             $19, $20, $21
            ) RETURNING id`,
           [
             dados.tipo, dados.estado, dados.titulo, dados.descricao, dados.especie,
             dados.nome, dados.sexo, dados.porte, dados.cor, dados.pontoDeReferencia,
             dados.bairro, dados.cidade, dados.uf, dados.longitude, dados.latitude,
             dados.publicadoEm, dados.dataDoOcorrido, contaId, dados.origemDoPonto ?? 'aparelho',
+            desfecho, encerradoEm,
           ],
         );
         const { id } = rows[0]!;
@@ -274,7 +276,13 @@ export async function criarAmbiente({
     },
 
     async mudarEstado(anuncioId, estado) {
-      await banco.query('UPDATE anuncio SET estado = $2 WHERE id = $1', [anuncioId, estado]);
+      const { desfecho, encerradoEm } = encerramentoDe(estado);
+      await banco.query('UPDATE anuncio SET estado = $2, desfecho = $3, encerrado_em = $4 WHERE id = $1', [
+        anuncioId,
+        estado,
+        desfecho,
+        encerradoEm,
+      ]);
     },
 
     viaCep,
@@ -284,6 +292,12 @@ export async function criarAmbiente({
     },
   };
   return { ambiente, urlDaApi, urlDoSite, banco, versaoDosTermos: app.get(VersaoDosTermos, { strict: false }) };
+}
+
+/** O banco exige desfecho e data em Encerrado, e os recusa nos outros estados (CA-80). */
+function encerramentoDe(estado: Estado) {
+  const encerrado = estado === 'encerrado';
+  return { desfecho: encerrado ? 'outro' : null, encerradoEm: encerrado ? new Date().toISOString() : null };
 }
 
 export async function lerResposta(resposta: Response): Promise<Resposta> {

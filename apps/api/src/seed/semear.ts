@@ -100,11 +100,13 @@ export async function semear({
 }
 
 function linhaDoAnuncio(exemplo: Exemplo, hoje: Date) {
-  const { slug: _, estado = 'ativo', latitude, longitude, publicadoHa, ocorridoHa, ...campos } = exemplo;
+  const { slug: _, estado = 'ativo', latitude, longitude, publicadoHa, ocorridoHa, encerramento, ...campos } = exemplo;
   const haDias = (dias: number) => new Date(hoje.getTime() - dias * 86_400_000);
   return {
     ...campos,
     estado,
+    desfecho: encerramento?.desfecho ?? null,
+    encerradoEm: encerramento ? haDias(encerramento.ha) : null,
     contaId: CONTA_DOS_EXEMPLOS.id,
     origemDoPonto: 'aparelho' as const,
     // Campo ausente vira NULL também na atualização.
