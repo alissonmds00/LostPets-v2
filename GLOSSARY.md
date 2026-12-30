@@ -73,7 +73,7 @@ Dia em que o pet sumiu ou foi encontrado, sem hora. Não existe em anúncio de D
 _Avoid_: data do anúncio, data de publicação
 
 **Desfecho**:
-Resultado informado pelo anunciante ao encerrar o anúncio: Reencontrado, Adotado ou Outro.
+Resultado informado pelo anunciante ao encerrar o anúncio: Reencontrado, Adotado ou Outro. Perdido não aceita Adotado, e Doação não aceita Reencontrado.
 _Avoid_: motivo, resultado
 
 **Taxa de reencontro**:
@@ -91,7 +91,7 @@ Estado de um anúncio visível a todos e com contato disponível a interessados.
 _Avoid_: publicado, aberto
 
 **Encerrado**:
-Estado de um anúncio que o anunciante finalizou, sempre com um desfecho.
+Estado de um anúncio que o anunciante finalizou, sempre com um desfecho. É definitivo.
 _Avoid_: resolvido, fechado, concluído
 
 **Expirado**:

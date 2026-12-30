@@ -81,7 +81,7 @@ Quem perde ou encontra um pet precisa falar rápido com a pessoa certa, perto da
 
 | Estado | Entra quando | Visível | Sai para |
 |---|---|---|---|
-| Em análise | foto pendente ou 3 denúncias | não | Ativo, Suspenso |
+| Em análise | foto pendente ou 3 denúncias | não | Ativo, Encerrado, Suspenso |
 | Ativo | verificação aprovada, liberação ou renovação | sim | Em análise, Encerrado, Expirado, Suspenso |
 | Encerrado | anunciante informa Reencontrado, Adotado ou Outro | não | fim |
 | Expirado | 60 dias sem renovação, com aviso 7 dias antes | não | Ativo, por renovação |

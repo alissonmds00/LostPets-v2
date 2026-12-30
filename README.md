@@ -129,4 +129,6 @@ Concluída: `publicar-pet`, publicação e edição de anúncios ([`ESTADO.md`](
 Concluída: `endereco-por-cep`, localização pelo CEP ou pela cidade ([`ESTADO.md`](docs/specs/endereco-por-cep/ESTADO.md)). Falta conferir 30 CEPs no mapa ([issue 80](https://github.com/alissonmds00/LostPets-v2/issues/80)).
 
 Concluída: `busca-por-raio`, filtro por distância, sem conta ([`ESTADO.md`](docs/specs/busca-por-raio/ESTADO.md)). Ficaram seis bugs de gravidade baixa ([`bugs.md`](docs/specs/busca-por-raio/bugs.md)).
+
+Em andamento: `gerir-anuncio`, lista dos próprios anúncios e encerramento com desfecho ([`ESTADO.md`](docs/specs/gerir-anuncio/ESTADO.md)).
 <!-- sd:fim:status -->
