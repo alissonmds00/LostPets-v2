@@ -21,6 +21,9 @@ interface Cep {
   situacao: 'digitando' | 'invalido' | 'consultando' | 'nao-encontrado' | 'falha';
 }
 
+/** Do navegador ao web. Acima da espera do web pela API, para a resposta dele chegar antes. */
+const ESPERA_DA_CONFERENCIA_MS = 10_000;
+
 const CEP_VAZIO: Cep = { texto: '', situacao: 'digitando' };
 
 const ERRO_DO_CEP: Partial<Record<Cep['situacao'], string>> = {
@@ -122,7 +125,12 @@ export function LocalDaBusca() {
       const resposta = await pedirAoAparelho();
       if (resposta.em === 'obtida') {
         const { latitude, longitude } = resposta;
-        const onde = await conferirPonto({ latitude, longitude });
+        // shortcut: a ação presa não é cancelada, e as seguintes esperam por ela até a troca de filtro ou a queda da
+        // conexão. Se isso aparecer no uso, trocar a ação por um `fetch` com `AbortSignal`.
+        const onde = await Promise.race([
+          conferirPonto({ latitude, longitude }),
+          new Promise<'falha'>((resolver) => setTimeout(resolver, ESPERA_DA_CONFERENCIA_MS, 'falha')),
+        ]);
         if (onde === 'dentro') return await partirDe({ latitude, longitude }, este);
         if (onde === 'fora') motivo = FORA_DO_BRASIL;
       } else if (resposta.em === 'negada') motivo = NEGADA;

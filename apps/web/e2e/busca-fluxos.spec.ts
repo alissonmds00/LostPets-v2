@@ -190,6 +190,18 @@ test(
     await expect(campoDoCep(page)).toBeVisible();
     await expect(pertoDeMim(page)).toHaveText('Tentar de novo');
     await sistema.simularApi('normal');
+
+    // A conferência presa entre o navegador e o web termina na mesma falha. Por último: a ação presa segura as outras.
+    await page.reload();
+    await page.clock.install();
+    await page.route('**/*', (rota) => (rota.request().headers()['next-action'] ? undefined : rota.fallback()));
+    await trocar(page).click();
+    const conferencia = page.waitForRequest((pedido) => Boolean(pedido.headers()['next-action']));
+    await pertoDeMim(page).click();
+    await conferencia;
+    await page.clock.fastForward(10_000);
+    await expect(principal(page)).toContainText(TEXTO.semConexao);
+    await expect(pertoDeMim(page)).toHaveText('Tentar de novo');
   },
 );
 
