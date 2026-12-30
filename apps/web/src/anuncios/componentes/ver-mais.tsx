@@ -64,7 +64,7 @@ export function useVerMais<Item>({ parteInicial, pedir, focar }: Opcoes<Item>) {
     });
   }
 
-  return { itens, cursor, lista, verMais, carregando, falhou, anuncio: carregando ? 'Carregando mais anúncios' : aviso };
+  return { itens, cursor, lista, verMais, carregando, falhou, aviso: carregando ? 'Carregando mais anúncios' : aviso };
 }
 
 interface Props {
@@ -73,17 +73,17 @@ interface Props {
   verMais: (evento: MouseEvent) => void;
   carregando: boolean;
   falhou: boolean;
-  anuncio: string;
+  aviso: string;
   tituloDaFalha: string;
   classe: string;
   classeDoBotao: string;
 }
 
-export function VerMais({ href, verMais, carregando, falhou, anuncio, tituloDaFalha, classe, classeDoBotao }: Props) {
+export function VerMais({ href, verMais, carregando, falhou, aviso, tituloDaFalha, classe, classeDoBotao }: Props) {
   return (
     <>
       <p role="status" className="sr-only">
-        {anuncio}
+        {aviso}
       </p>
       {href && (
         <div className={`flex flex-col items-center gap-5 ${classe}`}>
