@@ -1,5 +1,4 @@
 // Consulta de CEP do visitante, o ponto de partida sem conta: CA-69 e CA-70. A de quem publica é a `cep.test.ts`.
-// Para ativar um teste, confira os nomes em `suporte/busca.ts` e apague a linha `skip('pendente: CA-xx')`.
 import { describe, expect, test } from 'vitest';
 import { CODIGO, consultarCepDoVisitante, type CepDoVisitante } from '../suporte/busca.js';
 import { CEP_SO_DO_VIACEP, cenarioDeCep, CEPS } from '../suporte/cep.js';
@@ -14,8 +13,7 @@ function esperarSemCep(texto: string, cep: string) {
 }
 
 describe('CA-69 consultar um CEP sem conta', () => {
-  test.for(['01001000', '01001-000', '  01001-000  '])('CA-69 aceita "%s" sem sessão', async (cep, { skip }) => {
-    skip('pendente: CA-69');
+  test.for(['01001000', '01001-000', '  01001-000  '])('CA-69 aceita "%s" sem sessão', async (cep) => {
     // Arrange
     const cenario = await cenarioDeCep();
     // Act
@@ -26,8 +24,7 @@ describe('CA-69 consultar um CEP sem conta', () => {
     expect(cenario.viaCep.chamadas()).toBe(0);
   });
 
-  test('CA-69 com conta que não aceitou os termos, também responde', async ({ skip }) => {
-    skip('pendente: CA-69');
+  test('CA-69 com conta que não aceitou os termos, também responde', async () => {
     // Arrange
     const cenario = await cenarioDeCep();
     const { aparelho } = await usuarioSemAceite(cenario);
@@ -37,8 +34,7 @@ describe('CA-69 consultar um CEP sem conta', () => {
     esperarSucesso(resposta);
   });
 
-  test('CA-69 não há limite de consultas', async ({ skip }) => {
-    skip('pendente: CA-69');
+  test('CA-69 não há limite de consultas', async () => {
     // Arrange: o limite de quem publica é 1.
     const cenario = await cenarioDeCep({ limiteDeConsultas: 1 });
     const aparelho = cenario.aparelho();
@@ -56,8 +52,7 @@ describe('CA-69 consultar um CEP sem conta', () => {
     { caso: 'vazio', cep: '' },
     { caso: 'ausente', cep: undefined },
     { caso: 'número em vez de texto', cep: 40020000 },
-  ])('CA-69 $caso responde 400', async ({ cep }, { skip }) => {
-    skip('pendente: CA-69');
+  ])('CA-69 $caso responde 400', async ({ cep }) => {
     // Arrange
     const cenario = await cenarioDeCep();
     // Act
@@ -71,8 +66,7 @@ describe('CA-69 consultar um CEP sem conta', () => {
   test.for([
     { caso: 'que só o ViaCEP conhece', cep: CEP_SO_DO_VIACEP },
     { caso: 'que ninguém conhece', cep: CEP_DESCONHECIDO },
-  ])('CA-69 CEP fora da tabela, $caso, responde 404 sem chamar o ViaCEP', async ({ cep }, { skip }) => {
-    skip('pendente: CA-69');
+  ])('CA-69 CEP fora da tabela, $caso, responde 404 sem chamar o ViaCEP', async ({ cep }) => {
     // Arrange
     const cenario = await cenarioDeCep();
     // Act
@@ -83,8 +77,7 @@ describe('CA-69 consultar um CEP sem conta', () => {
     expect(cenario.viaCep.chamadas()).toBe(0);
   });
 
-  test('CA-69 com o banco indisponível, responde 503', async ({ skip }) => {
-    skip('pendente: CA-69');
+  test('CA-69 com o banco indisponível, responde 503', async () => {
     // Arrange
     const cenario = await cenarioDeCep();
     await cenario.derrubarBanco();
@@ -101,8 +94,7 @@ describe('CA-70 o ponto sai aproximado e o CEP não fica em lugar nenhum', () =>
   test.for([
     { caso: CEPS.salvador, latitude: -12.97, longitude: -38.51 },
     { caso: CEPS.noronha, latitude: -3.84, longitude: -32.41 },
-  ])('CA-70 o ponto do CEP de $caso.cidade sai arredondado', async ({ caso, latitude, longitude }, { skip }) => {
-    skip('pendente: CA-70');
+  ])('CA-70 o ponto do CEP de $caso.cidade sai arredondado', async ({ caso, latitude, longitude }) => {
     // Arrange
     const cenario = await cenarioDeCep();
     // Act
@@ -112,8 +104,7 @@ describe('CA-70 o ponto sai aproximado e o CEP não fica em lugar nenhum', () =>
     expect(resposta.json<CepDoVisitante>()).toMatchObject({ latitude, longitude });
   });
 
-  test('CA-70 sucesso, recusas e falhas não deixam o CEP nem o ponto nos logs ou no banco', async ({ skip }) => {
-    skip('pendente: CA-70');
+  test('CA-70 sucesso, recusas e falhas não deixam o CEP nem o ponto nos logs ou no banco', async () => {
     // Arrange
     const cenario = await cenarioDeCep();
     const aparelho = cenario.aparelho();
