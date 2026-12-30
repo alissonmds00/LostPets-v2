@@ -43,6 +43,8 @@ export class ProprioAnuncioConsulta {
         estado: anuncio.estado,
         origemDoPonto: anuncio.origemDoPonto,
         contaId: anuncio.contaId,
+        desfecho: anuncio.desfecho,
+        encerradoEm: anuncio.encerradoEm,
       })
       .from(anuncio)
       .where(eq(anuncio.id, id));
@@ -65,6 +67,7 @@ export class ProprioAnuncioConsulta {
     return {
       ...(informados as Partial<ProprioAnuncio>),
       publicadoEm: linha.publicadoEm.toISOString(),
+      encerradoEm: linha.encerradoEm?.toISOString(),
       contato,
       fotos: fotos.map(({ id: fotoId, chave }) => ({ id: fotoId, url: urlDaFoto(this.config.FOTOS_URL_BASE, chave) })),
       podeEditar: podeEditar(linha.estado),

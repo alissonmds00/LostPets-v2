@@ -371,8 +371,7 @@ describe('CA-81 quem não pode encerrar', () => {
 });
 
 describe('CA-82 repetição e concorrência', () => {
-  test('CA-82 repetir com o mesmo desfecho responde sucesso, com a mesma data e um só registro', async ({ skip }) => {
-    skip('pendente: CA-82');
+  test('CA-82 repetir com o mesmo desfecho responde sucesso, com a mesma data e um só registro', async () => {
     // Arrange
     const { cenario, aparelho, id } = await comAnuncio();
     const primeira = esperarEncerrado(await encerrar(aparelho, id, 'reencontrado'), 'reencontrado');
@@ -385,8 +384,7 @@ describe('CA-82 repetição e concorrência', () => {
     expect(await registrosDeEncerramento(cenario)).toHaveLength(1);
   });
 
-  test('CA-82 dois pedidos iguais ao mesmo tempo respondem sucesso, com uma data e um registro', async ({ skip }) => {
-    skip('pendente: CA-82');
+  test('CA-82 dois pedidos iguais ao mesmo tempo respondem sucesso, com uma data e um registro', async () => {
     // Arrange
     const { cenario, aparelho, id } = await comAnuncio();
     // Act
@@ -402,8 +400,7 @@ describe('CA-82 repetição e concorrência', () => {
     expect(await registrosDeEncerramento(cenario)).toHaveLength(1);
   });
 
-  test('CA-82 outro desfecho depois de encerrado é recusado, e o gravado continua à vista', async ({ skip }) => {
-    skip('pendente: CA-82');
+  test('CA-82 outro desfecho depois de encerrado é recusado, e o gravado continua à vista', async () => {
     // Arrange
     const { cenario, aparelho, id } = await comAnuncio();
     const encerradoEm = esperarEncerrado(await encerrar(aparelho, id, 'reencontrado'), 'reencontrado');
@@ -421,8 +418,7 @@ describe('CA-82 repetição e concorrência', () => {
     });
   });
 
-  test('CA-80 CA-82 já encerrado, um desfecho que o tipo não aceita é inválido (400), e não conflito', async ({ skip }) => {
-    skip('pendente: CA-80');
+  test('CA-80 CA-82 já encerrado, um desfecho que o tipo não aceita é inválido (400), e não conflito', async () => {
     // Arrange
     const { cenario, aparelho, id } = await comAnuncio({ tipo: 'perdido' });
     esperarEncerrado(await encerrar(aparelho, id, 'reencontrado'), 'reencontrado');
@@ -435,8 +431,7 @@ describe('CA-82 repetição e concorrência', () => {
     expect(await registrosDeEncerramento(cenario)).toHaveLength(1);
   });
 
-  test('CA-82 com dois desfechos ao mesmo tempo, fica o primeiro, e o segundo é recusado', async ({ skip }) => {
-    skip('pendente: CA-82');
+  test('CA-82 com dois desfechos ao mesmo tempo, fica o primeiro, e o segundo é recusado', async () => {
     // Arrange
     const { cenario, aparelho, id } = await comAnuncio();
     // Act
@@ -453,8 +448,7 @@ describe('CA-82 repetição e concorrência', () => {
     expect(await registrosDeEncerramento(cenario)).toHaveLength(1);
   });
 
-  test('CA-82 a edição que chega depois do encerramento é recusada', async ({ skip }) => {
-    skip('pendente: CA-82');
+  test('CA-82 a edição que chega depois do encerramento é recusada', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
@@ -473,8 +467,7 @@ describe('CA-82 repetição e concorrência', () => {
     expect(await cenario.despejarAnuncios()).not.toContain('Título que não pode entrar');
   });
 
-  test('CA-82 a edição que chega antes entra inteira, e o anúncio é encerrado depois', async ({ skip }) => {
-    skip('pendente: CA-82');
+  test('CA-82 a edição que chega antes entra inteira, e o anúncio é encerrado depois', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
@@ -494,8 +487,7 @@ describe('CA-82 repetição e concorrência', () => {
     expect(await cenario.lerAnuncios()).toMatchObject([{ ...mudancas, estado: 'encerrado' }]);
   });
 
-  test('CA-82 ver o próprio anúncio Encerrado traz o desfecho e a data', async ({ skip }) => {
-    skip('pendente: CA-82');
+  test('CA-82 ver o próprio anúncio Encerrado traz o desfecho e a data', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho, conta } = await usuarioComAceite(cenario);
@@ -517,8 +509,7 @@ describe('CA-82 repetição e concorrência', () => {
 
   test.for(['ativo', 'em_analise', 'expirado', 'suspenso'] as const)(
     'CA-82 ver o próprio anúncio %s não traz desfecho nem data',
-    async (estado, { skip }) => {
-      skip('pendente: CA-82');
+    async (estado) => {
       // Arrange
       const { aparelho, id } = await comAnuncio({ estado });
       // Act

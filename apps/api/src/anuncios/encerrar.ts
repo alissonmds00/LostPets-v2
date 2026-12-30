@@ -3,7 +3,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
 import { registrarAuditoria } from '../auditoria/index.js';
 import { BANCO, type Banco } from '../banco/banco.module.js';
-import { CamposRecusados } from '../erros/recusa.js';
+import { CamposRecusados, Recusa } from '../erros/recusa.js';
 import { conferirDono, conferirEditavel } from './editavel.js';
 import { anuncio } from './esquema.js';
 import { emTransacao } from './transacao.js';
@@ -13,19 +13,31 @@ export class Encerramentos {
   constructor(@Inject(BANCO) private readonly banco: Banco) {}
 
   /**
-   * Encerra e audita, tudo ou nada, e devolve a data (CA-79). A linha travada põe em fila o encerramento e a edição
-   * simultâneos. O registro não leva o desfecho (CA-83).
+   * Encerra e audita, tudo ou nada, e devolve a data (CA-79). Repetido com o mesmo desfecho, devolve a data gravada, sem
+   * outro registro (CA-82). A linha travada põe em fila os encerramentos e a edição simultâneos. O registro não leva o
+   * desfecho (CA-83).
    */
   encerrar(anuncioId: string, contaId: string, desfecho: Desfecho, codigoDaRequisicao: string): Promise<Date> {
     return emTransacao(this.banco, 0, async (transacao, conferirPrazo) => {
       const [atual] = await transacao
-        .select({ contaId: anuncio.contaId, estado: anuncio.estado, tipo: anuncio.tipo })
+        .select({
+          contaId: anuncio.contaId,
+          estado: anuncio.estado,
+          tipo: anuncio.tipo,
+          desfecho: anuncio.desfecho,
+          encerradoEm: anuncio.encerradoEm,
+        })
         .from(anuncio)
         .where(eq(anuncio.id, anuncioId))
         .for('update');
       // O que foi enviado se confere antes do estado (CA-80).
       conferirDono(atual, contaId);
       if (!DESFECHOS_DO_TIPO[atual.tipo].includes(desfecho)) throw new CamposRecusados(['desfecho']);
+      // O banco só aceita a data em Encerrado.
+      if (atual.encerradoEm) {
+        if (atual.desfecho !== desfecho) throw new Recusa('anuncio_ja_encerrado');
+        return atual.encerradoEm;
+      }
       conferirEditavel(atual, contaId);
 
       conferirPrazo();

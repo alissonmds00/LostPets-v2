@@ -1,10 +1,11 @@
-import { DESFECHOS_DO_TIPO } from '@lost-pets/contracts';
+import { DESFECHOS_DO_TIPO, type Encerramento } from '@lost-pets/contracts';
 import Link from 'next/link';
 import type { AnuncioAEncerrar } from '@/anuncios/api-proprio';
 import { botao } from '@/anuncios/componentes/botao';
 import { Moldura } from '@/anuncios/componentes/moldura';
 import { Recado } from '@/anuncios/componentes/recado';
-import { cidadeComUf } from '@/anuncios/rotulos';
+import { ROTULO_DO_DESFECHO, cidadeComUf } from '@/anuncios/rotulos';
+import { diaPorExtenso } from '@/anuncios/tempo-decorrido';
 import { PaginaEmDuasPartes } from '@/identidade/componentes/pagina-em-duas-partes';
 import { MEUS_ANUNCIOS } from '../rotas';
 import { CartazPequeno } from './cartaz-pequeno';
@@ -47,6 +48,16 @@ export function telaDoQueNaoSeEncerra(estado: AnuncioAEncerrar['estado']) {
         texto={`${motivo} Só dá para encerrar um anúncio enquanto ele está no ar ou em análise.`}
       />
     )
+  );
+}
+
+/** O que ficou gravado, para quem repete ou chega depois (CA-82). */
+export function JaEncerrado({ desfecho, encerradoEm }: Encerramento) {
+  return (
+    <SemPergunta
+      titulo="Este anúncio já foi encerrado"
+      texto={`O desfecho gravado é ${ROTULO_DO_DESFECHO[desfecho]}, em ${diaPorExtenso(encerradoEm, new Date())}. Ele não pode ser trocado, e o anúncio não volta ao ar.`}
+    />
   );
 }
 

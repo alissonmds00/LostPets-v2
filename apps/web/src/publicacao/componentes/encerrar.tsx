@@ -2,7 +2,7 @@
 
 import type { Desfecho } from '@lost-pets/contracts';
 import { unstable_rethrow, useRouter } from 'next/navigation';
-import { useRef, useState, useTransition, type FormEvent } from 'react';
+import { useEffect, useRef, useState, useTransition, type FormEvent } from 'react';
 import type { AnuncioAEncerrar } from '@/anuncios/api-proprio';
 import { urlDoAnuncio } from '@/anuncios/rotas';
 import { BotaoDeAcao } from '@/identidade/componentes/botao-de-acao';
@@ -28,6 +28,15 @@ export function Encerrar({ anuncio: { id, tipo, titulo, estado }, opcoes }: Prop
   const [falhou, setFalhou] = useState(false);
   const [, iniciar] = useTransition();
   const primeira = useRef<HTMLInputElement>(null);
+  const recusado = useRef(false);
+
+  // A tela que diz por que não encerrou toma o lugar desta: sem o foco, o leitor de tela não a anuncia.
+  useEffect(
+    () => () => {
+      if (recusado.current) document.getElementById('conteudo')?.focus();
+    },
+    [],
+  );
 
   function encerrar(evento: FormEvent) {
     evento.preventDefault();
@@ -56,7 +65,10 @@ export function Encerrar({ anuncio: { id, tipo, titulo, estado }, opcoes }: Prop
       iniciar(() => {
         setGravando(false);
         // Lido de novo, o anúncio mostra a mesma tela de quem abre agora.
-        if (resposta === 'recusado') return router.refresh();
+        if (resposta === 'recusado') {
+          recusado.current = true;
+          return router.refresh();
+        }
         setFalhou(true);
       });
     });
