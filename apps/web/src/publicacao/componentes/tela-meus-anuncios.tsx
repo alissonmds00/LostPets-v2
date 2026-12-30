@@ -1,27 +1,41 @@
-import type { ItemDosProprios } from '@lost-pets/contracts';
+import type { PaginaDosProprios } from '@lost-pets/contracts';
 import Link from 'next/link';
 import { botao } from '@/anuncios/componentes/botao';
 import { Moldura } from '@/anuncios/componentes/moldura';
 import { Recado } from '@/anuncios/componentes/recado';
+import { TITULO_DO_ENDERECO_INVALIDO } from '@/anuncios/componentes/tela-lista';
 import { TentarDeNovo } from '@/anuncios/componentes/tentar-de-novo';
 import { MEUS_ANUNCIOS, PUBLICAR } from '../rotas';
 import { AnuncioEncerrado } from './anuncio-encerrado';
-import { ItemDoAnunciante } from './item-do-anunciante';
+import { ListaDosProprios } from './lista-dos-proprios';
 
-export function TelaMeusAnuncios({ anuncios }: { anuncios: ItemDosProprios[] }) {
-  const agora = new Date();
+export function TelaMeusAnuncios({ pagina }: { pagina: PaginaDosProprios }) {
   return (
     <Moldura>
       <div className="margem-pagina pt-5 lg:pt-14">
         <h1 className="letra-cartaz text-titulo lg:text-titulo-grande">Meus anúncios</h1>
         <AnuncioEncerrado />
-        <ul className="mt-6 border-t-2 border-tinta lg:mt-10">
-          {anuncios.map((anuncio) => (
-            <li key={anuncio.id}>
-              <ItemDoAnunciante anuncio={anuncio} agora={agora} />
-            </li>
-          ))}
-        </ul>
+        {/* A chave recomeça a lista quando o endereço muda de parte sem recarregar a página. */}
+        <ListaDosProprios key={pagina.itens[0]?.id} parteInicial={pagina} agora={new Date()} />
+      </div>
+    </Moldura>
+  );
+}
+
+/** Cursor que a API não entende: sem lista, só a saída para o começo dela. */
+export function EnderecoDosPropriosInvalido() {
+  return (
+    <Moldura>
+      <div className="margem-pagina">
+        <Recado
+          titulo={TITULO_DO_ENDERECO_INVALIDO}
+          texto="O link pode ter sido copiado pela metade ou alterado. Veja os seus anúncios desde o mais recente."
+          acao={
+            <Link href={MEUS_ANUNCIOS} className={`${botao.principal} w-full sm:w-auto sm:min-w-52`}>
+              Ver meus anúncios
+            </Link>
+          }
+        />
       </div>
     </Moldura>
   );

@@ -1,4 +1,6 @@
+import { sql } from 'drizzle-orm';
 import { z } from 'zod';
+import { anuncio } from './esquema.js';
 
 /** Posição do último item de uma parte: a seguinte começa logo depois dela. */
 export interface Posicao {
@@ -31,3 +33,10 @@ export const cursorSchema = z.base64url().transform((cursor, contexto): Posicao 
   const [publicadoEm, id] = posicao.data;
   return { publicadoEm, id };
 });
+
+/** O `publicadoEm` da posição, como coluna da consulta que vai gerar o cursor. */
+export const publicadoEmExato = sql<string>`to_char(${anuncio.publicadoEm} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
+
+/** O que vem depois da posição, na ordem de publicação e id. Não usa o item: ele pode ter mudado de estado (CA-03). */
+export const depoisDaPosicao = ({ publicadoEm, id }: Posicao) =>
+  sql`(${anuncio.publicadoEm}, ${anuncio.id}) < (${publicadoEm}::timestamptz, ${id}::uuid)`;
