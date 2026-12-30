@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { distanciaSchema } from './distancia.js';
 import { especieSchema, porteSchema, sexoSchema, tipoSchema } from './vocabulario.js';
 
 /** Fora deste formato o anúncio não existe: a resposta é o mesmo 404 (CA-08). */
@@ -26,6 +27,8 @@ export const detalheDoAnuncioSchema = z.object({
   dataDoOcorrido: z.iso.date().optional(),
   /** Instante em UTC. */
   publicadoEm: z.iso.datetime(),
+  /** Só com ponto de partida. */
+  distancia: distanciaSchema.optional(),
 });
 
 export type DetalheDoAnuncio = z.infer<typeof detalheDoAnuncioSchema>;

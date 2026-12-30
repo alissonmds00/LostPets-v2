@@ -11,6 +11,7 @@ import {
 import type { z } from 'zod';
 import { cursorSchema } from './cursor.js';
 import { ListaConsulta } from './lista.consulta.js';
+import { pontoRecebido } from './ponto.js';
 
 /** Para quem chama, o cursor é opaco; aqui ele vira a posição que carrega. */
 const pedidoSchema = parametrosDaListaSchema.extend({ cursor: cursorSchema.optional() });
@@ -25,9 +26,8 @@ export class ListaController {
   @SerializeOptions({ schema: paginaDeAnunciosSchema })
   listar(
     @Query({ schema: pedidoSchema, pipes: [new StandardSchemaValidationPipe()] })
-    { tipo, latitude, longitude, raio, cursor, limite }: z.infer<typeof pedidoSchema>,
+    { tipo, raio, cursor, limite, ...ponto }: z.infer<typeof pedidoSchema>,
   ) {
-    const ponto = latitude !== undefined && longitude !== undefined ? { latitude, longitude } : undefined;
-    return this.consulta.listar(limite, { tipo, ponto, raio, depoisDe: cursor });
+    return this.consulta.listar(limite, { tipo, ponto: pontoRecebido(ponto), raio, depoisDe: cursor });
   }
 }

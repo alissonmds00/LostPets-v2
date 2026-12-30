@@ -69,7 +69,7 @@ function PalavraDoTipo({ anuncio }: { anuncio: DetalheComDistancia }) {
         <span className="shrink-0">{tempoDecorrido(anuncio, AGORA)}</span>
       </p>
       {anuncio.distancia && (
-        <p className={`text-corpo text-pretty ${anuncio.distancia.forma === 'cidade' ? '' : 'font-bold'}`}>
+        <p className={`text-corpo text-pretty ${anuncio.distancia.forma === 'centro_da_cidade' ? '' : 'font-bold'}`}>
           {textoDaDistancia(anuncio.distancia, anuncio.cidade)}
         </p>
       )}

@@ -4,6 +4,7 @@ import { and, desc, eq, sql } from 'drizzle-orm';
 import { BANCO, type Banco } from '../banco/banco.module.js';
 import { CONFIG, type Config } from '../config.js';
 import { codificarCursor, type Posicao } from './cursor.js';
+import { colunasDaDistancia, distanciaPublica } from './distancia.js';
 import { anuncio, anuncioFoto } from './esquema.js';
 import { urlDaFoto } from './foto.js';
 import { pontoAproximado } from './ponto.js';
@@ -42,6 +43,7 @@ export class ListaConsulta {
         publicadoEm: anuncio.publicadoEm,
         publicadoEmExato: sql<string>`to_char(${anuncio.publicadoEm} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`,
         chaveDaFoto: fotoPrincipal.chave,
+        ...colunasDaDistancia(ponto),
       })
       .from(anuncio)
       .innerJoinLateral(fotoPrincipal, sql`true`)
@@ -66,11 +68,12 @@ export class ListaConsulta {
     const ultima = linhas.length > limite ? parte.at(-1) : undefined;
 
     return {
-      itens: parte.map(({ chaveDaFoto, dataDoOcorrido, publicadoEm, publicadoEmExato: _, ...linha }) => ({
+      itens: parte.map(({ chaveDaFoto, dataDoOcorrido, publicadoEm, publicadoEmExato: _, metros, origemDoPonto, ...linha }) => ({
         ...linha,
         fotoPrincipal: urlDaFoto(this.config.FOTOS_URL_BASE, chaveDaFoto),
         dataDoOcorrido: dataDoOcorrido ?? undefined,
         publicadoEm: publicadoEm?.toISOString(),
+        distancia: distanciaPublica(metros, origemDoPonto),
       })),
       proximoCursor: ultima && codificarCursor({ publicadoEm: ultima.publicadoEmExato, id: ultima.id }),
     };

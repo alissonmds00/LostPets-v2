@@ -243,8 +243,7 @@ describe('CA-66 entrada inválida', () => {
 const COM_MUITAS_CASAS = { latitude: -12.9951234, longitude: -39.9951234 };
 
 describe('CA-70 o ponto recebido é arredondado e não fica em lugar nenhum', () => {
-  test('CA-70 a busca e a distância usam o ponto arredondado', async ({ skip }) => {
-    skip('pendente: CA-70');
+  test('CA-70 a busca e a distância usam o ponto arredondado', async () => {
     // Arrange
     const amb = await ambienteLimpo();
     const id = await amb.inserirAnuncio(anuncioEm(deslocar(BASE, 0, 2)));
@@ -256,8 +255,7 @@ describe('CA-70 o ponto recebido é arredondado e não fica em lugar nenhum', ()
     expect(detalhe.distancia).toEqual(DISTANCIA.km(2));
   });
 
-  test('CA-70 RNF-24 o ponto e os parâmetros não aparecem nos logs nem no banco', async ({ skip }) => {
-    skip('pendente: CA-70');
+  test('CA-70 RNF-24 o ponto e os parâmetros não aparecem nos logs nem no banco', async () => {
     // Arrange
     const cenario = await cenarioDeCep();
     const id = await cenario.inserirAnuncio(anuncioEm(deslocar(BASE, 0, 2), { origemDoPonto: 'cep' }));
@@ -296,8 +294,7 @@ const CAMPOS_DO_ITEM = ['bairro', 'cidade', 'dataDoOcorrido', 'especie', 'fotoPr
 const CAMPOS_DO_DETALHE = ['bairro', 'cidade', 'dataDoOcorrido', 'descricao', 'especie', 'fotos', 'id', 'publicadoEm', 'tipo', 'titulo', 'uf'];
 
 describe('CA-71 distância aproximada', () => {
-  test.for(DISTANCIAS)('CA-71 anúncio $caso, na lista e no detalhe', async ({ ponto, passos, esperada }, { skip }) => {
-    skip('pendente: CA-71');
+  test.for(DISTANCIAS)('CA-71 anúncio $caso, na lista e no detalhe', async ({ ponto, passos, esperada }) => {
     // Arrange
     const amb = await ambienteLimpo();
     const id = await amb.inserirAnuncio(anuncioEm(deslocar(ponto, passos[0]!, passos[1]!)));
@@ -309,8 +306,7 @@ describe('CA-71 distância aproximada', () => {
     expect(detalhe.distancia).toEqual(esperada);
   });
 
-  test('CA-71 a distância é comparada com o raio antes de arredondar', async ({ skip }) => {
-    skip('pendente: CA-71');
+  test('CA-71 a distância é comparada com o raio antes de arredondar', async () => {
     // Arrange: a 2,05 km, que se mostra como 2.
     const amb = await ambienteLimpo();
     const ponto = { latitude: -23, longitude: -46.6 };
@@ -321,8 +317,7 @@ describe('CA-71 distância aproximada', () => {
     expect(filtrada.itens).toEqual([]);
   });
 
-  test('CA-71 ponto sem raio não filtra e traz a distância de cada item, na ordem de publicação', async ({ skip }) => {
-    skip('pendente: CA-71');
+  test('CA-71 ponto sem raio não filtra e traz a distância de cada item, na ordem de publicação', async () => {
     // Arrange: o mais recente está a mais de 1000 km.
     const amb = await ambienteLimpo();
     const esperados = await gravarEm(amb, [
@@ -337,8 +332,7 @@ describe('CA-71 distância aproximada', () => {
     expect(pagina.itens[1]?.distancia).toEqual(DISTANCIA.abaixoDe2Km);
   });
 
-  test('CA-71 origem cidade mostra o centro da cidade no lugar da distância', async ({ skip }) => {
-    skip('pendente: CA-71');
+  test('CA-71 origem cidade mostra o centro da cidade no lugar da distância', async () => {
     // Arrange
     const amb = await ambienteLimpo();
     const id = await amb.inserirAnuncio(anuncioEm(deslocar(BASE, 0, 3), { origemDoPonto: 'cidade' }));
@@ -352,8 +346,7 @@ describe('CA-71 distância aproximada', () => {
 
   test.for(['aparelho', 'cep', 'cidade'] as NonNullable<NovoAnuncio['origemDoPonto']>[])(
     'CA-71 sem ponto, a resposta do anúncio de origem %s é a de hoje',
-    async (origemDoPonto, { skip }) => {
-      skip('pendente: CA-71');
+    async (origemDoPonto) => {
       // Arrange
       const amb = await ambienteLimpo();
       const id = await amb.inserirAnuncio(anuncioEm(BASE, { origemDoPonto }));
@@ -368,8 +361,7 @@ describe('CA-71 distância aproximada', () => {
 
   test.for(['aparelho', 'cep', 'cidade'] as NonNullable<NovoAnuncio['origemDoPonto']>[])(
     'CA-71 com ponto, o anúncio de origem %s não leva coordenada, metros nem a origem',
-    async (origemDoPonto, { skip }) => {
-      skip('pendente: CA-71');
+    async (origemDoPonto) => {
       // Arrange: a 24,34 km do ponto.
       const amb = await ambienteLimpo();
       const id = await amb.inserirAnuncio(anuncioEm(deslocar(BASE, 22, 0), { origemDoPonto }));
@@ -387,8 +379,7 @@ describe('CA-71 distância aproximada', () => {
 
   test.for([...ESTADOS_NAO_ATIVOS, 'inexistente' as const])(
     'CA-71 anúncio %s, com ponto, responde 404 como hoje',
-    async (estado, { skip }) => {
-      skip('pendente: CA-71');
+    async (estado) => {
       // Arrange
       const amb = await ambienteLimpo();
       const id = estado === 'inexistente' ? ID_INEXISTENTE : await amb.inserirAnuncio(anuncioEm(BASE, { estado }));
