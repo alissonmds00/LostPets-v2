@@ -188,9 +188,8 @@ test.skip(
   },
 );
 
-test.skip(
+test(
   'CA-72 CA-73 raio sem anúncios, ampliar e depois ver o Brasil todo',
-  pendente('pendente: CA-72', 'pendente: CA-73'),
   async ({ page, context, baseURL }) => {
     // Arrange: o único anúncio está em São Paulo, a mais de 1.000 km.
     const sistema = await sistemaLimpo();

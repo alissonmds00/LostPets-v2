@@ -7,6 +7,7 @@ import { FalhaAoCarregar } from './falha-ao-carregar';
 import { ListaDeAnuncios } from './lista-de-anuncios';
 import { Moldura } from './moldura';
 import { NavegacaoDaLista } from './navegacao-da-lista';
+import { RaioVazio } from './raio-vazio';
 import { Recado } from './recado';
 
 export const TITULO_DO_ENDERECO_INVALIDO = 'Não entendemos este endereço';
@@ -38,6 +39,8 @@ export function TelaLista({ pagina, tipo, raio, ponto, cursor }: Props) {
                 texto="Não sobrou anúncio a partir deste ponto da lista. Volte ao começo para ver os que estão no ar."
                 acao={<VoltarAosRecentes tipo={tipo} raio={raio} />}
               />
+            ) : raio && ponto ? (
+              <RaioVazio tipo={tipo} raio={raio} lugar={lugar} />
             ) : tipo ? (
               <Recado
                 nivel="h2"
