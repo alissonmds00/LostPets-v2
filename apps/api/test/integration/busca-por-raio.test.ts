@@ -114,8 +114,7 @@ describe('CA-64 filtro por raio', () => {
 });
 
 describe('CA-65 raio com tipo e "Ver mais"', () => {
-  test.for(TIPOS)('CA-65 raio com o tipo %s: os dois filtros valem', async (tipo, { skip }) => {
-    skip('pendente: CA-65');
+  test.for(TIPOS)('CA-65 raio com o tipo %s: os dois filtros valem', async (tipo) => {
     // Arrange: cada tipo dentro e fora do raio.
     const amb = await ambienteLimpo();
     const esperados: string[] = [];
@@ -132,8 +131,7 @@ describe('CA-65 raio com tipo e "Ver mais"', () => {
     expect(ids(pagina)).toEqual(esperados);
   });
 
-  test('CA-65 "Ver mais" percorre o raio sem repetir nem pular, com publicações no mesmo instante', async ({ skip }) => {
-    skip('pendente: CA-65');
+  test('CA-65 "Ver mais" percorre o raio sem repetir nem pular, com publicações no mesmo instante', async () => {
     // Arrange: 45 dentro, com empates nas fronteiras das partes, e 20 fora intercalados.
     const amb = await ambienteLimpo();
     const minuto = (i: number) => (i >= 18 && i <= 23 ? 18 : i >= 38 && i <= 41 ? 38 : i);
@@ -153,8 +151,7 @@ describe('CA-65 raio com tipo e "Ver mais"', () => {
     expect(instantes).toEqual([...instantes].sort().reverse());
   });
 
-  test('CA-65 anúncio publicado ou retirado entre duas partes não faz repetir nem pular os demais', async ({ skip }) => {
-    skip('pendente: CA-65');
+  test('CA-65 anúncio publicado ou retirado entre duas partes não faz repetir nem pular os demais', async () => {
     // Arrange
     const amb = await ambienteLimpo();
     const esperados = await gravarEm(amb, Array.from({ length: 25 }, (_, i) => [BASE, i + 10] as [Ponto, number]));

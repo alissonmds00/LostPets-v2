@@ -1,22 +1,23 @@
 'use client';
 
-import type { PaginaDeAnuncios, Tipo } from '@lost-pets/contracts';
+import type { PaginaDeAnuncios } from '@lost-pets/contracts';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { buscarParteSeguinte } from '../acoes';
 import { urlDaLista } from '../rotas';
 import { botao } from './botao';
+import type { Busca } from './busca';
 import { CartaoAnuncio } from './cartao-anuncio';
 import { cliqueEhDoNavegador } from './clique';
 import { TITULO_DA_FALHA } from './falha-ao-carregar';
 
 interface Props {
   parteInicial: PaginaDeAnuncios;
-  /** O filtro em uso, que vale também nas partes seguintes. */
-  tipo?: Tipo;
+  /** A busca com que a lista foi aberta. Vale nas partes seguintes, mesmo que o cookie mude em outra aba. */
+  busca: Busca;
   agora: Date;
 }
 
-export function ListaDeAnuncios({ parteInicial, tipo, agora }: Props) {
+export function ListaDeAnuncios({ parteInicial, busca, agora }: Props) {
   const [itens, setItens] = useState(parteInicial.itens);
   const [cursor, setCursor] = useState(parteInicial.proximoCursor);
   const [aviso, setAviso] = useState('');
@@ -44,7 +45,7 @@ export function ListaDeAnuncios({ parteInicial, tipo, agora }: Props) {
     setCarregando(true);
     setFalhou(false);
     try {
-      const parte = await buscarParteSeguinte(cursorAtual, tipo);
+      const parte = await buscarParteSeguinte(cursorAtual, busca);
       primeiroNovo.current = parte.itens[0]?.id;
       setItens((antes) => [...antes, ...parte.itens]);
       setCursor(parte.proximoCursor);
@@ -83,7 +84,7 @@ export function ListaDeAnuncios({ parteInicial, tipo, agora }: Props) {
           )}
           {/* Sem JavaScript, é um link comum para a parte seguinte. */}
           <a
-            href={urlDaLista({ tipo, cursor })}
+            href={urlDaLista({ tipo: busca.tipo, raio: busca.raio, cursor })}
             onClick={(evento) => verMais(evento, cursor)}
             aria-disabled={carregando || undefined}
             className={`${botao.principal} relative w-full overflow-hidden md:w-72`}

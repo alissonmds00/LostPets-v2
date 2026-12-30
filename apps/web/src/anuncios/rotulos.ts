@@ -1,4 +1,4 @@
-import type { Especie, ItemDaLista, Porte, Sexo, Tipo } from '@lost-pets/contracts';
+import type { Especie, ItemDaLista, PontoDePartida, Porte, Raio, Sexo, Tipo } from '@lost-pets/contracts';
 
 export const ROTULO_DO_TIPO: Record<Tipo, string> = {
   perdido: 'Perdido',
@@ -22,6 +22,14 @@ export const ROTULO_DO_PORTE: Record<Porte, string> = {
   medio: 'Médio',
   grande: 'Grande',
 };
+
+/** Os de `raioSchema`, repetidos para o Zod não ir para o navegador. */
+export const RAIOS: Raio[] = [2, 5, 10, 25, 50];
+
+/** Completa "km de …" e "a distância até …". O CEP nunca aparece. */
+export function rotuloDoPonto({ cidade, uf }: PontoDePartida): string {
+  return cidade && uf ? `${cidade}–${uf}` : 'você';
+}
 
 export function descricaoDaFoto(
   a: Pick<ItemDaLista, 'especie' | 'tipo' | 'titulo' | 'bairro' | 'cidade'>,

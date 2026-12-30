@@ -1,6 +1,5 @@
 import { aproximar, pontoDePartidaSchema, type PontoDePartida } from '@lost-pets/contracts';
-
-export const COOKIE_DO_PONTO = 'ponto_de_partida';
+import { COOKIE_DO_PONTO } from './cookie-do-ponto';
 
 /** Recebe o valor já decodificado. O que não se entende é o mesmo que nenhum ponto (CA-73). */
 export function lerPontoDePartida(valor = ''): PontoDePartida | undefined {
