@@ -92,6 +92,12 @@ test(
     await expect.poll(() => raioDaUrl(page)).toBeNull();
     await expect(principal(page)).not.toContainText(DISTANCIA);
     await expect.poll(async () => (await cookieDoPonto(context))?.value ?? '').toBe('');
+    // O voltar não reexibe a lista filtrada que o navegador guardou.
+    await page.goBack();
+    await expect(principal(page)).toContainText(TEXTO.convite);
+    await expect(principal(page)).not.toContainText(DISTANCIA);
+    await page.goForward();
+    await expect.poll(() => raioDaUrl(page)).toBeNull();
     // CA-71: sem ponto de partida, o detalhe também não tem a linha.
     await page.getByRole('link', { name: /Thor na esquina/ }).click();
     await expect(principal(page)).toContainText('Salvador');
