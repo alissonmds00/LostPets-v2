@@ -2,7 +2,6 @@ import type { LimiteDeAnuncios } from '@lost-pets/contracts';
 import { Moldura } from '@/anuncios/componentes/moldura';
 import { Recado } from '@/anuncios/componentes/recado';
 import { TentarDeNovo } from '@/anuncios/componentes/tentar-de-novo';
-import { RAIZ } from '@/anuncios/rotas';
 import { hojeEmBrasilia } from '../regras';
 import { PUBLICAR } from '../rotas';
 import { LimiteAtingido } from './limite-atingido';
@@ -21,7 +20,7 @@ export function PublicarNoLimite({ proximaVaga, limite }: { proximaVaga: string;
   return (
     <Moldura semPublicar>
       <div className="margem-pagina">
-        <LimiteAtingido proximaVaga={hojeEmBrasilia(new Date(proximaVaga))} limite={limite} lista={RAIZ} />
+        <LimiteAtingido proximaVaga={hojeEmBrasilia(new Date(proximaVaga))} limite={limite} />
       </div>
     </Moldura>
   );

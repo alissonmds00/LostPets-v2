@@ -5,8 +5,9 @@ import { botao } from '@/anuncios/componentes/botao';
 import { Moldura } from '@/anuncios/componentes/moldura';
 import { Recado } from '@/anuncios/componentes/recado';
 import { TentarDeNovo } from '@/anuncios/componentes/tentar-de-novo';
-import { RAIZ, urlDoAnuncio } from '@/anuncios/rotas';
+import { urlDoAnuncio } from '@/anuncios/rotas';
 import { ROTULO_DO_ESTADO } from '@/anuncios/rotulos';
+import { MEUS_ANUNCIOS } from '../rotas';
 import { Editar } from './editar';
 
 export function TelaEditar(props: { anuncio: ProprioAnuncio; tamanhoMaximoDaFoto: number }) {
@@ -22,7 +23,7 @@ export function AnuncioForaDoAr({ estado }: Pick<ProprioAnuncio, 'estado'>) {
     <SemFormulario
       titulo="Este anúncio não pode mais ser alterado"
       texto={`Ele está ${ROTULO_DO_ESTADO[estado]}. Só dá para corrigir um anúncio enquanto ele está no ar ou em análise.`}
-      acao={<Principal href={RAIZ}>Ver todos os anúncios</Principal>}
+      acao={<Principal href={MEUS_ANUNCIOS}>Ver meus anúncios</Principal>}
     />
   );
 }

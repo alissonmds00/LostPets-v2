@@ -109,9 +109,8 @@ test.skip(
   },
 );
 
-test.skip(
+test(
   'CA-76 CA-77 CA-78 CA-81 achar um anúncio Em análise em "Meus anúncios" e abrir a edição',
-  pendente('pendente: CA-76', 'pendente: CA-77', 'pendente: CA-78', 'pendente: CA-81'),
   async ({ page }) => {
     test.setTimeout(90_000);
     // Arrange
@@ -128,7 +127,13 @@ test.skip(
     // Um em cada estado, há 5 dias e dentro do limite, do mais novo ao mais antigo.
     const gravar = (titulo: string, minutos: number, estado: 'ativo' | 'em_analise' | 'expirado' | 'suspenso') =>
       sistema.inserirAnuncio(
-        { titulo, estado, publicadoEm: new Date(Date.now() - 5 * 86_400_000 - minutos * 60_000).toISOString() },
+        {
+          titulo,
+          estado,
+          publicadoEm: new Date(Date.now() - 5 * 86_400_000 - minutos * 60_000).toISOString(),
+          // Sem contato, a edição não abre.
+          contato: { nome: 'Marina', whatsapp: '71900000001' },
+        },
         conta.id,
       );
     const ativo = await gravar('Thor na praça', 1, 'ativo');
@@ -180,6 +185,14 @@ test.skip(
     await item(page, 'Mel no portão').getByRole('link', { name: EDITAR }).click();
     await expect(page).toHaveURL(noCaminho(`/anuncios/${emAnalise}/editar`));
     await expect(acao(page, 'Salvar alterações')).toBeVisible();
+
+    // Em análise não tem página pública: sair sem salvar e salvar voltam a "Meus anúncios".
+    await acao(page, 'Sair sem salvar').click();
+    await expect(page).toHaveURL(noCaminho(CAMINHO_DOS_MEUS_ANUNCIOS));
+    await item(page, 'Mel no portão').getByRole('link', { name: EDITAR }).click();
+    await acao(page, 'Salvar alterações').click();
+    await expect(page).toHaveURL(noCaminho(CAMINHO_DOS_MEUS_ANUNCIOS));
+    await expect(item(page, 'Mel no portão')).toContainText('Em análise');
   },
 );
 

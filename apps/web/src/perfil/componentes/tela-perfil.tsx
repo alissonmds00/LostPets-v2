@@ -1,8 +1,11 @@
 import type { PropriaConta } from '@lost-pets/contracts';
+import Link from 'next/link';
+import { botao } from '@/anuncios/componentes/botao';
 import { Moldura } from '@/anuncios/componentes/moldura';
 import { Recado } from '@/anuncios/componentes/recado';
 import { TentarDeNovo } from '@/anuncios/componentes/tentar-de-novo';
 import { PERFIL } from '@/identidade/rotas';
+import { MEUS_ANUNCIOS } from '@/publicacao/rotas';
 import { EdicaoDoPerfil } from './edicao';
 import { Secao } from './secao';
 import { SecaoDoNome } from './secao-nome';
@@ -24,6 +27,12 @@ export function TelaPerfil({ conta, urlDoGoogle, abrirSenha }: Props) {
         <h1 className="letra-cartaz text-titulo lg:text-titulo-grande">Perfil</h1>
         <div className="mt-6 border-t-2 border-tinta lg:mt-10">
           <EdicaoDoPerfil inicial={abrirSenha ? 'senha' : null}>
+            <Secao titulo="Meus anúncios">
+              <p className="text-pretty">Veja o estado de cada um, corrija ou encerre.</p>
+              <Link href={MEUS_ANUNCIOS} className={`${botao.secundario} mt-4 w-full sm:w-auto sm:min-w-52`}>
+                Ver meus anúncios
+              </Link>
+            </Secao>
             <SecaoDoNome nome={nome} />
             <Secao titulo="E-mail">
               <p className="font-semibold wrap-break-word">{email}</p>

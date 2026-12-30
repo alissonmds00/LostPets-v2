@@ -1,14 +1,15 @@
 import Link from 'next/link';
 import { botao } from '@/anuncios/componentes/botao';
-import { urlDeEditar, urlDeEncerrar } from '../rotas';
+import { MEUS_ANUNCIOS, urlDeEditar, urlDeEncerrar } from '../rotas';
 import { Compartilhar, type PropsDoCompartilhar } from './compartilhar';
+import { LINK_DE_TEXTO } from './estilos';
 
 interface Props {
   id: string;
   /** Vale também para encerrar: os dois dependem do mesmo estado. */
   podeEditar: boolean;
   /** Ausente logo depois de publicar, quando "Compartilhar" já está no alto, como ação principal. */
-  compartilhamento?: Omit<PropsDoCompartilhar, 'secundario'>;
+  compartilhamento?: Omit<PropsDoCompartilhar, 'aoLado'>;
 }
 
 /** Lado a lado só onde os dois cabem: a partir de 1024 px, o bloco fica na coluna estreita. */
@@ -16,6 +17,11 @@ const LARGURA = 'w-full whitespace-nowrap sm:w-auto lg:w-full xl:w-auto xl:flex-
 
 /** Para o anunciante, no lugar da explicação do contato (CA-53). */
 export function SeuAnuncio({ id, podeEditar, compartilhamento }: Props) {
+  const meusAnuncios = (
+    <Link href={MEUS_ANUNCIOS} className={LINK_DE_TEXTO}>
+      Ver meus anúncios
+    </Link>
+  );
   return (
     <section aria-labelledby="seu-anuncio" className="mt-8 bg-superficie p-5">
       <h2 id="seu-anuncio" className="text-titulo-cartao font-bold">
@@ -35,11 +41,9 @@ export function SeuAnuncio({ id, podeEditar, compartilhamento }: Props) {
           </Link>
         </div>
       )}
-      {compartilhamento && (
-        <div className={podeEditar ? 'mt-3' : 'mt-5'}>
-          <Compartilhar {...compartilhamento} secundario />
-        </div>
-      )}
+      <div className={podeEditar ? 'mt-2' : 'mt-5'}>
+        {compartilhamento ? <Compartilhar {...compartilhamento} aoLado={meusAnuncios} /> : meusAnuncios}
+      </div>
     </section>
   );
 }

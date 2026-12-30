@@ -7,7 +7,7 @@ import { RAIZ, urlDoAnuncio } from '@/anuncios/rotas';
 import { ENTRAR, TERMOS, urlComOrigem } from '@/identidade/rotas';
 import { marcarRecemGravado } from '../recem-gravado';
 import { rascunhoDoAnuncio } from '../regras';
-import { urlDeEditar } from '../rotas';
+import { MEUS_ANUNCIOS, urlDeEditar } from '../rotas';
 import { enviarEdicao } from '../servicos/envio';
 import { FormularioDePublicacao } from './formulario-de-publicacao';
 
@@ -24,6 +24,9 @@ export function Editar({ anuncio, agora, tamanhoMaximoDaFoto }: Props) {
     const publicadoEm = new Date(anuncio.publicadoEm);
     return { rascunho: rascunhoDoAnuncio(anuncio), publicadoEm, enviar: enviarEdicao(anuncio.id, publicadoEm) };
   });
+  // Em análise não tem página pública: a saída é "Meus anúncios", e não há detalhe para confirmar a gravação.
+  const emAnalise = anuncio.estado === 'em_analise';
+  const saida = emAnalise ? MEUS_ANUNCIOS : urlDoAnuncio(anuncio.id);
   return (
     <FormularioDePublicacao
       inicial={{ rascunho }}
@@ -36,11 +39,11 @@ export function Editar({ anuncio, agora, tamanhoMaximoDaFoto }: Props) {
         lista: RAIZ,
         entrar: urlComOrigem(ENTRAR, urlDeEditar(anuncio.id)),
         termos: urlComOrigem(TERMOS, urlDeEditar(anuncio.id)),
-        anuncio: urlDoAnuncio(anuncio.id),
+        anuncio: saida,
       }}
       aoGravar={(id) => {
-        marcarRecemGravado(id, 'editado');
-        router.push(urlDoAnuncio(id));
+        if (!emAnalise) marcarRecemGravado(id, 'editado');
+        router.push(saida);
         // Sem isto, "voltar" reabriria o formulário com os dados de antes, e salvar de novo desfaria a edição.
         router.refresh();
       }}
