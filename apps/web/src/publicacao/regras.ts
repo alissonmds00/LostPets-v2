@@ -67,12 +67,6 @@ export const oQueSePerdeAoSair = (editando: boolean): string =>
     ? 'O que você mudou aqui precisará ser mudado outra vez.'
     : 'Os textos continuam nesta aba. As fotos novas, o WhatsApp e a localização precisarão ser informados outra vez.';
 
-/** `00000-000`, com só os dígitos do que foi digitado. */
-export function mascararCep(texto: string): string {
-  const digitos = texto.replace(/\D/g, '').slice(0, 8);
-  return digitos.length > 5 ? `${digitos.slice(0, 5)}-${digitos.slice(5)}` : digitos;
-}
-
 /** `undefined` quando o ponto não vem de um CEP. */
 export const cepDoRascunho = ({ localizacao }: Rascunho): ResultadoDoCep | undefined =>
   localizacao && 'cep' in localizacao ? localizacao : undefined;

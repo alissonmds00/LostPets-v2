@@ -7,7 +7,7 @@ import { BotaoDeAcao } from '@/identidade/componentes/botao-de-acao';
 import { Campo } from '@/identidade/componentes/campo';
 import { Comunicado } from '@/identidade/componentes/comunicado';
 import { LINK_DE_TEXTO } from '@/publicacao/componentes/estilos';
-import { mascararCep } from '@/publicacao/regras';
+import { mascararCep } from '@/publicacao/mascara-do-cep';
 import { BarraDeLinks } from './barra-de-links';
 import { CEPS, RAIOS, RECIFE, type FalhaDoAparelho, type Inicio, type PontoDePartida, type Raio } from './dados';
 
