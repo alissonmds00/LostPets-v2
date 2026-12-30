@@ -20,7 +20,7 @@
 | 02 | Spec | ☑ | 2026-12-29 | issue 83; a partir daqui, os CAs valem como estão na spec; RNF-23 a RNF-26 |
 | 03 | Protótipo e testes | ☑ | 2026-12-29 | protótipo (27 estados) aprovado, com 7 decisões aplicadas à spec e aos testes; 79 testes de integração, 16 unitários e 3 fluxos E2E pendentes |
 | 04 | Tickets | ☑ | 2026-12-29 | 9 tickets (84 a 92), sub-issues da 83, com bloqueios nativos; auditados |
-| 05 | Implementação | ☐ | | |
+| 05 | Implementação | ◐ | 2026-12-29 | |
 | 06 | Gates e testes | ☐ | | |
 | 07 | Correção de bugs | ☐ | | |
 | 08 | PR e merge | ☐ | | |
@@ -46,7 +46,7 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 
 | Ticket | Complexidade | Status | Commit | Observação |
 |---|---|---|---|---|
-| [84](https://github.com/alissonmds00/LostPets-v2/issues/84) Esqueleto: "Perto de mim" filtra a lista em 10 km | alta | ☐ | | bloqueia todos |
+| [84](https://github.com/alissonmds00/LostPets-v2/issues/84) Esqueleto: "Perto de mim" filtra a lista em 10 km | alta | ☑ | da7f491 | bloqueia todos |
 | [85](https://github.com/alissonmds00/LostPets-v2/issues/85) Índice espacial e teste de carga da busca por raio | média | ☐ | | depois da 84; registrar o p95 na issue |
 | [86](https://github.com/alissonmds00/LostPets-v2/issues/86) Distância na lista e no detalhe | alta | ☐ | | depois da 84 |
 | [87](https://github.com/alissonmds00/LostPets-v2/issues/87) Trocar o raio, combinar com o tipo e limpar | alta | ☐ | | depois da 84 |
