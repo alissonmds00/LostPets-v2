@@ -1,7 +1,5 @@
 // Os três fluxos críticos de "Gerir anúncio", com o sistema inteiro no ar. O nome do arquivo termina em
 // `fluxos.spec.ts` para rodar também no projeto de desktop.
-// Para ativar um fluxo, confira `suporte/encerramento.ts` e troque `test.skip(titulo, pendente(...), corpo)` por
-// `test(titulo, corpo)`.
 import { expect, test, type Page } from '@playwright/test';
 import { SENHA } from './suporte/autenticacao.js';
 import {
@@ -19,11 +17,6 @@ import {
 } from './suporte/encerramento.js';
 import { dataPorExtenso, diaHa } from './suporte/sistema.js';
 
-/** Recebe o motivo literal, para a busca textual achar cada CA pendente. */
-const pendente = (...motivos: string[]) => ({
-  annotation: motivos.map((description) => ({ type: 'skip', description })),
-});
-
 /** Com a página em Entrar, que é para onde a tela protegida levou. */
 async function entrarComASenha(page: Page, email: string) {
   await expect(page).toHaveURL(/\/entrar/);
@@ -32,11 +25,13 @@ async function entrarComASenha(page: Page, email: string) {
   await acao(page, 'Entrar com a senha').click();
 }
 
+/** Sem contato, o anúncio não abre para quem o publicou. */
+const CONTATO = { nome: 'Marina', whatsapp: '71900000001' };
+
 const noCaminho = (caminho: string) => (url: URL) => url.pathname === caminho;
 
-test.skip(
+test(
   'CA-78 CA-79 CA-81 CA-84 encerrar pelo próprio anúncio, ver a confirmação e o anúncio fora da lista pública',
-  pendente('pendente: CA-78', 'pendente: CA-79', 'pendente: CA-81', 'pendente: CA-84'),
   async ({ page }) => {
     test.setTimeout(90_000);
     // Arrange: quem aceitou só a versão anterior dos termos e não entrou.
@@ -44,7 +39,7 @@ test.skip(
     const conta = await sistema.gravarConta({ senha: SENHA });
     await sistema.gravarAceiteAnterior(conta.id);
     const titulo = 'Sumiu o Thor no Rio Vermelho';
-    const id = await sistema.inserirAnuncio({ titulo }, conta.id);
+    const id = await sistema.inserirAnuncio({ titulo, contato: CONTATO }, conta.id);
     await sistema.inserirAnuncio({ titulo: 'Gata encontrada na Barra', tipo: 'encontrado' });
 
     // CA-81: a web leva a Entrar e aos termos, e volta.
@@ -131,8 +126,7 @@ test(
           titulo,
           estado,
           publicadoEm: new Date(Date.now() - 5 * 86_400_000 - minutos * 60_000).toISOString(),
-          // Sem contato, a edição não abre.
-          contato: { nome: 'Marina', whatsapp: '71900000001' },
+          contato: CONTATO,
         },
         conta.id,
       );
@@ -196,16 +190,18 @@ test(
   },
 );
 
-test.skip(
+test(
   'CA-82 CA-83 falhar ao encerrar, tentar de novo e concluir',
-  pendente('pendente: CA-82', 'pendente: CA-83'),
   async ({ page, context }) => {
     test.setTimeout(90_000);
     // Arrange
     const sistema = await sistemaDeEncerramento();
     const conta = await sistema.gravarConta({ aceitouTermos: true });
-    const perdido = await sistema.inserirAnuncio({ titulo: 'Thor na praça' }, conta.id);
-    const doacao = await sistema.inserirAnuncio({ titulo: 'Filhotes para doação', tipo: 'doacao' }, conta.id);
+    const perdido = await sistema.inserirAnuncio({ titulo: 'Thor na praça', contato: CONTATO }, conta.id);
+    const doacao = await sistema.inserirAnuncio(
+      { titulo: 'Filhotes para doação', tipo: 'doacao', contato: CONTATO },
+      conta.id,
+    );
     await sistema.entrarPeloBanco(context, conta.id);
     await page.goto(caminhoDeEncerrar(perdido));
     await marcarDesfecho(page, 'reencontrado');

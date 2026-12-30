@@ -26,6 +26,8 @@ export function Encerrar({ anuncio: { id, tipo, titulo, estado }, opcoes }: Prop
   const [erro, setErro] = useState<string>();
   const [gravando, setGravando] = useState(false);
   const [falhou, setFalhou] = useState(false);
+  // Fica até dar certo: uma falha comum depois não desfaz a dúvida de antes.
+  const [semConfirmacao, setSemConfirmacao] = useState(false);
   const [, iniciar] = useTransition();
   const primeira = useRef<HTMLInputElement>(null);
   const recusado = useRef(false);
@@ -49,7 +51,7 @@ export function Encerrar({ anuncio: { id, tipo, titulo, estado }, opcoes }: Prop
     setGravando(true);
     // Na transição, o redirecionamento da ação chega a quem navega.
     iniciar(async () => {
-      let resposta: Awaited<ReturnType<typeof encerrarAnuncio>> = 'falha';
+      let resposta: Awaited<ReturnType<typeof encerrarAnuncio>> = 'sem-resposta';
       try {
         resposta = await encerrarAnuncio(id, desfecho);
       } catch (excecao) {
@@ -69,6 +71,7 @@ export function Encerrar({ anuncio: { id, tipo, titulo, estado }, opcoes }: Prop
           recusado.current = true;
           return router.refresh();
         }
+        if (resposta === 'sem-resposta') setSemConfirmacao(true);
         setFalhou(true);
       });
     });
@@ -98,10 +101,21 @@ export function Encerrar({ anuncio: { id, tipo, titulo, estado }, opcoes }: Prop
           <li>A vaga usada no seu limite de anúncios não volta.</li>
         </ul>
       </div>
-      {falhou && <Comunicado tipo="erro" titulo="Não foi possível encerrar agora" />}
+      {falhou && (
+        <Comunicado
+          tipo="erro"
+          titulo={semConfirmacao ? 'Não recebemos a confirmação do encerramento' : 'Não foi possível encerrar agora'}
+        >
+          <p>
+            {semConfirmacao
+              ? 'A falha é nossa ou da conexão, e pode ser que o anúncio tenha sido encerrado assim mesmo. Tentar de novo é seguro: ele não é encerrado duas vezes.'
+              : 'O anúncio não mudou e a sua escolha continua marcada. A falha é nossa ou da conexão. Espere alguns segundos e tente de novo.'}
+          </p>
+        </Comunicado>
+      )}
       <div className="flex flex-col gap-3 sm:flex-row sm:gap-5">
         <BotaoDeAcao type="submit" andamento={gravando && 'Encerrando o anúncio…'} aria-describedby="consequencia">
-          Encerrar anúncio
+          {falhou ? 'Tentar de novo' : 'Encerrar anúncio'}
         </BotaoDeAcao>
         <Cancelar
           bloqueado={gravando}

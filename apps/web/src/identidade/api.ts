@@ -93,7 +93,7 @@ const SEM_CONEXAO = ['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN'];
  * Para o `catch` de uma gravação. `'falha'` só quando é certo que nada foi gravado: a API respondeu com erro, ou a
  * conexão com ela nem abriu. No estouro do prazo ou na queda no meio do pedido, não há essa certeza.
  */
-async function falhaDaGravacao(erro: unknown): Promise<FalhaDaGravacao> {
+export async function falhaDaGravacao(erro: unknown): Promise<FalhaDaGravacao> {
   await registrarFalha(erro);
   return codigoDaFalha(erro).startsWith('HTTP_') || conexaoNemAbriu(erro) ? 'falha' : 'sem-resposta';
 }

@@ -72,8 +72,7 @@ describe('CA-83 o encerramento é auditado, sem o desfecho', () => {
     ]);
   });
 
-  test('CA-83 RNF-28 contato, coordenada e desfecho ficam fora do log, no sucesso e nas recusas', async ({ skip }) => {
-    skip('pendente: CA-83');
+  test('CA-83 RNF-28 contato, coordenada e desfecho ficam fora do log, no sucesso e nas recusas', async () => {
     // Arrange
     const { cenario, aparelho, id } = await comAnuncio();
     // Act: sucesso, repetição, outro desfecho e desfecho desconhecido.
@@ -92,8 +91,7 @@ describe('CA-83 o encerramento é auditado, sem o desfecho', () => {
 });
 
 describe('CA-83 na falha, nada muda', () => {
-  test.for(FALHAS)('CA-83 com $nome responde 503, sem efeito nem registro; depois, encerra', async (falha, { skip }) => {
-    skip('pendente: CA-83');
+  test.for(FALHAS)('CA-83 com $nome responde 503, sem efeito nem registro; depois, encerra', async (falha) => {
     // Arrange
     const { cenario, aparelho, id } = await comAnuncio();
     const antes = await cenario.despejarAnuncios();
@@ -114,8 +112,7 @@ describe('CA-83 na falha, nada muda', () => {
     expect(await registrosDeEncerramento(cenario)).toHaveLength(1);
   });
 
-  test('CA-83 o banco caindo no meio da gravação não deixa anúncio encerrado nem registro', async ({ skip }) => {
-    skip('pendente: CA-83');
+  test('CA-83 o banco caindo no meio da gravação não deixa anúncio encerrado nem registro', async () => {
     // Arrange: a linha presa segura a transação aberta.
     const { cenario, aparelho, id } = await comAnuncio();
     const confirmar = await cenario.mudarEstadoSemConfirmar(id, 'ativo');
@@ -136,8 +133,7 @@ describe('CA-83 na falha, nada muda', () => {
     expect(await registrosDeEncerramento(cenario)).toEqual([]);
   });
 
-  test('CA-83 CA-82 com a confirmação do banco perdida, a resposta não nega, e repetir é seguro', async ({ skip }) => {
-    skip('pendente: CA-83');
+  test('CA-83 CA-82 com a confirmação do banco perdida, a resposta não nega, e repetir é seguro', async () => {
     // Arrange
     const { cenario, aparelho, id } = await comAnuncio();
     await cenario.perderRespostaDoCommit();
