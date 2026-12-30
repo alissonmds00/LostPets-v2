@@ -337,6 +337,20 @@ O código está em `apps/web/src/publicacao/componentes/`.
 
 **Anúncio publicado e seu anúncio (`anuncio-publicado`, `seu-anuncio`, `compartilhar`).** Logo depois de publicar, a confirmação e "Compartilhar" ficam acima do cartaz; nas outras visitas, "Compartilhar" vem sob "Editar anúncio", como ação secundária. "Este anúncio é seu" ocupa o bloco do contato, com "Editar anúncio", que é secundário enquanto "Compartilhar" for a ação principal.
 
+### Componentes da busca por raio
+
+Aprovados no protótipo da `busca-por-raio` (`apps/web/src/app/prototipo/busca/`). Não há token novo.
+
+**Local da busca (`local-da-busca`).** Uma linha entre o filtro por tipo e os anúncios. Sem ponto de partida: "Perto de mim", secundário com a mira, "Informar um CEP" em texto e, em legenda, "Usamos só o local aproximado, sem guardá-lo no site." Ligado, o resumo diz o raio e de onde ("A até 10 km de Recife–PE"), com "Trocar" e "Limpar", e a barra dos raios vem abaixo; a partir de 1024 px, na mesma linha, à direita. O CEP nunca aparece no resumo.
+
+**Barra do raio.** A mesma barra do filtro por tipo, com 2, 5, 10, 25 e 50 km. Sem nenhum marcado, a lista mostra o Brasil todo com as distâncias. Trocar de raio segue a troca de tipo.
+
+**Escolha do local.** "Trocar", "Informar um CEP" e toda falha da localização abrem o mesmo painel, no lugar da barra do raio: o botão da localização, "Cancelar" e o campo de CEP, que consulta sozinho no oitavo dígito. O botão tocado não sai do lugar: passa a "Obtendo o local…" e, na falha, a "Tentar de novo", com o comunicado e o campo logo abaixo. O foco só muda quando o controle tocado some: vai para o resumo ao obter o ponto e volta para quem abriu o painel ao cancelar.
+
+**Linha da distância.** Sob "bairro, cidade", no cartaz da lista e na palavra do tipo do detalhe. A distância é em negrito; "Local aproximado: centro de Cidade", que não é uma distância, em peso normal. Sem ponto de partida, a linha não existe.
+
+**Raio vazio.** O recado, com o próximo raio como ação principal e "Ver o Brasil todo" como secundária; em 50 km, só a segunda, como principal.
+
 ## 6. Do's and Don'ts
 
 ### Do:
