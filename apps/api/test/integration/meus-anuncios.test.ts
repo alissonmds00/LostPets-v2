@@ -1,5 +1,4 @@
 // "Meus anúncios", a lista dos próprios: CA-75, CA-76, CA-77 e a parte do CA-81 que vale para ela.
-// Para ativar um teste, confira os nomes em `suporte/encerramento.ts` e apague a linha `skip('pendente: CA-xx')`.
 import { describe, expect, test } from 'vitest';
 import {
   CONTATO_SENTINELA,

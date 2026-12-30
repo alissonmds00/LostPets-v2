@@ -1,5 +1,4 @@
 // Encerrar o próprio anúncio: CA-79, CA-80, CA-81 e CA-82.
-// Para ativar um teste, confira os nomes em `suporte/encerramento.ts` e apague a linha `skip('pendente: CA-xx')`.
 import type { PaginaDeAnuncios } from '@lost-pets/contracts';
 import { describe, expect, test } from 'vitest';
 import { CONTATO_SENTINELA, type Resposta } from '../suporte/ambiente.js';

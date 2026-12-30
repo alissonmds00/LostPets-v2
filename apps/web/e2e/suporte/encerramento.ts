@@ -1,11 +1,10 @@
-// Harness de "Gerir anúncio" no navegador. A spec deixa os nomes para os tickets: o que é SUPOSTO fica só no primeiro
-// bloco deste arquivo, para o ticket ajustar em um ponto.
+// Harness de "Gerir anúncio" no navegador. Os endereços, os textos e as colunas ficam só no primeiro bloco deste arquivo.
 import type { Page } from '@playwright/test';
 import pg from 'pg';
 import { sistemaComContas, type SistemaComContas } from './autenticacao.js';
 import { endereco } from './sistema.js';
 
-// SUPOSTOS. Os textos vêm do protótipo aprovado na etapa 03; os que a spec fixa estão marcados.
+// Os textos vêm do protótipo aprovado na etapa 03; os que a spec fixa estão marcados.
 
 /** As colunas do encerramento, as mesmas de `apps/api/test/suporte/encerramento.ts`. */
 const COLUNA = { desfecho: 'desfecho', data: 'encerrado_em' } as const;
@@ -42,8 +41,6 @@ export const item = (page: Page, titulo: string) =>
 /** O nome do link pode levar o título junto, para leitores de tela. */
 export const EDITAR = /^Editar/;
 export const ENCERRAR = /^Encerrar/;
-
-// Fim dos supostos.
 
 export const principal = (page: Page) => page.getByRole('main');
 
