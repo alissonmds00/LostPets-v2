@@ -4,6 +4,7 @@ import type { Tipo } from '@lost-pets/contracts';
 import type { ReactNode } from 'react';
 import { BotaoDeAcao } from '@/identidade/componentes/botao-de-acao';
 import { Comunicado } from '@/identidade/componentes/comunicado';
+import { quilometros } from '../servicos/localizacao';
 import type { SituacaoDaLocalizacao } from '../tipos';
 import { LINK_DE_TEXTO } from './estilos';
 import { Opcoes } from './opcoes';
@@ -114,9 +115,6 @@ export function LocalizacaoDoAparelho({ tipo, situacao, mantida, onResponder, on
     </div>
   );
 }
-
-/** Para cima: 2.010 m não podem aparecer como os 2 km permitidos. */
-const quilometros = (metros: number) => `${new Intl.NumberFormat('pt-BR').format(Math.ceil(metros / 100) / 10)} km`;
 
 const FALHAS: Record<
   'negada' | 'indisponivel' | 'imprecisa' | 'fora-do-brasil',

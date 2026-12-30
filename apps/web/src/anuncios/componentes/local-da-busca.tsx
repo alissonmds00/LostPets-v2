@@ -8,7 +8,7 @@ import { Campo } from '@/identidade/componentes/campo';
 import { Comunicado } from '@/identidade/componentes/comunicado';
 import { LINK_DE_TEXTO } from '@/publicacao/componentes/estilos';
 import { mascararCep } from '@/publicacao/mascara-do-cep';
-import { consultarCepDeBusca } from '../acoes';
+import { conferirPonto, consultarCepDeBusca } from '../acoes';
 import { apagarPontoDePartida } from '../cookie-do-ponto';
 import { urlDaLista } from '../rotas';
 import { RAIOS, rotuloDoPonto } from '../rotulos';
@@ -28,6 +28,29 @@ const ERRO_DO_CEP: Partial<Record<Cep['situacao'], string>> = {
   'nao-encontrado': 'Não encontramos este CEP. Confira os números ou use “Perto de mim”.',
 };
 
+interface Falha {
+  titulo: string;
+  texto: string;
+}
+
+/** Todas com o campo de CEP logo abaixo, que é a saída (CA-68). */
+const NEGADA: Falha = {
+  titulo: 'A localização está bloqueada',
+  texto: 'Informe um CEP, ou permita a localização no ícone ao lado do endereço do site (no iPhone, em Ajustes).',
+};
+const INDISPONIVEL: Falha = {
+  titulo: 'O aparelho não informou a localização',
+  texto: 'Informe um CEP, ou ligue a localização e tente de novo.',
+};
+const imprecisa = (margem: string): Falha => ({
+  titulo: 'A localização veio imprecisa demais',
+  texto: `A margem de erro foi de ${margem}, e o máximo é 2 km. Informe um CEP, ou ligue o Wi-Fi e tente de novo.`,
+});
+const FORA_DO_BRASIL: Falha = {
+  titulo: 'Este ponto fica fora do Brasil',
+  texto: 'O Lost Pets só tem anúncios do Brasil. Informe o CEP do lugar onde quer procurar.',
+};
+
 /** Os 8 números e o hífen da máscara. O esquema do contrato traria o Zod para o navegador. */
 const estaCompleto = (texto: string) => texto.length === 9;
 
@@ -39,6 +62,8 @@ export function LocalDaBusca() {
   const [painel, setPainel] = useState(false);
   const [buscando, setBuscando] = useState(false);
   const [cep, setCep] = useState(CEP_VAZIO);
+  /** Por que "Perto de mim" não deu certo. O ponto de partida anterior continua valendo. */
+  const [falha, setFalha] = useState<Falha>();
   const bloco = useRef<HTMLDivElement>(null);
   /** Só vale a resposta do último pedido, ao aparelho ou ao CEP. */
   const pedido = useRef(0);
@@ -52,6 +77,7 @@ export function LocalDaBusca() {
     pedido.current++;
     setBuscando(false);
     setCep(CEP_VAZIO);
+    setFalha(undefined);
     setPainel(aberto);
   }
 
@@ -83,21 +109,32 @@ export function LocalDaBusca() {
     if (buscando) return;
     const este = ++pedido.current;
     setCep(CEP_VAZIO);
+    setFalha(undefined);
     setBuscando(true);
+    let motivo = INDISPONIVEL;
     try {
-      const { localizar: pedirAoAparelho } = await import('@/publicacao/servicos/localizacao');
+      const { localizar: pedirAoAparelho, quilometros } = await import('@/publicacao/servicos/localizacao');
       const resposta = await pedirAoAparelho();
-      if (resposta.em !== 'obtida') return;
-      const { latitude, longitude } = resposta;
-      await partirDe({ latitude, longitude }, este);
-    } finally {
-      if (este === pedido.current) setBuscando(false);
+      if (resposta.em === 'obtida') {
+        const { latitude, longitude } = resposta;
+        const onde = await conferirPonto({ latitude, longitude });
+        if (onde === 'dentro') return await partirDe({ latitude, longitude }, este);
+        if (onde === 'fora') motivo = FORA_DO_BRASIL;
+      } else if (resposta.em === 'negada') motivo = NEGADA;
+      else if (resposta.em === 'imprecisa') motivo = imprecisa(quilometros(resposta.margemEmMetros));
+    } catch {
+      // Sem rede ou sem a API do navegador: para a pessoa, é a localização indisponível.
     }
+    if (este !== pedido.current) return;
+    setBuscando(false);
+    setPainel(true);
+    setFalha(motivo);
   }
 
   async function consultar(texto: string) {
     const este = ++pedido.current;
     setBuscando(false);
+    setFalha(undefined);
     setCep({ texto, situacao: 'consultando' });
     let situacao: Cep['situacao'] = 'falha';
     try {
@@ -196,8 +233,8 @@ export function LocalDaBusca() {
             aria-disabled={buscando || undefined}
             className={`${botao.secundario} relative flex-1 overflow-hidden max-[22.5rem]:px-2 sm:min-w-64 sm:flex-none`}
           >
-            {!buscando && <Mira />}
-            {buscando ? 'Obtendo o local…' : 'Perto de mim'}
+            {!buscando && !falha && <Mira />}
+            {buscando ? 'Obtendo o local…' : falha ? 'Tentar de novo' : 'Perto de mim'}
             {buscando && <span aria-hidden className="trilho-andamento absolute inset-x-0 bottom-0 h-1" />}
           </button>
           {painel ? (
@@ -227,6 +264,11 @@ export function LocalDaBusca() {
       )}
       {painel && (
         <div className="mt-4 grid gap-4 lg:grid-cols-[repeat(2,28rem)] lg:gap-8">
+          {falha && (
+            <Comunicado tipo="erro" titulo={falha.titulo}>
+              <p>{falha.texto}</p>
+            </Comunicado>
+          )}
           <div className="max-w-formulario space-y-3">
             <Campo
               id="cep-da-busca"
