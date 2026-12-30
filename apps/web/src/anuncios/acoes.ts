@@ -7,7 +7,7 @@ import {
   type PaginaDeAnuncios,
   type Ponto,
 } from '@lost-pets/contracts';
-import { buscarLista, pedirAApi, registrarFalha, respostaInesperada } from './api';
+import { buscarLista, parametrosDoPonto, pedirAApi, registrarFalha, respostaInesperada } from './api';
 import type { Busca } from './componentes/busca';
 
 /** A parte seguinte, pedida pelo navegador. Quem valida a busca e o cursor é a API. */
@@ -18,10 +18,9 @@ export async function buscarParteSeguinte(cursor: string, { tipo, raio, ponto }:
 }
 
 /** Antes de trocar o cookie: quem diz se o ponto do aparelho fica no Brasil é a API, ao pedir a lista (CA-68). */
-export async function conferirPonto({ latitude, longitude }: Ponto): Promise<'dentro' | 'fora' | 'falha'> {
-  const ponto = new URLSearchParams({ latitude: String(latitude), longitude: String(longitude) });
+export async function conferirPonto(ponto: Ponto): Promise<'dentro' | 'fora' | 'falha'> {
   try {
-    const resposta = await pedirAApi(`/anuncios?${ponto}`);
+    const resposta = await pedirAApi(`/anuncios?${parametrosDoPonto(ponto)}`);
     if (resposta.ok) return 'dentro';
     if (resposta.status === 400 && erroDaApiSchema.parse(await resposta.json()).codigo === 'ponto_fora_do_brasil') {
       return 'fora';

@@ -62,6 +62,10 @@ export function urlDaApi(caminho: string): string {
   return `${base}${caminho}`;
 }
 
+/** Só os dois campos: o ponto de partida também pode trazer a cidade e a UF. Sem ponto, nenhum parâmetro. */
+export const parametrosDoPonto = (ponto?: Ponto) =>
+  new URLSearchParams(ponto && { latitude: String(ponto.latitude), longitude: String(ponto.longitude) });
+
 /**
  * `null` quando a API não entende o pedido (CA-06); lança quando ela falha ou demora.
  */
@@ -71,14 +75,10 @@ export async function buscarLista({
   raio,
   ponto,
 }: { tipo?: Tipo; cursor?: string; raio?: Raio; ponto?: Ponto } = {}): Promise<PaginaDeAnuncios | null> {
-  const busca = new URLSearchParams();
+  const busca = parametrosDoPonto(ponto);
   if (tipo !== undefined) busca.set('tipo', tipo);
   if (cursor !== undefined) busca.set('cursor', cursor);
-  if (ponto) {
-    busca.set('latitude', String(ponto.latitude));
-    busca.set('longitude', String(ponto.longitude));
-    if (raio !== undefined) busca.set('raio', String(raio));
-  }
+  if (ponto && raio !== undefined) busca.set('raio', String(raio));
   const resposta = await pedirAApi(`/anuncios?${busca}`);
   if (resposta.status === 400) return null;
   if (!resposta.ok) throw respostaInesperada(resposta.status, '/anuncios');
