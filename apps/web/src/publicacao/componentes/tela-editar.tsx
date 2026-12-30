@@ -6,6 +6,7 @@ import { Moldura } from '@/anuncios/componentes/moldura';
 import { Recado } from '@/anuncios/componentes/recado';
 import { TentarDeNovo } from '@/anuncios/componentes/tentar-de-novo';
 import { RAIZ, urlDoAnuncio } from '@/anuncios/rotas';
+import { ROTULO_DO_ESTADO } from '@/anuncios/rotulos';
 import { Editar } from './editar';
 
 export function TelaEditar(props: { anuncio: ProprioAnuncio; tamanhoMaximoDaFoto: number }) {
@@ -15,14 +16,6 @@ export function TelaEditar(props: { anuncio: ProprioAnuncio; tamanhoMaximoDaFoto
     </Moldura>
   );
 }
-
-const ROTULO_DO_ESTADO: Record<ProprioAnuncio['estado'], string> = {
-  ativo: 'Ativo',
-  em_analise: 'Em análise',
-  encerrado: 'Encerrado',
-  expirado: 'Expirado',
-  suspenso: 'Suspenso',
-};
 
 export function AnuncioForaDoAr({ estado }: Pick<ProprioAnuncio, 'estado'>) {
   return (

@@ -1,5 +1,11 @@
 import 'server-only';
-import { erroDaApiSchema, idDoAnuncioSchema, proprioAnuncioSchema } from '@lost-pets/contracts';
+import {
+  erroDaApiSchema,
+  idDoAnuncioSchema,
+  paginaDosPropriosSchema,
+  proprioAnuncioSchema,
+  type ItemDosProprios,
+} from '@lost-pets/contracts';
 import { cookieDeSessao } from '@/identidade/api';
 import { pedirAApi, registrarFalha, respostaInesperada } from './api';
 
@@ -26,6 +32,18 @@ export async function buscarSeuAnuncio(id: string): Promise<SeuProprioAnuncio | 
   } catch (erro) {
     await registrarFalha(erro);
     return null;
+  }
+}
+
+/** Para "Meus anúncios", de quem já tem sessão e aceite. Na falha, a causa fica no registro. */
+export async function buscarMeusAnuncios(): Promise<ItemDosProprios[] | 'falha'> {
+  try {
+    const cookie = await cookieDeSessao();
+    const resposta = await pedirAApi('/conta/anuncios', { cabecalhos: cookie ? { cookie } : {} });
+    if (!resposta.ok) throw respostaInesperada(resposta.status, '/conta/anuncios');
+    return paginaDosPropriosSchema.parse(await resposta.json()).itens;
+  } catch (erro) {
+    return registrarFalha(erro);
   }
 }
 

@@ -8,6 +8,9 @@ import { anuncio, anuncioFoto, type Estado } from './esquema.js';
 
 export const podeEditar = (estado: Estado): boolean => estado === 'ativo' || estado === 'em_analise';
 
+/** Nos mesmos estados que a edição. */
+export const podeEncerrar = podeEditar;
+
 /** Só o anunciante, sem exceção para administrador, e só enquanto o estado permite (CA-48). */
 export function conferirEditavel(
   atual: { contaId: string | null; estado: Estado } | undefined,

@@ -66,8 +66,7 @@ async function umDeCadaEstado(cenario: CenarioDePublicacao, contaId: string) {
 }
 
 describe('CA-75 o anunciante vê os seus anúncios, e só eles', () => {
-  test('CA-75 em qualquer estado, do mais recente ao mais antigo, sem contato nem coordenada', async ({ skip }) => {
-    skip('pendente: CA-75');
+  test('CA-75 em qualquer estado, do mais recente ao mais antigo, sem contato nem coordenada', async () => {
     // Arrange: além dos cinco, um de outra conta, um sem dono e um dos exemplos, todos mais novos.
     const cenario = await cenarioDePublicacao();
     const { aparelho, conta } = await usuarioComAceite(cenario);
@@ -90,8 +89,7 @@ describe('CA-75 o anunciante vê os seus anúncios, e só eles', () => {
     expect(resposta.texto).not.toMatch(/"(latitude|longitude|localizacao\w*|coordenada\w*|contato|whatsapp)"\s*:/i);
   });
 
-  test('CA-75 o administrador também vê só os dele', async ({ skip }) => {
-    skip('pendente: CA-75');
+  test('CA-75 o administrador também vê só os dele', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const dono = await usuarioComAceite(cenario);
@@ -155,8 +153,7 @@ describe('CA-75 o anunciante vê os seus anúncios, e só eles', () => {
     expect(resposta.json<CorpoDeRecusa>().codigo).toBe('requisicao_invalida');
   });
 
-  test('CA-75 com o banco fora do ar, a lista responde 503', async ({ skip }) => {
-    skip('pendente: CA-75');
+  test('CA-75 com o banco fora do ar, a lista responde 503', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
@@ -174,8 +171,7 @@ describe('CA-75 o anunciante vê os seus anúncios, e só eles', () => {
 });
 
 describe('CA-76 cada item traz o que a tela mostra e o que o estado permite', () => {
-  test('CA-76 campos, foto principal, ações da tabela e desfecho com data só no Encerrado', async ({ skip }) => {
-    skip('pendente: CA-76');
+  test('CA-76 campos, foto principal, ações da tabela e desfecho com data só no Encerrado', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho, conta } = await usuarioComAceite(cenario);
@@ -212,8 +208,7 @@ describe('CA-76 cada item traz o que a tela mostra e o que o estado permite', ()
 });
 
 describe('CA-77 quem nunca publicou', () => {
-  test('CA-77 recebe lista vazia, sem cursor, mesmo com anúncios de outras contas', async ({ skip }) => {
-    skip('pendente: CA-77');
+  test('CA-77 recebe lista vazia, sem cursor, mesmo com anúncios de outras contas', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const outro = await usuarioComAceite(cenario);
@@ -227,8 +222,7 @@ describe('CA-77 quem nunca publicou', () => {
 });
 
 describe('CA-81 "Meus anúncios" exige sessão e o aceite atual', () => {
-  test('CA-81 sem sessão responde 401', async ({ skip }) => {
-    skip('pendente: CA-81');
+  test('CA-81 sem sessão responde 401', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     // Act
@@ -241,8 +235,7 @@ describe('CA-81 "Meus anúncios" exige sessão e o aceite atual', () => {
   test.for([
     { caso: 'sem nenhum aceite', antigo: false },
     { caso: 'com o aceite de uma versão anterior', antigo: true },
-  ])('CA-81 $caso responde 403', async ({ antigo }, { skip }) => {
-    skip('pendente: CA-81');
+  ])('CA-81 $caso responde 403', async ({ antigo }) => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = antigo ? await usuarioComAceite(cenario) : await usuarioSemAceite(cenario);
