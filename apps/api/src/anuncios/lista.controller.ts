@@ -25,8 +25,9 @@ export class ListaController {
   @SerializeOptions({ schema: paginaDeAnunciosSchema })
   listar(
     @Query({ schema: pedidoSchema, pipes: [new StandardSchemaValidationPipe()] })
-    { tipo, cursor, limite }: z.infer<typeof pedidoSchema>,
+    { tipo, latitude, longitude, raio, cursor, limite }: z.infer<typeof pedidoSchema>,
   ) {
-    return this.consulta.listar(limite, { tipo, depoisDe: cursor });
+    const ponto = latitude !== undefined && longitude !== undefined ? { latitude, longitude } : undefined;
+    return this.consulta.listar(limite, { tipo, ponto, raio, depoisDe: cursor });
   }
 }

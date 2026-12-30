@@ -43,8 +43,7 @@ function esperarRecusa(resposta: Resposta, codigo: string) {
 describe('CA-64 filtro por raio', () => {
   test.for(LIMITES_DO_RAIO)(
     'CA-64 raio de $raio km: só os de dentro, do mais recente ao mais antigo',
-    async ({ raio, dentro, fora }, { skip }) => {
-      skip('pendente: CA-64');
+    async ({ raio, dentro, fora }) => {
       // Arrange: o mais recente de todos fica logo fora.
       const amb = await ambienteLimpo();
       const [, noLimite, noPonto] = await gravarEm(amb, [
@@ -64,8 +63,7 @@ describe('CA-64 filtro por raio', () => {
   test.for([
     { onde: 'no norte', ponto: { latitude: 0, longitude: -51.1 }, dentro: 8, fora: 9 },
     { onde: 'no sul', ponto: { latitude: -30, longitude: -51.2 }, dentro: 10, fora: 11 },
-  ])('CA-64 $onde, o raio de 10 km é medido em metros', async ({ ponto, dentro, fora }, { skip }) => {
-    skip('pendente: CA-64');
+  ])('CA-64 $onde, o raio de 10 km é medido em metros', async ({ ponto, dentro, fora }) => {
     // Arrange
     const amb = await ambienteLimpo();
     const [esperado] = await gravarEm(amb, [
@@ -78,8 +76,7 @@ describe('CA-64 filtro por raio', () => {
     expect(ids(pagina)).toEqual([esperado]);
   });
 
-  test('CA-64 anúncio com origem cidade entra pelo centro da cidade', async ({ skip }) => {
-    skip('pendente: CA-64');
+  test('CA-64 anúncio com origem cidade entra pelo centro da cidade', async () => {
     // Arrange
     const amb = await ambienteLimpo();
     const [dentro] = await gravarEm(amb, [
@@ -92,8 +89,7 @@ describe('CA-64 filtro por raio', () => {
     expect(ids(pagina)).toEqual([dentro]);
   });
 
-  test('CA-64 anúncio dentro do raio, mas não Ativo, fica fora', async ({ skip }) => {
-    skip('pendente: CA-64');
+  test('CA-64 anúncio dentro do raio, mas não Ativo, fica fora', async () => {
     // Arrange
     const amb = await ambienteLimpo();
     for (const estado of ESTADOS_NAO_ATIVOS) await amb.inserirAnuncio(anuncioEm(BASE, { estado }));
@@ -104,8 +100,7 @@ describe('CA-64 filtro por raio', () => {
     expect(ids(pagina)).toEqual([ativo]);
   });
 
-  test('CA-64 com o banco indisponível, a lista por raio e o detalhe com ponto respondem 503', async ({ skip }) => {
-    skip('pendente: CA-64');
+  test('CA-64 com o banco indisponível, a lista por raio e o detalhe com ponto respondem 503', async () => {
     // Arrange
     const amb = await ambienteLimpo();
     const id = await amb.inserirAnuncio(anuncioEm(BASE));

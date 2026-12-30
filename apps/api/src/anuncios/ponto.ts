@@ -3,8 +3,8 @@ import { sql, type SQL } from 'drizzle-orm';
 import { CamposRecusados, Recusa } from '../erros/recusa.js';
 import { aproximar, type Ceps } from '../localizacao/index.js';
 
-/** O que vai para a coluna: só o ponto aproximado (ADR-0002). O Drizzle não manda o SRID, e a coluna o exige. */
-function pontoAproximado(recebido: Ponto): SQL {
+/** O que vai para a coluna e para a busca: só o ponto aproximado (ADR-0002). O Drizzle não manda o SRID, e a coluna o exige. */
+export function pontoAproximado(recebido: Ponto): SQL {
   const { latitude, longitude } = aproximar(recebido);
   return sql`ST_SetSRID(ST_MakePoint(${longitude}::float8, ${latitude}::float8), 4326)`;
 }

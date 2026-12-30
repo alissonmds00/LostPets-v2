@@ -1,4 +1,4 @@
-import type { PaginaDeAnuncios, Tipo } from '@lost-pets/contracts';
+import type { PaginaDeAnuncios, Ponto, Raio, Tipo } from '@lost-pets/contracts';
 import Link from 'next/link';
 import { RAIZ, urlDaLista } from '../rotas';
 import { ROTULO_DO_TIPO } from '../rotulos';
@@ -14,14 +14,18 @@ export const TITULO_DO_ENDERECO_INVALIDO = 'Não entendemos este endereço';
 interface Props {
   pagina: PaginaDeAnuncios;
   tipo?: Tipo;
+  /** Só existe com ponto de partida. */
+  raio?: Raio;
+  ponto?: Ponto;
   /** O da URL, quando a tela não começa pela primeira parte. */
   cursor?: string;
 }
 
-export function TelaLista({ pagina, tipo, cursor }: Props) {
+export function TelaLista({ pagina, tipo, raio, ponto, cursor }: Props) {
+  const resultado = raio && `${pagina.itens.length ? 'Anúncios' : 'Nenhum anúncio'} a até ${raio} km de você`;
   return (
     <Moldura>
-      <NavegacaoDaLista tipo={tipo}>
+      <NavegacaoDaLista tipo={tipo} raio={raio} resultado={resultado}>
         {pagina.itens.length === 0 ? (
           <div className="margem-pagina">
             {cursor ? (
@@ -54,9 +58,9 @@ export function TelaLista({ pagina, tipo, cursor }: Props) {
                 <VoltarAosRecentes tipo={tipo} />
               </p>
             )}
-            {/* A chave recomeça a lista quando a navegação muda de filtro ou de parte sem recarregar a página. */}
+            {/* A chave recomeça a lista quando a navegação muda de filtro, de ponto ou de parte sem recarregar a página. */}
             <ListaDeAnuncios
-              key={`${tipo ?? 'todos'}-${cursor ?? ''}`}
+              key={[tipo, raio, ponto?.latitude, ponto?.longitude, cursor].join()}
               parteInicial={pagina}
               tipo={tipo}
               agora={new Date()}
@@ -69,12 +73,12 @@ export function TelaLista({ pagina, tipo, cursor }: Props) {
 }
 
 /** A lista não veio (CA-14): o título e o filtro em uso ficam, e a nova tentativa é do mesmo endereço. */
-export function TelaFalhaDaLista({ tipo, cursor }: { tipo?: Tipo; cursor?: string }) {
+export function TelaFalhaDaLista({ tipo, raio, cursor }: { tipo?: Tipo; raio?: Raio; cursor?: string }) {
   return (
     <Moldura>
-      <NavegacaoDaLista tipo={tipo}>
+      <NavegacaoDaLista tipo={tipo} raio={raio}>
         <div className="margem-pagina">
-          <FalhaAoCarregar nivel="h2" href={urlDaLista({ tipo, cursor })} />
+          <FalhaAoCarregar nivel="h2" href={urlDaLista({ tipo, raio, cursor })} />
         </div>
       </NavegacaoDaLista>
     </Moldura>
