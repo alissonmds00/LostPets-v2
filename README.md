@@ -127,4 +127,6 @@ Concluída: `autenticacao` ([`ESTADO.md`](docs/specs/autenticacao/ESTADO.md)). F
 Concluída: `publicar-pet`, publicação e edição de anúncios ([`ESTADO.md`](docs/specs/publicar-pet/ESTADO.md)). Falta cronometrar uma publicação pelo celular ([issue 66](https://github.com/alissonmds00/LostPets-v2/issues/66)).
 
 Concluída: `endereco-por-cep`, localização pelo CEP ou pela cidade ([`ESTADO.md`](docs/specs/endereco-por-cep/ESTADO.md)). Falta conferir 30 CEPs no mapa ([issue 80](https://github.com/alissonmds00/LostPets-v2/issues/80)).
+
+Em andamento: `busca-por-raio`, filtro por distância, com a spec na [issue 83](https://github.com/alissonmds00/LostPets-v2/issues/83) ([`ESTADO.md`](docs/specs/busca-por-raio/ESTADO.md)).
 <!-- sd:fim:status -->

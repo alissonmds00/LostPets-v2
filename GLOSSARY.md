@@ -113,7 +113,7 @@ Município do anúncio, com a UF, escolhido na lista do IBGE e nunca digitado li
 _Avoid_: município, localidade
 
 **CEP**:
-Código postal de 8 dígitos usado para achar a cidade e o ponto do anúncio. Nunca é gravado no anúncio nem exibido.
+Código postal de 8 dígitos usado para achar a cidade e o ponto do anúncio, ou o ponto de partida de uma busca. Nunca é gravado no anúncio nem na busca, nem exibido.
 _Avoid_: código postal, endereço
 
 **Origem do ponto**:
@@ -123,6 +123,14 @@ _Avoid_: fonte da localização, tipo de localização
 **Ponto de referência**:
 Texto público e opcional em que o anunciante descreve o lugar, como "perto da praça da matriz".
 _Avoid_: endereço, complemento
+
+**Ponto de partida**:
+Local, com precisão de cerca de 1 km, de onde a busca mede a distância até os anúncios. Vem do aparelho ou de um CEP.
+_Avoid_: origem, minha localização, ponto de referência
+
+**Raio**:
+Distância máxima entre o ponto de partida e um anúncio para ele aparecer na busca: 2, 5, 10, 25 ou 50 km.
+_Avoid_: alcance, proximidade
 
 ### Contato
 

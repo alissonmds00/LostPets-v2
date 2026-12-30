@@ -19,6 +19,10 @@ export interface AnuncioDeTeste {
   cor?: string;
   bairro?: string;
   cidade?: string;
+  /** Sem eles, o ponto em Salvador e a origem `aparelho`. */
+  latitude?: number;
+  longitude?: number;
+  origemDoPonto?: 'aparelho' | 'cep' | 'cidade';
   dataDoOcorrido?: string;
   publicadoEm?: string;
   /** Quantidade de fotos (1 a 5); o padrão é 1. */
@@ -119,8 +123,8 @@ function criarSistema(): Sistema {
              origem_do_ponto
            ) VALUES (
              $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'BA',
-             ST_SetSRID(ST_MakePoint(-38.51, -12.97), 4326), $11, $12, $13,
-             'aparelho'
+             ST_SetSRID(ST_MakePoint($14::float8, $15::float8), 4326), $11, $12, $13,
+             $16
            ) RETURNING id`,
           [
             tipo,
@@ -136,6 +140,9 @@ function criarSistema(): Sistema {
             dataDoOcorrido,
             publicadoEm,
             contaId,
+            dados.longitude ?? -38.51,
+            dados.latitude ?? -12.97,
+            dados.origemDoPonto ?? 'aparelho',
           ],
         );
         const { id } = rows[0]!;

@@ -39,6 +39,8 @@ export interface NovoAnuncio {
   uf: string;
   latitude: number;
   longitude: number;
+  /** Sem ela, `aparelho`. */
+  origemDoPonto?: 'aparelho' | 'cep' | 'cidade';
   /** ISO 8601 repassado ao banco como texto: preserva microssegundos. */
   publicadoEm: string;
   /** Só o dia (AAAA-MM-DD). `null` grava o campo vazio. */
@@ -238,13 +240,13 @@ export async function criarAmbiente({
            ) VALUES (
              $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
              $11, $12, $13, ST_SetSRID(ST_MakePoint($14::float8, $15::float8), 4326), $16, $17, $18,
-             'aparelho'
+             $19
            ) RETURNING id`,
           [
             dados.tipo, dados.estado, dados.titulo, dados.descricao, dados.especie,
             dados.nome, dados.sexo, dados.porte, dados.cor, dados.pontoDeReferencia,
             dados.bairro, dados.cidade, dados.uf, dados.longitude, dados.latitude,
-            dados.publicadoEm, dados.dataDoOcorrido, contaId,
+            dados.publicadoEm, dados.dataDoOcorrido, contaId, dados.origemDoPonto ?? 'aparelho',
           ],
         );
         const { id } = rows[0]!;
