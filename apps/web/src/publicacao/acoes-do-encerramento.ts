@@ -7,7 +7,7 @@ import { gravarEncerramento } from './api';
 import { urlDeEncerrar } from './rotas';
 
 /** Pedido pelo navegador. Quem valida o desfecho é a API. Sem sessão ou sem o aceite, volta à tela depois. */
-export async function encerrarAnuncio(id: string, desfecho: Desfecho): Promise<'encerrado' | 'falha'> {
+export async function encerrarAnuncio(id: string, desfecho: Desfecho): Promise<'encerrado' | 'recusado' | 'falha'> {
   const resposta = await gravarEncerramento(id, desfecho);
   if (resposta === 'sem-sessao') redirect(`${urlComOrigem(ENTRAR, urlDeEncerrar(id))}&aviso=sessao-vencida`);
   if (resposta === 'falta-aceite') redirect(urlComOrigem(TERMOS, urlDeEncerrar(id)));

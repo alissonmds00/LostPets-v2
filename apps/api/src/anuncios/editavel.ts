@@ -11,13 +11,21 @@ export const podeEditar = (estado: Estado): boolean => estado === 'ativo' || est
 /** Nos mesmos estados que a edição. */
 export const podeEncerrar = podeEditar;
 
-/** Só o anunciante, sem exceção para administrador, e só enquanto o estado permite (CA-48). */
+/** Existe e é do anunciante, sem exceção para administrador (CA-48). */
+export function conferirDono<T extends { contaId: string | null }>(
+  atual: T | undefined,
+  contaId: string,
+): asserts atual is T {
+  if (!atual) throw new NotFoundException();
+  if (atual.contaId !== contaId) throw new Recusa('anuncio_de_outra_conta');
+}
+
+/** Só o anunciante, e só enquanto o estado permite (CA-48). */
 export function conferirEditavel(
   atual: { contaId: string | null; estado: Estado } | undefined,
   contaId: string,
 ): asserts atual {
-  if (!atual) throw new NotFoundException();
-  if (atual.contaId !== contaId) throw new Recusa('anuncio_de_outra_conta');
+  conferirDono(atual, contaId);
   if (!podeEditar(atual.estado)) throw new Recusa('anuncio_nao_editavel');
 }
 

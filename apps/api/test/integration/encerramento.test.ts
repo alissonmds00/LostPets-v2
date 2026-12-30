@@ -160,8 +160,7 @@ describe('CA-80 desfecho inválido é recusado pela API', () => {
     { caso: 'que não é texto', tipo: 'perdido', corpo: { [CAMPO_DO_DESFECHO]: ['outro'] } },
     { caso: 'adotado em Perdido', tipo: 'perdido', corpo: { [CAMPO_DO_DESFECHO]: 'adotado' } },
     { caso: 'reencontrado em Doação', tipo: 'doacao', corpo: { [CAMPO_DO_DESFECHO]: 'reencontrado' } },
-  ] as const)('CA-80 desfecho $caso: 400, sem efeito', async ({ tipo, corpo }, { skip }) => {
-    skip('pendente: CA-80');
+  ] as const)('CA-80 desfecho $caso: 400, sem efeito', async ({ tipo, corpo }) => {
     // Arrange
     const { cenario, aparelho, id } = await comAnuncio({ tipo });
     const antes = await cenario.despejarAnuncios();
@@ -266,8 +265,7 @@ describe('CA-80 o banco também recusa', () => {
 describe('CA-81 quem não pode encerrar', () => {
   test.for(['expirado', 'suspenso'] as const)(
     'CA-81 o próprio anúncio %s não é encerrado, nem por administrador',
-    async (estado, { skip }) => {
-      skip('pendente: CA-81');
+    async (estado) => {
       // Arrange
       const { cenario, aparelho, conta, id } = await comAnuncio({ estado });
       await cenario.concederPapelDeAdministrador(conta.id);
@@ -283,8 +281,7 @@ describe('CA-81 quem não pode encerrar', () => {
   test.for([
     { caso: 'outra conta', administrador: false },
     { caso: 'um administrador', administrador: true },
-  ])('CA-81 $caso não encerra o anúncio alheio', async ({ administrador }, { skip }) => {
-    skip('pendente: CA-81');
+  ])('CA-81 $caso não encerra o anúncio alheio', async ({ administrador }) => {
     // Arrange
     const { cenario, id } = await comAnuncio();
     const outro = await usuarioComAceite(cenario);
@@ -297,8 +294,7 @@ describe('CA-81 quem não pode encerrar', () => {
     await esperarSemEfeito(cenario, antes);
   });
 
-  test('CA-81 anúncio que ficou sem dono não é encerrado por ninguém', async ({ skip }) => {
-    skip('pendente: CA-81');
+  test('CA-81 anúncio que ficou sem dono não é encerrado por ninguém', async () => {
     // Arrange: sem dono, só fora do ar.
     const { cenario, conta, id } = await comAnuncio({ estado: 'expirado' });
     await cenario.apagarConta(conta.id);
@@ -311,8 +307,7 @@ describe('CA-81 quem não pode encerrar', () => {
     await esperarSemEfeito(cenario, antes);
   });
 
-  test.for([ID_INEXISTENTE, 'nao-e-um-id'])('CA-81 o anúncio %s não existe: 404', async (id, { skip }) => {
-    skip('pendente: CA-81');
+  test.for([ID_INEXISTENTE, 'nao-e-um-id'])('CA-81 o anúncio %s não existe: 404', async (id) => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
@@ -344,8 +339,7 @@ describe('CA-81 quem não pode encerrar', () => {
       codigo: 'origem_recusada',
       de: async (_, dono) => dono.copiar({ origem: 'http://outro-site.test' }),
     },
-  ])('CA-81 o pedido $caso é recusado, sem efeito', async ({ status, codigo, de }, { skip }) => {
-    skip('pendente: CA-81');
+  ])('CA-81 o pedido $caso é recusado, sem efeito', async ({ status, codigo, de }) => {
     // Arrange
     const { cenario, aparelho, id } = await comAnuncio();
     const quem = await de(cenario, aparelho);
@@ -357,8 +351,7 @@ describe('CA-81 quem não pode encerrar', () => {
     await esperarSemEfeito(cenario, antes);
   });
 
-  test('CA-81 o anúncio suspenso com o pedido em curso não é encerrado', async ({ skip }) => {
-    skip('pendente: CA-81');
+  test('CA-81 o anúncio suspenso com o pedido em curso não é encerrado', async () => {
     // Arrange
     const { cenario, aparelho, id } = await comAnuncio();
     const confirmar = await cenario.mudarEstadoSemConfirmar(id, 'suspenso');
