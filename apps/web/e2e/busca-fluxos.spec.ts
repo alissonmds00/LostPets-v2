@@ -1,7 +1,5 @@
 // Os três fluxos críticos da busca por raio, com o sistema inteiro no ar. O nome do arquivo termina em
 // `fluxos.spec.ts` para rodar também no projeto de desktop.
-// Para ativar um fluxo, confira `suporte/busca.ts` e troque `test.skip(titulo, pendente(...), corpo)` por
-// `test(titulo, corpo)`.
 import { expect, test } from '@playwright/test';
 import {
   ampliar,
@@ -24,11 +22,6 @@ import {
   verOBrasilTodo,
 } from './suporte/busca.js';
 import { sistemaLimpo, type Sistema } from './suporte/sistema.js';
-
-/** Recebe o motivo literal, para a busca textual achar cada CA pendente. */
-const pendente = (...motivos: string[]) => ({
-  annotation: motivos.map((description) => ({ type: 'skip', description })),
-});
 
 const DISTANCIA = /A menos de 2 km|A cerca de [\d.]+ km|Local aproximado: centro de/;
 
@@ -108,6 +101,8 @@ test(
     for (let i = 0; i < 21; i++) await sistema.inserirAnuncio({ titulo: `Filhote ${i}` });
     await page.goto('/');
     await pertoDeMim(page).click();
+    // Antes do filtro a lista já tem 20: sem o resumo, os cookies seriam limpos antes de o ponto ser gravado.
+    await expect(principal(page)).toContainText('A até 10 km de você');
     await expect(page.locator(CARTOES)).toHaveCount(20);
     await context.clearCookies();
     await page.getByRole('link', { name: 'Ver mais' }).click();
@@ -123,9 +118,8 @@ test(
   },
 );
 
-test.skip(
+test(
   'CA-68 CA-69 CA-70 CA-73 sem a localização, informar o CEP e ver a lista filtrada',
-  pendente('pendente: CA-68', 'pendente: CA-69', 'pendente: CA-70', 'pendente: CA-73'),
   async ({ page, context }) => {
     // Arrange: sem conceder a permissão, o navegador de teste a nega. Sem conta.
     const sistema = await sistemaLimpo();
