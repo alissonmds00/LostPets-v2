@@ -2,11 +2,16 @@ import type { DadosDaPublicacao, parametrosDoPontoSchema, Ponto } from '@lost-pe
 import { sql, type SQL } from 'drizzle-orm';
 import type { z } from 'zod';
 import { CamposRecusados, Recusa } from '../erros/recusa.js';
-import { aproximar, type Ceps } from '../localizacao/index.js';
+import { aproximar, ficaNoBrasil, type Ceps } from '../localizacao/index.js';
 
-/** O ponto de partida de uma busca. Pela metade, é o mesmo que nenhum. */
-export const pontoRecebido = ({ latitude, longitude }: z.infer<typeof parametrosDoPontoSchema>): Ponto | undefined =>
-  latitude !== undefined && longitude !== undefined ? { latitude, longitude } : undefined;
+/** O ponto de partida de uma busca. Recusa o que vem pela metade ou de fora do Brasil (CA-66). */
+export function pontoRecebido({ latitude, longitude }: z.infer<typeof parametrosDoPontoSchema>): Ponto | undefined {
+  if (latitude === undefined && longitude === undefined) return undefined;
+  if (latitude === undefined) throw new CamposRecusados(['latitude']);
+  if (longitude === undefined) throw new CamposRecusados(['longitude']);
+  if (!ficaNoBrasil({ latitude, longitude })) throw new Recusa('ponto_fora_do_brasil');
+  return { latitude, longitude };
+}
 
 /** O que vai para a coluna e para a busca: só o ponto aproximado (ADR-0002). O Drizzle não manda o SRID, e a coluna o exige. */
 export function pontoAproximado(recebido: Ponto): SQL {

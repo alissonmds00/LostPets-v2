@@ -137,6 +137,13 @@ export function LocalDaBusca() {
       <span role="status" className="sr-only">
         {buscando ? 'Obtendo a localização…' : consultando ? 'Buscando o CEP…' : erroDoCep}
       </span>
+      {!ponto && raio && !painel && !buscando && (
+        <div className="mb-3 max-w-texto">
+          <Comunicado tipo="informacao" titulo={`Este link busca a até ${raio} km de você`}>
+            <p>Falta dizer onde você está. Por ora, a lista mostra o Brasil todo.</p>
+          </Comunicado>
+        </div>
+      )}
       {ponto && (
         <div className="lg:flex lg:items-center lg:justify-between lg:gap-12">
           <div className="flex min-h-11 items-center justify-between gap-x-4 lg:justify-start lg:gap-x-6">

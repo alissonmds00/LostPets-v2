@@ -28,6 +28,7 @@ const RECUSAS = {
   cep_nao_encontrado: [404, 'Não encontramos este CEP.'],
   cep_fora_da_tabela: [422, 'Este CEP não pode ser usado no anúncio.'],
   limite_de_consultas: [429, 'Muitas consultas de CEP. Aguarde alguns minutos.'],
+  ponto_fora_do_brasil: [400, 'Este ponto fica fora do Brasil.'],
 } as const satisfies Partial<Record<CodigoDeErro, readonly [number, string]>>;
 
 /** Pedido entendido e recusado por uma regra: o status e o código chegam a quem chamou. */

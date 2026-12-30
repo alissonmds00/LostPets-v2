@@ -14,10 +14,12 @@ import {
 import { COOKIE_DO_PONTO } from '@/anuncios/cookie-do-ponto';
 import { lerPontoDePartida } from '@/anuncios/ponto-de-partida';
 
-/** A página e o título dela dividem a mesma consulta. */
-const buscarDaVisita = cache((tipo?: Tipo, cursor?: string, raio?: Raio, ponto?: Ponto) =>
-  buscarLista({ tipo, cursor, raio, ponto }),
-);
+/** A página e o título dela dividem a mesma consulta. Um ponto que a API recusa vale como nenhum (CA-73). */
+const buscarDaVisita = cache(async (tipo?: Tipo, cursor?: string, raio?: Raio, ponto?: Ponto) => {
+  const pagina = await buscarLista({ tipo, cursor, raio, ponto });
+  if (pagina || !ponto) return { pagina, ponto };
+  return { pagina: await buscarLista({ tipo, cursor }), ponto: undefined };
+});
 
 /** O mesmo objeto para as duas, ou a consulta seria feita duas vezes. */
 const lerPontoDaVisita = cache(async () => lerPontoDePartida((await cookies()).get(COOKIE_DO_PONTO)?.value));
@@ -26,14 +28,14 @@ async function lerConsulta(searchParams: PageProps<'/'>['searchParams']) {
   const consulta = await searchParams;
   // Repetido na URL, vale o primeiro.
   const primeiro = (valor?: string | string[]) => (Array.isArray(valor) ? valor[0] : valor);
-  const ponto = await lerPontoDaVisita();
+  const raio = primeiro(consulta.raio);
   return {
     // O cursor quem valida é a API; o tipo e o raio são conferidos aqui porque a tela depende deles.
     tipo: tipoSchema.optional().safeParse(primeiro(consulta.tipo)),
     cursor: primeiro(consulta.cursor),
-    ponto,
-    // Sem ponto de partida, o raio não tem de onde medir.
-    raio: ponto && raioSchema.safeParse(Number(primeiro(consulta.raio))).data,
+    // Sem ponto de partida, o raio do link fica: a tela convida a informar o local (CA-73).
+    raio: raioSchema.optional().safeParse(raio === undefined ? undefined : Number(raio)),
+    ponto: await lerPontoDaVisita(),
   };
 }
 
@@ -41,9 +43,12 @@ async function lerConsulta(searchParams: PageProps<'/'>['searchParams']) {
 export async function generateMetadata({ searchParams }: PageProps<'/'>): Promise<Metadata> {
   await connection();
   const { tipo, cursor, raio, ponto } = await lerConsulta(searchParams);
-  const pagina = tipo.success ? await buscarDaVisita(tipo.data, cursor, raio, ponto).catch(() => 'falha' as const) : null;
-  if (pagina === 'falha') return { title: comNomeDoSite(TITULO_DA_FALHA) };
-  return pagina ? {} : { title: comNomeDoSite(TITULO_DO_ENDERECO_INVALIDO) };
+  const visita =
+    tipo.success && raio.success
+      ? await buscarDaVisita(tipo.data, cursor, raio.data, ponto).catch(() => 'falha' as const)
+      : null;
+  if (visita === 'falha') return { title: comNomeDoSite(TITULO_DA_FALHA) };
+  return visita?.pagina ? {} : { title: comNomeDoSite(TITULO_DO_ENDERECO_INVALIDO) };
 }
 
 // O modelo de título do `layout.tsx` não vale para a página do mesmo segmento.
@@ -53,9 +58,9 @@ export default async function Pagina({ searchParams }: PageProps<'/'>) {
   // Montada a cada visita, e nunca no build.
   await connection();
   const { tipo, cursor, raio, ponto } = await lerConsulta(searchParams);
-  if (!tipo.success) return <TelaEnderecoInvalido />;
-  const pagina = await buscarDaVisita(tipo.data, cursor, raio, ponto).catch(registrarFalha);
-  if (pagina === 'falha') return <TelaFalhaDaLista tipo={tipo.data} raio={raio} ponto={ponto} cursor={cursor} />;
-  if (!pagina) return <TelaEnderecoInvalido />;
-  return <TelaLista pagina={pagina} tipo={tipo.data} raio={raio} ponto={ponto} cursor={cursor} />;
+  if (!tipo.success || !raio.success) return <TelaEnderecoInvalido />;
+  const visita = await buscarDaVisita(tipo.data, cursor, raio.data, ponto).catch(registrarFalha);
+  if (visita === 'falha') return <TelaFalhaDaLista tipo={tipo.data} raio={raio.data} ponto={ponto} cursor={cursor} />;
+  if (!visita.pagina) return <TelaEnderecoInvalido />;
+  return <TelaLista pagina={visita.pagina} tipo={tipo.data} raio={raio.data} ponto={visita.ponto} cursor={cursor} />;
 }

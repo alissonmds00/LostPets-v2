@@ -22,10 +22,13 @@ export const itemDaListaSchema = z.object({
   distancia: distanciaSchema.optional(),
 });
 
+/** Vazio não é zero: sem isto, `longitude=` viraria um ponto. */
+const coordenada = z.string().min(1).pipe(z.coerce.number());
+
 /** O ponto de partida, na lista e no detalhe. Sem raio, não filtra. */
 export const parametrosDoPontoSchema = z.object({
-  latitude: z.coerce.number().pipe(pontoSchema.shape.latitude).optional(),
-  longitude: z.coerce.number().pipe(pontoSchema.shape.longitude).optional(),
+  latitude: coordenada.pipe(pontoSchema.shape.latitude).optional(),
+  longitude: coordenada.pipe(pontoSchema.shape.longitude).optional(),
 });
 
 /** O que se pode pedir em `GET /anuncios`. Parâmetro desconhecido é ignorado. */
