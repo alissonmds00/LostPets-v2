@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
-import { buscarParaEditar, buscarParaEncerrar } from '@/anuncios/api-proprio';
+import { buscarParaEncerrar } from '@/anuncios/api-proprio';
 import { buscarPropriaConta, temCookieDeSessao } from '@/identidade/api';
 import { ENTRAR, TERMOS, urlComOrigem } from '@/identidade/rotas';
 import { AnuncioNaoAbriu } from '@/publicacao/componentes/tela-editar';
@@ -29,12 +29,9 @@ export default async function Pagina({ params }: PageProps<'/anuncios/[id]/encer
   if (anuncio === 'nao-existe') notFound();
   if (anuncio === 'de-outra-conta') return <EncerrarDeOutraConta />;
   if (anuncio.estado === 'encerrado') {
-    // `buscarParaEncerrar` não traz o desfecho nem a data. O resto desta leitura, com o contato, não sai do servidor.
-    const gravado = await buscarParaEditar(id);
-    if (typeof gravado === 'string' || !gravado.desfecho || !gravado.encerradoEm) {
-      return <AnuncioNaoAbriu href={urlDeEncerrar(id)} />;
-    }
-    return <JaEncerrado desfecho={gravado.desfecho} encerradoEm={gravado.encerradoEm} />;
+    const { desfecho, encerradoEm } = anuncio;
+    if (!desfecho || !encerradoEm) return <AnuncioNaoAbriu href={urlDeEncerrar(id)} />;
+    return <JaEncerrado desfecho={desfecho} encerradoEm={encerradoEm} />;
   }
   // Encerrar vale nos mesmos estados que editar.
   if (!anuncio.podeEditar) return telaDoQueNaoSeEncerra(anuncio.estado) || notFound();

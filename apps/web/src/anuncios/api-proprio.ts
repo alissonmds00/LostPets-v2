@@ -71,6 +71,8 @@ const paraEncerrar = proprioAnuncioSchema.pick({
   fotos: true,
   estado: true,
   podeEditar: true,
+  desfecho: true,
+  encerradoEm: true,
 });
 
 export type AnuncioAEncerrar = ReturnType<typeof paraEncerrar.parse>;
