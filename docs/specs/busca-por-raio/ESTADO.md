@@ -21,8 +21,8 @@
 | 03 | Protótipo e testes | ☑ | 2026-12-29 | protótipo (27 estados) aprovado, com 7 decisões aplicadas à spec e aos testes; 79 testes de integração, 16 unitários e 3 fluxos E2E pendentes |
 | 04 | Tickets | ☑ | 2026-12-29 | 9 tickets (84 a 92), sub-issues da 83, com bloqueios nativos; auditados |
 | 05 | Implementação | ☑ | 2026-12-30 | 9 tickets integrados; code review e 4 correções; lint, typecheck, unitários e integração (662 de 663; o CA-60 estourou 30 s e passou isolado) |
-| 06 | Gates e testes | ☐ | | |
-| 07 | Correção de bugs | ☐ | | |
+| 06 | Gates e testes | ☑ | 2026-12-30 | G1 a G9 verdes, sem bug novo; CA-60 e dois CA-44 instáveis (BUG-06). Ver `relatorio-gates.md` |
+| 07 | Correção de bugs | ⤳ | | os gates não abriram bug; BUG-01 a BUG-06 são de gravidade baixa e seguem abertos |
 | 08 | PR e merge | ☐ | | |
 
 Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (registre o motivo)
@@ -47,7 +47,7 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 | Ticket | Complexidade | Status | Commit | Observação |
 |---|---|---|---|---|
 | [84](https://github.com/alissonmds00/LostPets-v2/issues/84) Esqueleto: "Perto de mim" filtra a lista em 10 km | alta | ☑ | da7f491 | bloqueia todos |
-| [85](https://github.com/alissonmds00/LostPets-v2/issues/85) Índice espacial e teste de carga da busca por raio | média | ☑ | 599a7e3 | p95 (10 mil): 2 km 17,9 ms; 50 km 84,1 ms; geral 64,6 ms. Falta comentar na issue |
+| [85](https://github.com/alissonmds00/LostPets-v2/issues/85) Índice espacial e teste de carga da busca por raio | média | ☑ | 599a7e3 | p95 (10 mil) em 9a0acde: 2 km 11,8 ms; 50 km 64,1 ms; geral 52,7 ms. A issue tem a medição de 599a7e3 |
 | [86](https://github.com/alissonmds00/LostPets-v2/issues/86) Distância na lista e no detalhe | alta | ☑ | 6c10808 | depois da 84 |
 | [87](https://github.com/alissonmds00/LostPets-v2/issues/87) Trocar o raio, combinar com o tipo e limpar | alta | ☑ | 3ab2e64 | depois da 84 |
 | [88](https://github.com/alissonmds00/LostPets-v2/issues/88) Informar um CEP sem conta | alta | ☑ | 50f4a4a | depois da 87 |
@@ -66,4 +66,4 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 
 ## Próximo passo
 
-Molde `06` (gates e testes), em sessão nova, na branch `feat/busca-por-raio` (worktree `.claude/worktrees/busca-integracao`). O E2E completo ainda não rodou sobre a ponta final. Falta comentar o p95 na issue 85. O banco de desenvolvimento está atrasado nas migrations e sem a tabela `cep`: migrar antes de conferir à mão.
+Molde `08` (PR e merge), na branch `feat/busca-por-raio`. Antes, commitar o relatório, o `bugs.md`, este arquivo e decidir o que versionar de `qa/` (12 MB de capturas). O banco de desenvolvimento está atrasado nas migrations e sem a tabela `cep`: migrar antes de conferir à mão.

@@ -9,7 +9,7 @@ Sobras do code review da etapa 05 e achados da implementação. Nenhum impede os
 | BUG-03 | baixa | Tela de falha da API cita o ponto do cookie mesmo que ele fosse recusado (só com cookie adulterado). Sugestão: não mexer. |
 | BUG-04 | baixa | `apps/web/e2e/suporte/autenticacao.ts` fixa `http://localhost:3001`; o E2E não roda em outras portas sem ajuste. |
 | BUG-05 | baixa | Teste: no fluxo 1 há uma corrida antes do "Ver mais" (as asserções passam com a lista antiga). |
-| BUG-06 | baixa | Teste: a suíte de integração tem estouros de 30 s sob carga (CA-60, CA-40, CA-18); passam isolados. |
+| BUG-06 | baixa | Teste: a suíte de integração tem estouros de 30 s sob carga (CA-60, CA-40, CA-18, CA-44); passam isolados. Na etapa 06 (`9a0acde`): CA-60 e dois CA-44, verdes na reexecução. |
 
 ## Smells do review não tratados
 
