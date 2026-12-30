@@ -53,7 +53,7 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 | [88](https://github.com/alissonmds00/LostPets-v2/issues/88) Informar um CEP sem conta | alta | ☑ | 50f4a4a | depois da 87 |
 | [89](https://github.com/alissonmds00/LostPets-v2/issues/89) Link sem local, raio inválido e ponto recusado | média | ☑ | ceef429 | depois da 86 e da 88; ativa o fluxo 1 |
 | [90](https://github.com/alissonmds00/LostPets-v2/issues/90) Raio sem anúncios e "Ver o Brasil todo" | média | ☑ | 3447719 | depois da 89; ativa o fluxo 3 |
-| [91](https://github.com/alissonmds00/LostPets-v2/issues/91) Quando a localização do aparelho falha | média | ☐ | | depois da 89; ativa o fluxo 2 |
+| [91](https://github.com/alissonmds00/LostPets-v2/issues/91) Quando a localização do aparelho falha | média | ☑ | 0a1aed5 | depois da 89; ativa o fluxo 2 |
 | [92](https://github.com/alissonmds00/LostPets-v2/issues/92) Retirar o protótipo da busca | baixa | ☐ | | depois da 85, da 90 e da 91 |
 
 ## Pendências e decisões adiadas
