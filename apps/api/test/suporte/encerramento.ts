@@ -1,5 +1,5 @@
 // Harness de "Gerir anúncio": "Meus anúncios", o encerramento e o que fica gravado dele.
-// A spec (issue 95) deixa caminhos e nomes para os tickets: o que é SUPOSTO fica só no primeiro bloco deste arquivo.
+// Os caminhos, os nomes e as colunas do encerramento ficam só no primeiro bloco deste arquivo.
 import { randomUUID } from 'node:crypto';
 import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -14,8 +14,6 @@ import type { Especie, Tipo } from './contrato.js';
 import type { Aparelho } from './identidade.js';
 import type { CenarioDePublicacao } from './publicacao.js';
 
-// SUPOSTOS: o ticket que definir cada nome ajusta aqui.
-
 export type Desfecho = 'reencontrado' | 'adotado' | 'outro';
 
 const CAMINHO_DOS_PROPRIOS = '/conta/anuncios';
@@ -28,7 +26,7 @@ export const ACAO_DE_ENCERRAMENTO = 'anuncio_encerrado';
 /** Já Encerrado com outro desfecho: a spec pede um código próprio. */
 export const CODIGO_JA_ENCERRADO = 'anuncio_ja_encerrado';
 
-/** Um item de "Meus anúncios". Os campos são os da spec; os nomes, supostos. */
+/** Um item de "Meus anúncios". */
 export interface ItemProprio {
   id: string;
   tipo: Tipo;
@@ -49,8 +47,6 @@ export interface PaginaDosProprios {
   itens: ItemProprio[];
   proximoCursor?: string;
 }
-
-// Fim dos supostos.
 
 /** A tabela de "Regras de domínio" da spec. */
 export const DESFECHOS_DO_TIPO: Record<Tipo, readonly Desfecho[]> = {

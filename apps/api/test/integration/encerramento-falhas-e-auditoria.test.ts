@@ -1,5 +1,4 @@
 // Auditoria, log e falhas do encerramento: CA-83, com o RNF-28.
-// Para ativar um teste, confira os nomes em `suporte/encerramento.ts` e apague a linha `skip('pendente: CA-xx')`.
 import { describe, expect, test } from 'vitest';
 import { CONTATO_SENTINELA, TRECHOS_PROIBIDOS, type Resposta } from '../suporte/ambiente.js';
 import {
