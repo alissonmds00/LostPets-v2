@@ -1,0 +1,1 @@
+CREATE INDEX "anuncio_local_idx" ON "anuncio" USING gist (("localizacao_aproximada"::geography));

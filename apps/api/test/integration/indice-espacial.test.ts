@@ -37,8 +37,7 @@ describe('CA-74 índice espacial', () => {
   test.for([2, 50])(
     'CA-74 com 10 mil anúncios, a lista no raio de %i km usa o índice espacial',
     { timeout: 120_000 },
-    async (raio, { skip }) => {
-      skip('pendente: CA-74');
+    async (raio) => {
       // Arrange
       const amb = await ambienteLimpo();
       await popularVolume(banco);

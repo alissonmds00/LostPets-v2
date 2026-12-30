@@ -60,6 +60,8 @@ export const anuncio = pgTable(
     index('anuncio_lista_por_tipo_idx')
       .on(t.tipo, t.publicadoEm.desc().nullsFirst(), t.id.desc().nullsFirst())
       .where(sql`${t.estado} = 'ativo'`),
+    // Para o raio. A consulta tem de usar esta mesma expressão, senão o índice é ignorado (CA-74).
+    index('anuncio_local_idx').using('gist', sql`(${t.localizacaoAproximada}::geography)`),
     index('anuncio_conta_idx').on(t.contaId, t.publicadoEm),
     // Por conta: a chave de outra não interfere. Onde uma das duas é vazia, o banco não compara.
     unique('anuncio_chave_do_envio_unica').on(t.contaId, t.chaveDoEnvio),
