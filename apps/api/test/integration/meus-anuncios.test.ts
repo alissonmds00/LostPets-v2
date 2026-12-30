@@ -103,8 +103,7 @@ describe('CA-75 o anunciante vê os seus anúncios, e só eles', () => {
     expect(idsDe(pagina)).toEqual([meu]);
   });
 
-  test('CA-75 45 anúncios, com publicações no mesmo instante, vêm em 20, 20 e 5 sem repetir nem pular', async ({ skip }) => {
-    skip('pendente: CA-75');
+  test('CA-75 45 anúncios, com publicações no mesmo instante, vêm em 20, 20 e 5 sem repetir nem pular', async () => {
     // Arrange: empates atravessando as duas fronteiras de parte (posições 18-23 e 38-41).
     const cenario = await cenarioDePublicacao();
     const { aparelho, conta } = await usuarioComAceite(cenario);
@@ -118,8 +117,7 @@ describe('CA-75 o anunciante vê os seus anúncios, e só eles', () => {
     expect(partes.at(-1)).not.toHaveProperty('proximoCursor');
   });
 
-  test('CA-75 publicar e encerrar entre duas partes não faz repetir nem pular', async ({ skip }) => {
-    skip('pendente: CA-75');
+  test('CA-75 publicar e encerrar entre duas partes não faz repetir nem pular', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho, conta } = await usuarioComAceite(cenario);
@@ -141,8 +139,7 @@ describe('CA-75 o anunciante vê os seus anúncios, e só eles', () => {
     { nome: 'quantidade em texto', pedido: { limite: 'muitos' } },
     { nome: 'cursor de outro formato', pedido: { cursor: 'abc' } },
     { nome: 'cursor com lixo', pedido: { cursor: `${montarCursor(publicadoHa(0), 'nao-e-um-id')}!!` } },
-  ])('CA-75 $nome é recusado com 400', async ({ pedido }, { skip }) => {
-    skip('pendente: CA-75');
+  ])('CA-75 $nome é recusado com 400', async ({ pedido }) => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);

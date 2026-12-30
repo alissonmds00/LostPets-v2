@@ -1,12 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { desc, eq, sql } from 'drizzle-orm';
+import { and, desc, eq, sql } from 'drizzle-orm';
 import { BANCO, type Banco } from '../banco/banco.module.js';
 import { CONFIG, type Config } from '../config.js';
+import { codificarCursor, depoisDaPosicao, publicadoEmExato, type Posicao } from './cursor.js';
 import { podeEditar, podeEncerrar } from './editavel.js';
 import { anuncio } from './esquema.js';
 import { fotoPrincipalDoAnuncio, urlDaFoto } from './foto.js';
-
-const POR_PARTE = 20;
 
 @Injectable()
 export class PropriosAnunciosConsulta {
@@ -15,8 +14,8 @@ export class PropriosAnunciosConsulta {
     @Inject(CONFIG) private readonly config: Config,
   ) {}
 
-  /** Os da conta, em qualquer estado, do mais recente para o mais antigo (CA-75). */
-  async listar(contaId: string) {
+  /** Os da conta, em qualquer estado, do mais recente para o mais antigo, uma parte por vez (CA-75). */
+  async listar(contaId: string, limite: number, depoisDe?: Posicao) {
     const fotoPrincipal = fotoPrincipalDoAnuncio(this.banco);
 
     // As colunas são citadas uma a uma para a coordenada nunca sair do banco.
@@ -29,6 +28,7 @@ export class PropriosAnunciosConsulta {
         cidade: anuncio.cidade,
         uf: anuncio.uf,
         publicadoEm: anuncio.publicadoEm,
+        publicadoEmExato,
         estado: anuncio.estado,
         desfecho: anuncio.desfecho,
         encerradoEm: anuncio.encerradoEm,
@@ -36,12 +36,16 @@ export class PropriosAnunciosConsulta {
       })
       .from(anuncio)
       .innerJoinLateral(fotoPrincipal, sql`true`)
-      .where(eq(anuncio.contaId, contaId))
+      .where(and(eq(anuncio.contaId, contaId), depoisDe && depoisDaPosicao(depoisDe)))
       .orderBy(desc(anuncio.publicadoEm), desc(anuncio.id))
-      .limit(POR_PARTE);
+      // Um a mais diz se há parte seguinte, sem outra consulta.
+      .limit(limite + 1);
+
+    const parte = linhas.slice(0, limite);
+    const ultima = linhas.length > limite ? parte.at(-1) : undefined;
 
     return {
-      itens: linhas.map(({ chaveDaFoto, publicadoEm, desfecho, encerradoEm, ...linha }) => ({
+      itens: parte.map(({ chaveDaFoto, publicadoEm, publicadoEmExato: _, desfecho, encerradoEm, ...linha }) => ({
         ...linha,
         fotoPrincipal: urlDaFoto(this.config.FOTOS_URL_BASE, chaveDaFoto),
         publicadoEm: publicadoEm.toISOString(),
@@ -50,6 +54,7 @@ export class PropriosAnunciosConsulta {
         desfecho: desfecho ?? undefined,
         encerradoEm: encerradoEm?.toISOString(),
       })),
+      proximoCursor: ultima && codificarCursor({ publicadoEm: ultima.publicadoEmExato, id: ultima.id }),
     };
   }
 }

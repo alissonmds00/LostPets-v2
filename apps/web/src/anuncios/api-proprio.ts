@@ -4,7 +4,7 @@ import {
   idDoAnuncioSchema,
   paginaDosPropriosSchema,
   proprioAnuncioSchema,
-  type ItemDosProprios,
+  type PaginaDosProprios,
 } from '@lost-pets/contracts';
 import { cookieDeSessao } from '@/identidade/api';
 import { pedirAApi, registrarFalha, respostaInesperada } from './api';
@@ -35,13 +35,24 @@ export async function buscarSeuAnuncio(id: string): Promise<SeuProprioAnuncio | 
   }
 }
 
-/** Para "Meus anúncios", de quem já tem sessão e aceite. Na falha, a causa fica no registro. */
-export async function buscarMeusAnuncios(): Promise<ItemDosProprios[] | 'falha'> {
+/**
+ * Uma parte de "Meus anúncios": a primeira ou, com o cursor, a que segue. Quem valida o cursor é a API. Na falha, a
+ * causa fica no registro.
+ */
+export async function buscarMeusAnuncios(
+  cursor?: string,
+): Promise<PaginaDosProprios | 'endereco-invalido' | 'sem-sessao' | 'falta-aceite' | 'falha'> {
   try {
     const cookie = await cookieDeSessao();
-    const resposta = await pedirAApi('/conta/anuncios', { cabecalhos: cookie ? { cookie } : {} });
+    const busca = cursor === undefined ? '' : `?${new URLSearchParams({ cursor })}`;
+    const resposta = await pedirAApi(`/conta/anuncios${busca}`, { cabecalhos: cookie ? { cookie } : {} });
+    if (resposta.status === 400) return 'endereco-invalido';
+    if (resposta.status === 401) return 'sem-sessao';
+    if (resposta.status === 403 && erroDaApiSchema.parse(await resposta.json()).codigo === 'falta_aceite') {
+      return 'falta-aceite';
+    }
     if (!resposta.ok) throw respostaInesperada(resposta.status, '/conta/anuncios');
-    return paginaDosPropriosSchema.parse(await resposta.json()).itens;
+    return paginaDosPropriosSchema.parse(await resposta.json());
   } catch (erro) {
     return registrarFalha(erro);
   }

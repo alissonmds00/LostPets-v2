@@ -5,6 +5,7 @@ export const PUBLICAR = '/publicar';
 export const ENVIO = `${PUBLICAR}/envio`;
 
 export const MEUS_ANUNCIOS = '/meus-anuncios';
+export const urlDeMeusAnuncios = (cursor: string): string => `${MEUS_ANUNCIOS}?${new URLSearchParams({ cursor })}`;
 
 export const urlDeEditar = (id: string): string => `${urlDoAnuncio(id)}/editar`;
 export const urlDeEncerrar = (id: string): string => `${urlDoAnuncio(id)}/encerrar`;

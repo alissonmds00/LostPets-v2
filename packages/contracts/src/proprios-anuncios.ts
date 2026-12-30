@@ -22,6 +22,12 @@ export const itemDosPropriosSchema = itemDaListaSchema
     ...encerramentoSchema.partial().shape,
   });
 
-export const paginaDosPropriosSchema = z.object({ itens: z.array(itemDosPropriosSchema) });
+export const paginaDosPropriosSchema = z.object({
+  itens: z.array(itemDosPropriosSchema),
+  /** Opaco. Ausente na última parte. */
+  proximoCursor: z.string().optional(),
+});
+
+export type PaginaDosProprios = z.infer<typeof paginaDosPropriosSchema>;
 
 export type ItemDosProprios = z.infer<typeof itemDosPropriosSchema>;

@@ -3,7 +3,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { and, desc, eq, sql } from 'drizzle-orm';
 import { BANCO, type Banco } from '../banco/banco.module.js';
 import { CONFIG, type Config } from '../config.js';
-import { codificarCursor, type Posicao } from './cursor.js';
+import { codificarCursor, depoisDaPosicao, publicadoEmExato, type Posicao } from './cursor.js';
 import { colunasDaDistancia, distanciaPublica } from './distancia.js';
 import { anuncio } from './esquema.js';
 import { fotoPrincipalDoAnuncio, urlDaFoto } from './foto.js';
@@ -35,7 +35,7 @@ export class ListaConsulta {
         uf: anuncio.uf,
         dataDoOcorrido: anuncio.dataDoOcorrido,
         publicadoEm: anuncio.publicadoEm,
-        publicadoEmExato: sql<string>`to_char(${anuncio.publicadoEm} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`,
+        publicadoEmExato,
         chaveDaFoto: fotoPrincipal.chave,
         ...colunasDaDistancia(ponto),
       })
@@ -49,9 +49,7 @@ export class ListaConsulta {
           ponto &&
             raio &&
             sql`ST_DWithin(${anuncio.localizacaoAproximada}::geography, ${pontoAproximado(ponto)}::geography, ${raio * 1000})`,
-          // Compara pela posição, e não pelo item: ele pode ter deixado de ser Ativo (CA-03).
-          depoisDe &&
-            sql`(${anuncio.publicadoEm}, ${anuncio.id}) < (${depoisDe.publicadoEm}::timestamptz, ${depoisDe.id}::uuid)`,
+          depoisDe && depoisDaPosicao(depoisDe),
         ),
       )
       .orderBy(desc(anuncio.publicadoEm), desc(anuncio.id))
