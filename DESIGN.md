@@ -355,7 +355,7 @@ Os componentes ficam em `apps/web/src/anuncios/componentes/`. Não há token nov
 
 O código está em `apps/web/src/publicacao/componentes/`. Não há token novo.
 
-**Meus anúncios (`tela-meus-anuncios`, `lista-dos-proprios`).** Chega-se pela seção "Meus anúncios" do Perfil e pelo bloco do anunciante no detalhe. A lista continua com "Ver mais anúncios", e o foco vai para o primeiro título novo. Sem anúncio, o próprio recado é o título da página, com "Publicar anúncio"; se a lista não carrega, "Tentar de novo"; um endereço com cursor inválido leva de volta ao começo.
+**Meus anúncios (`tela-meus-anuncios`, `lista-dos-proprios`).** Chega-se pela seção "Meus anúncios" do Perfil e pelo bloco do anunciante no detalhe. A lista continua com "Ver mais", e o foco vai para o primeiro título novo. Sem anúncio, o próprio recado é o título da página, com "Publicar anúncio"; se a lista não carrega, "Tentar de novo"; um endereço com cursor inválido leva de volta ao começo.
 
 **Cartaz pequeno (`cartaz-pequeno`).** O cartaz da lista em miniatura: a palavra do tipo colada na foto 4:3, com 7rem de largura e, a partir de 768 px, 10rem. Identifica o anúncio em "Meus anúncios" e em Encerrar. A foto é decorativa, porque o título está ao lado; se falhar, o espaço cinza diz "A foto não carregou".
 
