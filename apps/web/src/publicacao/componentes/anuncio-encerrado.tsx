@@ -5,6 +5,12 @@ import { ROTULO_DO_DESFECHO } from '@/anuncios/rotulos';
 import { Comunicado } from '@/identidade/componentes/comunicado';
 import { esquecerRecemEncerrado, recemEncerrado } from '../recem-gravado';
 
+/** Na falha da lista, a confirmação espera o "Tentar de novo". Saindo sem ele, não aparece em outra visita (CA-84). */
+export function EsquecerEncerramentoAoSair() {
+  useEffect(() => esquecerRecemEncerrado, []);
+  return null;
+}
+
 /** No alto de "Meus anúncios", só na chegada logo depois de encerrar (CA-84). */
 export function AnuncioEncerrado() {
   const [encerrado] = useState(recemEncerrado);
