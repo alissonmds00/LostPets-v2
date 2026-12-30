@@ -1,7 +1,12 @@
-import type { DadosDaPublicacao, Ponto } from '@lost-pets/contracts';
+import type { DadosDaPublicacao, parametrosDoPontoSchema, Ponto } from '@lost-pets/contracts';
 import { sql, type SQL } from 'drizzle-orm';
+import type { z } from 'zod';
 import { CamposRecusados, Recusa } from '../erros/recusa.js';
 import { aproximar, type Ceps } from '../localizacao/index.js';
+
+/** O ponto de partida de uma busca. Pela metade, é o mesmo que nenhum. */
+export const pontoRecebido = ({ latitude, longitude }: z.infer<typeof parametrosDoPontoSchema>): Ponto | undefined =>
+  latitude !== undefined && longitude !== undefined ? { latitude, longitude } : undefined;
 
 /** O que vai para a coluna e para a busca: só o ponto aproximado (ADR-0002). O Drizzle não manda o SRID, e a coluna o exige. */
 export function pontoAproximado(recebido: Ponto): SQL {

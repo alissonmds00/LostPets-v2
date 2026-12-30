@@ -1,13 +1,10 @@
 // Descartável: dados inventados do protótipo de busca-por-raio. Nada aqui chama a API nem o aparelho.
 
-import type { DetalheDoAnuncio, ItemDaLista, Ponto, Tipo } from '@lost-pets/contracts';
+import type { DetalheDoAnuncio, Distancia, ItemDaLista, Ponto, Tipo } from '@lost-pets/contracts';
 
 export const RAIOS = [2, 5, 10, 25, 50] as const;
 export type Raio = (typeof RAIOS)[number];
 export const RAIO_INICIAL: Raio = 10;
-
-/** As três formas públicas da distância (CA-71). Os metros não saem da API. */
-export type Distancia = { forma: 'perto' } | { forma: 'km'; km: number } | { forma: 'cidade' };
 
 /** `cidadeUf` só existe quando o ponto veio de um CEP. */
 export type PontoDePartida = Ponto & { cidadeUf?: string };
@@ -109,12 +106,12 @@ function quilometros(a: Ponto, b: Ponto): number {
 
 function distanciaDe(a: Anuncio, ponto?: Ponto): Distancia | undefined {
   if (!ponto) return;
-  if (a.daCidade) return { forma: 'cidade' };
+  if (a.daCidade) return { forma: 'centro_da_cidade' };
   const km = quilometros(ponto, a);
-  return km < 2 ? { forma: 'perto' } : { forma: 'km', km: Math.round(km) };
+  return km < 2 ? { forma: 'abaixo_de_2_km' } : { forma: 'quilometros', quilometros: Math.round(km) };
 }
 
-export type ItemComDistancia = ItemDaLista & { distancia?: Distancia };
+export type ItemComDistancia = ItemDaLista;
 
 const foto = (base: string, slug: string, n: number) => `${base}/seed/${slug}-${n}.jpg`;
 
@@ -127,7 +124,7 @@ export function listar(fotos: string, { tipo, raio, ponto }: Busca): ItemComDist
   }));
 }
 
-export type DetalheComDistancia = DetalheDoAnuncio & { distancia?: Distancia };
+export type DetalheComDistancia = DetalheDoAnuncio;
 
 export function detalhar(fotos: string, idDoAnuncio: string, ponto?: Ponto): DetalheComDistancia {
   const a = ANUNCIOS.find((anuncio) => anuncio.id === idDoAnuncio) ?? ANUNCIOS[0]!;

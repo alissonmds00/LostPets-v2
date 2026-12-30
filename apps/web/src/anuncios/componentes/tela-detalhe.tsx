@@ -4,6 +4,7 @@ import { buscarPropriaConta } from '@/identidade/api';
 import { ENTRAR, urlComOrigem } from '@/identidade/rotas';
 import { AvisoDaGravacao, BlocoDoAnunciante } from '@/publicacao/componentes/do-anunciante';
 import type { SeuProprioAnuncio } from '../api-proprio';
+import { textoDaDistancia } from '../distancia';
 import { RAIZ, urlDoAnuncio } from '../rotas';
 import { descricaoDaFoto } from '../rotulos';
 import { tempoDecorrido } from '../tempo-decorrido';
@@ -31,7 +32,15 @@ export function TelaDetalhe({ anuncio, seu }: { anuncio: DetalheDoAnuncio; seu: 
             tipo={anuncio.tipo}
             tempo={tempoDecorrido(anuncio, agora)}
             lugar={`${anuncio.bairro}, ${anuncio.cidade}`}
-          />
+          >
+            {anuncio.distancia && (
+              <p
+                className={`text-corpo text-pretty wrap-anywhere ${anuncio.distancia.forma === 'centro_da_cidade' ? '' : 'font-bold'}`}
+              >
+                {textoDaDistancia(anuncio.distancia, anuncio.cidade)}
+              </p>
+            )}
+          </PalavraDoTipo>
         </div>
         <div className="lg:col-start-1 lg:row-span-2 lg:row-start-1">
           <div className="lg:sticky lg:top-6">

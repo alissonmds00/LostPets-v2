@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { distanciaSchema } from './distancia.js';
 import { pontoSchema, raioSchema } from './localizacao.js';
 import { especieSchema, tipoSchema } from './vocabulario.js';
 
@@ -17,15 +18,20 @@ export const itemDaListaSchema = z.object({
   dataDoOcorrido: z.iso.date().optional(),
   /** Instante em UTC. */
   publicadoEm: z.iso.datetime(),
+  /** Só com ponto de partida. */
+  distancia: distanciaSchema.optional(),
+});
+
+/** O ponto de partida, na lista e no detalhe. Sem raio, não filtra. */
+export const parametrosDoPontoSchema = z.object({
+  latitude: z.coerce.number().pipe(pontoSchema.shape.latitude).optional(),
+  longitude: z.coerce.number().pipe(pontoSchema.shape.longitude).optional(),
 });
 
 /** O que se pode pedir em `GET /anuncios`. Parâmetro desconhecido é ignorado. */
-export const parametrosDaListaSchema = z.object({
+export const parametrosDaListaSchema = parametrosDoPontoSchema.extend({
   /** Sem ele, vêm os três tipos. */
   tipo: tipoSchema.optional(),
-  /** O ponto de partida. Sem raio, não filtra. */
-  latitude: z.coerce.number().pipe(pontoSchema.shape.latitude).optional(),
-  longitude: z.coerce.number().pipe(pontoSchema.shape.longitude).optional(),
   raio: z.coerce.number().pipe(raioSchema).optional(),
   /** O `proximoCursor` da parte anterior, sem alteração. */
   cursor: z.string().optional(),

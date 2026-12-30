@@ -2,6 +2,7 @@
 
 import type { ItemDaLista } from '@lost-pets/contracts';
 import Link, { useLinkStatus } from 'next/link';
+import { textoDaDistancia } from '../distancia';
 import { urlDoAnuncio } from '../rotas';
 import { ROTULO_DO_TIPO, descricaoDaFoto } from '../rotulos';
 import { tempoDecorrido } from '../tempo-decorrido';
@@ -43,6 +44,13 @@ export function CartaoAnuncio({ anuncio, agora, prioridade }: Props) {
         <p className="mt-1 text-corpo wrap-anywhere text-tinta-suave">
           {anuncio.bairro}, {anuncio.cidade}
         </p>
+        {anuncio.distancia && (
+          <p
+            className={`text-corpo wrap-anywhere ${anuncio.distancia.forma === 'centro_da_cidade' ? 'text-tinta-suave' : 'font-bold'}`}
+          >
+            {textoDaDistancia(anuncio.distancia, anuncio.cidade)}
+          </p>
+        )}
       </div>
     </article>
   );
