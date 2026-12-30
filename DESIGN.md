@@ -351,6 +351,22 @@ Os componentes ficam em `apps/web/src/anuncios/componentes/`. Não há token nov
 
 **Raio vazio (`raio-vazio`).** O recado diz o tipo, o raio e de onde, com o próximo raio como ação principal ("Procurar a até 25 km") e "Ver o Brasil todo" como secundária; em 50 km, só a segunda, como principal. O raio nunca aumenta sozinho.
 
+### Componentes de gerir anúncio
+
+Aprovados em 2026-12-30 no protótipo da `gerir-anuncio`, em `apps/web/src/app/prototipo/gerir-anuncio/`; ainda não implementados. Não há token novo.
+
+**Cartaz pequeno (`cartaz-pequeno`).** O cartaz da lista em miniatura: a palavra do tipo colada na foto 4:3, com 7rem de largura e, a partir de 768 px, 10rem. Identifica o anúncio em "Meus anúncios" e em Encerrar. A foto é decorativa, porque o título está ao lado; se falhar, o espaço cinza diz "A foto não carregou".
+
+**Item do anunciante (`item-do-anunciante`).** Uma linha com cartaz pequeno, título, Cidade–UF e "Publicado em…", o estado em negrito com o motivo embaixo e as ações. Divisória fina entre os itens; a partir de 1024 px, estado e ações viram colunas. Só o título que abre a página pública é sublinhado, e a linha inteira o abre; nos outros, ele é texto comum. "Editar" e "Encerrar" são texto sublinhado de 44 px e não existem quando o estado não os permite. O estado nunca ganha cor, selo ou ícone.
+
+**Desfechos (`desfechos`).** As opções empilhadas da publicação com uma frase sob cada nome, que diz o que ele significa naquele tipo. Nada vem marcado. "Outro" avisa que não é preciso explicar.
+
+**Encerrar anúncio (`encerrar`).** Página em duas partes: qual anúncio, à esquerda; a pergunta, a consequência em três itens, o botão e "Cancelar", à direita. Segue "Consequência antes do toque". A falha aparece entre a consequência e o botão, com a escolha mantida.
+
+**Bloco "Este anúncio é seu", com encerrar (`seu-anuncio`).** Quatro saídas em três pesos: "Editar anúncio" cheio, "Encerrar anúncio" com borda e, em texto, "Compartilhar" e "Ver meus anúncios". Logo depois de publicar, "Compartilhar" é a ação principal no alto e sai do bloco, e "Editar anúncio" passa a ter borda. Quando implementado, substitui a descrição de "Componentes da publicação".
+
+**Confirmação do encerramento.** O `comunicado` de confirmação, acima da lista, com o título do anúncio e o desfecho gravado. O tom é o mesmo para os três desfechos, sem parabéns, porque Outro pode ser uma notícia ruim.
+
 ## 6. Do's and Don'ts
 
 ### Do:
