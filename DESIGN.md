@@ -371,7 +371,7 @@ O código está em `apps/web/src/publicacao/componentes/`. Não há token novo.
 
 ### Componentes do contato
 
-O protótipo está em `apps/web/src/app/prototipo/contato-auditoria/`. Não há token novo.
+O código está em `apps/web/src/contato/componentes/`; os textos que mudam com o tipo, em `apps/web/src/contato/`. Não há token novo.
 
 **Pedido do contato (`bloco-do-contato`).** Tudo acontece dentro do bloco do contato, sem janela nem outra tela. Antes: "O nome e o WhatsApp aparecem aqui, na hora", o aviso de que quem anunciou verá o primeiro nome e a data, e "Ver contato". Durante: "Buscando o contato…". Depois, no lugar do botão: nome em negrito, número na letra de cartaz (`titulo`), alerta de golpe, "Abrir no WhatsApp" como principal e "Copiar número" como secundário; lado a lado só onde os dois cabem. O resultado recebe o foco e é anunciado inteiro. Quem já pediu vê "Rever contato", com a nota de que rever não gasta outro pedido.
 
@@ -379,7 +379,7 @@ O protótipo está em `apps/web/src/app/prototipo/contato-auditoria/`. Não há 
 
 **Alerta de golpe (`alerta-de-golpe`).** Ícone de informação, título com o que fazer e uma frase, entre dois traços finos em contorno. Vem antes da ação que ele protege: acima de "Abrir no WhatsApp" e acima da lista de quem pediu. O texto muda com o tipo e com o lado; a cor, não.
 
-**Quem pediu o contato (`quem-pediu`, `lista-de-pedidos`).** Página por anúncio, em duas partes: o cartaz pequeno com título, cidade e estado; o alerta e a lista. Cada linha traz o primeiro nome em negrito e a data com o tempo decorrido; "Conta excluída" vai em peso normal, porque não é um nome. "Ver mais" segue "Meus anúncios". Sem pedidos, um título diz isso e, se o anúncio está Ativo, "Abrir o anúncio" leva a compartilhá-lo. Volta por "Meus anúncios", no alto.
+**Quem pediu o contato (`quem-pediu`, `lista-de-pedidos`).** Página por anúncio, em duas partes: o cartaz pequeno com título, cidade e estado; o alerta e a lista. Cada linha traz o primeiro nome em negrito e a data com o tempo decorrido; "Conta excluída" vai em peso normal, porque não é um nome. "Ver mais" segue "Meus anúncios". Sem pedidos, um título diz isso e, se o anúncio está Ativo, "Abrir o anúncio" leva a compartilhá-lo. Volta por "Meus anúncios", no alto. Acima da lista, a frase diz que estar nela não garante que a pessoa diz a verdade e que só o anunciante vê a página. Anúncio de outra conta, endereço inválido e falha ao carregar têm cada um o seu recado, com uma saída.
 
 **Quantidade de pedidos.** Um link de texto com a própria quantidade: "Nenhum pedido de contato", "1 pedido de contato", "24 pedidos de contato". Sem a contagem, o link diz "Quem pediu o contato", sem mensagem de erro. Em "Este anúncio é seu", fica logo abaixo da frase do contato; em "Meus anúncios", sob o estado, em todos os estados. Nunca é selo, número em destaque nem cor.
 
