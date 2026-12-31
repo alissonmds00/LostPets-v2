@@ -963,12 +963,8 @@ function PassoDosTextos({ rascunho, erros, escrever }: PropsDoPasso) {
           <h2 id="contato" className="text-titulo-cartao font-bold">
             Contato
           </h2>
-          <p className="mt-1 text-pretty">
-            Não aparece no anúncio. Só quem tiver conta e pedir o contato poderá vê-lo, e cada pedido ficará registrado.
-          </p>
-          <p className="mt-2 text-pretty text-tinta-suave">
-            Esse pedido ainda não está disponível: por enquanto, ninguém vê o seu contato.
-          </p>
+          <p className="mt-1 text-pretty">Não aparece no anúncio. Quem tem conta e pede vê na hora este nome e este número.</p>
+          <p className="mt-2 text-pretty">Você verá o primeiro nome de quem pediu e a data, em Meus anúncios.</p>
         </div>
         <Campo
           id="nome-do-contato"

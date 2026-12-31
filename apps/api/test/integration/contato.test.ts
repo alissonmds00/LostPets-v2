@@ -82,8 +82,7 @@ describe('CA-85 quem tem o aceite atual recebe na hora o contato de um anúncio 
     expect(Math.abs(pedidos[0]!.pedidoEm.getTime() - inicio)).toBeLessThan(60_000);
   });
 
-  test('CA-85 o anunciante não precisa ter aceitado a versão nova dos termos', async ({ skip }) => {
-    skip('pendente: CA-85');
+  test('CA-85 o anunciante não precisa ter aceitado a versão nova dos termos', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     expect(await cenario.versaoAtualDosTermos()).not.toBe(VERSAO_ANTERIOR_DOS_TERMOS);
@@ -121,8 +120,7 @@ describe('CA-85 quem tem o aceite atual recebe na hora o contato de um anúncio 
     for (const trecho of [...TRECHOS_PROIBIDOS, 'Quitéria', 'Passarinho']) expect(log).not.toContain(trecho);
   });
 
-  test('CA-85 os contatos dos exemplos usam o DDD 00, que não existe', async ({ skip }) => {
-    skip('pendente: CA-85');
+  test('CA-85 os contatos dos exemplos usam o DDD 00, que não existe', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     await cenario.executarSeed();
@@ -138,8 +136,7 @@ describe('CA-85 quem tem o aceite atual recebe na hora o contato de um anúncio 
     }
   });
 
-  test('CA-85 a publicação continua recusando o DDD 00', async ({ skip }) => {
-    skip('pendente: CA-85');
+  test('CA-85 a publicação continua recusando o DDD 00', async () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
@@ -345,8 +342,7 @@ describe('CA-88 um contato já liberado é revisto sem gastar o limite', () => {
 });
 
 describe('CA-93 a versão nova dos termos pede outro aceite', () => {
-  test('CA-93 quem só aceitou a versão anterior recebe 403 nas quatro operações, até aceitar a nova', async ({ skip }) => {
-    skip('pendente: CA-93');
+  test('CA-93 quem só aceitou a versão anterior recebe 403 nas quatro operações, até aceitar a nova', async () => {
     // Arrange
     const { cenario, id } = await cenarioDeContato();
     const atual = await cenario.versaoAtualDosTermos();
