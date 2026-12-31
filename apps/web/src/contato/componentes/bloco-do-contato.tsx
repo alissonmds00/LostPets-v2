@@ -2,6 +2,7 @@
 
 import type { ContatoLiberado, Tipo } from '@lost-pets/contracts';
 import Link from 'next/link';
+import { unstable_rethrow } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { botao } from '@/anuncios/componentes/botao';
 import { RAIZ, urlDoAnuncio } from '@/anuncios/rotas';
@@ -30,7 +31,13 @@ export function BlocoDoContato(props: Props) {
 
   async function aoPedir() {
     setSituacao({ em: 'pedindo' });
-    setSituacao(await pedirContato(props.id).catch(() => ({ em: 'falha' as const })));
+    try {
+      setSituacao(await pedirContato(props.id));
+    } catch (erro) {
+      // O `redirect` da ação chega como erro, e é do Next. O resto é a conexão que caiu: repetir é seguro (CA-89).
+      unstable_rethrow(erro);
+      setSituacao({ em: 'falha' });
+    }
   }
 
   if (situacao.em === 'liberado') {

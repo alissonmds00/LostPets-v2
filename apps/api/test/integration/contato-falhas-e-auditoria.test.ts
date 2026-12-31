@@ -57,8 +57,7 @@ function esperarLogSemContato(cenario: CenarioDePublicacao) {
 }
 
 describe('CA-89 repetir o pedido é seguro', () => {
-  test('CA-89 duas vezes em sequência: contato nas duas, um pedido e um registro', async ({ skip }) => {
-    skip('pendente: CA-89');
+  test('CA-89 duas vezes em sequência: contato nas duas, um pedido e um registro', async () => {
     // Arrange
     const { cenario, interessado, id } = await cenarioDeContato();
     // Act
@@ -76,8 +75,7 @@ describe('CA-89 repetir o pedido é seguro', () => {
   test.for([
     { caso: 'com vagas sobrando', anteriores: 0 },
     { caso: 'na última vaga', anteriores: 4 },
-  ])('CA-89 cinco toques ao mesmo tempo, $caso: um pedido, um registro e uma vaga', async ({ anteriores }, { skip }) => {
-    skip('pendente: CA-89');
+  ])('CA-89 cinco toques ao mesmo tempo, $caso: um pedido, um registro e uma vaga', async ({ anteriores }) => {
     // Arrange
     const { cenario, dono, interessado, id } = await cenarioDeContato();
     const hora = HA_UMA_HORA();
@@ -95,8 +93,7 @@ describe('CA-89 repetir o pedido é seguro', () => {
     expect(await registrosDePedido(cenario)).toHaveLength(1);
   });
 
-  test('CA-89 o banco recusa um segundo pedido igual gravado direto', async ({ skip }) => {
-    skip('pendente: CA-89');
+  test('CA-89 o banco recusa um segundo pedido igual gravado direto', async () => {
     // Arrange
     const { interessado, id } = await cenarioDeContato();
     await gravarPedido(interessado.conta.id, id);
@@ -109,8 +106,7 @@ describe('CA-89 repetir o pedido é seguro', () => {
 });
 
 describe('CA-89 na falha, nada é gravado e o contato não é liberado', () => {
-  test.for(FALHAS)('CA-89 com $nome responde 503, sem pedido, registro nem contato; depois, libera', async (falha, { skip }) => {
-    skip('pendente: CA-89');
+  test.for(FALHAS)('CA-89 com $nome responde 503, sem pedido, registro nem contato; depois, libera', async (falha) => {
     // Arrange
     const { cenario, interessado, id } = await cenarioDeContato();
     const desfazer = await falha.provocar(cenario);
@@ -131,10 +127,7 @@ describe('CA-89 na falha, nada é gravado e o contato não é liberado', () => {
     expect(await registrosDePedido(cenario)).toHaveLength(1);
   });
 
-  test('CA-89 com a confirmação do banco perdida, responde sem_confirmacao sem o contato, e repetir é seguro', async ({
-    skip,
-  }) => {
-    skip('pendente: CA-89');
+  test('CA-89 com a confirmação do banco perdida, responde sem_confirmacao sem o contato, e repetir é seguro', async () => {
     // Arrange
     const { cenario, interessado, id } = await cenarioDeContato();
     await cenario.perderRespostaDoCommit();
