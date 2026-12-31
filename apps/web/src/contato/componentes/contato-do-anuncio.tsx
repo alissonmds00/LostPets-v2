@@ -4,6 +4,7 @@ import { botao } from '@/anuncios/componentes/botao';
 import { urlDoAnuncio } from '@/anuncios/rotas';
 import { buscarPropriaConta } from '@/identidade/api';
 import { ENTRAR, urlComOrigem } from '@/identidade/rotas';
+import { buscarSeJaPediu } from '../api';
 import { BlocoDoContato } from './bloco-do-contato';
 import { Bloco } from './bloco';
 
@@ -17,7 +18,9 @@ interface Props {
  */
 export async function ContatoDoAnuncio({ anuncio: { id, titulo, tipo } }: Props) {
   const conta = await buscarPropriaConta();
-  if (conta !== null && conta !== 'falha') return <BlocoDoContato id={id} titulo={titulo} tipo={tipo} />;
+  if (conta !== null && conta !== 'falha') {
+    return <BlocoDoContato id={id} titulo={titulo} tipo={tipo} jaPediu={await buscarSeJaPediu(id)} />;
+  }
   return (
     <Bloco>
       <p className="mt-2">Entre na sua conta para pedir o contato.</p>

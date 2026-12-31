@@ -18,6 +18,7 @@ interface Props {
   id: string;
   titulo: string;
   tipo: Tipo;
+  jaPediu?: boolean;
 }
 
 const LARGURA = 'w-full whitespace-nowrap sm:w-auto lg:w-full xl:w-auto xl:flex-1';
@@ -82,8 +83,14 @@ export function BlocoDoContato(props: Props) {
         </div>
       ) : (
         <div id="antes-de-pedir" className="mt-2 space-y-2 text-pretty">
-          <p>O nome e o WhatsApp aparecem aqui, na hora.</p>
-          <p>Quem anunciou verá o seu primeiro nome e a data do pedido.</p>
+          {props.jaPediu ? (
+            <p>Você já pediu este contato. Rever não gasta outro pedido.</p>
+          ) : (
+            <>
+              <p>O nome e o WhatsApp aparecem aqui, na hora.</p>
+              <p>Quem anunciou verá o seu primeiro nome e a data do pedido.</p>
+            </>
+          )}
         </div>
       )}
       <div className="mt-5">
@@ -92,7 +99,7 @@ export function BlocoDoContato(props: Props) {
           andamento={pedindo && 'Buscando o contato…'}
           aria-describedby={falhou ? undefined : 'antes-de-pedir'}
         >
-          {falhou ? 'Tentar de novo' : 'Ver contato'}
+          {falhou ? 'Tentar de novo' : props.jaPediu ? 'Rever contato' : 'Ver contato'}
         </BotaoDeAcao>
       </div>
     </Bloco>
