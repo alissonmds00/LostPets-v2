@@ -35,8 +35,7 @@ async function comPedidos(instantes: string[], opcoes?: Parameters<typeof cenari
 }
 
 describe('CA-87 até 5 pedidos em 24 horas e 20 em 30 dias', () => {
-  test('CA-87 o 5º em 24 horas é aceito, e o 6º recebe 429 com o momento da próxima vaga', async ({ skip }) => {
-    skip('pendente: CA-87');
+  test('CA-87 o 5º em 24 horas é aceito, e o 6º recebe 429 com o momento da próxima vaga', async () => {
     // Arrange: quatro anteriores; o mais antigo define a vaga.
     const maisAntigo = instanteAtras(3 * HORA);
     const { cenario, dono, interessado, id } = await comPedidos([maisAntigo, ...repetir(3, instanteAtras(HORA))]);
@@ -50,8 +49,7 @@ describe('CA-87 até 5 pedidos em 24 horas e 20 em 30 dias', () => {
     expect(await lerPedidos()).toHaveLength(5);
   });
 
-  test('CA-87 o 20º em 30 dias é aceito, e o 21º recebe 429 com o momento da próxima vaga', async ({ skip }) => {
-    skip('pendente: CA-87');
+  test('CA-87 o 20º em 30 dias é aceito, e o 21º recebe 429 com o momento da próxima vaga', async () => {
     // Arrange: 19 anteriores, o mais antigo de 20 dias atrás.
     const instantes = umPorDia(19);
     const { cenario, dono, interessado, id } = await comPedidos(instantes);
@@ -70,8 +68,7 @@ describe('CA-87 até 5 pedidos em 24 horas e 20 em 30 dias', () => {
     { caso: 'o de 30 dias libera depois', maisAntigo: 10 * DIA, manda: 'trinta' },
     // A de 30 dias abre em 1 hora, e a de 24 horas, em 22: vale a segunda.
     { caso: 'o de 24 horas libera depois', maisAntigo: TRINTA_DIAS - HORA, manda: 'vinte-e-quatro' },
-  ])('CA-87 com os dois limites atingidos, $caso, e é o momento dele que vem', async ({ maisAntigo, manda }, { skip }) => {
-    skip('pendente: CA-87');
+  ])('CA-87 com os dois limites atingidos, $caso, e é o momento dele que vem', async ({ maisAntigo, manda }) => {
     // Arrange: 20 pedidos, 5 deles nas últimas 24 horas.
     const antigo = instanteAtras(maisAntigo);
     const recente = instanteAtras(2 * HORA);
@@ -93,8 +90,7 @@ describe('CA-87 até 5 pedidos em 24 horas e 20 em 30 dias', () => {
     { caso: 'o que ainda tem 1 minuto na janela de 24 horas conta', janela: VINTE_E_QUATRO, folga: -MINUTO, aceita: false },
     { caso: 'o que saiu há 1 minuto da janela de 30 dias libera a vaga', janela: TRINTA, folga: MINUTO, aceita: true },
     { caso: 'o que ainda tem 1 minuto na janela de 30 dias conta', janela: TRINTA, folga: -MINUTO, aceita: false },
-  ])('CA-87 $caso', async ({ janela, folga, aceita }, { skip }) => {
-    skip('pendente: CA-87');
+  ])('CA-87 $caso', async ({ janela, folga, aceita }) => {
     // Arrange: com ele, o limite da janela está cheio.
     const { interessado, id } = await comPedidos([...janela.outros(), instanteAtras(janela.tamanho + folga)]);
     // Act
@@ -104,8 +100,7 @@ describe('CA-87 até 5 pedidos em 24 horas e 20 em 30 dias', () => {
     else esperarNoLimite(resposta);
   });
 
-  test('CA-87 o limite vale para administradores', async ({ skip }) => {
-    skip('pendente: CA-87');
+  test('CA-87 o limite vale para administradores', async () => {
     // Arrange
     const { cenario, interessado, id } = await comPedidos(repetir(5, instanteAtras(HORA)));
     await cenario.concederPapelDeAdministrador(interessado.conta.id);
@@ -115,8 +110,7 @@ describe('CA-87 até 5 pedidos em 24 horas e 20 em 30 dias', () => {
     esperarNoLimite(resposta);
   });
 
-  test('CA-87 pedidos simultâneos de anúncios distintos, com uma vaga: só um é aceito', async ({ skip }) => {
-    skip('pendente: CA-87');
+  test('CA-87 pedidos simultâneos de anúncios distintos, com uma vaga: só um é aceito', async () => {
     // Arrange
     const { cenario, dono, interessado, id } = await comPedidos(repetir(4, instanteAtras(HORA)));
     const ids = [id];
@@ -129,8 +123,7 @@ describe('CA-87 até 5 pedidos em 24 horas e 20 em 30 dias', () => {
     expect((await registrosDePedido(cenario)).filter(({ resultado }) => resultado === 'sucesso')).toHaveLength(1);
   });
 
-  test('CA-87 o limite de uma conta não interfere no de outra', async ({ skip }) => {
-    skip('pendente: CA-87');
+  test('CA-87 o limite de uma conta não interfere no de outra', async () => {
     // Arrange
     const { cenario, id } = await comPedidos(repetir(5, instanteAtras(HORA)));
     const { aparelho } = await usuarioComAceite(cenario);
@@ -143,8 +136,7 @@ describe('CA-87 até 5 pedidos em 24 horas e 20 em 30 dias', () => {
   test.for([
     { variavel: VARIAVEL_DO_CONTATO.em24Horas, instante: () => instanteAtras(HORA) },
     { variavel: VARIAVEL_DO_CONTATO.em30Dias, instante: () => haDias(10) },
-  ])('CA-87 o limite configurado em $variavel vale', async ({ variavel, instante }, { skip }) => {
-    skip('pendente: CA-87');
+  ])('CA-87 o limite configurado em $variavel vale', async ({ variavel, instante }) => {
     // Arrange: limite de 2.
     const { cenario, dono, interessado, id } = await comPedidos([instante()], { variaveis: { [variavel]: '2' } });
     const outro = await anuncioComContato(cenario, dono.conta.id);
@@ -164,8 +156,7 @@ describe('CA-87 até 5 pedidos em 24 horas e 20 em 30 dias', () => {
         { caso: 'que não é número', valor: 'muitos' },
       ].map((problema) => ({ nome, ...problema })),
     ),
-  )('CA-87 com $nome $caso, a API não sobe e a mensagem cita o nome', async ({ nome, valor }, { skip }) => {
-    skip('pendente: CA-87');
+  )('CA-87 com $nome $caso, a API não sobe e a mensagem cita o nome', async ({ nome, valor }) => {
     // Arrange
     const caminho = resolve(import.meta.dirname, '../../../../.env.example');
     const exemplo = parseEnv(await readFile(caminho, 'utf8')) as Record<string, string>;

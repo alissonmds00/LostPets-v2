@@ -8,7 +8,7 @@ import { RAIZ, urlDoAnuncio } from '@/anuncios/rotas';
 import { BotaoDeAcao } from '@/identidade/componentes/botao-de-acao';
 import { Comunicado } from '@/identidade/componentes/comunicado';
 import { pedirContato, type ResultadoDoPedido } from '../acoes';
-import { ALERTA_A_QUEM_PEDE, enderecoDaConversa, mensagemDoWhatsapp, numeroNaTela } from '../textos';
+import { ALERTA_A_QUEM_PEDE, enderecoDaConversa, mensagemDoWhatsapp, numeroNaTela, quandoPoderaPedir } from '../textos';
 import { AlertaDeGolpe } from './alerta-de-golpe';
 import { Bloco } from './bloco';
 
@@ -50,6 +50,23 @@ export function BlocoDoContato(props: Props) {
         <Link href={RAIZ} className={`${botao.principal} mt-5 w-full sm:w-auto`}>
           Ver todos os anúncios
         </Link>
+      </Bloco>
+    );
+  }
+
+  if (situacao.em === 'limite') {
+    const { em24Horas, em30Dias } = situacao.limite;
+    return (
+      <Bloco>
+        <Focavel>
+          <p className="mt-2 font-bold text-pretty">
+            Você poderá pedir outro contato {quandoPoderaPedir(situacao.proximaVaga, new Date())}.
+          </p>
+          <p className="mt-2 text-pretty">
+            Cada conta pede o contato de até {em24Horas} anúncios em 24 horas e de até {em30Dias} em 30 dias.
+          </p>
+          <p className="mt-2 text-pretty">Os que você já pediu continuam disponíveis enquanto os anúncios estiverem no ar.</p>
+        </Focavel>
       </Bloco>
     );
   }

@@ -47,6 +47,9 @@ export const configDaApiSchema = z.object({
   ANUNCIOS_LIMITE: z.coerce.number().int().min(1),
   /** Dias de 24 horas, contados para trás a partir de cada envio. */
   ANUNCIOS_PERIODO_EM_DIAS: z.coerce.number().int().min(1),
+  /** Contatos que cada conta pede em janelas corridas de 24 horas e de 30 dias. */
+  CONTATO_LIMITE_EM_24_HORAS: z.coerce.number().int().min(1),
+  CONTATO_LIMITE_EM_30_DIAS: z.coerce.number().int().min(1),
 });
 
 export type Config = z.output<typeof configDaApiSchema>;

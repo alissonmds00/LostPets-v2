@@ -184,6 +184,8 @@ async function subirApi(urlDoBanco: string): Promise<string> {
       FOTO_TAMANHO_MAXIMO_EM_BYTES: '3145728',
       ANUNCIOS_LIMITE: '5',
       ANUNCIOS_PERIODO_EM_DIAS: '30',
+      CONTATO_LIMITE_EM_24_HORAS: '5',
+      CONTATO_LIMITE_EM_30_DIAS: '20',
     },
     stdio: ['ignore', 'ignore', 'inherit'],
   });

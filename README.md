@@ -65,6 +65,7 @@ O login e a publicação usam estas variáveis, todas obrigatórias na API. Quem
 | `CEP_LIMITE` e `CEP_PERIODO_EM_MINUTOS` | quantos CEPs cada conta consulta, e em quantos minutos |
 | `FOTO_TAMANHO_MAXIMO_EM_BYTES` | tamanho máximo de cada foto; o web também a exige |
 | `ANUNCIOS_LIMITE` e `ANUNCIOS_PERIODO_EM_DIAS` | quantos anúncios cada conta publica, e em quantos dias |
+| `CONTATO_LIMITE_EM_24_HORAS` e `CONTATO_LIMITE_EM_30_DIAS` | quantos contatos cada conta pede em 24 horas e em 30 dias |
 
 Com os valores fictícios do `.env.example`, tudo funciona, menos o login com o Google.
 

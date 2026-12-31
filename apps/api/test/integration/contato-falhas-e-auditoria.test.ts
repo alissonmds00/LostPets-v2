@@ -176,8 +176,7 @@ describe('CA-90 o liberado e o negado pelo limite são auditados, sem nome nem n
     expect(registros.map((registro) => registro.linha)).toEqual([linha(interessado.conta.id, id, 'sucesso')]);
   });
 
-  test('CA-90 o negado pelo limite grava um registro de falha, com a conta e o anúncio', async ({ skip }) => {
-    skip('pendente: CA-90');
+  test('CA-90 o negado pelo limite grava um registro de falha, com a conta e o anúncio', async () => {
     // Arrange
     const { cenario, interessado, id } = await noLimite();
     // Act
@@ -210,8 +209,7 @@ describe('CA-90 o liberado e o negado pelo limite são auditados, sem nome nem n
     expect(await registrosDePedido(cenario)).toEqual([]);
   });
 
-  test('CA-90 se o registro do negado não pode ser gravado, responde 503, sem contato', async ({ skip }) => {
-    skip('pendente: CA-90');
+  test('CA-90 se o registro do negado não pode ser gravado, responde 503, sem contato', async () => {
     // Arrange
     const { cenario, interessado, id } = await noLimite();
     const liberar = await cenario.impedirAuditoria();

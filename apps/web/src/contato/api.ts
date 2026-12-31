@@ -4,6 +4,7 @@ import {
   erroDaApiSchema,
   idDoAnuncioSchema,
   type ContatoLiberado,
+  type LimiteDeContatos,
 } from '@lost-pets/contracts';
 import { pedirAApi, registrarFalha, respostaInesperada } from '@/anuncios/api';
 import { cookieDeSessao, origemDoNavegador } from '@/identidade/api';
@@ -11,6 +12,7 @@ import { cookieDeSessao, origemDoNavegador } from '@/identidade/api';
 export type RespostaDoPedido =
   | { em: 'liberado'; contato: ContatoLiberado }
   | { em: 'fora-do-ar' }
+  | { em: 'limite'; proximaVaga: string; limite: LimiteDeContatos }
   | { em: 'sem-sessao' }
   | { em: 'falta-aceite' }
   | { em: 'falha' };
@@ -31,6 +33,10 @@ export async function pedirContatoNaApi(id: string): Promise<RespostaDoPedido> {
     // O outro 403 é o pedido vindo de outro site, ou o próprio anúncio.
     if (resposta.status === 403 && erroDaApiSchema.parse(await resposta.json()).codigo === 'falta_aceite') {
       return { em: 'falta-aceite' };
+    }
+    if (resposta.status === 429) {
+      const { proximaVaga, limiteDeContatos } = erroDaApiSchema.parse(await resposta.json());
+      if (proximaVaga && limiteDeContatos) return { em: 'limite', proximaVaga, limite: limiteDeContatos };
     }
     if (!resposta.ok) throw respostaInesperada(resposta.status, '/anuncios/{id}/contato');
     return { em: 'liberado', contato: contatoLiberadoSchema.parse(await resposta.json()) };
