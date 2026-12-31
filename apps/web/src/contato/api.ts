@@ -1,9 +1,19 @@
 import 'server-only';
-import { contatoLiberadoSchema, idDoAnuncioSchema, type ContatoLiberado } from '@lost-pets/contracts';
+import {
+  contatoLiberadoSchema,
+  erroDaApiSchema,
+  idDoAnuncioSchema,
+  type ContatoLiberado,
+} from '@lost-pets/contracts';
 import { pedirAApi, registrarFalha, respostaInesperada } from '@/anuncios/api';
 import { cookieDeSessao, origemDoNavegador } from '@/identidade/api';
 
-export type RespostaDoPedido = { em: 'liberado'; contato: ContatoLiberado } | { em: 'falha' };
+export type RespostaDoPedido =
+  | { em: 'liberado'; contato: ContatoLiberado }
+  | { em: 'fora-do-ar' }
+  | { em: 'sem-sessao' }
+  | { em: 'falta-aceite' }
+  | { em: 'falha' };
 
 /** Pede ou revê: é a mesma operação. Na falha, a causa fica no registro, sem o corpo da resposta. */
 export async function pedirContatoNaApi(id: string): Promise<RespostaDoPedido> {
@@ -11,10 +21,17 @@ export async function pedirContatoNaApi(id: string): Promise<RespostaDoPedido> {
   if (!idDoAnuncioSchema.safeParse(id).success) return { em: 'falha' };
   try {
     const cookie = await cookieDeSessao();
+    if (!cookie) return { em: 'sem-sessao' };
     const resposta = await pedirAApi(`/anuncios/${id}/contato`, {
       metodo: 'POST',
-      cabecalhos: { ...(cookie && { cookie }), ...(await origemDoNavegador()) },
+      cabecalhos: { cookie, ...(await origemDoNavegador()) },
     });
+    if (resposta.status === 401) return { em: 'sem-sessao' };
+    if (resposta.status === 404) return { em: 'fora-do-ar' };
+    // O outro 403 é o pedido vindo de outro site, ou o próprio anúncio.
+    if (resposta.status === 403 && erroDaApiSchema.parse(await resposta.json()).codigo === 'falta_aceite') {
+      return { em: 'falta-aceite' };
+    }
     if (!resposta.ok) throw respostaInesperada(resposta.status, '/anuncios/{id}/contato');
     return { em: 'liberado', contato: contatoLiberadoSchema.parse(await resposta.json()) };
   } catch (erro) {
