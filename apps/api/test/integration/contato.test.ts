@@ -255,8 +255,7 @@ describe('CA-86 quem não pode pedir é recusado sem efeito', () => {
 });
 
 describe('CA-88 um contato já liberado é revisto sem gastar o limite', () => {
-  test('CA-88 rever com o limite atingido devolve o contato, sem pedido nem registro novos', async ({ skip }) => {
-    skip('pendente: CA-88');
+  test('CA-88 rever com o limite atingido devolve o contato, sem pedido nem registro novos', async () => {
     // Arrange: um pedido pela API e mais quatro, para chegar aos 5 em 24 horas.
     const { cenario, dono, interessado, id } = await cenarioDeContato();
     esperarContato(await pedirContato(interessado.aparelho, id));
@@ -271,8 +270,7 @@ describe('CA-88 um contato já liberado é revisto sem gastar o limite', () => {
     expect(await registrosDePedido(cenario)).toHaveLength(1);
   });
 
-  test('CA-88 quem volta recebe o contato atual, mesmo trocado depois do pedido', async ({ skip }) => {
-    skip('pendente: CA-88');
+  test('CA-88 quem volta recebe o contato atual, mesmo trocado depois do pedido', async () => {
     // Arrange
     const { interessado, id } = await cenarioDeContato();
     esperarContato(await pedirContato(interessado.aparelho, id));
@@ -283,8 +281,7 @@ describe('CA-88 um contato já liberado é revisto sem gastar o limite', () => {
     esperarContato(resposta, OUTRO_CONTATO);
   });
 
-  test.for(ESTADOS_NAO_ATIVOS)('CA-88 com o anúncio %s, quem já tinha o contato recebe 404', async (estado, { skip }) => {
-    skip('pendente: CA-88');
+  test.for(ESTADOS_NAO_ATIVOS)('CA-88 com o anúncio %s, quem já tinha o contato recebe 404', async (estado) => {
     // Arrange
     const { cenario, interessado, id } = await cenarioDeContato();
     esperarContato(await pedirContato(interessado.aparelho, id));
@@ -297,8 +294,7 @@ describe('CA-88 um contato já liberado é revisto sem gastar o limite', () => {
     esperarRecusa(jaPediu, 404, 'nao_encontrado');
   });
 
-  test('CA-88 "saber se já pediu" diz não antes, sim depois e não para outra conta, sem o contato', async ({ skip }) => {
-    skip('pendente: CA-88');
+  test('CA-88 "saber se já pediu" diz não antes, sim depois e não para outra conta, sem o contato', async () => {
     // Arrange
     const { cenario, interessado, id } = await cenarioDeContato();
     const outro = await usuarioComAceite(cenario);
@@ -322,8 +318,7 @@ describe('CA-88 um contato já liberado é revisto sem gastar o limite', () => {
       codigo: 'falta_aceite',
       de: async (c: CenarioDePublicacao): Promise<Aparelho> => (await usuarioSemAceite(c)).aparelho,
     },
-  ])('CA-88 "saber se já pediu" $caso responde $status', async ({ status, codigo, de }, { skip }) => {
-    skip('pendente: CA-88');
+  ])('CA-88 "saber se já pediu" $caso responde $status', async ({ status, codigo, de }) => {
     // Arrange
     const { cenario, id } = await cenarioDeContato();
     const aparelho = await de(cenario);
@@ -333,8 +328,7 @@ describe('CA-88 um contato já liberado é revisto sem gastar o limite', () => {
     esperarRecusa(resposta, status, codigo);
   });
 
-  test('CA-88 "saber se já pediu" com o banco fora do ar responde 503', async ({ skip }) => {
-    skip('pendente: CA-88');
+  test('CA-88 "saber se já pediu" com o banco fora do ar responde 503', async () => {
     // Arrange
     const { cenario, interessado, id } = await cenarioDeContato();
     await cenario.derrubarBanco();

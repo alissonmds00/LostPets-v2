@@ -1,6 +1,13 @@
-import { contatoLiberadoSchema, idDoAnuncioSchema, type ContatoLiberado } from '@lost-pets/contracts';
+import {
+  contatoLiberadoSchema,
+  idDoAnuncioSchema,
+  pedidoFeitoSchema,
+  type ContatoLiberado,
+  type PedidoFeito,
+} from '@lost-pets/contracts';
 import {
   Controller,
+  Get,
   HttpCode,
   NotFoundException,
   Param,
@@ -27,5 +34,13 @@ export class PedirController {
   pedir(@Req() { conta, id: codigo }: PedidoComConta, @Param('id') id: string): Promise<ContatoLiberado> {
     if (!idDoAnuncioSchema.safeParse(id).success) throw new NotFoundException();
     return this.pedidos.pedir(id, conta.id, codigo);
+  }
+
+  @Get('pedido')
+  @UseInterceptors(StandardSchemaSerializerInterceptor)
+  @SerializeOptions({ schema: pedidoFeitoSchema })
+  async jaPediu(@Req() { conta }: PedidoComConta, @Param('id') id: string): Promise<PedidoFeito> {
+    if (!idDoAnuncioSchema.safeParse(id).success) throw new NotFoundException();
+    return { jaPediu: await this.pedidos.jaPediu(id, conta.id) };
   }
 }

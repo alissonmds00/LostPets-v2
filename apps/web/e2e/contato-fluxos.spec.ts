@@ -125,9 +125,8 @@ test.skip(
   },
 );
 
-test.skip(
+test(
   'CA-87 CA-88 CA-93 no limite, ler quando poderá pedir de novo e ainda rever o que já pediu',
-  pendente('pendente: CA-87', 'pendente: CA-88', 'pendente: CA-93'),
   async ({ page, context }) => {
     test.setTimeout(90_000);
     // Arrange: cinco pedidos há uma hora.

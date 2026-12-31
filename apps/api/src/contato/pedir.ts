@@ -17,6 +17,21 @@ export class PedidosDeContato {
     @Inject(CONFIG) private readonly config: Config,
   ) {}
 
+  /** Fora do ar e inexistente: 404, como ao pedir. */
+  async jaPediu(anuncioId: string, contaId: string): Promise<boolean> {
+    const atual = await anuncioParaOContato(this.banco, anuncioId);
+    if (atual?.estado !== 'ativo') throw new NotFoundException();
+    return (await this.doAnuncio(this.banco, anuncioId, contaId)) !== undefined;
+  }
+
+  private async doAnuncio(banco: Pick<Banco, 'select'>, anuncioId: string, contaId: string) {
+    const [feito] = await banco
+      .select({ id: pedidoDeContato.id })
+      .from(pedidoDeContato)
+      .where(and(eq(pedidoDeContato.contaId, contaId), eq(pedidoDeContato.anuncioId, anuncioId)));
+    return feito;
+  }
+
   /**
    * Grava o pedido e audita, tudo ou nada, e devolve o contato atual. Com pedido já feito, só o devolve: não passa pelo
    * limite nem gera registro (CA-88). No limite, audita a recusa e responde 429 (CA-90).
@@ -36,11 +51,7 @@ export class PedidosDeContato {
       const contato = { nome: atual.nome, whatsapp: atual.whatsapp };
 
       conferirPrazo();
-      const [feito] = await transacao
-        .select({ id: pedidoDeContato.id })
-        .from(pedidoDeContato)
-        .where(and(eq(pedidoDeContato.contaId, contaId), eq(pedidoDeContato.anuncioId, anuncioId)));
-      if (feito) return { contato };
+      if (await this.doAnuncio(transacao, anuncioId, contaId)) return { contato };
 
       conferirPrazo();
       const proximaVaga = await proximaVagaDeContato(transacao, contaId, limite);

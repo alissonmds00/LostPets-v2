@@ -3,6 +3,7 @@ import {
   contatoLiberadoSchema,
   erroDaApiSchema,
   idDoAnuncioSchema,
+  pedidoFeitoSchema,
   type ContatoLiberado,
   type LimiteDeContatos,
 } from '@lost-pets/contracts';
@@ -42,5 +43,18 @@ export async function pedirContatoNaApi(id: string): Promise<RespostaDoPedido> {
     return { em: 'liberado', contato: contatoLiberadoSchema.parse(await resposta.json()) };
   } catch (erro) {
     return { em: await registrarFalha(erro) };
+  }
+}
+
+/** Sem a resposta, `false`: "Ver contato" serve aos dois casos (CA-88). `id` é o de um anúncio que o detalhe trouxe. */
+export async function buscarSeJaPediu(id: string): Promise<boolean> {
+  try {
+    const cookie = await cookieDeSessao();
+    const resposta = await pedirAApi(`/anuncios/${id}/contato/pedido`, { cabecalhos: cookie ? { cookie } : {} });
+    if (!resposta.ok) throw respostaInesperada(resposta.status, '/anuncios/{id}/contato/pedido');
+    return pedidoFeitoSchema.parse(await resposta.json()).jaPediu;
+  } catch (erro) {
+    await registrarFalha(erro);
+    return false;
   }
 }

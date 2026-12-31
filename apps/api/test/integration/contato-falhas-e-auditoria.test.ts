@@ -186,8 +186,7 @@ describe('CA-90 o liberado e o negado pelo limite são auditados, sem nome nem n
     expect(registros.map((registro) => registro.linha)).toEqual([linha(interessado.conta.id, id, 'falha')]);
   });
 
-  test('CA-90 rever, saber se já pediu e as recusas 401, 403 e 404 não geram registro', async ({ skip }) => {
-    skip('pendente: CA-90');
+  test('CA-90 rever, saber se já pediu e as recusas 401, 403 e 404 não geram registro', async () => {
     // Arrange: um pedido já feito, gravado direto, sem registro.
     const { cenario, dono, interessado, id } = await cenarioDeContato();
     await gravarPedido(interessado.conta.id, id);
