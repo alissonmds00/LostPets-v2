@@ -21,3 +21,9 @@ export async function anuncioParaOContato(transacao: Pick<Banco, 'select'>, id: 
     .for('share', { of: anuncio });
   return atual;
 }
+
+/** `undefined` se não existe; `contaId` vazio no anúncio sem dono. Vale em qualquer estado (CA-91). */
+export async function donoDoAnuncio(banco: Pick<Banco, 'select'>, id: string) {
+  const [atual] = await banco.select({ contaId: anuncio.contaId }).from(anuncio).where(eq(anuncio.id, id));
+  return atual;
+}

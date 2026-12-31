@@ -13,6 +13,7 @@ export * from './permissao.js';
 export * from './proprio-anuncio.js';
 export * from './proprios-anuncios.js';
 export * from './publicacao.js';
+export * from './quem-pediu.js';
 export * from './vocabulario.js';
 export * from './registro.js';
 export * from './senha.js';

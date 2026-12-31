@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { botao } from '@/anuncios/componentes/botao';
+import { urlDeQuemPediu } from '@/contato/rotas';
 import { MEUS_ANUNCIOS, urlDeEditar, urlDeEncerrar } from '../rotas';
 import { Compartilhar, type PropsDoCompartilhar } from './compartilhar';
 import { LINK_DE_TEXTO } from './estilos';
@@ -28,11 +29,13 @@ export function SeuAnuncio({ id, podeEditar, compartilhamento }: Props) {
         Este anúncio é seu
       </h2>
       <p className="mt-2 text-pretty">
-        Só você vê esta parte. O contato que você informou não aparece no anúncio, e ainda não pode ser pedido por
-        ninguém.
+        Só você vê esta parte. O seu contato não aparece no anúncio: só quem tem conta pode pedir, e você vê quem pediu.
       </p>
+      <Link href={urlDeQuemPediu(id)} className={`${LINK_DE_TEXTO} mt-1`}>
+        Quem pediu o contato
+      </Link>
       {podeEditar && (
-        <div className="mt-5 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
+        <div className="mt-3 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
           <Link href={urlDeEditar(id)} className={`${botao[compartilhamento ? 'principal' : 'secundario']} ${LARGURA}`}>
             Editar anúncio
           </Link>
