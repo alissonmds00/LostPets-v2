@@ -14,7 +14,7 @@ Contexto único ("single-context"): `GLOSSARY.md` e `docs/adr/` na raiz. Ver `do
 
 ## Resumo
 <!-- sd:inicio:resumo -->
-PWA em pt-BR para divulgar pets perdidos, encontrados e para doação, buscar por proximidade e obter o contato do anunciante com auditoria. Pronto: `listagem-publica` (lista, filtro por tipo e detalhe, sem conta), `autenticacao` (conta pelo Google, senha, termos, Perfil e auditoria; login com o Google real não conferido, issue 45) e `publicar-pet` (publicar com fotos e localização do aparelho, limite por conta, editar o próprio anúncio), `endereco-por-cep` (publicar e editar pelo CEP, pela cidade ou pelo aparelho; conferência de 30 CEPs no mapa pendente, issue 80) `busca-por-raio` (sem conta, filtrar por distância a partir do aparelho ou de um CEP, com a distância na lista e no detalhe) e `gerir-anuncio` ("Meus anúncios" e encerramento com desfecho). Ainda não há contato, moderação, alertas nem PWA.
+PWA em pt-BR para divulgar pets perdidos, encontrados e para doação, buscar por proximidade e obter o contato do anunciante com auditoria. Pronto: `listagem-publica` (lista, filtro por tipo e detalhe, sem conta), `autenticacao` (conta pelo Google, senha, termos, Perfil e auditoria; login com o Google real não conferido, issue 45) e `publicar-pet` (publicar com fotos e localização do aparelho, limite por conta, editar o próprio anúncio), `endereco-por-cep` (publicar e editar pelo CEP, pela cidade ou pelo aparelho; conferência de 30 CEPs no mapa pendente, issue 80) `busca-por-raio` (sem conta, filtrar por distância a partir do aparelho ou de um CEP, com a distância na lista e no detalhe) `gerir-anuncio` ("Meus anúncios" e encerramento com desfecho) e `contato-auditoria` (pedir o contato com conta, limite por conta, "Quem pediu o contato" e auditoria). Ainda não há moderação, alertas nem PWA.
 <!-- sd:fim:resumo -->
 
 ## Stack e arquitetura
@@ -34,7 +34,7 @@ Node 24 · pnpm 12 · TypeScript 6.0:
 
 ## Mapa do repositório
 <!-- sd:inicio:mapa -->
-- `apps/web/`: web em Next.js; telas em `src/anuncios/`, `publicacao/`, `identidade/`, `perfil/` e `termos/`, E2E em `e2e/`
+- `apps/web/`: web em Next.js; telas em `src/anuncios/`, `contato/`, `publicacao/`, `identidade/`, `perfil/` e `termos/`, E2E em `e2e/`
 - `apps/api/`: API em NestJS; um diretório por módulo em `src/`, migrations em `drizzle/`, testes em `test/`
 - `packages/contracts/`: esquemas usados por web e API, consumidos de `dist/`
 - `scripts/carga/`: teste de carga da lista

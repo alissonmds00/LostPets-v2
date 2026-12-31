@@ -8,7 +8,7 @@
 | Slug | `contato-auditoria` |
 | Pasta da feature | `docs/specs/contato-auditoria` |
 | Branch base | `main` |
-| Branch de integração | `feat/contato-auditoria` (local) |
+| Branch de integração | `feat/contato-auditoria` (mergeada e apagada) |
 | Tracker | GitHub (`alissonmds00/LostPets-v2`) |
 | Tem frontend | sim |
 
@@ -22,8 +22,8 @@
 | 04 | Tickets | ☑ | 2026-12-31 | 12 tickets publicados como sub-issues da 108 (109 a 120), auditados pelo wf-auditor-tickets |
 | 05 | Implementação | ☑ | 2026-12-31 | 12 tickets e os achados do code-review; sobras em `bugs.md` |
 | 06 | Gates e testes | ☑ | 2026-12-31 | verdes; ver `relatorio-gates.md` |
-| 07 | Correção de bugs | ☐ | | |
-| 08 | PR e merge | ☐ | | |
+| 07 | Correção de bugs | ⤳ | | sem bug depois dos gates |
+| 08 | PR e merge | ☑ | 2026-12-31 | PR 121, rebase; tickets fechados |
 
 Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (registre o motivo)
 
@@ -40,7 +40,7 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 | Relatório de gates | `docs/specs/contato-auditoria/relatorio-gates.md` |
 | Bugs | `docs/specs/contato-auditoria/bugs.md` |
 | ADRs desta feature | nenhum completo; 6 linhas no registro leve |
-| PR | |
+| PR | [121](https://github.com/alissonmds00/LostPets-v2/pull/121) |
 
 ## Tickets (preenchido durante a etapa 05)
 
@@ -68,4 +68,4 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 
 ## Próximo passo
 
-Com o aval do usuário, o PR (Molde 08). Nada foi enviado ao GitHub. Falta também o comentário com o p95 no ticket 119 (os números estão em `relatorio-gates.md`).
+Feature encerrada. As sobras estão em `bugs.md`.
