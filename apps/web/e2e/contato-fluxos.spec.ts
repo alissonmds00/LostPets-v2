@@ -17,11 +17,6 @@ import {
 } from './suporte/contato.js';
 import { CONTATO_SENTINELA, dataPorExtenso, diaHa, TRECHOS_PROIBIDOS } from './suporte/sistema.js';
 
-/** Recebe o motivo literal, para a busca textual achar cada CA pendente. */
-const pendente = (...motivos: string[]) => ({
-  annotation: motivos.map((description) => ({ type: 'skip', description })),
-});
-
 /** Com a página em Entrar. A entrada com senha passa sempre pelos termos, que levam à origem quem já aceitou. */
 async function entrarComASenha(page: Page, email: string) {
   await expect(page).toHaveURL(/\/entrar/);
@@ -34,9 +29,8 @@ const noCaminho = (caminho: string) => (url: URL) => url.pathname === caminho;
 const soDigitos = (texto: string) => texto.replace(/\D/g, '');
 const HORA = 3_600_000;
 
-test.skip(
+test(
   'CA-85 CA-86 CA-88 CA-89 CA-93 entrar, pedir o contato, ver os botões e o alerta, voltar e rever',
-  pendente('pendente: CA-85', 'pendente: CA-86', 'pendente: CA-88', 'pendente: CA-89', 'pendente: CA-93'),
   async ({ page, context }) => {
     test.setTimeout(90_000);
     // Arrange: quem aceitou só a versão anterior dos termos e não entrou.
