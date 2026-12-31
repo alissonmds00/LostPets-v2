@@ -17,9 +17,10 @@ export class PedidosDeContato {
     @Inject(CONFIG) private readonly config: Config,
   ) {}
 
-  /** Fora do ar e inexistente: 404, como ao pedir. */
+  /** O anunciante, fora do ar e inexistente são recusados como ao pedir. */
   async jaPediu(anuncioId: string, contaId: string): Promise<boolean> {
     const atual = await anuncioParaOContato(this.banco, anuncioId);
+    if (atual?.contaId === contaId) throw new Recusa('anuncio_proprio');
     if (atual?.estado !== 'ativo') throw new NotFoundException();
     return (await this.doAnuncio(this.banco, anuncioId, contaId)) !== undefined;
   }

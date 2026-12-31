@@ -13,6 +13,7 @@ import { cookieDeSessao, origemDoNavegador } from '@/identidade/api';
 export type RespostaDoPedido =
   | { em: 'liberado'; contato: ContatoLiberado }
   | { em: 'fora-do-ar' }
+  | { em: 'proprio' }
   | { em: 'limite'; proximaVaga: string; limite: LimiteDeContatos }
   | { em: 'sem-sessao' }
   | { em: 'falta-aceite' }
@@ -31,9 +32,11 @@ export async function pedirContatoNaApi(id: string): Promise<RespostaDoPedido> {
     });
     if (resposta.status === 401) return { em: 'sem-sessao' };
     if (resposta.status === 404) return { em: 'fora-do-ar' };
-    // O outro 403 é o pedido vindo de outro site, ou o próprio anúncio.
-    if (resposta.status === 403 && erroDaApiSchema.parse(await resposta.json()).codigo === 'falta_aceite') {
-      return { em: 'falta-aceite' };
+    if (resposta.status === 403) {
+      const { codigo } = erroDaApiSchema.parse(await resposta.json());
+      if (codigo === 'falta_aceite') return { em: 'falta-aceite' };
+      if (codigo === 'anuncio_proprio') return { em: 'proprio' };
+      // O outro 403 é o pedido vindo de outro site.
     }
     if (resposta.status === 429) {
       const { proximaVaga, limiteDeContatos } = erroDaApiSchema.parse(await resposta.json());
