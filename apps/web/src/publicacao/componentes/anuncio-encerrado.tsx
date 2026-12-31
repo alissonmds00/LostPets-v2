@@ -1,13 +1,23 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ROTULO_DO_DESFECHO } from '@/anuncios/rotulos';
 import { Comunicado } from '@/identidade/componentes/comunicado';
 import { esquecerRecemEncerrado, recemEncerrado } from '../recem-gravado';
 
 /** Na falha da lista, a confirmação espera o "Tentar de novo". Saindo sem ele, não aparece em outra visita (CA-84). */
 export function EsquecerEncerramentoAoSair() {
-  useEffect(() => esquecerRecemEncerrado, []);
+  const naTela = useRef(false);
+  useEffect(() => {
+    naTela.current = true;
+    return () => {
+      naTela.current = false;
+      // Em desenvolvimento, o React desfaz e refaz o efeito na montagem: só quem não voltou saiu.
+      queueMicrotask(() => {
+        if (!naTela.current) esquecerRecemEncerrado();
+      });
+    };
+  }, []);
   return null;
 }
 
