@@ -1,12 +1,12 @@
 'use client';
 
-import type { PaginaDosProprios } from '@lost-pets/contracts';
 import { useVerMais, VerMais } from '@/anuncios/componentes/ver-mais';
+import type { PaginaComPedidos } from '@/contato/api-da-contagem';
 import { buscarParteDosProprios } from '../acoes-dos-proprios';
 import { urlDeMeusAnuncios } from '../rotas';
 import { ItemDoAnunciante } from './item-do-anunciante';
 
-export function ListaDosProprios({ parteInicial, agora }: { parteInicial: PaginaDosProprios; agora: Date }) {
+export function ListaDosProprios({ parteInicial, agora }: { parteInicial: PaginaComPedidos; agora: Date }) {
   const { itens, cursor, lista, ...estado } = useVerMais({
     parteInicial,
     pedir: buscarParteDosProprios,

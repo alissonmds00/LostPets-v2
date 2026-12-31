@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { botao } from '@/anuncios/componentes/botao';
 import { urlDeQuemPediu } from '@/contato/rotas';
+import { rotuloDosPedidos } from '@/contato/textos-do-anunciante';
 import { MEUS_ANUNCIOS, urlDeEditar, urlDeEncerrar } from '../rotas';
 import { Compartilhar, type PropsDoCompartilhar } from './compartilhar';
 import { LINK_DE_TEXTO } from './estilos';
@@ -9,6 +10,8 @@ interface Props {
   id: string;
   /** Vale também para encerrar: os dois dependem do mesmo estado. */
   podeEditar: boolean;
+  /** Ausente quando a contagem falhou (CA-92). */
+  pedidos?: number;
   /** Ausente logo depois de publicar, quando "Compartilhar" já está no alto, como ação principal. */
   compartilhamento?: Omit<PropsDoCompartilhar, 'aoLado'>;
 }
@@ -17,7 +20,7 @@ interface Props {
 const LARGURA = 'w-full whitespace-nowrap sm:w-auto lg:w-full xl:w-auto xl:flex-1';
 
 /** Para o anunciante, no lugar da explicação do contato (CA-53). */
-export function SeuAnuncio({ id, podeEditar, compartilhamento }: Props) {
+export function SeuAnuncio({ id, podeEditar, pedidos, compartilhamento }: Props) {
   const meusAnuncios = (
     <Link href={MEUS_ANUNCIOS} className={LINK_DE_TEXTO}>
       Ver meus anúncios
@@ -32,7 +35,7 @@ export function SeuAnuncio({ id, podeEditar, compartilhamento }: Props) {
         Só você vê esta parte. O seu contato não aparece no anúncio: só quem tem conta pode pedir, e você vê quem pediu.
       </p>
       <Link href={urlDeQuemPediu(id)} className={`${LINK_DE_TEXTO} mt-1`}>
-        Quem pediu o contato
+        {rotuloDosPedidos(pedidos)}
       </Link>
       {podeEditar && (
         <div className="mt-3 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">

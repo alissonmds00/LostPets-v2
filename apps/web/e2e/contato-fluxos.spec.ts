@@ -163,9 +163,8 @@ test(
   },
 );
 
-test.skip(
+test(
   'CA-91 CA-92 CA-93 o anunciante vê a quantidade e abre "Quem pediu o contato"',
-  pendente('pendente: CA-91', 'pendente: CA-92', 'pendente: CA-93'),
   async ({ page }) => {
     test.setTimeout(90_000);
     // Arrange: três pedidos no Perdido, um deles de uma conta já excluída, e nenhum na Doação.

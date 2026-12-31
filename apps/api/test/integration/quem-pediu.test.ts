@@ -232,8 +232,7 @@ function esperarQuantidades(resposta: Resposta, quantidades: Record<string, numb
 }
 
 describe('CA-92 o anunciante vê quantos pedidos cada anúncio teve', () => {
-  test('CA-92 zero, um e vários, com a conta apagada contando', async ({ skip }) => {
-    skip('pendente: CA-92');
+  test('CA-92 zero, um e vários, com a conta apagada contando', async () => {
     // Arrange
     const { cenario, dono, id } = await cenarioDeContato();
     const um = await anuncioComContato(cenario, dono.conta.id, { estado: 'expirado' });
@@ -247,10 +246,7 @@ describe('CA-92 o anunciante vê quantos pedidos cada anúncio teve', () => {
     esperarQuantidades(resposta, { [id]: 3, [um]: 1, [nenhum]: 0 });
   });
 
-  test('CA-92 anúncio de outra conta, sem dono ou inexistente fica fora da resposta, inclusive para administrador', async ({
-    skip,
-  }) => {
-    skip('pendente: CA-92');
+  test('CA-92 anúncio de outra conta, sem dono ou inexistente fica fora da resposta, inclusive para administrador', async () => {
     // Arrange
     const { cenario, dono, id } = await cenarioDeContato();
     const outro = await usuarioComAceite(cenario);
@@ -268,8 +264,7 @@ describe('CA-92 o anunciante vê quantos pedidos cada anúncio teve', () => {
     esperarQuantidades(doAdministrador, { [dele]: 0 });
   });
 
-  test('CA-92 aceita 50 anúncios de uma vez', async ({ skip }) => {
-    skip('pendente: CA-92');
+  test('CA-92 aceita 50 anúncios de uma vez', async () => {
     // Arrange
     const { dono, id } = await cenarioDeContato();
     const inexistentes = Array.from({ length: 49 }, (_, i) => `01900000-0000-7000-8000-${String(i + 1).padStart(12, '0')}`);
@@ -283,8 +278,7 @@ describe('CA-92 o anunciante vê quantos pedidos cada anúncio teve', () => {
     { caso: 'nenhum id', ids: [] },
     { caso: 'um id malformado', ids: ['nao-e-um-id'] },
     { caso: '51 ids', ids: Array.from({ length: 51 }, () => ID_INEXISTENTE) },
-  ])('CA-92 com $caso, responde 400', async ({ ids }, { skip }) => {
-    skip('pendente: CA-92');
+  ])('CA-92 com $caso, responde 400', async ({ ids }) => {
     // Arrange
     const { dono } = await cenarioDeContato();
     // Act
@@ -301,8 +295,7 @@ describe('CA-92 o anunciante vê quantos pedidos cada anúncio teve', () => {
       codigo: 'falta_aceite',
       de: async (c: CenarioDePublicacao): Promise<Aparelho> => (await usuarioSemAceite(c)).aparelho,
     },
-  ])('CA-92 $caso responde $status', async ({ status, codigo, de }, { skip }) => {
-    skip('pendente: CA-92');
+  ])('CA-92 $caso responde $status', async ({ status, codigo, de }) => {
     // Arrange
     const { cenario, id } = await cenarioDeContato();
     const aparelho = await de(cenario);
@@ -312,8 +305,7 @@ describe('CA-92 o anunciante vê quantos pedidos cada anúncio teve', () => {
     esperarRecusa(resposta, status, codigo);
   });
 
-  test('CA-92 com o banco fora do ar, responde 503', async ({ skip }) => {
-    skip('pendente: CA-92');
+  test('CA-92 com o banco fora do ar, responde 503', async () => {
     // Arrange
     const { cenario, dono, id } = await cenarioDeContato();
     await cenario.derrubarBanco();

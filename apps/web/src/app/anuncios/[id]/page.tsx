@@ -7,6 +7,7 @@ import { buscarSeuAnuncio } from '@/anuncios/api-proprio';
 import { TITULO_DA_FALHA } from '@/anuncios/componentes/falha-ao-carregar';
 import { TelaDetalhe, TelaFalhaDoDetalhe } from '@/anuncios/componentes/tela-detalhe';
 import { TITULO_INDISPONIVEL } from '@/anuncios/componentes/tela-indisponivel';
+import { buscarContagem } from '@/contato/api-da-contagem';
 
 // Sem `loading.tsx` aqui ou acima: a resposta começaria com 200 antes do `notFound()` (CA-08).
 /**
@@ -27,5 +28,7 @@ export default async function Pagina({ params }: PageProps<'/anuncios/[id]'>) {
   const anuncio = await buscarDetalhe(id).catch(registrarFalha);
   if (anuncio === 'falha') return <TelaFalhaDoDetalhe id={id} />;
   if (!anuncio) notFound();
-  return <TelaDetalhe anuncio={anuncio} seu={await buscarSeuAnuncio(anuncio.id)} />;
+  const seu = await buscarSeuAnuncio(anuncio.id);
+  const pedidos = seu ? (await buscarContagem([anuncio.id]))[anuncio.id] : undefined;
+  return <TelaDetalhe anuncio={anuncio} seu={seu && { ...seu, pedidos }} />;
 }

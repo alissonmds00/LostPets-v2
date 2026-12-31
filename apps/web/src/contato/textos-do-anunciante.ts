@@ -14,3 +14,10 @@ export const ALERTA_A_QUEM_ANUNCIA: Record<Tipo, Alerta> = {
   },
   doacao: LUGAR_PUBLICO,
 };
+
+/** O texto do link que leva a "Quem pediu o contato". Sem a contagem, o nome da página (CA-92). */
+export function rotuloDosPedidos(pedidos: number | undefined): string {
+  if (pedidos === undefined) return 'Quem pediu o contato';
+  if (pedidos === 0) return 'Nenhum pedido de contato';
+  return pedidos === 1 ? '1 pedido de contato' : `${pedidos} pedidos de contato`;
+}
