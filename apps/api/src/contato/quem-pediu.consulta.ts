@@ -1,7 +1,7 @@
 import type { ItemDePedido, PaginaDePedidos } from '@lost-pets/contracts';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { and, desc, eq } from 'drizzle-orm';
-import { donoDoAnuncio } from '../anuncios/index.js';
+import { anuncianteDoAnuncio } from '../anuncios/index.js';
 import { BANCO, type Banco } from '../banco/banco.module.js';
 import { Recusa } from '../erros/recusa.js';
 import { primeirosNomes } from '../identidade/index.js';
@@ -14,7 +14,7 @@ export class QuemPediuConsulta {
 
   /** Só o anunciante, sem exceção para administrador, do mais recente para o mais antigo (CA-91). */
   async listar(anuncioId: string, contaId: string, limite: number, depoisDe?: Posicao): Promise<PaginaDePedidos> {
-    const atual = await donoDoAnuncio(this.banco, anuncioId);
+    const atual = await anuncianteDoAnuncio(this.banco, anuncioId);
     if (!atual) throw new NotFoundException();
     if (atual.contaId !== contaId) throw new Recusa('anuncio_de_outra_conta');
 

@@ -8,6 +8,7 @@ import { botao } from '@/anuncios/componentes/botao';
 import { RAIZ, urlDoAnuncio } from '@/anuncios/rotas';
 import { BotaoDeAcao } from '@/identidade/componentes/botao-de-acao';
 import { Comunicado } from '@/identidade/componentes/comunicado';
+import { MEUS_ANUNCIOS } from '@/publicacao/rotas';
 import { pedirContato, type ResultadoDoPedido } from '../acoes';
 import { ALERTA_A_QUEM_PEDE, enderecoDaConversa, mensagemDoWhatsapp, numeroNaTela, quandoPoderaPedir } from '../textos';
 import { AlertaDeGolpe } from './alerta-de-golpe';
@@ -57,6 +58,21 @@ export function BlocoDoContato(props: Props) {
         </Focavel>
         <Link href={RAIZ} className={`${botao.principal} mt-5 w-full sm:w-auto`}>
           Ver todos os anúncios
+        </Link>
+      </Bloco>
+    );
+  }
+
+  // Só se o detalhe não soube que o anúncio é desta conta: tentar de novo não adiantaria.
+  if (situacao.em === 'proprio') {
+    return (
+      <Bloco>
+        <Focavel>
+          <p className="mt-2 font-bold text-pretty">Este anúncio é seu.</p>
+          <p className="mt-2 text-pretty">O seu contato não aparece nele: só quem tem conta pode pedi-lo.</p>
+        </Focavel>
+        <Link href={MEUS_ANUNCIOS} className={`${botao.principal} mt-5 w-full sm:w-auto`}>
+          Ver meus anúncios
         </Link>
       </Bloco>
     );

@@ -195,6 +195,15 @@ describe('CA-86 quem não pode pedir é recusado sem efeito', () => {
     await esperarSemEfeito(cenario);
   });
 
+  test.for(['ativo', 'encerrado'] as const)('CA-86 o anunciante não consulta se já pediu o próprio anúncio %s: 403', async (estado) => {
+    // Arrange
+    const { dono, id } = await cenarioDeContato({ estado });
+    // Act
+    const resposta = await saberSeJaPediu(dono.aparelho, id);
+    // Assert
+    esperarRecusa(resposta, 403, CODIGO.proprioAnuncio);
+  });
+
   test.for(ESTADOS_NAO_ATIVOS)('CA-86 o anúncio %s responde 404, igual ao inexistente', async (estado) => {
     // Arrange
     const { cenario, interessado, id } = await cenarioDeContato({ estado });
