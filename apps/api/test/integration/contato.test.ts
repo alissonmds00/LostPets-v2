@@ -97,10 +97,7 @@ describe('CA-85 quem tem o aceite atual recebe na hora o contato de um anúncio 
     esperarContato(resposta);
   });
 
-  test('CA-85 RNF-32 contato e nomes ficam fora dos logs e das respostas públicas, e a resposta não tem cache', async ({
-    skip,
-  }) => {
-    skip('pendente: CA-85');
+  test('CA-85 RNF-32 contato e nomes ficam fora dos logs e das respostas públicas, e a resposta não tem cache', async () => {
     // Arrange
     const { cenario, dono, interessado, id } = await cenarioDeContato();
     // Act: sucesso, revisão e recusas.
@@ -155,8 +152,7 @@ describe('CA-85 quem tem o aceite atual recebe na hora o contato de um anúncio 
 });
 
 describe('CA-86 quem não pode pedir é recusado sem efeito', () => {
-  test('CA-86 sem sessão responde 401', async ({ skip }) => {
-    skip('pendente: CA-86');
+  test('CA-86 sem sessão responde 401', async () => {
     // Arrange
     const { cenario, id } = await cenarioDeContato();
     // Act
@@ -166,8 +162,7 @@ describe('CA-86 quem não pode pedir é recusado sem efeito', () => {
     await esperarSemEfeito(cenario);
   });
 
-  test('CA-86 sem nenhum aceite responde 403', async ({ skip }) => {
-    skip('pendente: CA-86');
+  test('CA-86 sem nenhum aceite responde 403', async () => {
     // Arrange
     const { cenario, id } = await cenarioDeContato();
     const { aparelho } = await usuarioSemAceite(cenario);
@@ -178,8 +173,7 @@ describe('CA-86 quem não pode pedir é recusado sem efeito', () => {
     await esperarSemEfeito(cenario);
   });
 
-  test('CA-86 o pedido vindo de outro site responde 403', async ({ skip }) => {
-    skip('pendente: CA-86');
+  test('CA-86 o pedido vindo de outro site responde 403', async () => {
     // Arrange
     const { cenario, interessado, id } = await cenarioDeContato();
     // Act
@@ -193,8 +187,7 @@ describe('CA-86 quem não pode pedir é recusado sem efeito', () => {
     { caso: 'o anunciante', administrador: false, estado: 'ativo' },
     { caso: 'o anunciante que é administrador', administrador: true, estado: 'ativo' },
     { caso: 'o anunciante, com o anúncio fora do ar,', administrador: false, estado: 'encerrado' },
-  ] as const)('CA-86 $caso não pede o do próprio anúncio: 403', async ({ administrador, estado }, { skip }) => {
-    skip('pendente: CA-86');
+  ] as const)('CA-86 $caso não pede o do próprio anúncio: 403', async ({ administrador, estado }) => {
     // Arrange
     const { cenario, dono, id } = await cenarioDeContato({ estado });
     if (administrador) await cenario.concederPapelDeAdministrador(dono.conta.id);
@@ -205,8 +198,7 @@ describe('CA-86 quem não pode pedir é recusado sem efeito', () => {
     await esperarSemEfeito(cenario);
   });
 
-  test.for(ESTADOS_NAO_ATIVOS)('CA-86 o anúncio %s responde 404, igual ao inexistente', async (estado, { skip }) => {
-    skip('pendente: CA-86');
+  test.for(ESTADOS_NAO_ATIVOS)('CA-86 o anúncio %s responde 404, igual ao inexistente', async (estado) => {
     // Arrange
     const { cenario, interessado, id } = await cenarioDeContato({ estado });
     const inexistente = (await pedirContato(interessado.aparelho, ID_INEXISTENTE)).json<CorpoDeRecusa>();
@@ -218,8 +210,7 @@ describe('CA-86 quem não pode pedir é recusado sem efeito', () => {
     await esperarSemEfeito(cenario);
   });
 
-  test.for([ID_INEXISTENTE, 'nao-e-um-id'])('CA-86 o anúncio %s não existe: 404', async (id, { skip }) => {
-    skip('pendente: CA-86');
+  test.for([ID_INEXISTENTE, 'nao-e-um-id'])('CA-86 o anúncio %s não existe: 404', async (id) => {
     // Arrange
     const { cenario, interessado } = await cenarioDeContato();
     // Act
@@ -229,8 +220,7 @@ describe('CA-86 quem não pode pedir é recusado sem efeito', () => {
     await esperarSemEfeito(cenario);
   });
 
-  test('CA-86 com o encerramento na frente, o pedido recebe 404 e nada é gravado', async ({ skip }) => {
-    skip('pendente: CA-86');
+  test('CA-86 com o encerramento na frente, o pedido recebe 404 e nada é gravado', async () => {
     // Arrange
     const { cenario, dono, interessado, id } = await cenarioDeContato();
     // Act
@@ -246,8 +236,7 @@ describe('CA-86 quem não pode pedir é recusado sem efeito', () => {
     await esperarSemEfeito(cenario);
   });
 
-  test('CA-86 com o pedido na frente, ele entra inteiro antes do encerramento', async ({ skip }) => {
-    skip('pendente: CA-86');
+  test('CA-86 com o pedido na frente, ele entra inteiro antes do encerramento', async () => {
     // Arrange
     const { cenario, dono, interessado, id } = await cenarioDeContato();
     // Act

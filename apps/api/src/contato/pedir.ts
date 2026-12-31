@@ -4,6 +4,7 @@ import { anuncioParaOContato } from '../anuncios/index.js';
 import { registrarAuditoria } from '../auditoria/index.js';
 import { BANCO, type Banco } from '../banco/banco.module.js';
 import { emTransacao } from '../banco/transacao.js';
+import { Recusa } from '../erros/recusa.js';
 import { pedidoDeContato } from './esquema.js';
 
 @Injectable()
@@ -14,6 +15,8 @@ export class PedidosDeContato {
   pedir(anuncioId: string, contaId: string, codigoDaRequisicao: string): Promise<ContatoLiberado> {
     return emTransacao(this.banco, 0, async (transacao, conferirPrazo) => {
       const atual = await anuncioParaOContato(transacao, anuncioId);
+      // Antes do estado: o anunciante recebe esta recusa em qualquer um (CA-86).
+      if (atual?.contaId === contaId) throw new Recusa('anuncio_proprio');
       if (atual?.estado !== 'ativo') throw new NotFoundException();
 
       conferirPrazo();

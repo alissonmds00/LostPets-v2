@@ -1,18 +1,18 @@
 'use client';
 
 import type { ContatoLiberado, Tipo } from '@lost-pets/contracts';
+import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { botao } from '@/anuncios/componentes/botao';
-import { urlDoAnuncio } from '@/anuncios/rotas';
+import { RAIZ, urlDoAnuncio } from '@/anuncios/rotas';
 import { BotaoDeAcao } from '@/identidade/componentes/botao-de-acao';
 import { Comunicado } from '@/identidade/componentes/comunicado';
-import { pedirContato } from '../acoes';
-import type { RespostaDoPedido } from '../api';
+import { pedirContato, type ResultadoDoPedido } from '../acoes';
 import { ALERTA_A_QUEM_PEDE, enderecoDaConversa, mensagemDoWhatsapp, numeroNaTela } from '../textos';
 import { AlertaDeGolpe } from './alerta-de-golpe';
 import { Bloco } from './bloco';
 
-type Situacao = RespostaDoPedido | { em: 'antes' } | { em: 'pedindo' };
+type Situacao = ResultadoDoPedido | { em: 'antes' } | { em: 'pedindo' };
 
 interface Props {
   id: string;
@@ -36,6 +36,20 @@ export function BlocoDoContato(props: Props) {
     return (
       <Bloco>
         <Liberado {...props} contato={situacao.contato} />
+      </Bloco>
+    );
+  }
+
+  if (situacao.em === 'fora-do-ar') {
+    return (
+      <Bloco>
+        <Focavel>
+          <p className="mt-2 font-bold text-pretty">Este anúncio saiu do ar.</p>
+          <p className="mt-2 text-pretty">O contato dele não está mais disponível.</p>
+        </Focavel>
+        <Link href={RAIZ} className={`${botao.principal} mt-5 w-full sm:w-auto`}>
+          Ver todos os anúncios
+        </Link>
       </Bloco>
     );
   }

@@ -28,6 +28,8 @@ export const codigoDeErroSchema = z.enum([
   'cep_fora_da_tabela',
   'limite_de_consultas',
   'ponto_fora_do_brasil',
+  /** O anunciante não pede o contato do próprio anúncio. */
+  'anuncio_proprio',
 ]);
 
 /** Formato de todo erro da API. Não leva detalhe interno. */
