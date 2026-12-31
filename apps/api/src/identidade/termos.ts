@@ -3,6 +3,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
 import { registrarAuditoria } from '../auditoria/index.js';
 import { BANCO, type Banco } from '../banco/banco.module.js';
+import { emTransacao } from '../banco/transacao.js';
 import { Recusa } from '../erros/recusa.js';
 import { aceite, conta, sessao } from './esquema.js';
 
@@ -30,7 +31,7 @@ export class Termos {
   /** Repetido ou simultâneo, continua um só aceite, com um só registro de auditoria. */
   async aceitar(contaId: string, versao: string, codigoDaRequisicao: string): Promise<void> {
     if (versao !== this.versao.atual) throw new Recusa('versao_desatualizada');
-    await this.banco.transaction(async (transacao) => {
+    await emTransacao(this.banco, 0, async (transacao) => {
       // Uma recusa em curso trava a conta: aqui se espera por ela, e a conta apagada é sessão que acabou.
       const [existe] = await transacao.select({ id: conta.id }).from(conta).where(eq(conta.id, contaId)).for('key share');
       if (!existe) throw new Recusa('sem_sessao');

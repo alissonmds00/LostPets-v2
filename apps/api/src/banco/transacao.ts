@@ -1,5 +1,5 @@
 import { ServiceUnavailableException } from '@nestjs/common';
-import type { Banco } from '../banco/banco.module.js';
+import type { Banco } from './banco.module.js';
 import { SemConfirmacao } from '../erros/recusa.js';
 
 /**

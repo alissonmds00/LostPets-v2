@@ -4,6 +4,7 @@ import { APIError } from 'better-auth/api';
 import { and, eq, ne } from 'drizzle-orm';
 import { registrarAuditoria } from '../auditoria/index.js';
 import { BANCO, type Banco } from '../banco/banco.module.js';
+import { emTransacao } from '../banco/transacao.js';
 import { Recusa } from '../erros/recusa.js';
 import { AUTENTICADOR, type Autenticador } from './autenticador.js';
 import { conta, credencial, sessao } from './esquema.js';
@@ -116,7 +117,7 @@ export class Senhas {
     // Fora da transação: é lento de propósito, e prenderia a conexão.
     const hashDaSenha = await (await this.autenticador.$context).password.hash(senhaNova);
 
-    await this.banco.transaction(async (transacao) => {
+    await emTransacao(this.banco, 0, async (transacao) => {
       // Uma gravação por vez na mesma conta.
       await transacao.select({ id: conta.id }).from(conta).where(eq(conta.id, contaId)).for('update');
       // Uma saída de todos os aparelhos, ou outra troca, pode ter encerrado esta sessão desde a conferência.

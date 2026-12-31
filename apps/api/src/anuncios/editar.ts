@@ -3,6 +3,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
 import { registrarAuditoria } from '../auditoria/index.js';
 import { BANCO, type Banco } from '../banco/banco.module.js';
+import { emTransacao, type Transacao } from '../banco/transacao.js';
 import { CamposRecusados, SemConfirmacao } from '../erros/recusa.js';
 import { Ceps } from '../localizacao/index.js';
 import { conferirEditavel } from './editavel.js';
@@ -10,7 +11,6 @@ import { anuncio, anuncioContato, anuncioFoto } from './esquema.js';
 import { Fotos } from './fotos.js';
 import type { FotoRecebida } from './ler-envio.js';
 import { colunasDoLocal } from './ponto.js';
-import { emTransacao, type Transacao } from './transacao.js';
 
 @Injectable()
 export class Edicao {

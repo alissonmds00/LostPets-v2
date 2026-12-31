@@ -91,6 +91,45 @@ describe('CA-29 editar o nome', () => {
   });
 });
 
+describe('BUG-02 com a confirmação do banco perdida, a resposta não nega a gravação', () => {
+  test.for([
+    {
+      nome: 'CA-29 editar o nome',
+      pedir: (a: Aparelho, _versao: string) => a.editarONome('Nome Novo'),
+      gravou: async (a: Aparelho) => (await propriaConta(a)).nome === 'Nome Novo',
+    },
+    {
+      nome: 'CA-26 definir a senha',
+      pedir: (a: Aparelho, _versao: string) => a.definirOuTrocarASenha(SENHA),
+      gravou: async (a: Aparelho) => (await propriaConta(a)).temSenha,
+    },
+    {
+      nome: 'CA-24 aceitar os termos',
+      semAceite: true,
+      pedir: (a: Aparelho, versao: string) => a.aceitarOsTermos(versao),
+      gravou: async (a: Aparelho) => !(await propriaConta(a)).faltaAceite,
+    },
+  ])('$nome: responde sem_confirmacao, e repetir é seguro', async (caso) => {
+    // Arrange
+    const cenario = await cenarioLimpo();
+    const { aparelho } = await (caso.semAceite ? usuarioSemAceite : usuarioComAceite)(cenario);
+    const versao = await cenario.versaoAtualDosTermos();
+    await cenario.perderRespostaDoCommit();
+    // Act
+    let resposta: Awaited<ReturnType<typeof caso.pedir>>;
+    try {
+      resposta = await caso.pedir(aparelho, versao);
+    } finally {
+      await cenario.restaurarBanco();
+    }
+    // Assert: aqui, o banco confirmou.
+    expect(resposta.status).toBe(503);
+    expect(resposta.json<CorpoDeErro>().codigo).toBe('sem_confirmacao');
+    expect(await caso.gravou(aparelho)).toBe(true);
+    esperarSucesso(await caso.pedir(aparelho, versao));
+  });
+});
+
 describe('CA-30 sessão', () => {
   test.for([
     { nome: 'ausente', preparar: async (cenario: Cenario, _usuario: Usuario) => cenario.aparelho() },
