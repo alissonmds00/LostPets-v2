@@ -1,0 +1,7 @@
+{
+  "origem": "teste 'qa dev' (next dev contra o sistema isolado, 390 px), primeira execução do G8; transcrito da saída",
+  "g8-dev-confirmacao-apos-retry-gravado": { "estado": "encerrado", "desfecho": "reencontrado" },
+  "g8-dev-confirmacao-apos-retry-visivel": 0,
+  "dev-confirmacao-direta-visivel": 1,
+  "producao-confirmacao-apos-retry-visivel": { "390": 1, "1440": 1 }
+}

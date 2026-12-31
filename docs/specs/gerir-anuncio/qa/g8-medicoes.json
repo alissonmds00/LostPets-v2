@@ -1,0 +1,1258 @@
+{
+ "g8-meus-vazia-390": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Você ainda não publicou nenhum anúncio"
+  ],
+  "pequenos": [],
+  "foco": "BODY Ir para o conteúdoDemonstração: os anúncios são exemplos.Los",
+  "texto": "Você ainda não publicou nenhum anúncio | Perdeu ou encontrou um pet, ou tem um para doar? Depois de publicar, você acompanha, edita e encerra o anúncio por aqui. | Publicar anúncio"
+ },
+ "g8-meus-cinco-390": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Meus anúncios",
+   "H2:Thor na praça",
+   "H2:Mel no portão",
+   "H2:Bidu na feira",
+   "H2:Luna no telhado",
+   "H2:Chico na janela"
+  ],
+  "pequenos": [
+   {
+    "t": "Thor na praça",
+    "w": 111,
+    "h": 19
+   }
+  ],
+  "foco": "BODY Ir para o conteúdoDemonstração: os anúncios são exemplos.Los",
+  "texto": "Meus anúncios | PERDIDO | Thor na praça | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Ativo | Editar | Thor na praça | Encerrar | Thor na praça | ENCONTRADO | Mel no portão | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Em análise | Ainda não aparece para ninguém. | Editar | Mel no portão | Encerrar | Mel no portão | DOAÇÃO | Bidu na feira | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Encerrado | Adotado, em 31 de dezembro. | PERDIDO | Luna no telhado | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Expirado | Saiu do ar pelo prazo. | PERDIDO | Chico na janela | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Suspenso | Retirado do ar pela admin"
+ },
+ "g8-meus-compridos-390": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Meus anúncios",
+   "H2:Thor na praça",
+   "H2:Mel no portão",
+   "H2:Bidu na feira",
+   "H2:Luna no telhado",
+   "H2:Chico na janela",
+   "H2:Sumiu o Thorzinhomuitocompridosemespacoparaquebrar"
+  ],
+  "pequenos": [
+   {
+    "t": "Thor na praça",
+    "w": 111,
+    "h": 19
+   }
+  ],
+  "foco": "BODY Ir para o conteúdoDemonstração: os anúncios são exemplos.Los",
+  "texto": "Meus anúncios | PERDIDO | Thor na praça | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Ativo | Editar | Thor na praça | Encerrar | Thor na praça | ENCONTRADO | Mel no portão | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Em análise | Ainda não aparece para ninguém. | Editar | Mel no portão | Encerrar | Mel no portão | DOAÇÃO | Bidu na feira | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Encerrado | Adotado, em 31 de dezembro. | PERDIDO | Luna no telhado | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Expirado | Saiu do ar pelo prazo. | PERDIDO | Chico na janela | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Suspenso | Retirado do ar pela admin"
+ },
+ "g8-encerrar-comprido-390": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Encerrar anúncio",
+   "H2:O que aconteceu?"
+  ],
+  "pequenos": [],
+  "foco": "BODY Ir para o conteúdoDemonstração: os anúncios são exemplos.Los",
+  "texto": "Encerrar anúncio | ENCONTRADO | Sumiu o Thorzinhomuitocompridosemespacoparaquebraralinhanotitulo na praça | São José do Vale do Rio Preto de Nossa Senhora da Conceição–⁠BA | O que aconteceu? | Reencontrado | O pet voltou para o dono. | Adotado | O pet ficou com uma nova família. | Outro | Qualquer outro motivo. Você não precisa explicar. | Antes de encerrar | O anúncio sai do ar na hora. | Não dá para desfazer nem mudar a resposta. | A vaga usada no seu limite de anúncios não volta. | Encerrar anúncio | Cancelar"
+ },
+ "g8-encerrar-perdido-390": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Encerrar anúncio",
+   "H2:O que aconteceu?"
+  ],
+  "pequenos": [],
+  "foco": "BODY Ir para o conteúdoDemonstração: os anúncios são exemplos.Los",
+  "texto": "Encerrar anúncio | PERDIDO | Thor na praça | Salvador–⁠BA | O que aconteceu? | Reencontrado | O pet voltou para casa. | Outro | Qualquer outro motivo. Você não precisa explicar. | Antes de encerrar | O anúncio sai do ar na hora. | Não dá para desfazer nem mudar a resposta. | A vaga usada no seu limite de anúncios não volta. | Encerrar anúncio | Cancelar"
+ },
+ "g8-encerrar-sem-escolha-390": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Encerrar anúncio",
+   "H2:O que aconteceu?"
+  ],
+  "pequenos": [],
+  "foco": "INPUT ",
+  "texto": "Encerrar anúncio | PERDIDO | Thor na praça | Salvador–⁠BA | O que aconteceu? | Escolha o que aconteceu para encerrar. | Reencontrado | O pet voltou para casa. | Outro | Qualquer outro motivo. Você não precisa explicar. | Antes de encerrar | O anúncio sai do ar na hora. | Não dá para desfazer nem mudar a resposta. | A vaga usada no seu limite de anúncios não volta. | Encerrar anúncio | Cancelar"
+ },
+ "g8-a11y-sem-escolha-390": "- radiogroup \"O que aconteceu?\" [invalid]:\n  - heading \"O que aconteceu?\" [level=2]\n  - paragraph: Escolha o que aconteceu para encerrar.\n  - radio \"Reencontrado\"\n  - text: Reencontrado O pet voltou para casa.\n  - radio \"Outro\"\n  - text: Outro Qualquer outro motivo. Você não precisa explicar.\n- paragraph: Antes de encerrar\n- list:\n  - listitem: O anúncio sai do ar na hora.\n  - listitem: Não dá para desfazer nem mudar a resposta.\n  - listitem: A vaga usada no seu limite de anúncios não volta.\n- status\n- button \"Encerrar anúncio\"\n- button \"Cancelar\"",
+ "g8-radio-attrs-390": [
+  "type=radio aria-describedby=desfecho-reencontrado aria-label=Reencontrado class=sr-only name=desfecho value=reencontrado style=",
+  "type=radio aria-describedby=desfecho-outro aria-label=Outro class=sr-only name=desfecho value=outro style="
+ ],
+ "g8-encerrar-encontrado-390": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Encerrar anúncio",
+   "H2:O que aconteceu?"
+  ],
+  "pequenos": [],
+  "foco": "BODY Ir para o conteúdoDemonstração: os anúncios são exemplos.Los",
+  "texto": "Encerrar anúncio | ENCONTRADO | Mel no portão | Salvador–⁠BA | O que aconteceu? | Reencontrado | O pet voltou para o dono. | Adotado | O pet ficou com uma nova família. | Outro | Qualquer outro motivo. Você não precisa explicar. | Antes de encerrar | O anúncio sai da análise e não vai mais ao ar. | Não dá para desfazer nem mudar a resposta. | A vaga usada no seu limite de anúncios não volta. | Encerrar anúncio | Cancelar"
+ },
+ "g8-encerrar-doacao-390": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Encerrar anúncio",
+   "H2:O que aconteceu?"
+  ],
+  "pequenos": [],
+  "foco": "BODY Ir para o conteúdoDemonstração: os anúncios são exemplos.Los",
+  "texto": "Encerrar anúncio | DOAÇÃO | Filhotes para doação | Salvador–⁠BA | O que aconteceu? | Adotado | O pet foi adotado. Se é uma ninhada, todos os filhotes foram. | Outro | Qualquer outro motivo. Você não precisa explicar. | Antes de encerrar | O anúncio sai do ar na hora. | Não dá para desfazer nem mudar a resposta. | A vaga usada no seu limite de anúncios não volta. | Encerrar anúncio | Cancelar"
+ },
+ "g8-gravando-estado-390": [
+  "INPUT  disabled=false aria-disabled=null",
+  "INPUT  disabled=false aria-disabled=null",
+  "BUTTON Encerrando o anúncio… disabled=false aria-disabled=true",
+  "BUTTON Cancelar disabled=false aria-disabled=true"
+ ],
+ "g8-posts-duplo-clique-390": 1,
+ "g8-meus-confirmacao-390": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Meus anúncios",
+   "H2:Thor na praça",
+   "H2:Mel no portão",
+   "H2:Bidu na feira",
+   "H2:Luna no telhado",
+   "H2:Chico na janela",
+   "H2:Sumiu o Thorzinhomuitocompridosemespacoparaquebrar",
+   "H2:Filhotes para doação"
+  ],
+  "pequenos": [
+   {
+    "t": "Thor na praça",
+    "w": 111,
+    "h": 19
+   }
+  ],
+  "foco": "DIV Anúncio encerrado“Filhotes para doação” está fora do ar. O d",
+  "texto": "Meus anúncios | Anúncio encerrado | “Filhotes para doação” está fora do ar. O desfecho gravado é Adotado. | PERDIDO | Thor na praça | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Ativo | Editar | Thor na praça | Encerrar | Thor na praça | ENCONTRADO | Mel no portão | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Em análise | Ainda não aparece para ninguém. | Editar | Mel no portão | Encerrar | Mel no portão | DOAÇÃO | Bidu na feira | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Encerrado | Adotado, em 31 de dezembro. | PERDIDO | Luna no telhado | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Expirado | Saiu do ar pelo prazo. | PERDIDO | Chico na janela |"
+ },
+ "g8-a11y-confirmacao-390": "- main:\n  - heading \"Meus anúncios\" [level=1]\n  - status:\n    - paragraph: Anúncio encerrado\n    - paragraph: “Filhotes para doação” está fora do ar. O desfecho gravado é Adotado.\n  - list:\n    - listitem:\n      - article:\n        - paragraph: Perdido\n        - heading \"Thor na praça\" [level=2]:\n          - link \"Thor na praça\":\n            - /url: /anuncios/01a2ca43-41a5-75f5-94fd-65fc1455d240\n            - text: Thor na praça\n            - status\n        - paragraph: Salvador–⁠BA Publicado em 21 de novembro\n        - paragraph: \"Estado: Ativo\"\n        - paragraph:\n          - link \"Editar Thor na praça\":\n            - /url: /anuncios/01a2ca43-41a5-75f5-94fd-65fc1455d240/editar\n          - ",
+ "g8-voltar-apos-encerrar-390": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Meus anúncios",
+   "H2:Thor na praça",
+   "H2:Mel no portão",
+   "H2:Bidu na feira",
+   "H2:Luna no telhado",
+   "H2:Chico na janela",
+   "H2:Sumiu o Thorzinhomuitocompridosemespacoparaquebrar",
+   "H2:Filhotes para doação"
+  ],
+  "pequenos": [
+   {
+    "t": "Thor na praça",
+    "w": 111,
+    "h": 19
+   }
+  ],
+  "foco": "DIV Anúncio encerrado“Filhotes para doação” está fora do ar. O d",
+  "texto": "Meus anúncios | Anúncio encerrado | “Filhotes para doação” está fora do ar. O desfecho gravado é Adotado. | PERDIDO | Thor na praça | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Ativo | Editar | Thor na praça | Encerrar | Thor na praça | ENCONTRADO | Mel no portão | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Em análise | Ainda não aparece para ninguém. | Editar | Mel no portão | Encerrar | Mel no portão | DOAÇÃO | Bidu na feira | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Encerrado | Adotado, em 31 de dezembro. | PERDIDO | Luna no telhado | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Expirado | Saiu do ar pelo prazo. | PERDIDO | Chico na janela |"
+ },
+ "g8-confirmacao-some-390": 0,
+ "g8-encerrar-ja-390": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Este anúncio já foi encerrado"
+  ],
+  "pequenos": [],
+  "foco": "BODY Ir para o conteúdoDemonstração: os anúncios são exemplos.Los",
+  "texto": "Este anúncio já foi encerrado | O desfecho gravado é Adotado, em 31 de dezembro. Ele não pode ser trocado, e o anúncio não volta ao ar. | Ver meus anúncios"
+ },
+ "g8-encerrar-expirado-390": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Este anúncio não pode mais ser encerrado"
+  ],
+  "pequenos": [],
+  "foco": "BODY Ir para o conteúdoDemonstração: os anúncios são exemplos.Los",
+  "texto": "Este anúncio não pode mais ser encerrado | Ele está Expirado: saiu do ar pelo prazo. Só dá para encerrar um anúncio enquanto ele está no ar ou em análise. | Ver meus anúncios"
+ },
+ "g8-encerrar-suspenso-390": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Este anúncio não pode mais ser encerrado"
+  ],
+  "pequenos": [],
+  "foco": "BODY Ir para o conteúdoDemonstração: os anúncios são exemplos.Los",
+  "texto": "Este anúncio não pode mais ser encerrado | Ele está Suspenso: foi retirado do ar pela administração. Só dá para encerrar um anúncio enquanto ele está no ar ou em análise. | Ver meus anúncios"
+ },
+ "g8-encerrar-outra-conta-390": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Este anúncio é de outra conta"
+  ],
+  "pequenos": [],
+  "foco": "BODY Ir para o conteúdoDemonstração: os anúncios são exemplos.Los",
+  "texto": "Este anúncio é de outra conta | Só quem publicou pode encerrar. Se ele é seu, entre com a conta que você usou para publicar. | Ver meus anúncios"
+ },
+ "g8-encerrar-inexistente-390": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Este anúncio não está disponível"
+  ],
+  "pequenos": [],
+  "foco": "BODY (globalThis[\"TURBOPACK\"] || (globalThis[\"TURBOPACK\"] = [])).",
+  "texto": "Este anúncio não está disponível | Ele pode ter saído do ar ou o link pode estar incompleto. Os anúncios que estão no ar continuam na lista. | Ver todos os anúncios"
+ },
+ "g8-editar-fora-do-ar-390": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Este anúncio não pode mais ser alterado"
+  ],
+  "pequenos": [],
+  "foco": "BODY Ir para o conteúdoDemonstração: os anúncios são exemplos.Los",
+  "texto": "Este anúncio não pode mais ser alterado | Ele está Expirado. Só dá para corrigir um anúncio enquanto ele está no ar ou em análise. | Ver meus anúncios"
+ },
+ "g8-encerrar-falha-390": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Encerrar anúncio",
+   "H2:O que aconteceu?"
+  ],
+  "pequenos": [],
+  "foco": "BUTTON Tentar de novo",
+  "texto": "Encerrar anúncio | PERDIDO | Rex sumiu | Salvador–⁠BA | O que aconteceu? | Reencontrado | O pet voltou para casa. | Outro | Qualquer outro motivo. Você não precisa explicar. | Antes de encerrar | O anúncio sai do ar na hora. | Não dá para desfazer nem mudar a resposta. | A vaga usada no seu limite de anúncios não volta. | Não recebemos a confirmação do encerramento | A falha é nossa ou da conexão, e pode ser que o anúncio tenha sido encerrado assim mesmo. Tentar de novo é seguro: ele não é encerrado duas vezes. | Tentar de novo | Cancelar"
+ },
+ "g8-a11y-falha-390": "- radiogroup \"O que aconteceu?\":\n  - heading \"O que aconteceu?\" [level=2]\n  - radio \"Reencontrado\"\n  - text: Reencontrado O pet voltou para casa.\n  - radio \"Outro\" [checked]\n  - text: Outro Qualquer outro motivo. Você não precisa explicar.\n- paragraph: Antes de encerrar\n- list:\n  - listitem: O anúncio sai do ar na hora.\n  - listitem: Não dá para desfazer nem mudar a resposta.\n  - listitem: A vaga usada no seu limite de anúncios não volta.\n- alert:\n  - paragraph: Não recebemos a confirmação do encerramento\n  - paragraph: \"A falha é nossa ou da conexão, e pode ser que o anúncio tenha sido encerrado assim mesmo. Tentar de novo é seguro: ele não é encerrado duas vezes.\"\n- status\n- button \"Tentar de novo\"\n- button \"Cancelar\"",
+ "g8-falha-live-390": [
+  "alert/null: Não recebemos a confirmação do encerramentoA falha é nossa ou da conexão, e pode",
+  "status/null: ",
+  "alert/assertive: "
+ ],
+ "g8-encerrar-sem-confirmacao-390": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Encerrar anúncio",
+   "H2:O que aconteceu?"
+  ],
+  "pequenos": [],
+  "foco": "BUTTON Tentar de novo",
+  "texto": "Encerrar anúncio | PERDIDO | Rex sumiu | Salvador–⁠BA | O que aconteceu? | Reencontrado | O pet voltou para casa. | Outro | Qualquer outro motivo. Você não precisa explicar. | Antes de encerrar | O anúncio sai do ar na hora. | Não dá para desfazer nem mudar a resposta. | A vaga usada no seu limite de anúncios não volta. | Não recebemos a confirmação do encerramento | A falha é nossa ou da conexão, e pode ser que o anúncio tenha sido encerrado assim mesmo. Tentar de novo é seguro: ele não é encerrado duas vezes. | Tentar de novo | Cancelar"
+ },
+ "g8-encerrar-nao-carregou-390": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Não foi possível abrir o seu anúncio agora"
+  ],
+  "pequenos": [],
+  "foco": "BODY Ir para o conteúdoDemonstração: os anúncios são exemplos.Los",
+  "texto": "Não foi possível abrir o seu anúncio agora | Pode ser a sua conexão ou uma falha nossa. Ele não mudou. Espere alguns segundos e tente de novo. | Tentar de novo"
+ },
+ "g8-meus-nao-carregou-390": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Não foi possível carregar os seus anúncios agora"
+  ],
+  "pequenos": [],
+  "foco": "BODY Ir para o conteúdoDemonstração: os anúncios são exemplos.Los",
+  "texto": "Não foi possível carregar os seus anúncios agora | Pode ser a sua conexão ou uma falha nossa. Eles não mudaram. Espere alguns segundos e tente de novo. | Tentar de novo"
+ },
+ "g8-meus-endereco-invalido-390": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Não entendemos este endereço"
+  ],
+  "pequenos": [],
+  "foco": "BODY Ir para o conteúdoDemonstração: os anúncios são exemplos.Los",
+  "texto": "Não entendemos este endereço | O link pode ter sido copiado pela metade ou alterado. Veja os seus anúncios desde o mais recente. | Ver meus anúncios"
+ },
+ "g8-teclado-ate-radio-390": [
+  "A Ir para o conteúdo outline=solid 3px main=false",
+  "A Lost Pets outline=solid 3px main=false",
+  "A Publicar anúncio outline=solid 3px main=false",
+  "A Maria, abrir o Perfil outline=solid 3px main=false",
+  "INPUT Reencontrado outline=solid 3px main=true"
+ ],
+ "g8-encerrar-falha-certa-390": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Encerrar anúncio",
+   "H2:O que aconteceu?"
+  ],
+  "pequenos": [],
+  "foco": "BUTTON Tentar de novo",
+  "texto": "Encerrar anúncio | PERDIDO | Tobi sumiu | Salvador–⁠BA | O que aconteceu? | Reencontrado | O pet voltou para casa. | Outro | Qualquer outro motivo. Você não precisa explicar. | Antes de encerrar | O anúncio sai do ar na hora. | Não dá para desfazer nem mudar a resposta. | A vaga usada no seu limite de anúncios não volta. | Não foi possível encerrar agora | O anúncio não mudou e a sua escolha continua marcada. A falha é nossa ou da conexão. Espere alguns segundos e tente de novo. | Tentar de novo | Cancelar"
+ },
+ "g8-teclado-concluiu-390": {
+  "estado": "encerrado",
+  "desfecho": "reencontrado"
+ },
+ "g8-confirmacao-apos-retry-390-gravado": {
+  "estado": "encerrado",
+  "desfecho": "reencontrado"
+ },
+ "g8-confirmacao-apos-retry-390-visivel": 1,
+ "g8-meus-ver-mais-390": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Meus anúncios",
+   "H2:Thor na praça",
+   "H2:Mel no portão",
+   "H2:Bidu na feira",
+   "H2:Luna no telhado",
+   "H2:Chico na janela",
+   "H2:Sumiu o Thorzinhomuitocompridosemespacoparaquebrar",
+   "H2:Filhotes para doação"
+  ],
+  "pequenos": [
+   {
+    "t": "Thor na praça",
+    "w": 111,
+    "h": 19
+   },
+   {
+    "t": "Antigo 00",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 01",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 02",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 03",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 04",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 05",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 06",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 07",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 08",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 09",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 10",
+    "w": 77,
+    "h": 19
+   }
+  ],
+  "foco": "BODY Ir para o conteúdoDemonstração: os anúncios são exemplos.Los",
+  "texto": "Meus anúncios | PERDIDO | Thor na praça | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Ativo | Editar | Thor na praça | Encerrar | Thor na praça | ENCONTRADO | Mel no portão | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Em análise | Ainda não aparece para ninguém. | Editar | Mel no portão | Encerrar | Mel no portão | DOAÇÃO | Bidu na feira | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Encerrado | Adotado, em 31 de dezembro. | PERDIDO | Luna no telhado | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Expirado | Saiu do ar pelo prazo. | PERDIDO | Chico na janela | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Suspenso | Retirado do ar pela admin"
+ },
+ "g8-meus-ver-mais-falha-390": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Meus anúncios",
+   "H2:Thor na praça",
+   "H2:Mel no portão",
+   "H2:Bidu na feira",
+   "H2:Luna no telhado",
+   "H2:Chico na janela",
+   "H2:Sumiu o Thorzinhomuitocompridosemespacoparaquebrar",
+   "H2:Filhotes para doação"
+  ],
+  "pequenos": [
+   {
+    "t": "Thor na praça",
+    "w": 111,
+    "h": 19
+   },
+   {
+    "t": "Antigo 00",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 01",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 02",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 03",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 04",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 05",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 06",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 07",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 08",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 09",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 10",
+    "w": 77,
+    "h": 19
+   }
+  ],
+  "foco": "A Tentar de novo",
+  "texto": "Meus anúncios | PERDIDO | Thor na praça | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Ativo | Editar | Thor na praça | Encerrar | Thor na praça | ENCONTRADO | Mel no portão | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Em análise | Ainda não aparece para ninguém. | Editar | Mel no portão | Encerrar | Mel no portão | DOAÇÃO | Bidu na feira | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Encerrado | Adotado, em 31 de dezembro. | PERDIDO | Luna no telhado | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Expirado | Saiu do ar pelo prazo. | PERDIDO | Chico na janela | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Suspenso | Retirado do ar pela admin"
+ },
+ "g8-ver-mais-390": {
+  "itens": 31,
+  "titulos": [
+   "H1:Meus anúncios",
+   "H2:Thor na praça",
+   "H2:Mel no portão",
+   "H2:Bidu na feira",
+   "H2:Luna no telhado",
+   "H2:Chico na janela",
+   "H2:Sumiu o Thorzinhomuitocompridosemespacoparaquebrar",
+   "H2:Filhotes para doação"
+  ],
+  "sobra": 0,
+  "pequenos": [
+   {
+    "t": "Thor na praça",
+    "w": 111,
+    "h": 19
+   },
+   {
+    "t": "Antigo 00",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 01",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 02",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 03",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 04",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 05",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 06",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 07",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 08",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 09",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 10",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 11",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 12",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 13",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 14",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 15",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 16",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 17",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 18",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 19",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 20",
+    "w": 77,
+    "h": 19
+   },
+   {
+    "t": "Antigo 21",
+    "w": 77,
+    "h": 19
+   }
+  ],
+  "foco": "A Antigo 11"
+ },
+ "g8-perfil-390": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Perfil",
+   "H2:Meus anúncios",
+   "H2:Nome",
+   "H2:E-mail",
+   "H2:Senha",
+   "H2:Sair da conta"
+  ],
+  "pequenos": [],
+  "foco": "BODY Ir para o conteúdoDemonstração: os anúncios são exemplos.Los",
+  "texto": "Perfil | Meus anúncios | Veja o estado de cada um, corrija ou encerre. | Ver meus anúncios | Nome | Maria da Silva | Alterar nome | E-mail | pessoa-c7df3678@exemplo.test | Vem da sua conta do Google e não é alterado aqui. Ele só aparece para você. | Senha | Você pode entrar com o Google ou com o seu e-mail e a senha. | Trocar senha | Sair da conta | Ao sair daqui, a conta continua aberta nos outros aparelhos. | Sair | Perdeu um aparelho ou deixou a conta aberta em outro? Saia de todos de uma vez, inclusive deste. | Sair de todos os aparelhos"
+ },
+ "g8-anuncio-seu-390": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Bolt no parque",
+   "H2:Este anúncio é seu"
+  ],
+  "pequenos": [],
+  "foco": "BODY Ir para o conteúdoDemonstração: os anúncios são exemplos.Los",
+  "texto": "Todos os anúncios | PERDIDO | Centro, Salvador | há 40 dias | Bolt no parque | Dócil, atende quando chamam. | Espécie | Cachorro | Local | Centro, Salvador, BA | Sumiu | há 40 dias (21 de novembro) | Este anúncio é seu | Só você vê esta parte. O contato que você informou não aparece no anúncio, e ainda não pode ser pedido por ninguém. | Editar anúncio | Encerrar anúncio | Compartilhar | Ver meus anúncios"
+ },
+ "g8-limite-390": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Você poderá publicar de novo em 30 de janeiro de 2"
+  ],
+  "pequenos": [],
+  "foco": "BODY Ir para o conteúdoDemonstração: os anúncios são exemplos.Los",
+  "texto": "Você poderá publicar de novo em 30 de janeiro de 2027 | Cada conta publica até 5 anúncios em 30 dias, e você já usou os 5. Os que estão no ar continuam. Em Meus anúncios, você pode corrigir ou encerrar qualquer um deles, mas encerrar não abre uma vaga. | Ver meus anúncios"
+ },
+ "g8-sem-aceite-url-390": "/termos?origem=%2Fmeus-anuncios",
+ "g8-apos-aceite-url-390": "/termos?origem=%2Fmeus-anuncios",
+ "g8-meus-vazia-1440": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Você ainda não publicou nenhum anúncio"
+  ],
+  "pequenos": [],
+  "foco": "BODY Ir para o conteúdoDemonstração: os anúncios são exemplos.Los",
+  "texto": "Você ainda não publicou nenhum anúncio | Perdeu ou encontrou um pet, ou tem um para doar? Depois de publicar, você acompanha, edita e encerra o anúncio por aqui. | Publicar anúncio"
+ },
+ "g8-meus-cinco-1440": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Meus anúncios",
+   "H2:Thor na praça",
+   "H2:Mel no portão",
+   "H2:Bidu na feira",
+   "H2:Luna no telhado",
+   "H2:Chico na janela"
+  ],
+  "pequenos": [
+   {
+    "t": "Thor na praça",
+    "w": 143,
+    "h": 24
+   }
+  ],
+  "foco": "BODY Ir para o conteúdoDemonstração: os anúncios são exemplos.Los",
+  "texto": "Meus anúncios | PERDIDO | Thor na praça | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Ativo | Editar | Thor na praça | Encerrar | Thor na praça | ENCONTRADO | Mel no portão | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Em análise | Ainda não aparece para ninguém. | Editar | Mel no portão | Encerrar | Mel no portão | DOAÇÃO | Bidu na feira | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Encerrado | Adotado, em 31 de dezembro. | PERDIDO | Luna no telhado | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Expirado | Saiu do ar pelo prazo. | PERDIDO | Chico na janela | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Suspenso | Retirado do ar pela admin"
+ },
+ "g8-meus-compridos-1440": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Meus anúncios",
+   "H2:Thor na praça",
+   "H2:Mel no portão",
+   "H2:Bidu na feira",
+   "H2:Luna no telhado",
+   "H2:Chico na janela",
+   "H2:Sumiu o Thorzinhomuitocompridosemespacoparaquebrar"
+  ],
+  "pequenos": [
+   {
+    "t": "Thor na praça",
+    "w": 143,
+    "h": 24
+   }
+  ],
+  "foco": "BODY Ir para o conteúdoDemonstração: os anúncios são exemplos.Los",
+  "texto": "Meus anúncios | PERDIDO | Thor na praça | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Ativo | Editar | Thor na praça | Encerrar | Thor na praça | ENCONTRADO | Mel no portão | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Em análise | Ainda não aparece para ninguém. | Editar | Mel no portão | Encerrar | Mel no portão | DOAÇÃO | Bidu na feira | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Encerrado | Adotado, em 31 de dezembro. | PERDIDO | Luna no telhado | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Expirado | Saiu do ar pelo prazo. | PERDIDO | Chico na janela | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Suspenso | Retirado do ar pela admin"
+ },
+ "g8-encerrar-comprido-1440": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Encerrar anúncio",
+   "H2:O que aconteceu?"
+  ],
+  "pequenos": [],
+  "foco": "BODY Ir para o conteúdoDemonstração: os anúncios são exemplos.Los",
+  "texto": "Encerrar anúncio | ENCONTRADO | Sumiu o Thorzinhomuitocompridosemespacoparaquebraralinhanotitulo na praça | São José do Vale do Rio Preto de Nossa Senhora da Conceição–⁠BA | O que aconteceu? | Reencontrado | O pet voltou para o dono. | Adotado | O pet ficou com uma nova família. | Outro | Qualquer outro motivo. Você não precisa explicar. | Antes de encerrar | O anúncio sai do ar na hora. | Não dá para desfazer nem mudar a resposta. | A vaga usada no seu limite de anúncios não volta. | Encerrar anúncio | Cancelar"
+ },
+ "g8-encerrar-perdido-1440": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Encerrar anúncio",
+   "H2:O que aconteceu?"
+  ],
+  "pequenos": [],
+  "foco": "BODY Ir para o conteúdoDemonstração: os anúncios são exemplos.Los",
+  "texto": "Encerrar anúncio | PERDIDO | Thor na praça | Salvador–⁠BA | O que aconteceu? | Reencontrado | O pet voltou para casa. | Outro | Qualquer outro motivo. Você não precisa explicar. | Antes de encerrar | O anúncio sai do ar na hora. | Não dá para desfazer nem mudar a resposta. | A vaga usada no seu limite de anúncios não volta. | Encerrar anúncio | Cancelar"
+ },
+ "g8-encerrar-sem-escolha-1440": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Encerrar anúncio",
+   "H2:O que aconteceu?"
+  ],
+  "pequenos": [],
+  "foco": "INPUT ",
+  "texto": "Encerrar anúncio | PERDIDO | Thor na praça | Salvador–⁠BA | O que aconteceu? | Escolha o que aconteceu para encerrar. | Reencontrado | O pet voltou para casa. | Outro | Qualquer outro motivo. Você não precisa explicar. | Antes de encerrar | O anúncio sai do ar na hora. | Não dá para desfazer nem mudar a resposta. | A vaga usada no seu limite de anúncios não volta. | Encerrar anúncio | Cancelar"
+ },
+ "g8-a11y-sem-escolha-1440": "- radiogroup \"O que aconteceu?\" [invalid]:\n  - heading \"O que aconteceu?\" [level=2]\n  - paragraph: Escolha o que aconteceu para encerrar.\n  - radio \"Reencontrado\"\n  - text: Reencontrado O pet voltou para casa.\n  - radio \"Outro\"\n  - text: Outro Qualquer outro motivo. Você não precisa explicar.\n- paragraph: Antes de encerrar\n- list:\n  - listitem: O anúncio sai do ar na hora.\n  - listitem: Não dá para desfazer nem mudar a resposta.\n  - listitem: A vaga usada no seu limite de anúncios não volta.\n- status\n- button \"Encerrar anúncio\"\n- button \"Cancelar\"",
+ "g8-radio-attrs-1440": [
+  "type=radio aria-describedby=desfecho-reencontrado aria-label=Reencontrado class=sr-only name=desfecho value=reencontrado style=",
+  "type=radio aria-describedby=desfecho-outro aria-label=Outro class=sr-only name=desfecho value=outro style="
+ ],
+ "g8-encerrar-encontrado-1440": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Encerrar anúncio",
+   "H2:O que aconteceu?"
+  ],
+  "pequenos": [],
+  "foco": "BODY Ir para o conteúdoDemonstração: os anúncios são exemplos.Los",
+  "texto": "Encerrar anúncio | ENCONTRADO | Mel no portão | Salvador–⁠BA | O que aconteceu? | Reencontrado | O pet voltou para o dono. | Adotado | O pet ficou com uma nova família. | Outro | Qualquer outro motivo. Você não precisa explicar. | Antes de encerrar | O anúncio sai da análise e não vai mais ao ar. | Não dá para desfazer nem mudar a resposta. | A vaga usada no seu limite de anúncios não volta. | Encerrar anúncio | Cancelar"
+ },
+ "g8-encerrar-doacao-1440": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Encerrar anúncio",
+   "H2:O que aconteceu?"
+  ],
+  "pequenos": [],
+  "foco": "BODY Ir para o conteúdoDemonstração: os anúncios são exemplos.Los",
+  "texto": "Encerrar anúncio | DOAÇÃO | Filhotes para doação | Salvador–⁠BA | O que aconteceu? | Adotado | O pet foi adotado. Se é uma ninhada, todos os filhotes foram. | Outro | Qualquer outro motivo. Você não precisa explicar. | Antes de encerrar | O anúncio sai do ar na hora. | Não dá para desfazer nem mudar a resposta. | A vaga usada no seu limite de anúncios não volta. | Encerrar anúncio | Cancelar"
+ },
+ "g8-gravando-estado-1440": [
+  "INPUT  disabled=false aria-disabled=null",
+  "INPUT  disabled=false aria-disabled=null",
+  "BUTTON Encerrando o anúncio… disabled=false aria-disabled=true",
+  "BUTTON Cancelar disabled=false aria-disabled=true"
+ ],
+ "g8-posts-duplo-clique-1440": 1,
+ "g8-meus-confirmacao-1440": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Meus anúncios",
+   "H2:Thor na praça",
+   "H2:Mel no portão",
+   "H2:Bidu na feira",
+   "H2:Luna no telhado",
+   "H2:Chico na janela",
+   "H2:Sumiu o Thorzinhomuitocompridosemespacoparaquebrar",
+   "H2:Filhotes para doação"
+  ],
+  "pequenos": [
+   {
+    "t": "Thor na praça",
+    "w": 143,
+    "h": 24
+   }
+  ],
+  "foco": "DIV Anúncio encerrado“Filhotes para doação” está fora do ar. O d",
+  "texto": "Meus anúncios | Anúncio encerrado | “Filhotes para doação” está fora do ar. O desfecho gravado é Adotado. | PERDIDO | Thor na praça | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Ativo | Editar | Thor na praça | Encerrar | Thor na praça | ENCONTRADO | Mel no portão | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Em análise | Ainda não aparece para ninguém. | Editar | Mel no portão | Encerrar | Mel no portão | DOAÇÃO | Bidu na feira | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Encerrado | Adotado, em 31 de dezembro. | PERDIDO | Luna no telhado | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Expirado | Saiu do ar pelo prazo. | PERDIDO | Chico na janela |"
+ },
+ "g8-a11y-confirmacao-1440": "- main:\n  - heading \"Meus anúncios\" [level=1]\n  - status:\n    - paragraph: Anúncio encerrado\n    - paragraph: “Filhotes para doação” está fora do ar. O desfecho gravado é Adotado.\n  - list:\n    - listitem:\n      - article:\n        - paragraph: Perdido\n        - heading \"Thor na praça\" [level=2]:\n          - link \"Thor na praça\":\n            - /url: /anuncios/01a2ca43-f839-7d95-9af0-f015cd84a211\n            - text: Thor na praça\n            - status\n        - paragraph: Salvador–⁠BA Publicado em 21 de novembro\n        - paragraph: \"Estado: Ativo\"\n        - paragraph:\n          - link \"Editar Thor na praça\":\n            - /url: /anuncios/01a2ca43-f839-7d95-9af0-f015cd84a211/editar\n          - ",
+ "g8-voltar-apos-encerrar-1440": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Meus anúncios",
+   "H2:Thor na praça",
+   "H2:Mel no portão",
+   "H2:Bidu na feira",
+   "H2:Luna no telhado",
+   "H2:Chico na janela",
+   "H2:Sumiu o Thorzinhomuitocompridosemespacoparaquebrar",
+   "H2:Filhotes para doação"
+  ],
+  "pequenos": [
+   {
+    "t": "Thor na praça",
+    "w": 143,
+    "h": 24
+   }
+  ],
+  "foco": "DIV Anúncio encerrado“Filhotes para doação” está fora do ar. O d",
+  "texto": "Meus anúncios | Anúncio encerrado | “Filhotes para doação” está fora do ar. O desfecho gravado é Adotado. | PERDIDO | Thor na praça | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Ativo | Editar | Thor na praça | Encerrar | Thor na praça | ENCONTRADO | Mel no portão | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Em análise | Ainda não aparece para ninguém. | Editar | Mel no portão | Encerrar | Mel no portão | DOAÇÃO | Bidu na feira | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Encerrado | Adotado, em 31 de dezembro. | PERDIDO | Luna no telhado | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Expirado | Saiu do ar pelo prazo. | PERDIDO | Chico na janela |"
+ },
+ "g8-confirmacao-some-1440": 0,
+ "g8-encerrar-ja-1440": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Este anúncio já foi encerrado"
+  ],
+  "pequenos": [],
+  "foco": "BODY Ir para o conteúdoDemonstração: os anúncios são exemplos.Los",
+  "texto": "Este anúncio já foi encerrado | O desfecho gravado é Adotado, em 31 de dezembro. Ele não pode ser trocado, e o anúncio não volta ao ar. | Ver meus anúncios"
+ },
+ "g8-encerrar-expirado-1440": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Este anúncio não pode mais ser encerrado"
+  ],
+  "pequenos": [],
+  "foco": "BODY Ir para o conteúdoDemonstração: os anúncios são exemplos.Los",
+  "texto": "Este anúncio não pode mais ser encerrado | Ele está Expirado: saiu do ar pelo prazo. Só dá para encerrar um anúncio enquanto ele está no ar ou em análise. | Ver meus anúncios"
+ },
+ "g8-encerrar-suspenso-1440": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Este anúncio não pode mais ser encerrado"
+  ],
+  "pequenos": [],
+  "foco": "BODY Ir para o conteúdoDemonstração: os anúncios são exemplos.Los",
+  "texto": "Este anúncio não pode mais ser encerrado | Ele está Suspenso: foi retirado do ar pela administração. Só dá para encerrar um anúncio enquanto ele está no ar ou em análise. | Ver meus anúncios"
+ },
+ "g8-encerrar-outra-conta-1440": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Este anúncio é de outra conta"
+  ],
+  "pequenos": [],
+  "foco": "BODY Ir para o conteúdoDemonstração: os anúncios são exemplos.Los",
+  "texto": "Este anúncio é de outra conta | Só quem publicou pode encerrar. Se ele é seu, entre com a conta que você usou para publicar. | Ver meus anúncios"
+ },
+ "g8-encerrar-inexistente-1440": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Este anúncio não está disponível"
+  ],
+  "pequenos": [],
+  "foco": "BODY (globalThis[\"TURBOPACK\"] || (globalThis[\"TURBOPACK\"] = [])).",
+  "texto": "Este anúncio não está disponível | Ele pode ter saído do ar ou o link pode estar incompleto. Os anúncios que estão no ar continuam na lista. | Ver todos os anúncios"
+ },
+ "g8-editar-fora-do-ar-1440": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Este anúncio não pode mais ser alterado"
+  ],
+  "pequenos": [],
+  "foco": "BODY Ir para o conteúdoDemonstração: os anúncios são exemplos.Los",
+  "texto": "Este anúncio não pode mais ser alterado | Ele está Expirado. Só dá para corrigir um anúncio enquanto ele está no ar ou em análise. | Ver meus anúncios"
+ },
+ "g8-encerrar-falha-1440": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Encerrar anúncio",
+   "H2:O que aconteceu?"
+  ],
+  "pequenos": [],
+  "foco": "BUTTON Tentar de novo",
+  "texto": "Encerrar anúncio | PERDIDO | Rex sumiu | Salvador–⁠BA | O que aconteceu? | Reencontrado | O pet voltou para casa. | Outro | Qualquer outro motivo. Você não precisa explicar. | Antes de encerrar | O anúncio sai do ar na hora. | Não dá para desfazer nem mudar a resposta. | A vaga usada no seu limite de anúncios não volta. | Não recebemos a confirmação do encerramento | A falha é nossa ou da conexão, e pode ser que o anúncio tenha sido encerrado assim mesmo. Tentar de novo é seguro: ele não é encerrado duas vezes. | Tentar de novo | Cancelar"
+ },
+ "g8-a11y-falha-1440": "- radiogroup \"O que aconteceu?\":\n  - heading \"O que aconteceu?\" [level=2]\n  - radio \"Reencontrado\"\n  - text: Reencontrado O pet voltou para casa.\n  - radio \"Outro\" [checked]\n  - text: Outro Qualquer outro motivo. Você não precisa explicar.\n- paragraph: Antes de encerrar\n- list:\n  - listitem: O anúncio sai do ar na hora.\n  - listitem: Não dá para desfazer nem mudar a resposta.\n  - listitem: A vaga usada no seu limite de anúncios não volta.\n- alert:\n  - paragraph: Não recebemos a confirmação do encerramento\n  - paragraph: \"A falha é nossa ou da conexão, e pode ser que o anúncio tenha sido encerrado assim mesmo. Tentar de novo é seguro: ele não é encerrado duas vezes.\"\n- status\n- button \"Tentar de novo\"\n- button \"Cancelar\"",
+ "g8-falha-live-1440": [
+  "alert/null: Não recebemos a confirmação do encerramentoA falha é nossa ou da conexão, e pode",
+  "status/null: ",
+  "alert/assertive: "
+ ],
+ "g8-encerrar-sem-confirmacao-1440": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Encerrar anúncio",
+   "H2:O que aconteceu?"
+  ],
+  "pequenos": [],
+  "foco": "BUTTON Tentar de novo",
+  "texto": "Encerrar anúncio | PERDIDO | Rex sumiu | Salvador–⁠BA | O que aconteceu? | Reencontrado | O pet voltou para casa. | Outro | Qualquer outro motivo. Você não precisa explicar. | Antes de encerrar | O anúncio sai do ar na hora. | Não dá para desfazer nem mudar a resposta. | A vaga usada no seu limite de anúncios não volta. | Não recebemos a confirmação do encerramento | A falha é nossa ou da conexão, e pode ser que o anúncio tenha sido encerrado assim mesmo. Tentar de novo é seguro: ele não é encerrado duas vezes. | Tentar de novo | Cancelar"
+ },
+ "g8-encerrar-nao-carregou-1440": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Não foi possível abrir o seu anúncio agora"
+  ],
+  "pequenos": [],
+  "foco": "BODY Ir para o conteúdoDemonstração: os anúncios são exemplos.Los",
+  "texto": "Não foi possível abrir o seu anúncio agora | Pode ser a sua conexão ou uma falha nossa. Ele não mudou. Espere alguns segundos e tente de novo. | Tentar de novo"
+ },
+ "g8-meus-nao-carregou-1440": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Não foi possível carregar os seus anúncios agora"
+  ],
+  "pequenos": [],
+  "foco": "BODY Ir para o conteúdoDemonstração: os anúncios são exemplos.Los",
+  "texto": "Não foi possível carregar os seus anúncios agora | Pode ser a sua conexão ou uma falha nossa. Eles não mudaram. Espere alguns segundos e tente de novo. | Tentar de novo"
+ },
+ "g8-meus-endereco-invalido-1440": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Não entendemos este endereço"
+  ],
+  "pequenos": [],
+  "foco": "BODY Ir para o conteúdoDemonstração: os anúncios são exemplos.Los",
+  "texto": "Não entendemos este endereço | O link pode ter sido copiado pela metade ou alterado. Veja os seus anúncios desde o mais recente. | Ver meus anúncios"
+ },
+ "g8-teclado-ate-radio-1440": [
+  "A Ir para o conteúdo outline=solid 3px main=false",
+  "A Lost Pets outline=solid 3px main=false",
+  "A Publicar anúncio outline=solid 3px main=false",
+  "A Maria, abrir o Perfil outline=solid 3px main=false",
+  "INPUT Reencontrado outline=solid 3px main=true"
+ ],
+ "g8-encerrar-falha-certa-1440": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Encerrar anúncio",
+   "H2:O que aconteceu?"
+  ],
+  "pequenos": [],
+  "foco": "BUTTON Tentar de novo",
+  "texto": "Encerrar anúncio | PERDIDO | Tobi sumiu | Salvador–⁠BA | O que aconteceu? | Reencontrado | O pet voltou para casa. | Outro | Qualquer outro motivo. Você não precisa explicar. | Antes de encerrar | O anúncio sai do ar na hora. | Não dá para desfazer nem mudar a resposta. | A vaga usada no seu limite de anúncios não volta. | Não foi possível encerrar agora | O anúncio não mudou e a sua escolha continua marcada. A falha é nossa ou da conexão. Espere alguns segundos e tente de novo. | Tentar de novo | Cancelar"
+ },
+ "g8-teclado-concluiu-1440": {
+  "estado": "encerrado",
+  "desfecho": "reencontrado"
+ },
+ "g8-confirmacao-apos-retry-1440-gravado": {
+  "estado": "encerrado",
+  "desfecho": "reencontrado"
+ },
+ "g8-confirmacao-apos-retry-1440-visivel": 1,
+ "g8-meus-ver-mais-1440": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Meus anúncios",
+   "H2:Thor na praça",
+   "H2:Mel no portão",
+   "H2:Bidu na feira",
+   "H2:Luna no telhado",
+   "H2:Chico na janela",
+   "H2:Sumiu o Thorzinhomuitocompridosemespacoparaquebrar",
+   "H2:Filhotes para doação"
+  ],
+  "pequenos": [
+   {
+    "t": "Thor na praça",
+    "w": 143,
+    "h": 24
+   },
+   {
+    "t": "Antigo 00",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 01",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 02",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 03",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 04",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 05",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 06",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 07",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 08",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 09",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 10",
+    "w": 100,
+    "h": 24
+   }
+  ],
+  "foco": "BODY Ir para o conteúdoDemonstração: os anúncios são exemplos.Los",
+  "texto": "Meus anúncios | PERDIDO | Thor na praça | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Ativo | Editar | Thor na praça | Encerrar | Thor na praça | ENCONTRADO | Mel no portão | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Em análise | Ainda não aparece para ninguém. | Editar | Mel no portão | Encerrar | Mel no portão | DOAÇÃO | Bidu na feira | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Encerrado | Adotado, em 31 de dezembro. | PERDIDO | Luna no telhado | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Expirado | Saiu do ar pelo prazo. | PERDIDO | Chico na janela | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Suspenso | Retirado do ar pela admin"
+ },
+ "g8-meus-ver-mais-falha-1440": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Meus anúncios",
+   "H2:Thor na praça",
+   "H2:Mel no portão",
+   "H2:Bidu na feira",
+   "H2:Luna no telhado",
+   "H2:Chico na janela",
+   "H2:Sumiu o Thorzinhomuitocompridosemespacoparaquebrar",
+   "H2:Filhotes para doação"
+  ],
+  "pequenos": [
+   {
+    "t": "Thor na praça",
+    "w": 143,
+    "h": 24
+   },
+   {
+    "t": "Antigo 00",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 01",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 02",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 03",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 04",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 05",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 06",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 07",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 08",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 09",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 10",
+    "w": 100,
+    "h": 24
+   }
+  ],
+  "foco": "A Tentar de novo",
+  "texto": "Meus anúncios | PERDIDO | Thor na praça | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Ativo | Editar | Thor na praça | Encerrar | Thor na praça | ENCONTRADO | Mel no portão | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Em análise | Ainda não aparece para ninguém. | Editar | Mel no portão | Encerrar | Mel no portão | DOAÇÃO | Bidu na feira | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Encerrado | Adotado, em 31 de dezembro. | PERDIDO | Luna no telhado | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Expirado | Saiu do ar pelo prazo. | PERDIDO | Chico na janela | Salvador–⁠BA | Publicado em 21 de novembro | Estado: | Suspenso | Retirado do ar pela admin"
+ },
+ "g8-ver-mais-1440": {
+  "itens": 31,
+  "titulos": [
+   "H1:Meus anúncios",
+   "H2:Thor na praça",
+   "H2:Mel no portão",
+   "H2:Bidu na feira",
+   "H2:Luna no telhado",
+   "H2:Chico na janela",
+   "H2:Sumiu o Thorzinhomuitocompridosemespacoparaquebrar",
+   "H2:Filhotes para doação"
+  ],
+  "sobra": 0,
+  "pequenos": [
+   {
+    "t": "Thor na praça",
+    "w": 143,
+    "h": 24
+   },
+   {
+    "t": "Antigo 00",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 01",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 02",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 03",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 04",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 05",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 06",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 07",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 08",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 09",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 10",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 11",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 12",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 13",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 14",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 15",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 16",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 17",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 18",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 19",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 20",
+    "w": 100,
+    "h": 24
+   },
+   {
+    "t": "Antigo 21",
+    "w": 100,
+    "h": 24
+   }
+  ],
+  "foco": "A Antigo 11"
+ },
+ "g8-perfil-1440": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Perfil",
+   "H2:Meus anúncios",
+   "H2:Nome",
+   "H2:E-mail",
+   "H2:Senha",
+   "H2:Sair da conta"
+  ],
+  "pequenos": [],
+  "foco": "BODY Ir para o conteúdoDemonstração: os anúncios são exemplos.Los",
+  "texto": "Perfil | Meus anúncios | Veja o estado de cada um, corrija ou encerre. | Ver meus anúncios | Nome | Maria da Silva | Alterar nome | E-mail | pessoa-fd57a2d5@exemplo.test | Vem da sua conta do Google e não é alterado aqui. Ele só aparece para você. | Senha | Você pode entrar com o Google ou com o seu e-mail e a senha. | Trocar senha | Sair da conta | Ao sair daqui, a conta continua aberta nos outros aparelhos. | Sair | Perdeu um aparelho ou deixou a conta aberta em outro? Saia de todos de uma vez, inclusive deste. | Sair de todos os aparelhos"
+ },
+ "g8-anuncio-seu-1440": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Bolt no parque",
+   "H2:Este anúncio é seu"
+  ],
+  "pequenos": [],
+  "foco": "BODY Ir para o conteúdoDemonstração: os anúncios são exemplos.Los",
+  "texto": "Todos os anúncios | PERDIDO | Centro, Salvador | há 40 dias | Bolt no parque | Dócil, atende quando chamam. | Espécie | Cachorro | Local | Centro, Salvador, BA | Sumiu | há 40 dias (21 de novembro) | Este anúncio é seu | Só você vê esta parte. O contato que você informou não aparece no anúncio, e ainda não pode ser pedido por ninguém. | Editar anúncio | Encerrar anúncio | Compartilhar | Ver meus anúncios"
+ },
+ "g8-limite-1440": {
+  "sobra": 0,
+  "titulos": [
+   "H1:Você poderá publicar de novo em 30 de janeiro de 2"
+  ],
+  "pequenos": [],
+  "foco": "BODY Ir para o conteúdoDemonstração: os anúncios são exemplos.Los",
+  "texto": "Você poderá publicar de novo em 30 de janeiro de 2027 | Cada conta publica até 5 anúncios em 30 dias, e você já usou os 5. Os que estão no ar continuam. Em Meus anúncios, você pode corrigir ou encerrar qualquer um deles, mas encerrar não abre uma vaga. | Ver meus anúncios"
+ },
+ "g8-sem-aceite-url-1440": "/termos?origem=%2Fmeus-anuncios",
+ "g8-apos-aceite-url-1440": "/termos?origem=%2Fmeus-anuncios",
+ "problemas": [
+  "[ja] requestfailed: GET /anuncios/01a2ca43-41b0-7f1a-ae7c-4466a3ea0c64/editar?_rsc=qy1hEqtLc3UUa3t6 net::ERR_ABORTED",
+  "[ja] requestfailed: GET /anuncios/01a2ca43-41b0-7f1a-ae7c-4466a3ea0c64/encerrar?_rsc=qy1hEqtLc3UUa3t6 net::ERR_ABORTED",
+  "[inexistente] http 404 GET /anuncios/00000000-0000-0000-0000-000000000000/encerrar",
+  "[inexistente] console.error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "[nao-carregou-encerrar] requestfailed: GET /?_rsc=qy1hEqtLc3UUa3t6 net::ERR_ABORTED",
+  "[nao-carregou-encerrar] requestfailed: GET /perfil?_rsc=qy1hEqtLc3UUa3t6 net::ERR_ABORTED",
+  "[nao-carregou-encerrar] requestfailed: GET /anuncios/01a2ca43-41a5-75f5-94fd-65fc1455d240?_rsc=qy1hEqtLc3UUa3t6 net::ERR_ABORTED",
+  "[nao-carregou-encerrar] requestfailed: GET /anuncios/01a2ca43-41a5-75f5-94fd-65fc1455d240/editar?_rsc=qy1hEqtLc3UUa3t6 net::ERR_ABORTED",
+  "[cursor] requestfailed: GET /anuncios/01a2ca43-41b0-7f1a-ae7c-4466a3ea0c64/encerrar?_rsc=qy1hEqtLc3UUa3t6 net::ERR_ABORTED",
+  "[vermais] http 500 POST /meus-anuncios",
+  "[vermais] console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+  "[perfil] requestfailed: GET /anuncios/01a2ca43-de90-7a67-a2dc-4b78a8b0004c?_rsc=qy1hEqtLc3UUa3t6 net::ERR_ABORTED",
+  "[perfil] requestfailed: GET /anuncios/01a2ca43-de97-7be2-9ae4-5751b60fe433?_rsc=qy1hEqtLc3UUa3t6 net::ERR_ABORTED",
+  "[ja] requestfailed: GET /anuncios/01a2ca43-f839-7d95-9af0-f015cd84a211/encerrar?_rsc=qy1hEqtLc3UUa3t6 net::ERR_ABORTED",
+  "[ja] requestfailed: GET /anuncios/01a2ca43-f844-79b1-89ee-deedbec1f54e/editar?_rsc=qy1hEqtLc3UUa3t6 net::ERR_ABORTED",
+  "[ja] requestfailed: GET /anuncios/01a2ca43-f844-79b1-89ee-deedbec1f54e/encerrar?_rsc=qy1hEqtLc3UUa3t6 net::ERR_ABORTED",
+  "[inexistente] http 404 GET /anuncios/00000000-0000-0000-0000-000000000000/encerrar",
+  "[inexistente] console.error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "[nao-carregou-encerrar] requestfailed: GET /?_rsc=qy1hEqtLc3UUa3t6 net::ERR_ABORTED",
+  "[nao-carregou-encerrar] requestfailed: GET /perfil?_rsc=qy1hEqtLc3UUa3t6 net::ERR_ABORTED",
+  "[nao-carregou-encerrar] requestfailed: GET /anuncios/01a2ca43-f839-7d95-9af0-f015cd84a211?_rsc=qy1hEqtLc3UUa3t6 net::ERR_ABORTED",
+  "[nao-carregou-encerrar] requestfailed: GET /anuncios/01a2ca43-f839-7d95-9af0-f015cd84a211/editar?_rsc=qy1hEqtLc3UUa3t6 net::ERR_ABORTED",
+  "[cursor] requestfailed: GET /anuncios/01a2ca43-f839-7d95-9af0-f015cd84a211/editar?_rsc=qy1hEqtLc3UUa3t6 net::ERR_ABORTED",
+  "[cursor] requestfailed: GET /anuncios/01a2ca43-f839-7d95-9af0-f015cd84a211/encerrar?_rsc=qy1hEqtLc3UUa3t6 net::ERR_ABORTED",
+  "[cursor] requestfailed: GET /anuncios/01a2ca43-f844-79b1-89ee-deedbec1f54e/editar?_rsc=qy1hEqtLc3UUa3t6 net::ERR_ABORTED",
+  "[cursor] requestfailed: GET /anuncios/01a2ca43-f844-79b1-89ee-deedbec1f54e/encerrar?_rsc=qy1hEqtLc3UUa3t6 net::ERR_ABORTED",
+  "[vermais] http 500 POST /meus-anuncios",
+  "[vermais] console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+  "[perfil] requestfailed: GET /anuncios/01a2ca44-9fd7-7ee3-b8ee-42d11eb1401a?_rsc=qy1hEqtLc3UUa3t6 net::ERR_ABORTED",
+  "[perfil] requestfailed: GET /anuncios/01a2ca44-9fde-76ba-b63d-8938e44570ac?_rsc=qy1hEqtLc3UUa3t6 net::ERR_ABORTED"
+ ]
+}
