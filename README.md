@@ -8,7 +8,7 @@ Quem perde ou encontra um pet precisa falar rápido com a pessoa certa, perto da
 
 ## Funcionalidades
 <!-- sd:inicio:funcionalidades -->
-Planejadas para o MVP. Já existem a consulta sem conta, com lista, filtro por tipo e detalhe, e a publicação com fotos e localização do aparelho, pelo CEP ou pela cidade, com edição do próprio anúncio, e o filtro por distância, a partir do aparelho ou de um CEP; os demais itens ainda não. Também já existe a conta: entrar com o Google ou com senha, aceitar os termos, editar o nome e sair:
+Planejadas para o MVP. Já existem a consulta sem conta, com lista, filtro por tipo e detalhe, e a publicação com fotos e localização do aparelho, pelo CEP ou pela cidade, com edição do próprio anúncio, a lista dos próprios anúncios e o encerramento com desfecho, e o filtro por distância, a partir do aparelho ou de um CEP; os demais itens ainda não. Também já existe a conta: entrar com o Google ou com senha, aceitar os termos, editar o nome e sair:
 
 - Consultar anúncios sem criar conta e filtrar por distância
 - Publicar com fotos, usando a localização do aparelho, o CEP ou a cidade
@@ -130,5 +130,5 @@ Concluída: `endereco-por-cep`, localização pelo CEP ou pela cidade ([`ESTADO.
 
 Concluída: `busca-por-raio`, filtro por distância, sem conta ([`ESTADO.md`](docs/specs/busca-por-raio/ESTADO.md)). Ficaram seis bugs de gravidade baixa ([`bugs.md`](docs/specs/busca-por-raio/bugs.md)).
 
-Em andamento: `gerir-anuncio`, lista dos próprios anúncios e encerramento com desfecho ([`ESTADO.md`](docs/specs/gerir-anuncio/ESTADO.md)).
+Concluída: `gerir-anuncio`, lista dos próprios anúncios e encerramento com desfecho ([`ESTADO.md`](docs/specs/gerir-anuncio/ESTADO.md)).
 <!-- sd:fim:status -->

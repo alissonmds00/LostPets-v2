@@ -23,7 +23,7 @@
 | 05 | Implementação | ☑ | 2026-12-30 | 10 tickets integrados; code review sem bug de autorização, concorrência ou vazamento; 5 achados corrigidos; suítes completas ficam para a 06 |
 | 06 | Gates e testes | ☑ | 2026-12-31 | G1 a G9 verdes em f9c000a; 1 bug novo (BUG-03, baixo) |
 | 07 | Correção de bugs | ☑ | 2026-12-31 | 1 rodada: BUG-02 (d5f823c) e BUG-03 (085ee81) corrigidos; BUG-01 aceito no CA-84; gates completos verdes |
-| 08 | PR e merge | ☐ | | |
+| 08 | PR e merge | ☑ | 2026-12-31 | PR 106, rebase merge; issues 95 a 105 fechadas |
 
 Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (registre o motivo)
 
@@ -40,7 +40,7 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 | Relatório de gates | `docs/specs/gerir-anuncio/relatorio-gates.md` |
 | Bugs | `docs/specs/gerir-anuncio/bugs.md` (nenhum aberto) |
 | ADRs desta feature | nenhum completo; 4 linhas no registro leve |
-| PR | |
+| PR | [106](https://github.com/alissonmds00/LostPets-v2/pull/106) |
 
 ## Tickets (preenchido durante a etapa 05)
 
@@ -70,4 +70,4 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 
 ## Próximo passo
 
-Molde `08` (PR e merge). A branch `feat/gerir-anuncio` está sem push.
+Feature concluída. A próxima é a seguinte do roadmap, em sessão nova (Molde `01`).
