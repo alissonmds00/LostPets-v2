@@ -20,8 +20,8 @@
 | 02 | Spec | ☑ | 2026-12-31 | issue 108; a partir daqui, os CAs valem como estão na spec; RNF-31 a RNF-34 |
 | 03 | Protótipo e testes | ☑ | 2026-12-31 | protótipo (35 estados) aprovado, com 9 decisões aplicadas à spec, às telas e aos testes; 97 testes de integração e 3 fluxos E2E pendentes |
 | 04 | Tickets | ☑ | 2026-12-31 | 12 tickets publicados como sub-issues da 108 (109 a 120), auditados pelo wf-auditor-tickets |
-| 05 | Implementação | ☐ | | |
-| 06 | Gates e testes | ☐ | | |
+| 05 | Implementação | ◐ | 2026-12-31 | 12 tickets commitados; falta o code-review |
+| 06 | Gates e testes | ☑ | 2026-12-31 | verdes; ver `relatorio-gates.md` |
 | 07 | Correção de bugs | ☐ | | |
 | 08 | PR e merge | ☐ | | |
 
@@ -35,7 +35,7 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 | Spec | [issue 108](https://github.com/alissonmds00/LostPets-v2/issues/108) |
 | Tickets | [109](https://github.com/alissonmds00/LostPets-v2/issues/109) a [120](https://github.com/alissonmds00/LostPets-v2/issues/120), sub-issues da 108 |
 | Plano de testes | `docs/specs/contato-auditoria/plano-de-testes.md` |
-| Protótipo (código) | `apps/web/src/app/prototipo/contato-auditoria/` |
+| Protótipo (código) | retirado no ticket 120 |
 | Protótipo (capturas) | `docs/specs/contato-auditoria/prototipo/` |
 | Relatório de gates | `docs/specs/contato-auditoria/relatorio-gates.md` |
 | Bugs | `docs/specs/contato-auditoria/bugs.md` |
@@ -46,18 +46,18 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 
 | Ticket | Complexidade | Status | Commit | Observação |
 |---|---|---|---|---|
-| [109](https://github.com/alissonmds00/LostPets-v2/issues/109) 01. Esqueleto: ver o contato e abrir o WhatsApp | alta | ☐ | | sem bloqueio |
-| [110](https://github.com/alissonmds00/LostPets-v2/issues/110) 02. Recusar quem não pode pedir o contato | média | ☐ | | bloqueado por 109 |
-| [111](https://github.com/alissonmds00/LostPets-v2/issues/111) 03. Limite de pedidos de contato | alta | ☐ | | bloqueado por 110 |
-| [112](https://github.com/alissonmds00/LostPets-v2/issues/112) 04. "Rever contato" sem gastar o limite | média | ☐ | | bloqueado por 111 |
-| [113](https://github.com/alissonmds00/LostPets-v2/issues/113) 05. Página "Quem pediu o contato" | alta | ☐ | | bloqueado por 109 |
-| [114](https://github.com/alissonmds00/LostPets-v2/issues/114) 06. "Ver mais" e falhas de "Quem pediu o contato" | média | ☐ | | bloqueado por 113 |
-| [115](https://github.com/alissonmds00/LostPets-v2/issues/115) 07. Quantidade de pedidos em cada anúncio | média | ☐ | | bloqueado por 113 |
-| [116](https://github.com/alissonmds00/LostPets-v2/issues/116) 08. Repetição, falha e "Tentar de novo" ao pedir o contato | média | ☐ | | bloqueado por 112 |
-| [117](https://github.com/alissonmds00/LostPets-v2/issues/117) 09. Versão nova dos termos e textos que mudam | média | ☐ | | bloqueado por 115, 116 |
-| [118](https://github.com/alissonmds00/LostPets-v2/issues/118) 10. Contatos dos exemplos com DDD 00 | baixa | ☐ | | bloqueado por 109 |
-| [119](https://github.com/alissonmds00/LostPets-v2/issues/119) 11. Pedido de contato e "Quem pediu" no teste de carga | média | ☐ | | bloqueado por 114, 116 |
-| [120](https://github.com/alissonmds00/LostPets-v2/issues/120) 12. Retirar o protótipo | baixa | ☐ | | bloqueado por 117, 118, 119 |
+| [109](https://github.com/alissonmds00/LostPets-v2/issues/109) 01. Esqueleto: ver o contato e abrir o WhatsApp | alta | ☑ | cb8e638 | sem bloqueio |
+| [110](https://github.com/alissonmds00/LostPets-v2/issues/110) 02. Recusar quem não pode pedir o contato | média | ☑ | 2d7aa93 | bloqueado por 109 |
+| [111](https://github.com/alissonmds00/LostPets-v2/issues/111) 03. Limite de pedidos de contato | alta | ☑ | 5d3a745 | bloqueado por 110 |
+| [112](https://github.com/alissonmds00/LostPets-v2/issues/112) 04. "Rever contato" sem gastar o limite | média | ☑ | bb59d01 | bloqueado por 111 |
+| [113](https://github.com/alissonmds00/LostPets-v2/issues/113) 05. Página "Quem pediu o contato" | alta | ☑ | 9471771 | bloqueado por 109 |
+| [114](https://github.com/alissonmds00/LostPets-v2/issues/114) 06. "Ver mais" e falhas de "Quem pediu o contato" | média | ☑ | caea7c1 | bloqueado por 113 |
+| [115](https://github.com/alissonmds00/LostPets-v2/issues/115) 07. Quantidade de pedidos em cada anúncio | média | ☑ | 8857e63 | bloqueado por 113 |
+| [116](https://github.com/alissonmds00/LostPets-v2/issues/116) 08. Repetição, falha e "Tentar de novo" ao pedir o contato | média | ☑ | 22fb41c | bloqueado por 112 |
+| [117](https://github.com/alissonmds00/LostPets-v2/issues/117) 09. Versão nova dos termos e textos que mudam | média | ☑ | f05706e | bloqueado por 115, 116 |
+| [118](https://github.com/alissonmds00/LostPets-v2/issues/118) 10. Contatos dos exemplos com DDD 00 | baixa | ☑ | 2b99cef | bloqueado por 109 |
+| [119](https://github.com/alissonmds00/LostPets-v2/issues/119) 11. Pedido de contato e "Quem pediu" no teste de carga | média | ☑ | 78b1edb | bloqueado por 114, 116 |
+| [120](https://github.com/alissonmds00/LostPets-v2/issues/120) 12. Retirar o protótipo | baixa | ☑ | e25a27c | bloqueado por 117, 118, 119 |
 
 ## Pendências e decisões adiadas
 
@@ -68,4 +68,4 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 
 ## Próximo passo
 
-Molde `05` (implementação), em sessão nova. O Docker precisa estar no ar, e o `.env` local ganha as duas variáveis do ticket 111.
+Code-review do branch (Molde 05) e, com o aval do usuário, o PR (Molde 08). Nada foi enviado ao GitHub. Falta também o comentário com o p95 no ticket 119 (os números estão em `relatorio-gates.md`).
