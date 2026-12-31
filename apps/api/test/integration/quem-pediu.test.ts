@@ -47,8 +47,7 @@ async function percorrer(aparelho: Aparelho, id: string, primeira?: PaginaDePedi
 }
 
 describe('CA-91 o anunciante vê quem pediu o contato', () => {
-  test.for(['ativo', ...ESTADOS_NAO_ATIVOS] as const)('CA-91 com o anúncio %s, a lista abre', async (estado, { skip }) => {
-    skip('pendente: CA-91');
+  test.for(['ativo', ...ESTADOS_NAO_ATIVOS] as const)('CA-91 com o anúncio %s, a lista abre', async (estado) => {
     // Arrange
     const { cenario, dono } = await cenarioDeContato();
     const id =
@@ -62,10 +61,7 @@ describe('CA-91 o anunciante vê quem pediu o contato', () => {
     expect(primeirosNomes(pagina.itens)).toEqual(['Ana']);
   });
 
-  test('CA-91 primeiro nome e momento, do mais recente ao mais antigo, sem e-mail, sobrenome nem identificador', async ({
-    skip,
-  }) => {
-    skip('pendente: CA-91');
+  test('CA-91 primeiro nome e momento, do mais recente ao mais antigo, sem e-mail, sobrenome nem identificador', async () => {
     // Arrange: um pela API e um gravado, de antes.
     const { dono, interessado, id } = await cenarioDeContato();
     const antes = haDias(3);
@@ -86,8 +82,7 @@ describe('CA-91 o anunciante vê quem pediu o contato', () => {
     }
   });
 
-  test('CA-91 o nome mostrado é o atual da conta', async ({ skip }) => {
-    skip('pendente: CA-91');
+  test('CA-91 o nome mostrado é o atual da conta', async () => {
     // Arrange
     const { dono, id } = await cenarioDeContato();
     const [contaId] = await gravarPedidos(id, ['Ana']);
@@ -98,8 +93,7 @@ describe('CA-91 o anunciante vê quem pediu o contato', () => {
     expect(primeirosNomes(itens)).toEqual(['Beatriz']);
   });
 
-  test('CA-91 a conta apagada é indicada como excluída, sem nome', async ({ skip }) => {
-    skip('pendente: CA-91');
+  test('CA-91 a conta apagada é indicada como excluída, sem nome', async () => {
     // Arrange
     const { cenario, dono, id } = await cenarioDeContato();
     const momento = haDias(1);
@@ -112,8 +106,7 @@ describe('CA-91 o anunciante vê quem pediu o contato', () => {
     expect(resposta.json()).toEqual({ itens: [{ contaExcluida: true, pedidoEm: momento }] });
   });
 
-  test('CA-91 sem pedidos, a lista é vazia e sem cursor', async ({ skip }) => {
-    skip('pendente: CA-91');
+  test('CA-91 sem pedidos, a lista é vazia e sem cursor', async () => {
     // Arrange
     const { dono, id } = await cenarioDeContato();
     // Act
@@ -177,8 +170,7 @@ describe('CA-91 o anunciante vê quem pediu o contato', () => {
     { caso: 'administrador', administrador: true, semDono: false },
     { caso: 'outra conta, em anúncio sem dono', administrador: false, semDono: true },
     { caso: 'administrador, em anúncio sem dono', administrador: true, semDono: true },
-  ])('CA-91 $caso recebe 403, sem nenhum nome', async ({ administrador, semDono }, { skip }) => {
-    skip('pendente: CA-91');
+  ])('CA-91 $caso recebe 403, sem nenhum nome', async ({ administrador, semDono }) => {
     // Arrange
     const { cenario, dono, interessado, id } = await cenarioDeContato();
     await gravarPedidos(id, ['Sigilosa']);
@@ -194,8 +186,7 @@ describe('CA-91 o anunciante vê quem pediu o contato', () => {
     expect(resposta.texto).not.toContain('Sigilosa');
   });
 
-  test.for([ID_INEXISTENTE, 'nao-e-um-id'])('CA-91 o anúncio %s não existe: 404', async (id, { skip }) => {
-    skip('pendente: CA-91');
+  test.for([ID_INEXISTENTE, 'nao-e-um-id'])('CA-91 o anúncio %s não existe: 404', async (id) => {
     // Arrange
     const { dono } = await cenarioDeContato();
     // Act
@@ -212,8 +203,7 @@ describe('CA-91 o anunciante vê quem pediu o contato', () => {
       codigo: 'falta_aceite',
       de: async (c: CenarioDePublicacao): Promise<Aparelho> => (await usuarioSemAceite(c)).aparelho,
     },
-  ])('CA-91 $caso responde $status', async ({ status, codigo, de }, { skip }) => {
-    skip('pendente: CA-91');
+  ])('CA-91 $caso responde $status', async ({ status, codigo, de }) => {
     // Arrange
     const { cenario, id } = await cenarioDeContato();
     const aparelho = await de(cenario);
@@ -223,8 +213,7 @@ describe('CA-91 o anunciante vê quem pediu o contato', () => {
     esperarRecusa(resposta, status, codigo);
   });
 
-  test('CA-91 com o banco fora do ar, responde 503', async ({ skip }) => {
-    skip('pendente: CA-91');
+  test('CA-91 com o banco fora do ar, responde 503', async () => {
     // Arrange
     const { cenario, dono, id } = await cenarioDeContato();
     await cenario.derrubarBanco();

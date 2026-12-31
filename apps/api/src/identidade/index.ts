@@ -5,3 +5,4 @@ export { Sessoes } from './sessao.js';
 export { ExigirAceite, SessoesComAceite, type PedidoComConta } from './exigir-aceite.js';
 /** A guarda do que altera dados: só vale o pedido vindo do nosso site. */
 export { ConferirOrigem } from './conferir-origem.js';
+export { primeirosNomes } from './primeiros-nomes.js';
