@@ -180,6 +180,7 @@ export interface OpcoesDaPublicacao {
   periodoEmDias?: number;
   tamanhoDaFoto?: number;
   limiteDeConsultas?: number;
+  variaveis?: Record<string, string>;
 }
 
 let conexoes: pg.Pool | undefined;

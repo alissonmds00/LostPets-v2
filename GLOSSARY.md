@@ -139,7 +139,7 @@ Nome e número de WhatsApp que o anunciante escolheu para um anúncio.
 _Avoid_: telefone, dados do dono
 
 **Pedido de contato**:
-Ato de um interessado que libera o contato de um anúncio ativo e fica registrado.
+Ato de um interessado que libera o contato de um anúncio ativo e fica registrado. Há no máximo um por interessado e anúncio: rever o contato já liberado não é outro pedido.
 _Avoid_: solicitação, clique, lead
 
 ### Confiança e avisos

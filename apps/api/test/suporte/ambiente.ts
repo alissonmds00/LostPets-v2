@@ -133,6 +133,12 @@ export function obterAmbiente(): Promise<Ambiente> {
 }
 
 
+/** Os limites de pedidos de contato. SUPOSTOS: o ticket que os definir ajusta os nomes aqui. */
+export const VARIAVEL_DO_CONTATO = {
+  em24Horas: 'CONTATO_LIMITE_EM_24_HORAS',
+  em30Dias: 'CONTATO_LIMITE_EM_30_DIAS',
+} as const;
+
 /** A API no ar, com o que o harness da autenticação precisa para ir além das leituras públicas. */
 export async function criarAmbiente({
   comHttps = false,
@@ -141,6 +147,8 @@ export async function criarAmbiente({
   limiteDeAnuncios = 5,
   periodoEmDias = 30,
   limiteDeConsultas = 30,
+  /** Variáveis de ambiente que trocam as de baixo. */
+  variaveis = {} as Record<string, string>,
 } = {}): Promise<{
   ambiente: Ambiente;
   urlDaApi: string;
@@ -192,6 +200,9 @@ export async function criarAmbiente({
     FOTO_TAMANHO_MAXIMO_EM_BYTES: String(tamanhoDaFoto),
     ANUNCIOS_LIMITE: String(limiteDeAnuncios),
     ANUNCIOS_PERIODO_EM_DIAS: String(periodoEmDias),
+    [VARIAVEL_DO_CONTATO.em24Horas]: '5',
+    [VARIAVEL_DO_CONTATO.em30Dias]: '20',
+    ...variaveis,
   });
   const app = await criarApp(config, { write: (linha) => void logs.push(linha.trimEnd()) });
   await app.listen(0, '127.0.0.1');

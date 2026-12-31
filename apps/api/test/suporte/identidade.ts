@@ -188,6 +188,8 @@ export interface OpcoesDoCenario {
   periodoEmDias?: number;
   /** Vai para a variável de ambiente do limite de consultas de CEP (CA-58). */
   limiteDeConsultas?: number;
+  /** Outras variáveis de ambiente da API. */
+  variaveis?: Record<string, string>;
 }
 
 const cenarios = new Map<string, Promise<Cenario>>();
@@ -203,6 +205,7 @@ export function obterCenario(opcoes: OpcoesDoCenario = {}): Promise<Cenario> {
     opcoes.limiteDeAnuncios,
     opcoes.periodoEmDias,
     opcoes.limiteDeConsultas,
+    JSON.stringify(opcoes.variaveis),
   ].join();
   const cenario = cenarios.get(chave) ?? criarCenario(opcoes);
   cenarios.set(chave, cenario);
