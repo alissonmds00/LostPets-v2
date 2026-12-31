@@ -98,6 +98,19 @@ export async function falhaDaGravacao(erro: unknown): Promise<FalhaDaGravacao> {
   return codigoDaFalha(erro).startsWith('HTTP_') || conexaoNemAbriu(erro) ? 'falha' : 'sem-resposta';
 }
 
+/**
+ * A resposta de uma gravação que não era esperada, para chamar com `return await` dentro do `try`. No 503
+ * `sem_confirmacao`, o banco não confirmou e pode ter gravado; nas demais, lança, e o `catch` dá a falha certa.
+ */
+export async function falhaDaResposta(resposta: Response, rota: string): Promise<'sem-resposta'> {
+  const inesperada = respostaInesperada(resposta.status, rota);
+  if (resposta.status === 503 && erroDaApiSchema.parse(await resposta.json()).codigo === 'sem_confirmacao') {
+    await registrarFalha(inesperada);
+    return 'sem-resposta';
+  }
+  throw inesperada;
+}
+
 /** O pedido não saiu daqui: é certo que a API não gravou nada. */
 export const conexaoNemAbriu = (erro: unknown) => SEM_CONEXAO.includes(codigoDaFalha(erro));
 
@@ -120,7 +133,7 @@ export async function gravarAceite(versao: string): Promise<RespostaDoAceite> {
     if (resposta.ok) return 'aceito';
     if (resposta.status === 401) return 'sem-sessao';
     if (resposta.status === 409) return 'versao-mudou';
-    throw respostaInesperada(resposta.status, '/conta/termos/aceite');
+    return await falhaDaResposta(resposta, '/conta/termos/aceite');
   } catch (erro) {
     return falhaDaGravacao(erro);
   }
@@ -163,7 +176,7 @@ export async function gravarNome(nome: string): Promise<RespostaDoNome> {
     if (resposta.status === 403 && erroDaApiSchema.parse(await resposta.json()).codigo === 'falta_aceite') {
       return 'falta-aceite';
     }
-    throw respostaInesperada(resposta.status, '/conta');
+    return await falhaDaResposta(resposta, '/conta');
   } catch (erro) {
     return falhaDaGravacao(erro);
   }
@@ -189,7 +202,7 @@ export async function gravarSenha(senhaNova: string, senhaAtual?: string): Promi
       if (codigo === 'confirmar_identidade') return 'confirmar-identidade';
       if (codigo === 'senha_nao_aceita') return 'atual-recusada';
     }
-    throw respostaInesperada(resposta.status, '/conta/senha');
+    return await falhaDaResposta(resposta, '/conta/senha');
   } catch (erro) {
     return falhaDaGravacao(erro);
   }

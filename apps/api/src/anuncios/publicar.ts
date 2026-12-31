@@ -3,6 +3,7 @@ import { Inject, Injectable, ServiceUnavailableException } from '@nestjs/common'
 import { and, eq, sql } from 'drizzle-orm';
 import { registrarAuditoria } from '../auditoria/index.js';
 import { BANCO, type Banco } from '../banco/banco.module.js';
+import { emTransacao, type Transacao } from '../banco/transacao.js';
 import { LimiteAtingido, SemConfirmacao } from '../erros/recusa.js';
 import { anuncio, anuncioContato, anuncioFoto, type Estado } from './esquema.js';
 import { Ceps } from '../localizacao/index.js';
@@ -10,7 +11,6 @@ import { Fotos } from './fotos.js';
 import type { FotoRecebida } from './ler-envio.js';
 import { LimiteDeAnuncios } from './limite.js';
 import { colunasDoLocal } from './ponto.js';
-import { emTransacao, type Transacao } from './transacao.js';
 
 /** O único ponto que escolhe o estado de um anúncio novo: `moderacao-fotos` o troca por Em análise. */
 const ESTADO_INICIAL: Estado = 'ativo';

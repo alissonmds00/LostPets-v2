@@ -7,7 +7,13 @@ import {
   type PermissaoDePublicar,
 } from '@lost-pets/contracts';
 import { pedirAApi, registrarFalha, respostaInesperada } from '@/anuncios/api';
-import { cookieDeSessao, falhaDaGravacao, origemDoNavegador, type FalhaDaGravacao } from '@/identidade/api';
+import {
+  cookieDeSessao,
+  falhaDaGravacao,
+  falhaDaResposta,
+  origemDoNavegador,
+  type FalhaDaGravacao,
+} from '@/identidade/api';
 
 /** Para quem já tem sessão e aceite. Na falha, a causa fica no registro. */
 export async function buscarPermissao(): Promise<PermissaoDePublicar | 'falha'> {
@@ -43,13 +49,7 @@ export async function gravarEncerramento(id: string, desfecho: Desfecho): Promis
       if (codigo === 'falta_aceite') return 'falta-aceite';
       if (codigo === 'anuncio_de_outra_conta') return 'recusado';
     }
-    const inesperada = respostaInesperada(resposta.status, '/conta/anuncios/{id}/encerramento');
-    // O banco não confirmou: pode ter encerrado.
-    if (resposta.status === 503 && erroDaApiSchema.parse(await resposta.json()).codigo === 'sem_confirmacao') {
-      await registrarFalha(inesperada);
-      return 'sem-resposta';
-    }
-    throw inesperada;
+    return await falhaDaResposta(resposta, '/conta/anuncios/{id}/encerramento');
   } catch (erro) {
     return falhaDaGravacao(erro);
   }

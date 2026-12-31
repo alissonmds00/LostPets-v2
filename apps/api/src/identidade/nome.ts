@@ -3,6 +3,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { and, eq, ne } from 'drizzle-orm';
 import { registrarAuditoria } from '../auditoria/index.js';
 import { BANCO, type Banco } from '../banco/banco.module.js';
+import { emTransacao } from '../banco/transacao.js';
 import { conta } from './esquema.js';
 
 const NOME_SEM_NOME = 'Usuário';
@@ -19,7 +20,7 @@ export class Nomes {
 
   /** O registro não guarda o nome. Repetir o mesmo nome não muda nada, e não registra. */
   async alterar(contaId: string, nome: string, codigoDaRequisicao: string): Promise<void> {
-    await this.banco.transaction(async (transacao) => {
+    await emTransacao(this.banco, 0, async (transacao) => {
       const alteradas = await transacao
         .update(conta)
         .set({ nome, atualizadaEm: new Date() })

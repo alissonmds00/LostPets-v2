@@ -3,10 +3,10 @@ import { Inject, Injectable } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
 import { registrarAuditoria } from '../auditoria/index.js';
 import { BANCO, type Banco } from '../banco/banco.module.js';
+import { emTransacao } from '../banco/transacao.js';
 import { CamposRecusados, Recusa } from '../erros/recusa.js';
 import { conferirDono, conferirEditavel } from './editavel.js';
 import { anuncio } from './esquema.js';
-import { emTransacao } from './transacao.js';
 
 @Injectable()
 export class Encerramentos {
