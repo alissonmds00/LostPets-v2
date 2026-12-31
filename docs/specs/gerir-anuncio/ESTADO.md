@@ -54,7 +54,7 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 | #101 Caminhos até "Meus anúncios" | média | ☑ | 63e1c84 | E2E 87 verdes e 4 pendentes; recusa com o formulário aberto não conferida no navegador |
 | #102 Anúncio já encerrado: repetição e concorrência | alta | ☑ | 7f14188 | integração 742 verdes; sobra: segunda leitura na página do já Encerrado, a trocar pelo `pick` de `paraEncerrar` depois do #100 |
 | #103 Falha ao encerrar e "Tentar de novo" | média | ☑ | 18f1972 | os 3 fluxos E2E verdes em 390 e 1440; achado fora do escopo: nome, senha e aceite tratam `sem_confirmacao` como falha certa |
-| #104 "Meus anúncios" no teste de carga | média | ☑ | b167014 | "Meus anúncios" p95 19,1 ms com 10 mil (i5-14600K, 16 GB, Windows 11); falta anotar no ticket (pede o ok do usuário) |
+| #104 "Meus anúncios" no teste de carga | média | ☑ | b167014 | "Meus anúncios" p95 19,1 ms com 10 mil (i5-14600K, 16 GB, Windows 11); anotado na issue 104 |
 | #105 Retirar o protótipo | baixa | ☑ | 0498718 | protótipo retirado; capturas mantidas |
 
 ## Pendências e decisões adiadas
@@ -62,7 +62,6 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 - Ver a seção 11 do `descoberta.md`.
 - Fora da spec, decidido pelo usuário em 2026-12-30 e incluído na #101: em um anúncio Em análise, salvar a edição ou sair sem salvar leva a "Meus anúncios", e não ao detalhe público, que responde "não está disponível". "Meus anúncios" não ganha aviso de alterações salvas.
 - Ao implementar, seguir as regras da skill ponytail, inclusive nos prompts de `wf-implementador` e `wf-corretor`.
-- O p95 do #104 (19,1 ms) ainda não foi anotado na issue 104: publicar pede o ok do usuário.
 - O banco de desenvolvimento (5433) não recebeu as migrations `0013` e `0014`.
 - Não testado: no `pnpm run dev`, o modo estrito do React pode esconder a confirmação depois de "Tentar de novo" (o build de produção mostra).
 - Instáveis por tempo na integração: CA-60 (`carga-de-ceps`) e CA-15 (seed), verdes isolados.
