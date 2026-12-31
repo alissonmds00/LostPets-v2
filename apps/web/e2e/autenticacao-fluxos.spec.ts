@@ -7,7 +7,6 @@ import { SENHA, sistemaComContas } from './suporte/autenticacao.js';
 const PEDIR_PARA_ENTRAR = 'Entre na sua conta para pedir o contato';
 // O nome acessível do link continua com o destino: "abrir o Perfil" ou "Falta aceitar os termos".
 const CONTA_DE_JOANA = /^Joana\b/;
-const AINDA_NAO_DISPONIVEL = /ainda não (está )?dispon/i;
 
 /** Link ou botão: a spec não define qual. */
 function acao(escopo: Page | ReturnType<Page['getByRole']>, nome: string | RegExp) {
@@ -47,9 +46,8 @@ test(
     await expect(page).toHaveURL(new RegExp(`/anuncios/${id}$`));
     await expect(acao(cabecalho(page), CONTA_DE_JOANA)).toBeVisible();
     await expect(acao(cabecalho(page), 'Entrar')).toHaveCount(0);
-    await expect(principal(page)).toContainText(AINDA_NAO_DISPONIVEL);
+    await expect(acao(principal(page), 'Ver contato')).toBeVisible();
     await expect(principal(page)).not.toContainText(PEDIR_PARA_ENTRAR);
-    await expect(acao(principal(page), /entrar|contato|whatsapp|ligar/i)).toHaveCount(0);
 
     // CA-35: o e-mail não vai no HTML de outras páginas, e nada sensível vai no log nem na URL.
     for (const caminho of ['/', `/anuncios/${id}`]) {

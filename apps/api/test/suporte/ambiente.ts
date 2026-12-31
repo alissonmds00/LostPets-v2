@@ -224,7 +224,7 @@ export async function criarAmbiente({
       // O banco recusa esvaziar a auditoria: só aqui, o gatilho é desligado na mesma transação (a do comando inteiro).
       await banco.query(`
         ALTER TABLE registro_de_auditoria DISABLE TRIGGER USER;
-        TRUNCATE anuncio, anuncio_foto, anuncio_contato, conta, credencial, sessao, aceite, tentativa_de_senha,
+        TRUNCATE pedido_de_contato, anuncio, anuncio_foto, anuncio_contato, conta, credencial, sessao, aceite, tentativa_de_senha,
           registro_de_auditoria, consulta_de_cep;
         ALTER TABLE registro_de_auditoria ENABLE TRIGGER USER;
       `);
