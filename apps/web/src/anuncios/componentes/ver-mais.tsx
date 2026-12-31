@@ -15,10 +15,12 @@ interface Opcoes<Item> {
   pedir: (cursor: string) => Promise<Parte<Item>>;
   /** Leva o foco ao primeiro item novo: o botão pode ter saído da tela. */
   focar: (lista: HTMLUListElement, novo: Item, posicao: number) => void;
+  /** O que a lista traz, no singular, para o aviso ao leitor de tela. */
+  palavra?: string;
 }
 
 /** A lista que cresce por partes: um pedido por vez, e o que já veio fica quando a parte seguinte falha (CA-14). */
-export function useVerMais<Item>({ parteInicial, pedir, focar }: Opcoes<Item>) {
+export function useVerMais<Item>({ parteInicial, pedir, focar, palavra = 'anúncio' }: Opcoes<Item>) {
   const [itens, setItens] = useState(parteInicial.itens);
   const [cursor, setCursor] = useState(parteInicial.proximoCursor);
   const [aviso, setAviso] = useState('');
@@ -52,7 +54,7 @@ export function useVerMais<Item>({ parteInicial, pedir, focar }: Opcoes<Item>) {
         if (parte.itens[0]) primeiroNovo.current = { item: parte.itens[0], posicao: itens.length };
         setItens((antes) => [...antes, ...parte.itens]);
         setCursor(parte.proximoCursor);
-        setAviso(`Mais ${parte.itens.length} ${parte.itens.length === 1 ? 'anúncio' : 'anúncios'} na lista`);
+        setAviso(`Mais ${parte.itens.length} ${parte.itens.length === 1 ? palavra : `${palavra}s`} na lista`);
       } catch (erro) {
         unstable_rethrow(erro);
         // Os itens já carregados e o cursor ficam: o mesmo link tenta de novo.
@@ -64,7 +66,7 @@ export function useVerMais<Item>({ parteInicial, pedir, focar }: Opcoes<Item>) {
     });
   }
 
-  return { itens, cursor, lista, verMais, carregando, falhou, aviso: carregando ? 'Carregando mais anúncios' : aviso };
+  return { itens, cursor, lista, verMais, carregando, falhou, aviso: carregando ? `Carregando mais ${palavra}s` : aviso };
 }
 
 interface Props {

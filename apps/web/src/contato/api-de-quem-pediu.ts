@@ -6,11 +6,14 @@ import { cookieDeSessao } from '@/identidade/api';
 /** A lista de quem pediu. Na falha, a causa fica no registro. */
 export async function buscarQuemPediu(
   id: string,
-): Promise<PaginaDePedidos | 'nao-existe' | 'de-outra-conta' | 'sem-sessao' | 'falta-aceite' | 'falha'> {
+  cursor?: string,
+): Promise<PaginaDePedidos | 'endereco-invalido' | 'nao-existe' | 'de-outra-conta' | 'sem-sessao' | 'falta-aceite' | 'falha'> {
   if (!idDoAnuncioSchema.safeParse(id).success) return 'nao-existe';
   try {
     const cookie = await cookieDeSessao();
-    const resposta = await pedirAApi(`/conta/anuncios/${id}/pedidos`, { cabecalhos: cookie ? { cookie } : {} });
+    const busca = cursor === undefined ? '' : `?${new URLSearchParams({ cursor })}`;
+    const resposta = await pedirAApi(`/conta/anuncios/${id}/pedidos${busca}`, { cabecalhos: cookie ? { cookie } : {} });
+    if (resposta.status === 400) return 'endereco-invalido';
     if (resposta.status === 404) return 'nao-existe';
     if (resposta.status === 401) return 'sem-sessao';
     if (resposta.status === 403) {

@@ -115,8 +115,7 @@ describe('CA-91 o anunciante vê quem pediu o contato', () => {
     expect(pagina).toEqual({ itens: [] });
   });
 
-  test('CA-91 45 pedidos, com vários no mesmo instante, vêm em 20, 20 e 5 sem repetir nem pular', async ({ skip }) => {
-    skip('pendente: CA-91');
+  test('CA-91 45 pedidos, com vários no mesmo instante, vêm em 20, 20 e 5 sem repetir nem pular', async () => {
     // Arrange: empates atravessando as duas fronteiras de parte (posições 18-23 e 38-41).
     const { dono, id } = await cenarioDeContato();
     const lista = nomes(45);
@@ -134,8 +133,7 @@ describe('CA-91 o anunciante vê quem pediu o contato', () => {
     expect(partes.at(-1)).not.toHaveProperty('proximoCursor');
   });
 
-  test('CA-91 um pedido novo entre duas partes não faz repetir nem pular', async ({ skip }) => {
-    skip('pendente: CA-91');
+  test('CA-91 um pedido novo entre duas partes não faz repetir nem pular', async () => {
     // Arrange
     const { dono, interessado, id } = await cenarioDeContato();
     const lista = nomes(25);
@@ -155,8 +153,7 @@ describe('CA-91 o anunciante vê quem pediu o contato', () => {
     { nome: 'quantidade em texto', pedido: { limite: 'muitos' } },
     { nome: 'cursor de outro formato', pedido: { cursor: 'abc' } },
     { nome: 'cursor com lixo', pedido: { cursor: `${montarCursor(haDias(0), 'nao-e-um-id')}!!` } },
-  ])('CA-91 $nome é recusado com 400', async ({ pedido }, { skip }) => {
-    skip('pendente: CA-91');
+  ])('CA-91 $nome é recusado com 400', async ({ pedido }) => {
     // Arrange
     const { dono, id } = await cenarioDeContato();
     // Act

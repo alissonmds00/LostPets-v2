@@ -6,6 +6,7 @@ import { botao } from '@/anuncios/componentes/botao';
 import { Moldura } from '@/anuncios/componentes/moldura';
 import { Recado } from '@/anuncios/componentes/recado';
 import { Seta } from '@/anuncios/componentes/seta';
+import { TITULO_DO_ENDERECO_INVALIDO } from '@/anuncios/componentes/tela-lista';
 import { TentarDeNovo } from '@/anuncios/componentes/tentar-de-novo';
 import { urlDoAnuncio } from '@/anuncios/rotas';
 import { ROTULO_DO_ESTADO, cidadeComUf } from '@/anuncios/rotulos';
@@ -39,7 +40,14 @@ export function TelaQuemPediu({ anuncio, pagina }: { anuncio: AnuncioAEncerrar; 
                 Quem está na lista viu o nome e o WhatsApp do anúncio. Estar aqui não garante que a pessoa diz a
                 verdade. Só você vê esta página.
               </p>
-              <ListaDePedidos tipo={anuncio.tipo} pedidos={pagina.itens} agora={new Date()} />
+              {/* A chave recomeça a lista quando o endereço muda de parte sem recarregar a página. */}
+              <ListaDePedidos
+                key={pagina.itens[0]?.pedidoEm}
+                id={anuncio.id}
+                tipo={anuncio.tipo}
+                parteInicial={pagina}
+                agora={new Date()}
+              />
             </div>
           )}
         </PaginaEmDuasPartes>
@@ -90,6 +98,21 @@ export function QuemPediuDeOutraConta() {
       acao={
         <Link href={MEUS_ANUNCIOS} className={`${botao.principal} w-full sm:w-auto sm:min-w-52`}>
           Ver meus anúncios
+        </Link>
+      }
+    />
+  );
+}
+
+/** Cursor que a API não entende: sem lista, só a saída para o começo dela. */
+export function EnderecoDosPedidosInvalido({ id }: { id: string }) {
+  return (
+    <SemLista
+      titulo={TITULO_DO_ENDERECO_INVALIDO}
+      texto="O link pode ter sido copiado pela metade ou alterado. Veja os pedidos desde o mais recente."
+      acao={
+        <Link href={urlDeQuemPediu(id)} className={`${botao.principal} w-full sm:w-auto sm:min-w-52`}>
+          Ver quem pediu o contato
         </Link>
       }
     />
