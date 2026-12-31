@@ -16,3 +16,8 @@ export const paginaDePedidosSchema = z.object({
 
 export type ItemDePedido = z.infer<typeof itemDePedidoSchema>;
 export type PaginaDePedidos = z.infer<typeof paginaDePedidosSchema>;
+
+/** Quantos pedidos teve cada anúncio da própria conta; os de outras ficam fora (CA-92). */
+export const quantidadesSchema = z.object({ quantidades: z.record(z.string(), z.int().min(0)) });
+
+export type Quantidades = z.infer<typeof quantidadesSchema>;

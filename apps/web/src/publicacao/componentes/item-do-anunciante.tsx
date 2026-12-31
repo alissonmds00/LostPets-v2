@@ -5,12 +5,15 @@ import Link, { useLinkStatus } from 'next/link';
 import { urlDoAnuncio } from '@/anuncios/rotas';
 import { ROTULO_DO_DESFECHO, ROTULO_DO_ESTADO, cidadeComUf } from '@/anuncios/rotulos';
 import { diaPorExtenso } from '@/anuncios/tempo-decorrido';
+import type { ItemComPedidos } from '@/contato/api-da-contagem';
+import { urlDeQuemPediu } from '@/contato/rotas';
+import { rotuloDosPedidos } from '@/contato/textos-do-anunciante';
 import { urlDeEditar, urlDeEncerrar } from '../rotas';
 import { CartazPequeno } from './cartaz-pequeno';
 import { LINK_DE_TEXTO } from './estilos';
 
 interface Props {
-  anuncio: ItemDosProprios;
+  anuncio: ItemComPedidos;
   /** O instante do servidor, para o texto servido e o do navegador saírem iguais. */
   agora: Date;
 }
@@ -53,6 +56,11 @@ export function ItemDoAnunciante({ anuncio, agora }: Props) {
             {ROTULO_DO_ESTADO[estado]}
           </p>
           {apoio && <p className="text-legenda text-pretty lg:text-corpo">{apoio}</p>}
+          {/* Por cima do link do título, que cobre a linha. */}
+          <Link href={urlDeQuemPediu(id)} className={`${LINK_DE_TEXTO} relative`}>
+            {rotuloDosPedidos(anuncio.pedidos)}
+            <span className="sr-only">: {titulo}</span>
+          </Link>
         </div>
         {(podeEditar || podeEncerrar) && (
           <p className="relative mt-1 flex w-fit gap-x-6 self-start lg:-mt-2 lg:justify-self-end">

@@ -15,7 +15,7 @@ import { PalavraDoTipo } from './palavra-do-tipo';
 import { Seta } from './seta';
 
 /** `seu` vem preenchido só para o anunciante (CA-53). */
-export function TelaDetalhe({ anuncio, seu }: { anuncio: DetalheDoAnuncio; seu: SeuProprioAnuncio | null }) {
+export function TelaDetalhe({ anuncio, seu }: { anuncio: DetalheDoAnuncio; seu: (SeuProprioAnuncio & { pedidos?: number }) | null }) {
   const agora = new Date();
   const doAnunciante = { id: anuncio.id, titulo: anuncio.titulo };
   return (
@@ -43,7 +43,7 @@ export function TelaDetalhe({ anuncio, seu }: { anuncio: DetalheDoAnuncio; seu: 
           <h1 className="letra-cartaz text-titulo">{anuncio.titulo}</h1>
           {/* As quebras de linha são de quem escreveu o anúncio. */}
           <p className="mt-4 whitespace-pre-line text-pretty">{anuncio.descricao}</p>
-          {seu ? <BlocoDoAnunciante {...doAnunciante} podeEditar={seu.podeEditar} /> : <ContatoDoAnuncio anuncio={anuncio} />}
+          {seu ? <BlocoDoAnunciante {...doAnunciante} podeEditar={seu.podeEditar} pedidos={seu.pedidos} /> : <ContatoDoAnuncio anuncio={anuncio} />}
           <div className="mt-8">
             <DadosDoAnuncio linhas={[...linhasDoPet(anuncio), ...linhasDoLocal(anuncio, agora)]} />
           </div>

@@ -39,12 +39,13 @@ export function AvisoDaGravacao(props: Props) {
 }
 
 /** No lugar da explicação do contato. */
-export function BlocoDoAnunciante({ podeEditar, ...props }: Props & { podeEditar: boolean }) {
+export function BlocoDoAnunciante({ podeEditar, pedidos, ...props }: Props & { podeEditar: boolean; pedidos?: number }) {
   const recem = useRecemGravado(props.id);
   return (
     <SeuAnuncio
       id={props.id}
       podeEditar={podeEditar}
+      pedidos={pedidos}
       compartilhamento={recem === 'publicado' ? undefined : compartilhamentoDe(props)}
     />
   );

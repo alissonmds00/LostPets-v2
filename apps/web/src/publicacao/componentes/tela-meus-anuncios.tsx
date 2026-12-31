@@ -1,15 +1,15 @@
-import type { PaginaDosProprios } from '@lost-pets/contracts';
 import Link from 'next/link';
 import { botao } from '@/anuncios/componentes/botao';
 import { Moldura } from '@/anuncios/componentes/moldura';
 import { Recado } from '@/anuncios/componentes/recado';
 import { TITULO_DO_ENDERECO_INVALIDO } from '@/anuncios/componentes/tela-lista';
 import { TentarDeNovo } from '@/anuncios/componentes/tentar-de-novo';
+import type { PaginaComPedidos } from '@/contato/api-da-contagem';
 import { MEUS_ANUNCIOS, PUBLICAR } from '../rotas';
 import { AnuncioEncerrado, EsquecerEncerramentoAoSair } from './anuncio-encerrado';
 import { ListaDosProprios } from './lista-dos-proprios';
 
-export function TelaMeusAnuncios({ pagina }: { pagina: PaginaDosProprios }) {
+export function TelaMeusAnuncios({ pagina }: { pagina: PaginaComPedidos }) {
   return (
     <Moldura>
       <div className="margem-pagina pt-5 lg:pt-14">

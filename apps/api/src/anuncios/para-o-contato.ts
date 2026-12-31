@@ -1,5 +1,5 @@
 // O que o `contato` precisa de um anúncio: ele não lê as tabelas daqui (ADR-0005).
-import { eq } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import type { Banco } from '../banco/banco.module.js';
 import { anuncio, anuncioContato } from './esquema.js';
 
@@ -26,4 +26,13 @@ export async function anuncioParaOContato(transacao: Pick<Banco, 'select'>, id: 
 export async function donoDoAnuncio(banco: Pick<Banco, 'select'>, id: string) {
   const [atual] = await banco.select({ contaId: anuncio.contaId }).from(anuncio).where(eq(anuncio.id, id));
   return atual;
+}
+
+/** Dos identificadores dados, os dos anúncios da conta (CA-92). */
+export async function anunciosDaConta(banco: Pick<Banco, 'select'>, contaId: string, ids: string[]): Promise<string[]> {
+  const linhas = await banco
+    .select({ id: anuncio.id })
+    .from(anuncio)
+    .where(and(eq(anuncio.contaId, contaId), inArray(anuncio.id, ids)));
+  return linhas.map(({ id }) => id);
 }
