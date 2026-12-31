@@ -20,7 +20,7 @@
 | 02 | Spec | ☑ | 2026-12-31 | issue 108; a partir daqui, os CAs valem como estão na spec; RNF-31 a RNF-34 |
 | 03 | Protótipo e testes | ☑ | 2026-12-31 | protótipo (35 estados) aprovado, com 9 decisões aplicadas à spec, às telas e aos testes; 97 testes de integração e 3 fluxos E2E pendentes |
 | 04 | Tickets | ☑ | 2026-12-31 | 12 tickets publicados como sub-issues da 108 (109 a 120), auditados pelo wf-auditor-tickets |
-| 05 | Implementação | ◐ | 2026-12-31 | 12 tickets commitados; falta o code-review |
+| 05 | Implementação | ☑ | 2026-12-31 | 12 tickets e os achados do code-review; sobras em `bugs.md` |
 | 06 | Gates e testes | ☑ | 2026-12-31 | verdes; ver `relatorio-gates.md` |
 | 07 | Correção de bugs | ☐ | | |
 | 08 | PR e merge | ☐ | | |
@@ -68,4 +68,4 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 
 ## Próximo passo
 
-Code-review do branch (Molde 05) e, com o aval do usuário, o PR (Molde 08). Nada foi enviado ao GitHub. Falta também o comentário com o p95 no ticket 119 (os números estão em `relatorio-gates.md`).
+Com o aval do usuário, o PR (Molde 08). Nada foi enviado ao GitHub. Falta também o comentário com o p95 no ticket 119 (os números estão em `relatorio-gates.md`).
