@@ -3,9 +3,10 @@ import { Module, type DynamicModule } from '@nestjs/common';
 import { APP_FILTER } from '@nestjs/core';
 import { LoggerModule } from 'nestjs-pino';
 import type { DestinationStream } from 'pino';
-import { AnunciosModule } from './anuncios/anuncios.module.js';
+import { AnunciosModule } from './anuncios/index.js';
 import { BancoModule } from './banco/banco.module.js';
 import { CONFIG, type Config } from './config.js';
+import { ContatoModule } from './contato/index.js';
 import { FiltroDeErros } from './erros/filtro-de-erros.js';
 import { ConferirOrigem, ExigirAceite, IdentidadeModule, SessoesComAceite } from './identidade/index.js';
 import { GUARDAS_DA_CONTA, LocalizacaoModule } from './localizacao/index.js';
@@ -28,6 +29,7 @@ export class AppModule {
         }),
         BancoModule,
         AnunciosModule,
+        ContatoModule,
         IdentidadeModule,
         LocalizacaoModule,
         SaudeModule,

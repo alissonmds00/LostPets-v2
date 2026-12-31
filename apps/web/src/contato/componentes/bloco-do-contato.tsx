@@ -1,0 +1,133 @@
+'use client';
+
+import type { ContatoLiberado, Tipo } from '@lost-pets/contracts';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { botao } from '@/anuncios/componentes/botao';
+import { urlDoAnuncio } from '@/anuncios/rotas';
+import { BotaoDeAcao } from '@/identidade/componentes/botao-de-acao';
+import { Comunicado } from '@/identidade/componentes/comunicado';
+import { pedirContato } from '../acoes';
+import type { RespostaDoPedido } from '../api';
+import { ALERTA_A_QUEM_PEDE, enderecoDaConversa, mensagemDoWhatsapp, numeroNaTela } from '../textos';
+import { AlertaDeGolpe } from './alerta-de-golpe';
+import { Bloco } from './bloco';
+
+type Situacao = RespostaDoPedido | { em: 'antes' } | { em: 'pedindo' };
+
+interface Props {
+  id: string;
+  titulo: string;
+  tipo: Tipo;
+}
+
+const LARGURA = 'w-full whitespace-nowrap sm:w-auto lg:w-full xl:w-auto xl:flex-1';
+
+/** Para quem entrou e não é o anunciante. O contato aparece no lugar do botão (CA-85). */
+export function BlocoDoContato(props: Props) {
+  const [situacao, setSituacao] = useState<Situacao>({ em: 'antes' });
+  const pedindo = situacao.em === 'pedindo';
+
+  async function aoPedir() {
+    setSituacao({ em: 'pedindo' });
+    setSituacao(await pedirContato(props.id).catch(() => ({ em: 'falha' as const })));
+  }
+
+  if (situacao.em === 'liberado') {
+    return (
+      <Bloco>
+        <Liberado {...props} contato={situacao.contato} />
+      </Bloco>
+    );
+  }
+
+  const falhou = situacao.em === 'falha';
+  return (
+    <Bloco>
+      {falhou ? (
+        <div className="mt-4">
+          <Comunicado tipo="erro" titulo="Não foi possível mostrar o contato agora">
+            <p>A falha é nossa ou da conexão. Espere alguns segundos e tente de novo: isso não gasta outro pedido.</p>
+          </Comunicado>
+        </div>
+      ) : (
+        <div id="antes-de-pedir" className="mt-2 space-y-2 text-pretty">
+          <p>O nome e o WhatsApp aparecem aqui, na hora.</p>
+          <p>Quem anunciou verá o seu primeiro nome e a data do pedido.</p>
+        </div>
+      )}
+      <div className="mt-5">
+        <BotaoDeAcao
+          onClick={aoPedir}
+          andamento={pedindo && 'Buscando o contato…'}
+          aria-describedby={falhou ? undefined : 'antes-de-pedir'}
+        >
+          {falhou ? 'Tentar de novo' : 'Ver contato'}
+        </BotaoDeAcao>
+      </div>
+    </Bloco>
+  );
+}
+
+function Liberado({ id, titulo, tipo, contato }: Props & { contato: ContatoLiberado }) {
+  const [copia, setCopia] = useState<'copiado' | 'falhou'>();
+  const numero = numeroNaTela(contato.whatsapp);
+  // Só existe depois de um toque, então já há endereço.
+  const link = new URL(urlDoAnuncio(id), window.location.origin).href;
+
+  async function copiar() {
+    try {
+      // Fora de HTTPS e de localhost não há área de transferência, e o acesso lança.
+      await navigator.clipboard.writeText(numero);
+      setCopia('copiado');
+    } catch {
+      setCopia('falhou');
+    }
+  }
+
+  return (
+    <>
+      <Focavel>
+        <p className="mt-3 font-bold wrap-anywhere">{contato.nome}</p>
+        {/* Um toque seleciona o número inteiro: é a saída de quem não consegue copiar pelo botão. */}
+        <p className="letra-cartaz mt-0.5 text-titulo whitespace-nowrap tabular-nums select-all">{numero}</p>
+        <div className="mt-4">
+          <AlertaDeGolpe {...ALERTA_A_QUEM_PEDE[tipo]} />
+        </div>
+      </Focavel>
+      <div className="mt-5 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
+        {/* Em outra aba, para o anúncio continuar aberto no computador. No celular, abre o aplicativo. */}
+        <a
+          href={enderecoDaConversa(contato.whatsapp, mensagemDoWhatsapp(titulo, link))}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`${botao.principal} ${LARGURA}`}
+        >
+          Abrir no WhatsApp<span className="sr-only"> (abre em outra aba)</span>
+        </a>
+        <button type="button" onClick={copiar} className={`${botao.secundario} ${LARGURA}`}>
+          Copiar número
+        </button>
+      </div>
+      <div role="status" className={copia && 'mt-3'}>
+        {copia === 'copiado' && <p className="font-bold">Número copiado.</p>}
+        {copia === 'falhou' && (
+          <>
+            <p className="font-bold">O número não foi copiado.</p>
+            <p>Toque nele, aqui em cima, para selecionar e copiar.</p>
+          </>
+        )}
+      </div>
+    </>
+  );
+}
+
+/** O resultado do pedido, anunciado inteiro. Recebe o foco, porque o botão usado saiu da tela. */
+function Focavel({ children }: { children: ReactNode }) {
+  const caixa = useRef<HTMLDivElement>(null);
+  useEffect(() => caixa.current?.focus(), []);
+  return (
+    <div ref={caixa} role="status" tabIndex={-1} className="focus:shadow-none focus:outline-none">
+      {children}
+    </div>
+  );
+}

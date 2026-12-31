@@ -69,8 +69,7 @@ async function emFila(
 }
 
 describe('CA-85 quem tem o aceite atual recebe na hora o contato de um anúncio Ativo', () => {
-  test.for(TIPOS)('CA-85 em %s, vêm o nome e o número, e fica um pedido', async (tipo, { skip }) => {
-    skip('pendente: CA-85');
+  test.for(TIPOS)('CA-85 em %s, vêm o nome e o número, e fica um pedido', async (tipo) => {
     // Arrange
     const { interessado, id } = await cenarioDeContato({ tipo });
     const inicio = Date.now();

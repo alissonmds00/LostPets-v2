@@ -1,13 +1,11 @@
 import type { DetalheDoAnuncio } from '@lost-pets/contracts';
 import Link from 'next/link';
-import { buscarPropriaConta } from '@/identidade/api';
-import { ENTRAR, urlComOrigem } from '@/identidade/rotas';
+import { ContatoDoAnuncio } from '@/contato/componentes/contato-do-anuncio';
 import { AvisoDaGravacao, BlocoDoAnunciante } from '@/publicacao/componentes/do-anunciante';
 import type { SeuProprioAnuncio } from '../api-proprio';
 import { RAIZ, urlDoAnuncio } from '../rotas';
 import { descricaoDaFoto } from '../rotulos';
 import { tempoDecorrido } from '../tempo-decorrido';
-import { botao } from './botao';
 import { DadosDoAnuncio, linhasDoLocal, linhasDoPet } from './dados-do-anuncio';
 import { FalhaAoCarregar } from './falha-ao-carregar';
 import { Galeria } from './galeria';
@@ -45,10 +43,10 @@ export function TelaDetalhe({ anuncio, seu }: { anuncio: DetalheDoAnuncio; seu: 
           <h1 className="letra-cartaz text-titulo">{anuncio.titulo}</h1>
           {/* As quebras de linha são de quem escreveu o anúncio. */}
           <p className="mt-4 whitespace-pre-line text-pretty">{anuncio.descricao}</p>
+          {seu ? <BlocoDoAnunciante {...doAnunciante} podeEditar={seu.podeEditar} /> : <ContatoDoAnuncio anuncio={anuncio} />}
           <div className="mt-8">
             <DadosDoAnuncio linhas={[...linhasDoPet(anuncio), ...linhasDoLocal(anuncio, agora)]} />
           </div>
-          {seu ? <BlocoDoAnunciante {...doAnunciante} podeEditar={seu.podeEditar} /> : <Contato anuncioId={anuncio.id} />}
         </div>
       </article>
     </Moldura>
@@ -75,35 +73,5 @@ function Voltar() {
     >
       <Seta paraTras /> Todos os anúncios
     </Link>
-  );
-}
-
-/**
- * O contato não vem na resposta pública; aqui só se explica como ele é obtido (CA-34). Se a conta não puder ser
- * consultada, a explicação é a de um visitante.
- */
-async function Contato({ anuncioId }: { anuncioId: string }) {
-  const conta = await buscarPropriaConta();
-  const entrou = conta !== null && conta !== 'falha';
-  return (
-    <section aria-labelledby="contato" className="mt-8 bg-superficie p-5">
-      <h2 id="contato" className="text-titulo-cartao font-bold">
-        Contato do anunciante
-      </h2>
-      {entrou ? (
-        <p className="mt-2">O pedido de contato ainda não está disponível. Quando estiver, ele vai aparecer aqui.</p>
-      ) : (
-        <>
-          <p className="mt-2">Entre na sua conta para pedir o contato.</p>
-          <p className="mt-2">Assim, o contato de quem anunciou não fica exposto a qualquer pessoa.</p>
-          <Link
-            href={urlComOrigem(ENTRAR, urlDoAnuncio(anuncioId))}
-            className={`${botao.principal} mt-5 w-full sm:w-auto sm:min-w-52`}
-          >
-            Entrar
-          </Link>
-        </>
-      )}
-    </section>
   );
 }

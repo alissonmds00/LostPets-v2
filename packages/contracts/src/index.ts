@@ -1,5 +1,6 @@
 export * from './cep.js';
 export * from './cidades.js';
+export * from './contato.js';
 export * from './conta.js';
 export * from './detalhe.js';
 export * from './distancia.js';

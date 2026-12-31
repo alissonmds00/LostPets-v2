@@ -15,6 +15,7 @@ const ATRASO_MS: Record<ModoDaApi, number> = {
   'sem-resposta': 10_000,
   lenta: 1_500,
   'falha-na-parte-seguinte': 0,
+  'sem-pedidos': 0,
 };
 
 let modo: ModoDaApi = 'normal';
@@ -26,6 +27,10 @@ const ehEnvio = (pedido: IncomingMessage) => pedido.method === 'POST' && pedido.
 
 function deveFalhar(pedido: IncomingMessage): boolean {
   if (modo === 'fora') return true;
+  if (modo === 'sem-pedidos') {
+    const { pathname } = new URL(pedido.url!, API_URL);
+    return pathname.endsWith('/contato/pedido') || pathname === '/conta/pedidos-de-contato';
+  }
   return modo === 'falha-na-parte-seguinte' && new URL(pedido.url!, API_URL).searchParams.has('cursor');
 }
 

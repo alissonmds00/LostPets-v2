@@ -35,6 +35,8 @@ export type ModoDaApi =
   | 'fora'
   /** Não responde por 10 s. */
   | 'sem-resposta'
+  /** Só "saber se já pediu" e a contagem falham. */
+  | 'sem-pedidos'
   /** Responde depois de 1,5 s: tempo para ver o indicador de carregamento. */
   | 'lenta'
   /** Só os pedidos com cursor falham. */
@@ -91,7 +93,7 @@ function criarSistema(): Sistema {
 
   return {
     async limpar() {
-      await banco.query('TRUNCATE anuncio, anuncio_foto, anuncio_contato');
+      await banco.query('TRUNCATE pedido_de_contato, anuncio, anuncio_foto, anuncio_contato');
       // `sistemaComContas` apaga as contas, inclusive a dos exemplos.
       await banco.query(
         `INSERT INTO conta (id, nome, email, email_verificado, criada_em, atualizada_em)
