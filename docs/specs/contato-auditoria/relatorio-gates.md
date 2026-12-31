@@ -28,6 +28,10 @@ Teste temporário do Playwright, não commitado: termos sem o aceite, pedindo, t
 
 Não conferido: leitor de tela, contraste medido e a revisão do RNF-34. O formulário de publicação sem o aviso antigo foi conferido só por busca no código.
 
+## Depois do code-review
+
+Typecheck, lint, unitários (API 54, web 71), integração de contato (134) e os 6 E2E de contato verdes.
+
 ## Ambiente
 
 O Node local é 22.16.0; o projeto pede 24. Com o 22, `pnpm run carga` falha, e os E2E foram rodados com `npx -p node@24`.
