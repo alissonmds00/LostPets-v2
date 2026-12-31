@@ -75,8 +75,8 @@ export async function semear({
           .values({ id, ...linha })
           .onConflictDoUpdate({ target: anuncio.id, set: linha });
 
-        // Sequência de zeros depois do DDD 11: claramente fictício.
-        const contato = { nome: `Anunciante de exemplo ${indice + 1}`, whatsapp: `+551190000${numero}` };
+        // O DDD 00 não existe: ninguém escreve para o número de um desconhecido (CA-85).
+        const contato = { nome: `Anunciante de exemplo ${indice + 1}`, whatsapp: `+550090000${numero}` };
         await tx
           .insert(anuncioContato)
           .values({ anuncioId: id, ...contato })
