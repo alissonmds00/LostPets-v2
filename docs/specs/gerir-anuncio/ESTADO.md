@@ -21,8 +21,8 @@
 | 03 | Protótipo e testes | ☑ | 2026-12-30 | protótipo (27 estados) aprovado, com 5 decisões aplicadas à spec e aos testes; 92 testes de integração e 3 fluxos E2E pendentes |
 | 04 | Tickets | ☑ | 2026-12-30 | 10 tickets aprovados e publicados (issues 96 a 105); auditados, com 5 achados corrigidos nos tickets 01, 02, 03, 06 e 08 |
 | 05 | Implementação | ☑ | 2026-12-30 | 10 tickets integrados; code review sem bug de autorização, concorrência ou vazamento; 5 achados corrigidos; suítes completas ficam para a 06 |
-| 06 | Gates e testes | ☐ | | |
-| 07 | Correção de bugs | ☐ | | |
+| 06 | Gates e testes | ☑ | 2026-12-31 | G1 a G9 verdes em f9c000a; 1 bug novo (BUG-03, baixo) |
+| 07 | Correção de bugs | ☑ | 2026-12-31 | 1 rodada: BUG-02 (d5f823c) e BUG-03 (085ee81) corrigidos; BUG-01 aceito no CA-84; gates completos verdes |
 | 08 | PR e merge | ☐ | | |
 
 Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (registre o motivo)
@@ -38,7 +38,7 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 | Protótipo (código) | retirado no ticket 105 |
 | Protótipo (capturas) | `docs/specs/gerir-anuncio/prototipo/` |
 | Relatório de gates | `docs/specs/gerir-anuncio/relatorio-gates.md` |
-| Bugs | `docs/specs/gerir-anuncio/bugs.md` (BUG-01 e BUG-02 abertos, baixos) |
+| Bugs | `docs/specs/gerir-anuncio/bugs.md` (nenhum aberto) |
 | ADRs desta feature | nenhum completo; 4 linhas no registro leve |
 | PR | |
 
@@ -62,11 +62,12 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 - Ver a seção 11 do `descoberta.md`.
 - Fora da spec, decidido pelo usuário em 2026-12-30 e incluído na #101: em um anúncio Em análise, salvar a edição ou sair sem salvar leva a "Meus anúncios", e não ao detalhe público, que responde "não está disponível". "Meus anúncios" não ganha aviso de alterações salvas.
 - Ao implementar, seguir as regras da skill ponytail, inclusive nos prompts de `wf-implementador` e `wf-corretor`.
-- O banco de desenvolvimento (5433) não recebeu as migrations `0013` e `0014`.
-- Não testado: no `pnpm run dev`, o modo estrito do React pode esconder a confirmação depois de "Tentar de novo" (o build de produção mostra).
+- O banco de desenvolvimento (5433) recebeu a subida desta branch no G7, em 2026-12-31.
+- Não reproduzido, fora do escopo: recusa dos termos e saída de todos os aparelhos podem tratar a falha como certa, como no BUG-02.
+- Com a API fora, o cabeçalho mostra "Entrar" a quem tem sessão (visto no QA, anterior à feature).
 - Instáveis por tempo na integração: CA-60 (`carga-de-ceps`) e CA-15 (seed), verdes isolados.
 - Ambiente dos subagents e E2E com portas próprias: `.wf/guia-implementador.md` e `.wf/e2e-isolado.sh` (fora do git).
 
 ## Próximo passo
 
-Em sessão nova (`/clear`), Molde `06` (gates e testes). A branch `feat/gerir-anuncio` está sem push.
+Molde `08` (PR e merge). A branch `feat/gerir-anuncio` está sem push.

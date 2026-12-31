@@ -1,0 +1,12 @@
+{
+ "semAceite": "/termos?origem=%2Fmeus-anuncios",
+ "aposAceite": "/meus-anuncios",
+ "voltar": {
+  "url": "/anuncios/01a2ca45-fa4b-7e68-b499-8cc46c6ead1c/encerrar",
+  "texto": "Este anúncio já foi encerrado | O desfecho gravado é Outro, em 31 de dezembro. Ele não pode ser trocado, e o anúncio não volta ao ar. | Ver meus anúncios"
+ },
+ "avancar": {
+  "url": "/meus-anuncios",
+  "confirmacao": 0
+ }
+}
