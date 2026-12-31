@@ -36,3 +36,20 @@ export function numeroNaTela(whatsapp: string): string {
   const d = whatsapp.replace(/^\+55/, '');
   return `(${d.slice(0, 2)}) ${d.slice(2, -4)}-${d.slice(-4)}`;
 }
+
+const FUSO = 'America/Sao_Paulo';
+const dia = (data: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: FUSO }).format(data);
+
+/** "hoje, às 18h40", "amanhã, às 9h15" ou "em 14 de janeiro, às 10h", no horário de Brasília. */
+export function quandoPoderaPedir(instante: string, agora: Date): string {
+  const data = new Date(instante);
+  const [horas, minutos] = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: FUSO })
+    .format(data)
+    .split(':');
+  const hora = Number(horas);
+  const as = `${hora === 1 || hora === 0 ? 'à' : 'às'} ${hora}h${minutos === '00' ? '' : minutos}`;
+  const faltam = (Date.parse(dia(data)) - Date.parse(dia(agora))) / 86_400_000;
+  if (faltam <= 0) return `hoje, ${as}`;
+  if (faltam === 1) return `amanhã, ${as}`;
+  return `em ${new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', timeZone: FUSO }).format(data)}, ${as}`;
+}

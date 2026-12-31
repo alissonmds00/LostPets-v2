@@ -3,6 +3,7 @@ import {
   SENHA_MINIMA,
   type CodigoDeErro,
   type LimiteDeAnuncios,
+  type LimiteDeContatos,
   type MotivoDaFoto,
 } from '@lost-pets/contracts';
 import { HttpException } from '@nestjs/common';
@@ -31,6 +32,7 @@ const RECUSAS = {
   limite_de_consultas: [429, 'Muitas consultas de CEP. Aguarde alguns minutos.'],
   ponto_fora_do_brasil: [400, 'Este ponto fica fora do Brasil.'],
   anuncio_proprio: [403, 'Este anúncio é seu.'],
+  limite_de_contatos: [429, 'Você chegou ao limite de pedidos de contato.'],
 } as const satisfies Partial<Record<CodigoDeErro, readonly [number, string]>>;
 
 /** Pedido entendido e recusado por uma regra: o status e o código chegam a quem chamou. */
@@ -58,6 +60,16 @@ export class LimiteAtingido extends Recusa {
     readonly limite: LimiteDeAnuncios,
   ) {
     super('limite_atingido');
+  }
+}
+
+/** A conta já pediu todos os contatos que podia: diz quando poderá pedir de novo (CA-87). */
+export class LimiteDeContatosAtingido extends Recusa {
+  constructor(
+    readonly proximaVaga: Date,
+    readonly limite: LimiteDeContatos,
+  ) {
+    super('limite_de_contatos');
   }
 }
 

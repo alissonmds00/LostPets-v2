@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { limiteDeContatosSchema } from './contato.js';
 import { motivoDaFotoSchema } from './fotos.js';
 import { limiteDeAnunciosSchema } from './permissao.js';
 
@@ -30,6 +31,8 @@ export const codigoDeErroSchema = z.enum([
   'ponto_fora_do_brasil',
   /** O anunciante não pede o contato do próprio anúncio. */
   'anuncio_proprio',
+  /** A conta já pediu todos os contatos que podia no período. */
+  'limite_de_contatos',
 ]);
 
 /** Formato de todo erro da API. Não leva detalhe interno. */
@@ -43,10 +46,12 @@ export const erroDaApiSchema = z.object({
   campos: z.array(z.string()).optional(),
   /** Só em `foto_recusada`: a primeira que não serve, contada a partir de 1 na ordem do envio. */
   foto: z.object({ numero: z.int().min(1), motivo: motivoDaFotoSchema }).optional(),
-  /** Só em `limite_atingido`: o instante em que a conta poderá publicar de novo. */
+  /** Em `limite_atingido` e `limite_de_contatos`: o instante em que a conta poderá tentar de novo. */
   proximaVaga: z.iso.datetime().optional(),
   /** Só em `limite_atingido`: o limite em vigor. */
   limite: limiteDeAnunciosSchema.optional(),
+  /** Só em `limite_de_contatos`: as quantidades em vigor. */
+  limiteDeContatos: limiteDeContatosSchema.optional(),
   /** Só em `limite_de_consultas`: o instante em que a conta poderá consultar um CEP de novo. */
   proximaConsulta: z.iso.datetime().optional(),
 });

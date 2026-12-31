@@ -4,3 +4,8 @@ import { z } from 'zod';
 export const contatoLiberadoSchema = z.object({ nome: z.string(), whatsapp: z.string() });
 
 export type ContatoLiberado = z.infer<typeof contatoLiberadoSchema>;
+
+/** Quantos contatos cada conta pede em 24 horas e em 30 dias (CA-87). */
+export const limiteDeContatosSchema = z.object({ em24Horas: z.int().min(1), em30Dias: z.int().min(1) });
+
+export type LimiteDeContatos = z.infer<typeof limiteDeContatosSchema>;

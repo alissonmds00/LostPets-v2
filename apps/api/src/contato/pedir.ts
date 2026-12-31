@@ -1,41 +1,62 @@
 import type { ContatoLiberado } from '@lost-pets/contracts';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { and, eq, sql } from 'drizzle-orm';
 import { anuncioParaOContato } from '../anuncios/index.js';
 import { registrarAuditoria } from '../auditoria/index.js';
 import { BANCO, type Banco } from '../banco/banco.module.js';
 import { emTransacao } from '../banco/transacao.js';
-import { Recusa } from '../erros/recusa.js';
+import { CONFIG, type Config } from '../config.js';
+import { LimiteDeContatosAtingido, Recusa } from '../erros/recusa.js';
 import { pedidoDeContato } from './esquema.js';
+import { proximaVagaDeContato } from './limite.js';
 
 @Injectable()
 export class PedidosDeContato {
-  constructor(@Inject(BANCO) private readonly banco: Banco) {}
+  constructor(
+    @Inject(BANCO) private readonly banco: Banco,
+    @Inject(CONFIG) private readonly config: Config,
+  ) {}
 
-  /** Grava o pedido e audita, tudo ou nada, e devolve o contato atual. Com pedido já feito, só o devolve. */
-  pedir(anuncioId: string, contaId: string, codigoDaRequisicao: string): Promise<ContatoLiberado> {
-    return emTransacao(this.banco, 0, async (transacao, conferirPrazo) => {
+  /**
+   * Grava o pedido e audita, tudo ou nada, e devolve o contato atual. Com pedido já feito, só o devolve: não passa pelo
+   * limite nem gera registro (CA-88). No limite, audita a recusa e responde 429 (CA-90).
+   */
+  async pedir(anuncioId: string, contaId: string, codigoDaRequisicao: string): Promise<ContatoLiberado> {
+    const limite = { em24Horas: this.config.CONTATO_LIMITE_EM_24_HORAS, em30Dias: this.config.CONTATO_LIMITE_EM_30_DIAS };
+    const registro = { contaId, anuncioId, acao: 'contato_pedido', codigoDaRequisicao } as const;
+
+    const resposta = await emTransacao(this.banco, 0, async (transacao, conferirPrazo) => {
+      // Um pedido por vez em cada conta, para simultâneos não passarem do limite (CA-87). Antes da trava do anúncio.
+      await transacao.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${`contato.pedir:${contaId}`}, 0))`);
+      conferirPrazo();
       const atual = await anuncioParaOContato(transacao, anuncioId);
       // Antes do estado: o anunciante recebe esta recusa em qualquer um (CA-86).
       if (atual?.contaId === contaId) throw new Recusa('anuncio_proprio');
       if (atual?.estado !== 'ativo') throw new NotFoundException();
+      const contato = { nome: atual.nome, whatsapp: atual.whatsapp };
 
       conferirPrazo();
-      const [novo] = await transacao
-        .insert(pedidoDeContato)
-        .values({ anuncioId, contaId, pedidoEm: new Date() })
-        .onConflictDoNothing()
-        .returning({ id: pedidoDeContato.id });
-      if (novo) {
-        conferirPrazo();
-        await registrarAuditoria(transacao, {
-          contaId,
-          anuncioId,
-          acao: 'contato_pedido',
-          resultado: 'sucesso',
-          codigoDaRequisicao,
-        });
+      const [feito] = await transacao
+        .select({ id: pedidoDeContato.id })
+        .from(pedidoDeContato)
+        .where(and(eq(pedidoDeContato.contaId, contaId), eq(pedidoDeContato.anuncioId, anuncioId)));
+      if (feito) return { contato };
+
+      conferirPrazo();
+      const proximaVaga = await proximaVagaDeContato(transacao, contaId, limite);
+      conferirPrazo();
+      if (proximaVaga) {
+        // A recusa só sai depois do `commit`: lançada aqui, desfaria o registro.
+        await registrarAuditoria(transacao, { ...registro, resultado: 'falha' });
+        return { proximaVaga };
       }
-      return { nome: atual.nome, whatsapp: atual.whatsapp };
+      await transacao.insert(pedidoDeContato).values({ anuncioId, contaId, pedidoEm: new Date() });
+      conferirPrazo();
+      await registrarAuditoria(transacao, { ...registro, resultado: 'sucesso' });
+      return { contato };
     });
+
+    if (resposta.proximaVaga) throw new LimiteDeContatosAtingido(resposta.proximaVaga, limite);
+    return resposta.contato!;
   }
 }
