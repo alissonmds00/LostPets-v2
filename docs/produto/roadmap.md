@@ -21,13 +21,13 @@ Cada feature é uma fatia vertical que passa pelos moldes 01 a 08 do [guia](../w
 | 4 | `publicar-pet` | Anúncio com fotos, contato e localização do aparelho, e edição do próprio anúncio | RF-09, RF-11 a RF-14 (do RF-13, só editar) | 3 | concluída |
 | 5 | `endereco-por-cep` | ViaCEP, tabela de CEP do IBGE e preenchimento manual | RF-10 | 4 | concluída |
 | 6 | `busca-por-raio` | Filtro por distância, inclusive para visitantes | RF-02 | 5 | concluída |
-| 7 | `gerir-anuncio` | Meus anúncios e encerrar com desfecho | RF-13 | 4 | em andamento |
+| 7 | `gerir-anuncio` | Meus anúncios e encerrar com desfecho | RF-13 | 4 | concluída |
 
 ## Marco 3: contato seguro
 
 | # | Slug | O que entrega | Requisitos | Depende de | Status |
 |---|---|---|---|---|---|
-| 8 | `contato-auditoria` | Ver contato, limites e quem pediu | RF-15 a RF-17, RF-25 | 4 | a fazer |
+| 8 | `contato-auditoria` | Ver contato, limites e quem pediu | RF-15 a RF-17, RF-25 | 4 | em andamento |
 | 9 | `moderacao-fotos` | Redis e BullMQ, verificação pela OpenAI, reconciliação e fila do administrador | RF-18, RF-19 | 4 | a fazer |
 | 10 | `denuncias` | Denunciar anúncio ou usuário e suspender | RF-20, RF-21 | 8, 9 | a fazer |
 

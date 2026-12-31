@@ -281,7 +281,7 @@ Lista de definição com linha de 2 px no topo e divisórias finas. Campo não i
 
 ### Bloco do contato
 
-Superfície cinza com título e texto. Para o visitante, "Entre na sua conta para pedir o contato" e o botão principal "Entrar". Para quem entrou, a explicação de que o pedido ainda não está disponível, sem botão.
+Superfície cinza com o título "Contato do anunciante", logo depois do título e da descrição e antes dos dados do anúncio, em todas as larguras: o contato é a ação da página e não espera o fim da tabela. Para o visitante, "Entre na sua conta para pedir o contato" e o botão principal "Entrar". Para quem entrou, o pedido, descrito em "Componentes do contato".
 
 ### Faixa de demonstração
 
@@ -365,9 +365,23 @@ O código está em `apps/web/src/publicacao/componentes/`. Não há token novo.
 
 **Encerrar anúncio (`tela-encerrar`, `encerrar`).** Página em duas partes: qual anúncio, à esquerda; a pergunta, a consequência em três itens, o botão e "Cancelar", à direita. Segue "Consequência antes do toque". Durante o envio, o botão diz "Encerrando o anúncio…", e a escolha e "Cancelar" ficam parados. A falha aparece entre a consequência e o botão, que passa a "Tentar de novo", com a escolha mantida; sem resposta, o texto avisa que o anúncio pode ter sido encerrado e que tentar de novo não o encerra duas vezes. Anúncio já encerrado, expirado, suspenso ou de outra conta mostra um recado com "Ver meus anúncios", sem a pergunta.
 
-**Bloco "Este anúncio é seu" (`do-anunciante`, `seu-anuncio`).** Ocupa o bloco do contato. Quatro saídas em três pesos: "Editar anúncio" cheio, "Encerrar anúncio" com borda e, em texto, "Compartilhar" e "Ver meus anúncios". Logo depois de publicar, "Compartilhar" é a ação principal no alto e sai do bloco, e "Editar anúncio" passa a ter borda. Quando o estado não permite editar nem encerrar, os dois botões não existem.
+**Bloco "Este anúncio é seu" (`do-anunciante`, `seu-anuncio`).** Ocupa o lugar do bloco do contato, antes dos dados do anúncio, e diz que só quem tem conta pode pedi-lo. Abaixo da frase, a quantidade de pedidos (em "Componentes do contato"). Além dela, quatro saídas em três pesos: "Editar anúncio" cheio, "Encerrar anúncio" com borda e, em texto, "Compartilhar" e "Ver meus anúncios". Logo depois de publicar, "Compartilhar" é a ação principal no alto e sai do bloco, e "Editar anúncio" passa a ter borda. Quando o estado não permite editar nem encerrar, os dois botões não existem.
 
 **Confirmação do encerramento (`anuncio-encerrado`).** O `comunicado` de confirmação, acima da lista, com o título do anúncio e o desfecho gravado, só na chegada logo depois de encerrar. O tom é o mesmo para os três desfechos, sem parabéns, porque Outro pode ser uma notícia ruim.
+
+### Componentes do contato
+
+O protótipo está em `apps/web/src/app/prototipo/contato-auditoria/`. Não há token novo.
+
+**Pedido do contato (`bloco-do-contato`).** Tudo acontece dentro do bloco do contato, sem janela nem outra tela. Antes: "O nome e o WhatsApp aparecem aqui, na hora", o aviso de que quem anunciou verá o primeiro nome e a data, e "Ver contato". Durante: "Buscando o contato…". Depois, no lugar do botão: nome em negrito, número na letra de cartaz (`titulo`), alerta de golpe, "Abrir no WhatsApp" como principal e "Copiar número" como secundário; lado a lado só onde os dois cabem. O resultado recebe o foco e é anunciado inteiro. Quem já pediu vê "Rever contato", com a nota de que rever não gasta outro pedido.
+
+**O que pode dar errado no pedido.** Falha: o `comunicado` de erro, e o mesmo botão passa a "Tentar de novo". Limite: sem botão, com o momento da próxima vaga em negrito ("hoje, às 18h40", "em 14 de janeiro, às 10h"), a regra e o que continua disponível; não é erro, então não leva losango. Anúncio que saiu do ar: "Ver todos os anúncios", sem dizer o estado dele. A cópia é confirmada em texto sob os botões; se falhar, o texto manda tocar no número, que se seleciona inteiro.
+
+**Alerta de golpe (`alerta-de-golpe`).** Ícone de informação, título com o que fazer e uma frase, entre dois traços finos em contorno. Vem antes da ação que ele protege: acima de "Abrir no WhatsApp" e acima da lista de quem pediu. O texto muda com o tipo e com o lado; a cor, não.
+
+**Quem pediu o contato (`quem-pediu`, `lista-de-pedidos`).** Página por anúncio, em duas partes: o cartaz pequeno com título, cidade e estado; o alerta e a lista. Cada linha traz o primeiro nome em negrito e a data com o tempo decorrido; "Conta excluída" vai em peso normal, porque não é um nome. "Ver mais" segue "Meus anúncios". Sem pedidos, um título diz isso e, se o anúncio está Ativo, "Abrir o anúncio" leva a compartilhá-lo. Volta por "Meus anúncios", no alto.
+
+**Quantidade de pedidos.** Um link de texto com a própria quantidade: "Nenhum pedido de contato", "1 pedido de contato", "24 pedidos de contato". Sem a contagem, o link diz "Quem pediu o contato", sem mensagem de erro. Em "Este anúncio é seu", fica logo abaixo da frase do contato; em "Meus anúncios", sob o estado, em todos os estados. Nunca é selo, número em destaque nem cor.
 
 ## 6. Do's and Don'ts
 
@@ -390,5 +404,5 @@ O código está em `apps/web/src/publicacao/componentes/`. Não há token novo.
 - **Don't** pôr texto, selo ou botão sobre a foto.
 - **Don't** dizer, em Entrar, se o e-mail tem conta, se ela tem senha ou se está bloqueada: a senha não aceita tem uma só mensagem (CA-27).
 - **Don't** usar fundo creme, sombra ou borda lateral colorida.
-- **Don't** prometer o que ainda não existe, como o pedido de contato.
+- **Don't** prometer o que ainda não existe.
 - **Don't** criar `loading.tsx` acima do detalhe: com streaming, o anúncio indisponível responderia 200 em vez de 404 (CA-08).

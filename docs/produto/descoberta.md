@@ -56,7 +56,7 @@ Quem perde ou encontra um pet precisa falar rápido com a pessoa certa, perto da
 - **RF-14** Cada usuário publica até 5 anúncios a cada 30 dias.
 
 ### Contato
-- **RF-15** Usuário autenticado pede o contato de um anúncio Ativo e recebe na hora nome e WhatsApp, com alerta sobre o golpe do falso resgate.
+- **RF-15** Usuário autenticado pede o contato de um anúncio Ativo e recebe na hora nome e WhatsApp, com alerta sobre o golpe do falso resgate. O anunciante recebe o alerta dele junto da lista de quem pediu.
 - **RF-16** Limite de 5 anúncios distintos por dia e 20 a cada 30 dias. Rever um contato já liberado não conta.
 - **RF-17** O anunciante vê quem pediu o seu contato: primeiro nome e data.
 

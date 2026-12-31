@@ -131,4 +131,6 @@ Concluída: `endereco-por-cep`, localização pelo CEP ou pela cidade ([`ESTADO.
 Concluída: `busca-por-raio`, filtro por distância, sem conta ([`ESTADO.md`](docs/specs/busca-por-raio/ESTADO.md)). Ficaram seis bugs de gravidade baixa ([`bugs.md`](docs/specs/busca-por-raio/bugs.md)).
 
 Concluída: `gerir-anuncio`, lista dos próprios anúncios e encerramento com desfecho ([`ESTADO.md`](docs/specs/gerir-anuncio/ESTADO.md)).
+
+Em andamento: `contato-auditoria`, pedido de contato com limite, auditoria e lista de quem pediu ([`ESTADO.md`](docs/specs/contato-auditoria/ESTADO.md)).
 <!-- sd:fim:status -->
