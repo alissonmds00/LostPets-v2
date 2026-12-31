@@ -8,7 +8,7 @@ Quem perde ou encontra um pet precisa falar rápido com a pessoa certa, perto da
 
 ## Funcionalidades
 <!-- sd:inicio:funcionalidades -->
-Planejadas para o MVP. Já existem a consulta sem conta, com lista, filtro por tipo e detalhe, e a publicação com fotos e localização do aparelho, pelo CEP ou pela cidade, com edição do próprio anúncio, a lista dos próprios anúncios e o encerramento com desfecho, e o filtro por distância, a partir do aparelho ou de um CEP; os demais itens ainda não. Também já existe a conta: entrar com o Google ou com senha, aceitar os termos, editar o nome e sair:
+Planejadas para o MVP. Já existem a consulta sem conta, com lista, filtro por tipo e detalhe, e a publicação com fotos e localização do aparelho, pelo CEP ou pela cidade, com edição do próprio anúncio, a lista dos próprios anúncios e o encerramento com desfecho, o filtro por distância, a partir do aparelho ou de um CEP, e o pedido de contato, com limite por conta, auditoria e a lista de quem pediu; os demais itens ainda não. Também já existe a conta: entrar com o Google ou com senha, aceitar os termos, editar o nome e sair:
 
 - Consultar anúncios sem criar conta e filtrar por distância
 - Publicar com fotos, usando a localização do aparelho, o CEP ou a cidade
@@ -20,7 +20,7 @@ Planejadas para o MVP. Já existem a consulta sem conta, com lista, filtro por t
 
 ## Arquitetura
 <!-- sd:inicio:arquitetura -->
-Monólito modular: uma aplicação web em Next.js conversa com uma API em NestJS, planejada em sete módulos de domínio com dependência em um só sentido (hoje existem os de anúncios, identidade, localização e auditoria). Os dados ficam no PostgreSQL, e tarefas demoradas vão passar por uma fila.
+Monólito modular: uma aplicação web em Next.js conversa com uma API em NestJS, planejada em sete módulos de domínio com dependência em um só sentido (hoje existem os de contato, anúncios, identidade, localização e auditoria). Os dados ficam no PostgreSQL, e tarefas demoradas vão passar por uma fila.
 
 Stack em uso: NestJS 12 · Next.js 16 e Tailwind 4 · PostgreSQL 18 com PostGIS e Drizzle · Better Auth · sharp · Docker Compose. A fila (Redis com BullMQ) chega com a feature que precisa dela.
 As decisões, as alternativas consideradas e os tradeoffs estão em [`docs/adr/`](docs/adr/README.md).
@@ -87,7 +87,7 @@ docker compose exec banco psql -U lostpets -d lostpets -c "UPDATE conta SET pape
 | `pnpm run test:e2e` | navegador (Playwright), com o sistema inteiro em contêineres; usa as portas 3000, 3001 e 3002 |
 | `pnpm run build` | build de produção |
 | `pnpm run security` | segredos no histórico do Git (gitleaks em contêiner) |
-| `pnpm run carga` | p95 de `GET /anuncios` até 300 ms com 10 mil anúncios, em um PostgreSQL descartável; não entra na CI |
+| `pnpm run carga` | p95 das listas e do pedido de contato até 300 ms com 10 mil anúncios, em um PostgreSQL descartável; não entra na CI |
 
 A CI (`.github/workflows/ci.yml`) roda essas verificações em paralelo a cada PR, sem segredos.
 
@@ -133,5 +133,5 @@ Concluída: `busca-por-raio`, filtro por distância, sem conta ([`ESTADO.md`](do
 
 Concluída: `gerir-anuncio`, lista dos próprios anúncios e encerramento com desfecho ([`ESTADO.md`](docs/specs/gerir-anuncio/ESTADO.md)).
 
-Em andamento: `contato-auditoria`, pedido de contato com limite, auditoria e lista de quem pediu ([`ESTADO.md`](docs/specs/contato-auditoria/ESTADO.md)).
+Concluída: `contato-auditoria`, pedido de contato com limite, auditoria e lista de quem pediu ([`ESTADO.md`](docs/specs/contato-auditoria/ESTADO.md)). Faltam as conferências com leitor de tela e de contraste ([`bugs.md`](docs/specs/contato-auditoria/bugs.md)).
 <!-- sd:fim:status -->
