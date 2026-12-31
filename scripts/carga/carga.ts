@@ -1,5 +1,5 @@
-// `pnpm run carga`: mede, com 10 mil anúncios, o p95 de `GET /anuncios`, sem raio (RNF-01) e por raio (RNF-23), e o de
-// `GET /conta/anuncios` (RNF-27). Fora da CI.
+// `pnpm run carga`: mede, com 10 mil anúncios, o p95 de `GET /anuncios`, sem raio (RNF-01) e por raio (RNF-23), o de
+// `GET /conta/anuncios` (RNF-27) e os de pedir o contato e de "Quem pediu o contato" (RNF-31). Fora da CI.
 // Sobe um PostGIS próprio e descartável: não lê o `.env` nem toca no banco de desenvolvimento.
 import { execFileSync, spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import { createHmac, randomUUID } from 'node:crypto';
@@ -17,7 +17,14 @@ const ANUNCIOS = 10_000;
 const DA_CONTA = 200;
 const FORA_DO_AR = DA_CONTA / 2;
 const CONTA_DA_CARGA = '019b4d00-0000-7000-8000-00000000ca26';
+/** Em SQL, o id da `n`-ésima conta que pede contato. */
+const ID_DA_CONTA = `('019b4d00-0000-7000-8000-' || lpad(n::text, 12, '0'))::uuid`;
 const SEGREDO_DA_SESSAO = 'valor-ficticio-so-para-o-teste-de-carga';
+/** As contas que pedem contato: os pedidos se repartem entre elas, como em produção. */
+const CONTAS = 1_000;
+/** Pedidos já feitos por cada uma, para a tabela ter tamanho de verdade. */
+const PEDIDOS_POR_CONTA = 100;
+const WEB_URL = 'http://web.test';
 const CONEXOES = 10;
 const DURACAO_MS = 30_000;
 const AQUECIMENTO_MS = 3_000;
@@ -36,8 +43,10 @@ interface Cenario {
   /** Vazio no raio, em que o índice é escolha do planejador: o uso do espacial é provado pelo CA-74. */
   indice?: string;
   seguinte: boolean;
-  /** Só nos de "Meus anúncios", que pedem sessão. */
+  /** Só nos que pedem sessão. */
   cookie?: string;
+  /** Só no de pedir o contato: cada chamada é um pedido novo, de outra conta ou de outro anúncio. */
+  novoPedido?: () => [caminho: string, cookie: string];
   /** Um só na primeira parte; nas seguintes, um por parte da lista inteira. */
   caminhos: string[];
 }
@@ -133,8 +142,50 @@ function criarAnuncios(): void {
     INSERT INTO anuncio_foto (anuncio_id, ordem, chave)
     SELECT id, ordem, 'carga/' || id || '-' || ordem || '.jpg' FROM anuncio, generate_series(1, 3) AS ordem;
 
+    INSERT INTO anuncio_contato (anuncio_id, nome, whatsapp)
+    SELECT id, 'Anunciante sintético', '+5500900000000' FROM anuncio;
+
+    INSERT INTO conta (id, nome, email, email_verificado, criada_em, atualizada_em)
+    SELECT ${ID_DA_CONTA}, 'Conta ' || n, n || '@lost-pets.invalid', false, now(), now()
+      FROM generate_series(1, ${CONTAS}) AS n;
+    INSERT INTO aceite (conta_id, versao, aceito_em)
+    SELECT ${ID_DA_CONTA}, '${VERSAO_ATUAL_DOS_TERMOS}', now() FROM generate_series(1, ${CONTAS}) AS n;
+    INSERT INTO sessao (conta_id, chave, meio, entrou_em, valida_ate, atualizada_em)
+    SELECT ${ID_DA_CONTA}, 'carga-' || n, 'senha', now(), now() + interval '30 days', now()
+      FROM generate_series(1, ${CONTAS}) AS n;
+
+    INSERT INTO pedido_de_contato (anuncio_id, conta_id, pedido_em)
+    SELECT alvo.id, ${ID_DA_CONTA}, now() - random() * interval '29 days'
+      FROM generate_series(1, ${CONTAS}) AS n
+     CROSS JOIN (SELECT id FROM anuncio WHERE conta_id = '${CONTA_DOS_EXEMPLOS.id}' ORDER BY id
+                  LIMIT ${PEDIDOS_POR_CONTA}) AS alvo;
+    -- O de "Quem pediu o contato": um anúncio da conta da carga que todas pediram.
+    INSERT INTO pedido_de_contato (anuncio_id, conta_id, pedido_em)
+    SELECT alvo.id, ${ID_DA_CONTA}, now() - random() * interval '29 days'
+      FROM generate_series(1, ${CONTAS}) AS n
+     CROSS JOIN (SELECT id FROM anuncio WHERE conta_id = '${CONTA_DA_CARGA}' AND estado = 'ativo' ORDER BY id
+                  LIMIT 1) AS alvo;
+
     VACUUM ANALYZE;
   `);
+}
+
+function ids(consulta: string): string[] {
+  return docker(['exec', CONTEINER, 'psql', '-At', '-U', 'lostpets', '-d', 'lostpets', '-c', consulta]).trim().split('\n');
+}
+
+/** Pares de conta e anúncio que ainda não têm pedido, um diferente a cada chamada. */
+function pedidosNovos(): NonNullable<Cenario['novoPedido']> {
+  const anuncios = ids(
+    `SELECT id FROM anuncio WHERE conta_id = '${CONTA_DOS_EXEMPLOS.id}' ORDER BY id OFFSET ${PEDIDOS_POR_CONTA}`,
+  );
+  const cookies = Array.from({ length: CONTAS }, (_, i) => cookieDe(`carga-${i + 1}`));
+  let k = 0;
+  return () => {
+    const anuncio = anuncios[Math.floor(k / CONTAS)];
+    if (!anuncio) throw new Error('acabaram os pares de conta e anúncio sem pedido');
+    return [`/anuncios/${anuncio}/contato`, cookies[k++ % CONTAS]!];
+  };
 }
 
 /** A sessão da conta da carga, gravada só no banco descartável, e o cookie que a API reconhece como dela. */
@@ -144,6 +195,10 @@ function abrirSessao(): string {
     INSERT INTO sessao (conta_id, chave, meio, entrou_em, valida_ate, atualizada_em)
     VALUES ('${CONTA_DA_CARGA}', '${chave}', 'senha', now(), now() + interval '30 days', now());
   `);
+  return cookieDe(chave);
+}
+
+function cookieDe(chave: string): string {
   const assinatura = createHmac('sha256', SEGREDO_DA_SESSAO).update(chave).digest('base64');
   return `${COOKIE_DE_SESSAO}=${encodeURIComponent(`${chave}.${assinatura}`)}`;
 }
@@ -171,7 +226,7 @@ async function subirApi(urlDoBanco: string): Promise<string> {
       S3_BUCKET: 'lost-pets-fotos',
       S3_ACCESS_KEY_ID: 'ficticio',
       S3_SECRET_ACCESS_KEY: 'ficticio',
-      WEB_URL: 'http://web.test',
+      WEB_URL,
       API_URL_PUBLICA: 'http://api.test',
       GOOGLE_CLIENT_ID: 'ficticio',
       GOOGLE_CLIENT_SECRET: 'ficticio',
@@ -184,8 +239,9 @@ async function subirApi(urlDoBanco: string): Promise<string> {
       FOTO_TAMANHO_MAXIMO_EM_BYTES: '3145728',
       ANUNCIOS_LIMITE: '5',
       ANUNCIOS_PERIODO_EM_DIAS: '30',
-      CONTATO_LIMITE_EM_24_HORAS: '5',
-      CONTATO_LIMITE_EM_30_DIAS: '20',
+      // Altos, para o limite não interromper a medição.
+      CONTATO_LIMITE_EM_24_HORAS: '1000000',
+      CONTATO_LIMITE_EM_30_DIAS: '1000000',
     },
     stdio: ['ignore', 'ignore', 'inherit'],
   });
@@ -194,8 +250,15 @@ async function subirApi(urlDoBanco: string): Promise<string> {
   return base;
 }
 
-async function pedir(url: string, cookie?: string): Promise<{ itens: unknown[]; proximoCursor?: string }> {
-  const resposta = await fetch(url, { headers: cookie ? { cookie } : {} });
+async function pedir(
+  url: string,
+  cookie?: string,
+  method = 'GET',
+): Promise<{ itens: unknown[]; proximoCursor?: string }> {
+  const headers: Record<string, string> = cookie ? { cookie } : {};
+  // Quem grava confere a origem.
+  if (method === 'POST') headers.origin = WEB_URL;
+  const resposta = await fetch(url, { method, headers });
   const corpo = await resposta.text();
   if (!resposta.ok) throw new Error(`${url} respondeu ${resposta.status}: ${corpo}`);
   return JSON.parse(corpo);
@@ -225,10 +288,21 @@ async function montarCenarios(base: string, cookie: string): Promise<Cenario[]> 
     cookie,
   };
 
+  const [pedido] = ids(`SELECT anuncio_id FROM pedido_de_contato GROUP BY anuncio_id
+                          HAVING anuncio_id IN (SELECT id FROM anuncio WHERE conta_id = '${CONTA_DA_CARGA}')`);
+  const quemPediu = {
+    filtro: 'quem pediu o contato',
+    inicio: `/conta/anuncios/${pedido}/pedidos`,
+    minimo: CONTAS,
+    indice: 'pedido_de_contato_anuncio_idx',
+    cookie,
+  };
+
   const cenarios: Cenario[] = [];
   for (const { filtro, inicio, minimo, indice, cookie } of [
     ...[...semRaio, ...porRaio].map((lista) => ({ ...lista, cookie: undefined })),
     daConta,
+    quemPediu,
   ]) {
     const seguintes: string[] = [];
     let total = 0;
@@ -244,6 +318,7 @@ async function montarCenarios(base: string, cookie: string): Promise<Cenario[]> 
     cenarios.push({ nome: `${filtro}, primeira parte`, indice, cookie, seguinte: false, caminhos: [inicio] });
     cenarios.push({ nome: `${filtro}, partes seguintes`, indice, cookie, seguinte: true, caminhos: seguintes });
   }
+  cenarios.push({ nome: 'pedir o contato', seguinte: false, caminhos: [], novoPedido: pedidosNovos() });
   return cenarios;
 }
 
@@ -260,20 +335,37 @@ async function conferirPlanos(urlDoBanco: string, cenarios: Cenario[]): Promise<
 
   const faltas: string[] = [];
   console.log('\nPlanos das consultas:');
-  for (const { nome, indice, cookie, seguinte, caminhos } of cenarios) {
+  for (const { nome, indice, cookie, seguinte, caminhos, novoPedido } of cenarios) {
     const antes = logDoBanco().length;
-    // Uma parte do meio. Na cauda sobram tão poucas linhas que ordená-las sai mais barato, e o plano muda.
-    await pedir(base + caminhos[Math.floor(caminhos.length / 2)]!, cookie);
+    // Os do contato: nenhuma das consultas deles pode ler a tabela de pedidos inteira.
+    const doContato = novoPedido || indice?.startsWith('pedido_de_contato');
+    if (novoPedido) {
+      const [caminho, cookie] = novoPedido();
+      await pedir(base + caminho, cookie, 'POST');
+    } else {
+      // Uma parte do meio. Na cauda sobram tão poucas linhas que ordená-las sai mais barato, e o plano muda.
+      await pedir(base + caminhos[Math.floor(caminhos.length / 2)]!, cookie);
+    }
+    // O texto da consulta vem entre aspas; no plano, o nome da tabela vem sem elas.
+    const procurado = novoPedido ? 'insert into "pedido_de_contato"' : doContato ? 'from "pedido_de_contato"' : 'from "anuncio"';
     let plano = '';
     await aguardar(`o plano de "${nome}"`, () => {
       const novos = logDoBanco().slice(antes).split(/LOG: +duration:/);
-      plano = novos.find((trecho) => trecho.includes('from "anuncio"')) ?? '';
-      if (!plano) throw new Error('plano ainda não registrado');
+      if (!novos.some((trecho) => trecho.includes(procurado))) throw new Error('plano ainda não registrado');
+      plano = novos.filter((trecho) => trecho.includes(doContato ? 'pedido_de_contato' : procurado)).join('');
+      if (!doContato) plano = novos.find((trecho) => trecho.includes(procurado))!;
     });
 
     // No raio, ordenar o que o índice espacial trouxe é esperado: só não pode ler a tabela inteira.
     // Em "Meus anúncios", que o índice da conta só ordena em parte, basta não ler além dos anúncios dela.
-    const daLista = cookie
+    const daLista = novoPedido
+      ? []
+      : doContato
+      ? [
+          !plano.includes(indice!) && `não usa ${indice}`,
+          seguinte && !/Index Cond: .*ROW\(/.test(plano) && 'o cursor não posiciona a leitura do índice',
+        ]
+      : cookie
       ? [!plano.includes(indice!) && `não usa ${indice}`]
       : indice
       ? [
@@ -306,9 +398,10 @@ async function disparar(base: string, cenarios: Cenario[], duracaoMs: number): P
     Array.from({ length: CONEXOES }, async () => {
       while (performance.now() < fim) {
         const i = sortear(cenarios.length);
-        const { caminhos, cookie } = cenarios[i]!;
+        const { caminhos, cookie, novoPedido } = cenarios[i]!;
+        const [caminho, sessao] = novoPedido?.() ?? [caminhos[sortear(caminhos.length)]!, cookie];
         const inicio = performance.now();
-        await pedir(base + caminhos[sortear(caminhos.length)]!, cookie);
+        await pedir(base + caminho, sessao, novoPedido ? 'POST' : 'GET');
         duracoes[i]!.push(performance.now() - inicio);
       }
     }),
@@ -350,15 +443,18 @@ async function medir(): Promise<boolean> {
   for (const [i, { nome }] of cenarios.entries()) {
     console.log(`  ${nome}: ${duracoes[i]!.length} pedidos, p95 ${p95(duracoes[i]!).toFixed(1)} ms`);
   }
-  // O geral é o da lista pública (RNF-01): "Meus anúncios" não o dilui.
-  const todas = duracoes.filter((_, i) => !cenarios[i]!.cookie).flat();
+  // O geral é o da lista pública (RNF-01): os com sessão não o diluem.
+  const comSessao = ({ cookie, novoPedido }: Cenario) => Boolean(cookie || novoPedido);
+  const todas = duracoes.filter((_, i) => !comSessao(cenarios[i]!)).flat();
   const total = p95(todas);
   console.log(`\nMáquina: ${cpus()[0]?.model.trim()}, ${cpus().length} CPUs lógicas, ` +
     `${Math.round(totalmem() / 2 ** 30)} GB, ${sistema()} ${release()}, Node ${process.versions.node}`);
   console.log(`p95 geral: ${total.toFixed(1)} ms em ${todas.length} pedidos (limite: ${LIMITE_P95_MS} ms)`);
-  // O RNF-23 e o RNF-27 valem para cada cenário de raio e de "Meus anúncios", e não só para um conjunto.
+  // O RNF-23, o RNF-27 e o RNF-31 valem para cada cenário deles, e não só para um conjunto.
   const passou = total <= LIMITE_P95_MS &&
-    cenarios.every(({ indice, cookie }, i) => (indice && !cookie) || p95(duracoes[i]!) <= LIMITE_P95_MS);
+    cenarios.every(
+      (cenario, i) => (cenario.indice && !comSessao(cenario)) || p95(duracoes[i]!) <= LIMITE_P95_MS,
+    );
   if (!passou) console.error('FALHOU: o p95 passou do limite.');
   return passou;
 }
