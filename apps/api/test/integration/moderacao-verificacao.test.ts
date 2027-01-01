@@ -36,8 +36,7 @@ async function editar(aparelho: Aparelho, id: string, mudar: (edicao: Edicao) =>
 }
 
 describe('CA-94 o anúncio nasce Em análise e fica Ativo quando todas as fotos passam', () => {
-  test.for([1, 5])('CA-94 com %s foto(s) aprovada(s), fica Ativo com a data de publicação original', async (quantas, { skip }) => {
-    skip('pendente: CA-94');
+  test.for([1, 5])('CA-94 com %s foto(s) aprovada(s), fica Ativo com a data de publicação original', async (quantas) => {
     // Arrange: a OpenAI segura as respostas.
     const { openai, dono } = await cenarioDeModeracao();
     const soltar = openai.segurar();
@@ -50,13 +49,12 @@ describe('CA-94 o anúncio nasce Em análise e fica Ativo quando todas as fotos 
     expect(antes.desde).not.toBeNull();
     soltar();
     await esperarEstado(id, 'ativo');
-    expect((await lerSituacao(id)).publicadoEm).toBe(antes.publicadoEm);
+    expect(await lerSituacao(id)).toMatchObject({ publicadoEm: antes.publicadoEm, desde: null });
     expect(await verificacoesDe(id)).toEqual(larguras.map(() => 'aprovada'));
     expect(largurasRecebidas(openai)).toEqual(larguras);
   });
 
-  test('CA-94 com só algumas fotos com resultado, continua Em análise', async ({ skip }) => {
-    skip('pendente: CA-94');
+  test('CA-94 com só algumas fotos com resultado, continua Em análise', async () => {
     // Arrange
     const { openai, dono } = await cenarioDeModeracao();
     const soltar = openai.segurar(COMUM.segunda);
@@ -69,8 +67,7 @@ describe('CA-94 o anúncio nasce Em análise e fica Ativo quando todas as fotos 
     await esperarEstado(id, 'ativo');
   });
 
-  test('CA-94 enquanto Em análise, fica fora da lista, da busca, do detalhe e do pedido de contato', async ({ skip }) => {
-    skip('pendente: CA-94');
+  test('CA-94 enquanto Em análise, fica fora da lista, da busca, do detalhe e do pedido de contato', async () => {
     // Arrange
     const { cenario, openai, dono } = await cenarioDeModeracao();
     const interessado = await usuarioComAceite(cenario);
@@ -94,8 +91,7 @@ describe('CA-94 o anúncio nasce Em análise e fica Ativo quando todas as fotos 
     expect((await pedirContato(interessado.aparelho, id)).status).toBe(200);
   });
 
-  test('CA-94 a mesma chave de envio repetida devolve o mesmo anúncio, sem outra verificação', async ({ skip }) => {
-    skip('pendente: CA-94');
+  test('CA-94 a mesma chave de envio repetida devolve o mesmo anúncio, sem outra verificação', async () => {
     // Arrange
     const { openai, dono } = await cenarioDeModeracao();
     const envio = await novoEnvio({}, { fotos: [await foto(COMUM.primeira)] });
@@ -110,8 +106,7 @@ describe('CA-94 o anúncio nasce Em análise e fica Ativo quando todas as fotos 
     expect((await lerSituacao(id)).estado).toBe('ativo');
   });
 
-  test('CA-94 marcas de outras categorias são ignoradas: a foto é aprovada', async ({ skip }) => {
-    skip('pendente: CA-94');
+  test('CA-94 marcas de outras categorias são ignoradas: a foto é aprovada', async () => {
     // Arrange: todas as que não retêm nem cobrem, juntas.
     const { openai, dono } = await cenarioDeModeracao();
     openai.classificar(COMUM.primeira, [
@@ -215,8 +210,7 @@ async function comFotoRetida() {
 }
 
 describe('CA-96 a foto retida mantém o anúncio Em análise', () => {
-  test.for(QUE_RETEM)('CA-96 a marca %s retém a foto', async (categoria, { skip }) => {
-    skip('pendente: CA-96');
+  test.for(QUE_RETEM)('CA-96 a marca %s retém a foto', async (categoria) => {
     // Arrange
     const { cenario, openai, dono } = await cenarioDeModeracao();
     openai.classificar(COMUM.primeira, [categoria]);
@@ -231,8 +225,7 @@ describe('CA-96 a foto retida mantém o anúncio Em análise', () => {
     expect(openai.recebidos()).toHaveLength(1);
   });
 
-  test('CA-96 CA-97 sexual e violência na mesma foto: retida', async ({ skip }) => {
-    skip('pendente: CA-96');
+  test('CA-96 CA-97 sexual e violência na mesma foto: retida', async () => {
     // Arrange
     const { openai, dono } = await cenarioDeModeracao();
     openai.classificar(COMUM.primeira, ['violence', 'violence/graphic', 'sexual']);

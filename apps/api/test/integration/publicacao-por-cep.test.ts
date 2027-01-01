@@ -19,12 +19,14 @@ import {
 import { esperarSucesso, usuarioComAceite, type Aparelho } from '../suporte/identidade.js';
 import {
   anunciosDe,
+  aprovar,
   edicaoDe,
   esperarCamposRecusados,
   esperarNadaGravado,
   novoEnvio,
   PONTO_EXATO,
   publicar,
+  publicarAtivo,
   type CorpoDeRecusa,
 } from '../suporte/publicacao.js';
 
@@ -234,6 +236,7 @@ describe('CA-59 o CEP informado não fica guardado nem registrado', () => {
     const publicado = await anunciosDe(aparelho).publicar(await envioPeloCep());
     esperarSucesso(publicado);
     const { id } = publicado.json<{ id: string }>();
+    await aprovar(id);
     const editado = await anunciosDe(aparelho).editar(
       id,
       await edicaoDe(aparelho, id, peloCep(CEPS.divisaDeLauro.cep)),
@@ -247,13 +250,14 @@ describe('CA-59 o CEP informado não fica guardado nem registrado', () => {
     recusas.push(await anunciosDe(aparelho).publicar(await envioPeloCep(CEPS.divisaDeSalvador.cep)));
     await cenario.restaurarArmazenamento();
     // Assert
+    const publicas = [await cenario.get('/anuncios'), await cenario.get(`/anuncios/${id}`)];
+    for (const { texto } of publicas) expect(texto).toContain(id);
     const respostas = [
       publicado,
       editado,
       ...recusas,
       await anunciosDe(aparelho).verOProprioAnuncio(id),
-      await cenario.get('/anuncios'),
-      await cenario.get(`/anuncios/${id}`),
+      ...publicas,
     ];
     const lugares = [
       await cenario.despejarBanco(),
@@ -285,7 +289,7 @@ describe('CA-60 a origem do ponto é a do caminho usado', () => {
     // Arrange
     const { cenario, aparelho } = await preparar();
     // Act
-    const publicado = await publicar(aparelho, await novoEnvio(dados));
+    const publicado = await publicarAtivo(cenario, aparelho, await novoEnvio(dados));
     const { id: editado, resposta } = await editarOLocal(aparelho, dados);
     // Assert
     esperarSucesso(resposta);
@@ -294,6 +298,7 @@ describe('CA-60 a origem do ponto é a do caminho usado', () => {
       expect((await anunciosDe(aparelho).verOProprioAnuncio(id)).json()).toMatchObject({ origemDoPonto: origem });
     }
     for (const { texto } of [await cenario.get('/anuncios'), await cenario.get(`/anuncios/${publicado}`)]) {
+      expect(texto).toContain(publicado);
       expect(texto).not.toMatch(/origem/i);
     }
   });

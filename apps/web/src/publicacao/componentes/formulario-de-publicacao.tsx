@@ -7,7 +7,6 @@ import { useEffect, useReducer, useRef, useState, type FormEvent, type ReactNode
 import { Seta } from '@/anuncios/componentes/seta';
 import { botao } from '@/anuncios/componentes/botao';
 import { ROTULO_DA_ESPECIE, ROTULO_DO_PORTE, ROTULO_DO_SEXO } from '@/anuncios/rotulos';
-import { urlDoAnuncio } from '@/anuncios/rotas';
 import { BotaoDeAcao } from '@/identidade/componentes/botao-de-acao';
 import { Campo } from '@/identidade/componentes/campo';
 import { Comunicado } from '@/identidade/componentes/comunicado';
@@ -29,7 +28,7 @@ import {
   tituloDoRascunho,
   umAnoAntes,
 } from '../regras';
-import { MEUS_ANUNCIOS } from '../rotas';
+import { MEUS_ANUNCIOS, urlDaEspera } from '../rotas';
 import type { RascunhoGuardado } from '../rascunho';
 import {
   PASSOS,
@@ -724,7 +723,7 @@ export function FormularioDePublicacao(props: Props) {
     if (envio.em === 'ja-publicado') {
       return (
         <div className="flex flex-col gap-3">
-          <Link href={urlDoAnuncio(envio.id)} className={`${botao.principal} w-full sm:w-auto sm:min-w-52`}>
+          <Link href={urlDaEspera(envio.id)} className={`${botao.principal} w-full sm:w-auto sm:min-w-52`}>
             Ver o anúncio publicado
           </Link>
           <BotaoDeAcao variante="secundario" onClick={() => enviar({ comoOutro: true })}>

@@ -13,8 +13,8 @@ import type { FotoRecebida } from './ler-envio.js';
 import { LimiteDeAnuncios } from './limite.js';
 import { colunasDoLocal } from './ponto.js';
 
-/** O único ponto que escolhe o estado de um anúncio novo: `moderacao-fotos` o troca por Em análise. */
-const ESTADO_INICIAL: Estado = 'ativo';
+/** O único ponto que escolhe o estado de um anúncio novo. Fica Ativo quando as fotos passam (CA-94). */
+const ESTADO_INICIAL: Estado = 'em_analise';
 
 @Injectable()
 export class Publicacao {
@@ -120,6 +120,7 @@ async function gravar(
   chaves: string[],
   conferirPrazo: () => void,
 ): Promise<{ id: string; fotos: string[] }> {
+  const agora = new Date();
   conferirPrazo();
   // As colunas são citadas uma a uma: o ponto recebido e o contato não podem ir junto.
   const [gravado] = await transacao
@@ -128,7 +129,8 @@ async function gravar(
       contaId,
       chaveDoEnvio: dados.chave,
       estado: ESTADO_INICIAL,
-      publicadoEm: new Date(),
+      publicadoEm: agora,
+      emAnaliseDesde: agora,
       tipo: dados.tipo,
       titulo: dados.titulo,
       descricao: dados.descricao,

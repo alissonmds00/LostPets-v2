@@ -376,6 +376,20 @@ export async function publicar(aparelho: Aparelho, envio?: Envio): Promise<strin
   return resposta.json<{ id: string }>().id;
 }
 
+/** Aprova as fotos e deixa o anúncio Ativo, por SQL: o caminho real é dos testes de moderação. */
+export async function aprovar(id: string): Promise<void> {
+  const banco = (conexoes ??= new pg.Pool({ connectionString: inject('urlDoBanco') }));
+  await banco.query("UPDATE anuncio_foto SET verificacao = 'aprovada' WHERE anuncio_id = $1", [id]);
+  await banco.query("UPDATE anuncio SET estado = 'ativo', em_analise_desde = NULL WHERE id = $1", [id]);
+}
+
+/** Para os testes que não tratam de moderação: publica e põe no ar. */
+export async function publicarAtivo(_cenario: CenarioDePublicacao, aparelho: Aparelho, envio?: Envio): Promise<string> {
+  const id = await publicar(aparelho, envio);
+  await aprovar(id);
+  return id;
+}
+
 export async function proprioAnuncio(aparelho: Aparelho, id: string): Promise<ProprioAnuncio> {
   const resposta = await anunciosDe(aparelho).verOProprioAnuncio(id);
   expect(resposta.status).toBe(200);

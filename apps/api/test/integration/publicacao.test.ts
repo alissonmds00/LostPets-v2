@@ -1,4 +1,4 @@
-// Publicar: CA-37 (nasce Ativo), CA-38 (quem pode) e CA-39 (validação).
+// Publicar: CA-37 (nasce Em análise e, aprovado, aparece), CA-38 (quem pode) e CA-39 (validação).
 import { detalheDoAnuncioSchema, type PaginaDeAnuncios, type Tipo } from '@lost-pets/contracts';
 import { describe, expect, test } from 'vitest';
 import { diaEmSaoPaulo } from '../suporte/ambiente.js';
@@ -10,6 +10,7 @@ import {
 } from '../suporte/identidade.js';
 import {
   anunciosDe,
+  aprovar,
   cenarioDePublicacao,
   esperarCamposRecusados,
   esperarNadaGravado,
@@ -25,7 +26,7 @@ import {
 const TIPOS: Tipo[] = ['perdido', 'encontrado', 'doacao'];
 const ID_QUALQUER = '01900000-0000-7000-8000-000000000000';
 
-describe('CA-37 o anúncio nasce Ativo e aparece na lista e no detalhe', () => {
+describe('CA-37 o anúncio nasce Em análise e, aprovado, aparece na lista e no detalhe', () => {
   test.for(TIPOS)('CA-37 publicar um anúncio de %s', async (tipo) => {
     // Arrange
     const cenario = await cenarioDePublicacao();
@@ -33,7 +34,11 @@ describe('CA-37 o anúncio nasce Ativo e aparece na lista e no detalhe', () => {
     const envio = await novoEnvio({ tipo });
     // Act
     const id = await publicar(aparelho, envio);
-    // Assert
+    // Assert: fora do público até as fotos passarem.
+    expect(await cenario.lerAnuncios()).toMatchObject([{ id, tipo, estado: 'em_analise', conta_id: conta.id }]);
+    expect((await cenario.get('/anuncios')).json<PaginaDeAnuncios>().itens).toEqual([]);
+    expect((await cenario.get(`/anuncios/${id}`)).status).toBe(404);
+    await aprovar(id);
     expect(await cenario.lerAnuncios()).toMatchObject([{ id, tipo, estado: 'ativo', conta_id: conta.id }]);
     const lista = (await cenario.get('/anuncios')).json<PaginaDeAnuncios>();
     expect(lista.itens.map((item) => item.id)).toEqual([id]);
@@ -53,7 +58,12 @@ describe('CA-37 o anúncio nasce Ativo e aparece na lista e no detalhe', () => {
     // Act: `novosDados` não traz nome, sexo, porte, cor nem ponto de referência.
     const id = await publicar(aparelho);
     // Assert
-    const detalhe = (await cenario.get(`/anuncios/${id}`)).json<Record<string, unknown>>();
+    expect(await cenario.lerAnuncios()).toMatchObject([{ id, estado: 'em_analise' }]);
+    expect((await cenario.get(`/anuncios/${id}`)).status).toBe(404);
+    await aprovar(id);
+    const resposta = await cenario.get(`/anuncios/${id}`);
+    expect(resposta.status).toBe(200);
+    const detalhe = resposta.json<Record<string, unknown>>();
     for (const campo of ['nome', 'sexo', 'porte', 'cor', 'pontoDeReferencia']) {
       expect(detalhe).not.toHaveProperty(campo);
     }
@@ -71,7 +81,7 @@ describe('CA-37 o anúncio nasce Ativo e aparece na lista e no detalhe', () => {
     // Assert
     expect(id).not.toBe(ID_QUALQUER);
     const [gravado] = await cenario.lerAnuncios();
-    expect(gravado).toMatchObject({ estado: 'ativo', conta_id: conta.id });
+    expect(gravado).toMatchObject({ estado: 'em_analise', conta_id: conta.id });
     expect(Date.parse(gravado!.publicado_em)).toBeGreaterThanOrEqual(antes - 1_000);
   });
 });

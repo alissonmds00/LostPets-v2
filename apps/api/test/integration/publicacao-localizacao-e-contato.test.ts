@@ -4,6 +4,7 @@ import { CONTATO_SENTINELA } from '../suporte/ambiente.js';
 import { esperarSucesso, usuarioComAceite, type Aparelho } from '../suporte/identidade.js';
 import {
   anunciosDe,
+  aprovar,
   cenarioDePublicacao,
   edicaoDe,
   esperarCamposRecusados,
@@ -41,17 +42,20 @@ async function publicarEEditarComPontoExato(cenario: CenarioDePublicacao): Promi
   const publicado = await anunciosDe(aparelho).publicar(envio);
   esperarSucesso(publicado);
   const { id } = publicado.json<{ id: string }>();
+  await aprovar(id);
   const editado = await anunciosDe(aparelho).editar(
     id,
     await edicaoDe(aparelho, id, { localizacao: OUTRO_PONTO_EXATO }),
   );
   esperarSucesso(editado);
+  const publicas = [await cenario.get('/anuncios'), await cenario.get(`/anuncios/${id}`)];
+  // No ar: sem isto, a ausência da coordenada não provaria nada.
+  for (const { texto } of publicas) expect(texto).toContain(id);
   const vistas = [
     publicado,
     editado,
     await anunciosDe(aparelho).verOProprioAnuncio(id),
-    await cenario.get('/anuncios'),
-    await cenario.get(`/anuncios/${id}`),
+    ...publicas,
   ];
   return vistas.map((resposta) => resposta.texto);
 }
@@ -218,10 +222,12 @@ describe('CA-46 o contato é um WhatsApp brasileiro e nunca é público', () => 
     const { aparelho } = await usuarioComAceite(cenario);
     const publicado = await anunciosDe(aparelho).publicar(await novoEnvio({ contato: CONTATO_SENTINELA }));
     const { id } = publicado.json<{ id: string }>();
+    await aprovar(id);
     // Act
     const publicas = [await cenario.get('/anuncios'), await cenario.get(`/anuncios/${id}`)];
     // Assert
     for (const { texto } of [publicado, ...publicas]) {
+      expect(texto).toContain(id);
       for (const trecho of ['Zuleica', 'Sentinela', '987650123']) expect(texto).not.toContain(trecho);
     }
   });

@@ -132,9 +132,8 @@ async function abrirAFilaCom(page: Page, titulo: string) {
   }).toPass({ timeout: 30_000 });
 }
 
-test.skip(
+test(
   'CA-94 CA-106 CA-53 publicar, ver a tela de espera e cair no anúncio no ar',
-  pendente('pendente: CA-94', 'pendente: CA-106', 'pendente: CA-53'),
   async ({ page, context }) => {
     test.setTimeout(90_000);
     // Arrange: a foto demora alguns segundos no simulador.

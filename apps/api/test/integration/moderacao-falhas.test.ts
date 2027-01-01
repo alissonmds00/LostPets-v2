@@ -60,8 +60,7 @@ describe('CA-99 a falha não perde o anúncio', () => {
     await esperarEstado(id, 'ativo');
   });
 
-  test('CA-99 RNF-35 publicar não espera a resposta da OpenAI', async ({ skip }) => {
-    skip('pendente: CA-99');
+  test('CA-99 RNF-35 publicar não espera a resposta da OpenAI', async () => {
     // Arrange: a OpenAI só responde quando o teste soltar.
     const { openai, dono } = await cenarioDeModeracao({ variaveis: { [VARIAVEL.openaiPrazo]: '20000' } });
     const soltar = openai.segurar();

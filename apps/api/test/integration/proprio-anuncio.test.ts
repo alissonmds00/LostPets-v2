@@ -5,7 +5,7 @@ import {
   cenarioDePublicacao,
   novosDados,
   proprioAnuncio,
-  publicar,
+  publicarAtivo,
   type CorpoDeRecusa,
 } from '../suporte/publicacao.js';
 import { usuarioComAceite } from '../suporte/identidade.js';
@@ -18,7 +18,7 @@ describe('CA-53 só o anunciante vê o próprio anúncio', () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
-    const id = await publicar(aparelho);
+    const id = await publicarAtivo(cenario, aparelho);
     // Act
     const visto = await proprioAnuncio(aparelho, id);
     // Assert: a lista de chaves é exata, para nada mais sair.

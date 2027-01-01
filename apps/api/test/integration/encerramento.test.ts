@@ -27,7 +27,7 @@ import {
   novoEnvio,
   proprioAnuncio,
   publicadoHaDias,
-  publicar,
+  publicarAtivo,
   type CenarioDePublicacao,
   type CorpoDeRecusa,
 } from '../suporte/publicacao.js';
@@ -98,7 +98,7 @@ describe('CA-79 o anunciante encerra o próprio anúncio', () => {
     // Arrange: publicado pela API, com a foto no armazenamento.
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
-    const id = await publicar(aparelho);
+    const id = await publicarAtivo(cenario, aparelho);
     const contato = await cenario.lerContato(id);
     const arquivos = await cenario.listarArquivos();
     // Act
@@ -451,7 +451,7 @@ describe('CA-82 repetição e concorrência', () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
-    const id = await publicar(aparelho);
+    const id = await publicarAtivo(cenario, aparelho);
     const edicao = await edicaoDe(aparelho, id, { titulo: 'Título que não pode entrar' });
     // Act
     const [encerramento, editada] = await emFila(
@@ -470,7 +470,7 @@ describe('CA-82 repetição e concorrência', () => {
     // Arrange
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
-    const id = await publicar(aparelho);
+    const id = await publicarAtivo(cenario, aparelho);
     const mudancas = { titulo: 'Título corrigido', bairro: 'Barra' };
     const edicao = await edicaoDe(aparelho, id, mudancas);
     // Act
