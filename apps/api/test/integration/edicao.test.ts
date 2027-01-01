@@ -15,6 +15,7 @@ import {
   proprioAnuncio,
   publicadoHaDias,
   publicar,
+  publicarAtivo,
   somarDias,
   umAnoAntes,
   type CenarioDePublicacao,
@@ -60,8 +61,8 @@ describe('CA-47 o anunciante edita o próprio anúncio', () => {
     // Arrange: o anúncio editado é o mais antigo dos dois.
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
-    const antigo = await publicar(aparelho);
-    const novo = await publicar(aparelho);
+    const antigo = await publicarAtivo(cenario, aparelho);
+    const novo = await publicarAtivo(cenario, aparelho);
     const antes = (await cenario.get(`/anuncios/${antigo}`)).json<{ publicadoEm: string }>();
     // Act: tentar mudar o tipo não tem efeito.
     const resposta = await editar(aparelho, antigo, {
@@ -113,7 +114,7 @@ describe('CA-47 o anunciante edita o próprio anúncio', () => {
     const cenario = await cenarioDePublicacao();
     const { aparelho } = await usuarioComAceite(cenario);
     const fotos = await Promise.all([100, 200, 300].map((largura) => imagem({ largura, altura: 100 })));
-    const id = await publicar(aparelho, await novoEnvio({}, { fotos }));
+    const id = await publicarAtivo(cenario, aparelho, await novoEnvio({}, { fotos }));
     const [primeira, , terceira] = (await proprioAnuncio(aparelho, id)).fotos;
     const chavesAntigas = (await cenario.lerFotos(id)).map((foto) => foto.chave);
     const edicao = await edicaoDe(aparelho, id);
