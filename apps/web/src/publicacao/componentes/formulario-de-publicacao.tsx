@@ -84,7 +84,7 @@ interface Props {
   inicial: Pick<EstadoDoFormulario, 'rascunho'> & Partial<Pick<EstadoDoFormulario, 'erros' | 'retomado' | 'cidadeAutomatica' | 'lugarDoCep'>>;
   passoInicial: Passo;
   /** O anúncio que está sendo editado. */
-  edicao?: { publicadoEm: Date };
+  edicao?: { publicadoEm: Date; emAnalise: boolean };
   /** O instante do servidor, para o texto servido e o do navegador saírem iguais. */
   agora: Date;
   enviar: Enviar;
@@ -740,7 +740,7 @@ export function FormularioDePublicacao(props: Props) {
         {!falhou && (
           <p id="consequencia" className="text-pretty">
             {editando
-              ? `${comFotoNova ? '' : 'As mudanças aparecem no anúncio assim que você salvar. '}A data e a posição na lista continuam as mesmas.`
+              ? `${comFotoNova || edicao.emAnalise ? '' : 'As mudanças aparecem no anúncio assim que você salvar. '}A data e a posição na lista continuam as mesmas.`
               : 'O anúncio aparece na lista depois que conferirmos as fotos. Depois, você ainda pode corrigi-lo.'}
           </p>
         )}

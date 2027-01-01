@@ -286,3 +286,20 @@ test(
     await expect(principal(page)).not.toContainText(titulo);
   },
 );
+
+test('CA-107 editar um anúncio Em análise não promete mudança ao salvar', async ({ page, context }) => {
+  const sistema = await sistemaDeModeracao();
+  const conta = await sistema.gravarConta({ aceitouTermos: true });
+  const titulo = 'Gato perdido na Pituba';
+  await sistema.inserirAnuncio(
+    { titulo, estado: 'em_analise', fotos: 1, contato: { nome: 'Joana', whatsapp: '+5571999990000' } },
+    conta.id,
+  );
+
+  await entrarComo(sistema, context, conta.id);
+  await page.goto(CAMINHO_DOS_MEUS_ANUNCIOS);
+  await item(page, titulo).getByRole('link', { name: /^Editar/ }).click();
+
+  await expect(principal(page)).toContainText('A data e a posição na lista continuam as mesmas.');
+  await expect(principal(page)).not.toContainText('assim que você salvar');
+});
