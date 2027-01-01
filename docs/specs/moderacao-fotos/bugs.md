@@ -11,7 +11,7 @@ Nenhum bug aberto contra a spec. Ficam registrados, sem correção:
 
 ## Testes
 
-- Instáveis com a máquina carregada: CA-45 (armazenamento sem responder), CA-60 (`carga-de-ceps`, 2 vezes) e o E2E "CA-96 foto retida" no desktop (1 em 3; suspeita de corrida de cookies no próprio teste, não confirmada).
+- Instáveis com a máquina carregada: CA-45 (armazenamento sem responder), CA-60 (`carga-de-ceps`, 2 vezes). O E2E "CA-96 foto retida" foi corrigido depois da etapa 06: um GET em voo da conta anterior renovava o cookie por cima do da nova; o teste agora sai da página antes de trocar de conta (10 de 10).
 - `popularVolume` (`test/suporte/busca.ts`) insere fotos sem `verificacao`.
 - Sem E2E permanente: "Ver mais", falhas da fila, decisão recusada ou sem confirmação.
 - Não conferido com leitor de tela real.
