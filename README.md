@@ -139,5 +139,5 @@ Concluída: `gerir-anuncio`, lista dos próprios anúncios e encerramento com de
 
 Concluída: `contato-auditoria`, pedido de contato com limite, auditoria e lista de quem pediu ([`ESTADO.md`](docs/specs/contato-auditoria/ESTADO.md)). Faltam as conferências com leitor de tela e de contraste ([`bugs.md`](docs/specs/contato-auditoria/bugs.md)).
 
-Em andamento: `moderacao-fotos`, verificação automática das fotos e fila do administrador ([`ESTADO.md`](docs/specs/moderacao-fotos/ESTADO.md)). A implementação está pronta; faltam os gates e o merge.
+Em andamento: `moderacao-fotos`, verificação automática das fotos e fila do administrador ([`ESTADO.md`](docs/specs/moderacao-fotos/ESTADO.md)). A implementação está pronta e os gates passaram; faltam o PR e o merge.
 <!-- sd:fim:status -->

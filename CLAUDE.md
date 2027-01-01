@@ -14,7 +14,7 @@ Contexto único ("single-context"): `GLOSSARY.md` e `docs/adr/` na raiz. Ver `do
 
 ## Resumo
 <!-- sd:inicio:resumo -->
-PWA em pt-BR para divulgar pets perdidos, encontrados e para doação, buscar por proximidade e obter o contato do anunciante com auditoria. Pronto: `listagem-publica` (lista, filtro por tipo e detalhe, sem conta), `autenticacao` (conta pelo Google, senha, termos, Perfil e auditoria; login com o Google real não conferido, issue 45) e `publicar-pet` (publicar com fotos e localização do aparelho, limite por conta, editar o próprio anúncio), `endereco-por-cep` (publicar e editar pelo CEP, pela cidade ou pelo aparelho; conferência de 30 CEPs no mapa pendente, issue 80) `busca-por-raio` (sem conta, filtrar por distância a partir do aparelho ou de um CEP, com a distância na lista e no detalhe) `gerir-anuncio` ("Meus anúncios" e encerramento com desfecho) e `contato-auditoria` (pedir o contato com conta, limite por conta, "Quem pediu o contato" e auditoria). Ainda não há moderação, alertas nem PWA.
+PWA em pt-BR para divulgar pets perdidos, encontrados e para doação, buscar por proximidade e obter o contato do anunciante com auditoria. Pronto: `listagem-publica` (lista, filtro por tipo e detalhe, sem conta), `autenticacao` (conta pelo Google, senha, termos, Perfil e auditoria; login com o Google real não conferido, issue 45) e `publicar-pet` (publicar com fotos e localização do aparelho, limite por conta, editar o próprio anúncio), `endereco-por-cep` (publicar e editar pelo CEP, pela cidade ou pelo aparelho; conferência de 30 CEPs no mapa pendente, issue 80) `busca-por-raio` (sem conta, filtrar por distância a partir do aparelho ou de um CEP, com a distância na lista e no detalhe) `gerir-anuncio` ("Meus anúncios" e encerramento com desfecho) e `contato-auditoria` (pedir o contato com conta, limite por conta, "Quem pediu o contato" e auditoria) e `moderacao-fotos` (as fotos são verificadas por fila antes de o anúncio ir ao ar, cobertura de foto sensível e fila do administrador com liberar e suspender). Ainda não há alertas nem PWA; da moderação, só a das fotos.
 <!-- sd:fim:resumo -->
 
 ## Stack e arquitetura
@@ -24,11 +24,12 @@ Node 24 · pnpm 12 · TypeScript 6.0:
 - Frontend: Next.js 16 (porta 3000) · Tailwind 4
 - Contratos: esquemas Zod 4 em `packages/contracts`
 - Dados: PostgreSQL 18 com PostGIS · Drizzle 0.45 · fotos em armazenamento S3 (LocalStack 4.12 em dev e CI)
+- Fila: Redis 8 com BullMQ, consumida por um worker à parte (`apps/api/src/worker.ts`); a verificação das fotos usa a OpenAI (simulada em dev e CI)
 - Conta: Better Auth (Google, sessão no banco)
 - CEP: tabela própria do CNEFE 2022, carregada por comando; o ViaCEP dá só rua e bairro
 - Testes: Vitest 5 · Testcontainers · Playwright
 - Execução: Docker Compose (infra por padrão, perfil `app` para tudo); CI no GitHub Actions
-- Decidido e ainda não implementado: Redis com BullMQ em um worker separado (em andamento em `moderacao-fotos`), PWA, fotos no R2, deploy em um VPS com web e API em subdomínios (adiado: por ora, só local)
+- Decidido e ainda não implementado: PWA, fotos no R2, deploy em um VPS com web e API em subdomínios (adiado: por ora, só local)
 - Estilo arquitetural: monólito modular em níveis. Decisões e motivos ficam em `docs/adr/`.
 <!-- sd:fim:stack -->
 
