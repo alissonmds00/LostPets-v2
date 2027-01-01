@@ -23,13 +23,13 @@ describe('CA-53 só o anunciante vê o próprio anúncio', () => {
     const visto = await proprioAnuncio(aparelho, id);
     // Assert: a lista de chaves é exata, para nada mais sair.
     const { localizacao: _localizacao, ...enviados } = novosDados();
-    const publico = (await cenario.get(`/anuncios/${id}`)).json<{ fotos: string[]; publicadoEm: string }>();
+    const publico = (await cenario.get(`/anuncios/${id}`)).json<{ fotos: { url: string }[]; publicadoEm: string }>();
     expect(visto).toEqual({
       ...enviados,
       contato: enviados.contato,
       origemDoPonto: 'aparelho',
       id,
-      fotos: publico.fotos.map((url) => ({ id: expect.any(String), url })),
+      fotos: publico.fotos.map(({ url }) => ({ id: expect.any(String), url })),
       publicadoEm: publico.publicadoEm,
       estado: 'ativo',
       podeEditar: true,

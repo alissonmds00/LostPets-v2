@@ -11,6 +11,8 @@ export const itemDaListaSchema = z.object({
   especie: especieSchema,
   /** URL absoluta da foto de menor ordem. */
   fotoPrincipal: z.url(),
+  /** A foto principal tem violência: a lista mostra o motivo no lugar dela (CA-97). */
+  fotoPrincipalCoberta: z.boolean(),
   bairro: z.string(),
   cidade: z.string(),
   uf: z.string(),

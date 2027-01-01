@@ -286,7 +286,9 @@ const DISTANCIAS = [
 ];
 
 /** O que as leituras públicas devolvem hoje para o anúncio de `anuncioEm`. */
-const CAMPOS_DO_ITEM = ['bairro', 'cidade', 'dataDoOcorrido', 'especie', 'fotoPrincipal', 'id', 'publicadoEm', 'tipo', 'titulo', 'uf'];
+const CAMPOS_DO_ITEM = [
+  'bairro', 'cidade', 'dataDoOcorrido', 'especie', 'fotoPrincipal', 'fotoPrincipalCoberta', 'id', 'publicadoEm', 'tipo', 'titulo', 'uf',
+];
 const CAMPOS_DO_DETALHE = ['bairro', 'cidade', 'dataDoOcorrido', 'descricao', 'especie', 'fotos', 'id', 'publicadoEm', 'tipo', 'titulo', 'uf'];
 
 describe('CA-71 distância aproximada', () => {

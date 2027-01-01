@@ -36,7 +36,7 @@ export function TelaDetalhe({ anuncio, seu }: { anuncio: DetalheDoAnuncio; seu: 
         </div>
         <div className="lg:col-start-1 lg:row-span-2 lg:row-start-1">
           <div className="lg:sticky lg:top-6">
-            <Galeria fotos={anuncio.fotos} descricao={descricaoDaFoto(anuncio)} especie={anuncio.especie} />
+            <Galeria fotos={anuncio.fotos} descricao={descricaoDaFoto(anuncio)} especie={anuncio.especie} doAnunciante={seu !== null} />
           </div>
         </div>
         <div className="max-w-texto px-4 pt-6 md:px-0 lg:col-start-2 lg:row-start-2">

@@ -45,7 +45,7 @@ export class DetalheConsulta {
     const { metros, origemDoPonto, ...linha } = encontrado;
 
     const fotos = await this.banco
-      .select({ chave: anuncioFoto.chave })
+      .select({ chave: anuncioFoto.chave, verificacao: anuncioFoto.verificacao })
       .from(anuncioFoto)
       .where(eq(anuncioFoto.anuncioId, id))
       .orderBy(asc(anuncioFoto.ordem));
@@ -56,7 +56,10 @@ export class DetalheConsulta {
       ...(informados as Partial<DetalheDoAnuncio>),
       publicadoEm: linha.publicadoEm?.toISOString(),
       distancia: distanciaPublica(metros, origemDoPonto),
-      fotos: fotos.map(({ chave }) => urlDaFoto(this.config.FOTOS_URL_BASE, chave)),
+      fotos: fotos.map(({ chave, verificacao }) => ({
+        url: urlDaFoto(this.config.FOTOS_URL_BASE, chave),
+        coberta: verificacao === 'coberta',
+      })),
     };
   }
 }

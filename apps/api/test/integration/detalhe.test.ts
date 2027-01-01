@@ -70,8 +70,8 @@ describe('CA-07 dados públicos do detalhe', () => {
       dataDoOcorrido: '2026-01-14',
       publicadoEm: '2026-01-15T12:00:00.000Z',
     });
-    expect(detalhe.fotos.map((url) => url.split('/').at(-1))).toEqual(['a.jpg', 'b.jpg', 'c.jpg']);
-    expect(detalhe.fotos.every((url) => /^https?:\/\//.test(url))).toBe(true);
+    expect(detalhe.fotos.map(({ url }) => url.split('/').at(-1))).toEqual(['a.jpg', 'b.jpg', 'c.jpg']);
+    expect(detalhe.fotos.every(({ url, coberta }) => /^https?:\/\//.test(url) && coberta === false)).toBe(true);
   });
 
   test('CA-07 campo opcional não informado não aparece na resposta', async () => {

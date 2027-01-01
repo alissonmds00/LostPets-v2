@@ -68,7 +68,7 @@ export function Conferencia(props: Props) {
 
           {anuncio.fotos.length > 0 && (
             <div className="md:[&_section>div]:px-4">
-              <Galeria key={anuncio.fotos.join()} fotos={anuncio.fotos} descricao={descricaoDaFoto(anuncio)} especie={anuncio.especie} />
+              <Galeria key={anuncio.fotos.map(({ url }) => url).join()} fotos={anuncio.fotos} descricao={descricaoDaFoto(anuncio)} especie={anuncio.especie} />
             </div>
           )}
           <div className="border-b border-linha px-4 py-1">
@@ -172,7 +172,7 @@ function comoFicara(r: Rascunho, publicadoEm: Date): DetalheDoAnuncio {
     titulo: tituloDoRascunho(r).trim(),
     descricao: r.descricao.trim(),
     especie: r.especie ?? 'outro',
-    fotos: r.fotos.map((foto) => foto.url),
+    fotos: r.fotos.map(({ url }) => ({ url, coberta: false })),
     bairro: r.bairro.trim(),
     cidade: r.cidade,
     uf: r.uf,

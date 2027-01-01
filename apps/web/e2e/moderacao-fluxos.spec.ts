@@ -215,9 +215,8 @@ test.skip(
   },
 );
 
-test.skip(
+test(
   'CA-97 CA-98 a foto coberta na lista, revelada no detalhe e fora da prévia do link',
-  pendente('pendente: CA-97', 'pendente: CA-98'),
   async ({ page, request }) => {
     // Arrange: um anúncio com a principal coberta e outro com todas cobertas.
     const sistema = await sistemaDeModeracao();
@@ -229,13 +228,25 @@ test.skip(
     // Act e assert: CA-97, na lista o toque abre o anúncio; no detalhe, revela.
     await page.goto('/');
     const cartao = principal(page).getByRole('link', { name: /Cão ferido na estrada/ });
-    await expect(cartao).toContainText(TEXTO.fotoCoberta);
+    // O link é só o título: o motivo fica no cartaz em volta dele.
+    await expect(principal(page).getByRole('article').filter({ hasText: 'Cão ferido na estrada' })).toContainText(TEXTO.fotoCoberta);
     await cartao.click();
     await expect(page).toHaveURL(new RegExp(`/anuncios/${parcial}$`));
     const revelar = principal(page).getByRole('button', { name: TEXTO.revelar });
     await expect(revelar).toHaveCount(1);
+    await expect(principal(page).locator(`img[src*="${coberta}"]`)).toHaveCount(0);
+    await revelar.press('Enter');
+    await expect(revelar).toHaveCount(0);
+    await expect(principal(page).getByRole('group', { name: 'Foto revelada' })).toBeFocused();
+    await expect(principal(page).locator(`img[src*="${coberta}"]`)).toBeVisible();
+    // Cobrir de novo devolve o foco ao botão; agora, por toque.
+    await acao(page, 'Cobrir a foto de novo').click();
+    await expect(revelar).toBeFocused();
     await revelar.click();
     await expect(revelar).toHaveCount(0);
+    // A escolha não é guardada.
+    await page.reload();
+    await expect(revelar).toHaveCount(1);
 
     // CA-98: o HTML cru, como o robô de prévia lê.
     const cabeca = async (id: string) => {

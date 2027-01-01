@@ -10,7 +10,7 @@ export function urlDaFoto(urlBase: string, chave: string | null): string {
 /** A de menor ordem, para juntar com `innerJoinLateral` a uma consulta de `anuncio`. */
 export const fotoPrincipalDoAnuncio = (banco: Banco) =>
   banco
-    .select({ chave: anuncioFoto.chave })
+    .select({ chave: anuncioFoto.chave, verificacao: anuncioFoto.verificacao })
     .from(anuncioFoto)
     .where(eq(anuncioFoto.anuncioId, anuncio.id))
     .orderBy(anuncioFoto.ordem)

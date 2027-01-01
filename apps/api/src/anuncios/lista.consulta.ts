@@ -37,6 +37,7 @@ export class ListaConsulta {
         publicadoEm: anuncio.publicadoEm,
         publicadoEmExato,
         chaveDaFoto: fotoPrincipal.chave,
+        verificacaoDaFoto: fotoPrincipal.verificacao,
         ...colunasDaDistancia(ponto),
       })
       .from(anuncio)
@@ -60,9 +61,10 @@ export class ListaConsulta {
     const ultima = linhas.length > limite ? parte.at(-1) : undefined;
 
     return {
-      itens: parte.map(({ chaveDaFoto, dataDoOcorrido, publicadoEm, publicadoEmExato: _, metros, origemDoPonto, ...linha }) => ({
+      itens: parte.map(({ chaveDaFoto, verificacaoDaFoto, dataDoOcorrido, publicadoEm, publicadoEmExato: _, metros, origemDoPonto, ...linha }) => ({
         ...linha,
         fotoPrincipal: urlDaFoto(this.config.FOTOS_URL_BASE, chaveDaFoto),
+        fotoPrincipalCoberta: verificacaoDaFoto === 'coberta',
         dataDoOcorrido: dataDoOcorrido ?? undefined,
         publicadoEm: publicadoEm?.toISOString(),
         distancia: distanciaPublica(metros, origemDoPonto),
