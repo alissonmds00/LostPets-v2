@@ -28,8 +28,8 @@ Cada feature é uma fatia vertical que passa pelos moldes 01 a 08 do [guia](../w
 | # | Slug | O que entrega | Requisitos | Depende de | Status |
 |---|---|---|---|---|---|
 | 8 | `contato-auditoria` | Ver contato, limites e quem pediu | RF-15 a RF-17, RF-25 | 4 | concluída |
-| 9 | `moderacao-fotos` | Redis e BullMQ, verificação pela OpenAI, reconciliação e fila do administrador | RF-18, RF-19 | 4 | a fazer |
-| 10 | `denuncias` | Denunciar anúncio ou usuário e suspender | RF-20, RF-21 | 8, 9 | a fazer |
+| 9 | `moderacao-fotos` | Redis e BullMQ, verificação pela OpenAI, reconciliação e fila do administrador | RF-18, RF-19, RF-21 (só liberar e suspender o anúncio) | 4 | em andamento |
+| 10 | `denuncias` | Denunciar anúncio ou usuário, suspender a conta e devolver ao ar um anúncio Suspenso | RF-20, RF-21 | 8, 9 | a fazer |
 
 ## Marco 4: avisos
 

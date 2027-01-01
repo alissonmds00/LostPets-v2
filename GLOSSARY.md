@@ -144,6 +144,18 @@ _Avoid_: solicitação, clique, lead
 
 ### Confiança e avisos
 
+**Verificação**:
+Conferência automática de uma foto antes de ela aparecer ao público. Aprova, cobre ou retém a foto.
+_Avoid_: moderação automática, validação, filtro
+
+**Foto coberta**:
+Foto com violência, como a de um pet ferido, que só aparece a quem escolhe vê-la. Não impede o anúncio de ficar Ativo.
+_Avoid_: foto borrada, censurada, sensível
+
+**Foto retida**:
+Foto que a verificação barrou e que mantém o anúncio Em análise até o administrador decidir ou o anunciante removê-la.
+_Avoid_: reprovada, bloqueada, suspensa
+
 **Denúncia**:
 Relato de um usuário sobre abuso em um anúncio ou de outro usuário, avaliado pelo administrador. Não é um estado do anúncio: um anúncio denunciado pode continuar ativo.
 _Avoid_: report, reclamação

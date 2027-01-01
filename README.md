@@ -134,4 +134,6 @@ Concluída: `busca-por-raio`, filtro por distância, sem conta ([`ESTADO.md`](do
 Concluída: `gerir-anuncio`, lista dos próprios anúncios e encerramento com desfecho ([`ESTADO.md`](docs/specs/gerir-anuncio/ESTADO.md)).
 
 Concluída: `contato-auditoria`, pedido de contato com limite, auditoria e lista de quem pediu ([`ESTADO.md`](docs/specs/contato-auditoria/ESTADO.md)). Faltam as conferências com leitor de tela e de contraste ([`bugs.md`](docs/specs/contato-auditoria/bugs.md)).
+
+Em andamento: `moderacao-fotos`, verificação automática das fotos e fila do administrador ([`ESTADO.md`](docs/specs/moderacao-fotos/ESTADO.md)). Só a descoberta está pronta.
 <!-- sd:fim:status -->

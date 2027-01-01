@@ -383,6 +383,24 @@ O código está em `apps/web/src/contato/componentes/`; os textos que mudam com 
 
 **Quantidade de pedidos.** Um link de texto com a própria quantidade: "Nenhum pedido de contato", "1 pedido de contato", "24 pedidos de contato". Sem a contagem, o link diz "Quem pediu o contato", sem mensagem de erro. Em "Este anúncio é seu", fica logo abaixo da frase do contato; em "Meus anúncios", sob o estado, em todos os estados. Nunca é selo, número em destaque nem cor.
 
+### Componentes da moderação de fotos
+
+Protótipo da `moderacao-fotos`, aprovado em 2027-01-01; código em `apps/web/src/app/prototipo/moderacao-fotos/`. Não há token novo.
+
+**Foto coberta (`cobertura`, `foto-coberta`).** Um papel colado no lugar da foto: 4:3, superfície cinza com borda de 2 px em tinta e texto alinhado embaixo, à esquerda. Diz "Foto coberta" em letra de cartaz, o motivo ("Pode mostrar um ferimento ou outra cena forte.") e como ver. A borda a distingue da foto que não carregou. Sem imagem borrada nem ícone, e a foto só é pedida ao servidor depois de revelada. No detalhe, "Ver a foto", e tocar em qualquer ponto revela; na lista, "Abra o anúncio para ver", sem botão, porque o cartaz inteiro é o link. Revelada, a foto recebe o foco, e "Cobrir a foto de novo" fica abaixo dela. A escolha não é guardada.
+
+**Foto coberta para quem anunciou.** Aberta, com o aviso "Os outros veem esta foto coberta" abaixo, só no anúncio Ativo.
+
+**Espera (`espera`).** Página em duas partes: o que está acontecendo e, com a barra de andamento, o cartaz pequeno do anúncio e "Você pode sair desta tela". "Ver meus anúncios" é secundário enquanto confere e principal quando demora ou a consulta falha. Nenhum texto cita retenção, foto específica ou motivo.
+
+**Em análise para o anunciante.** Um texto só: "Estamos conferindo as fotos. Ainda não aparece para ninguém." Na edição, um comunicado de informação acima do formulário; em anúncio no ar, ele avisa que foto nova o tira do ar por um tempo.
+
+**Menu do administrador.** Uma linha própria sob o cabeçalho, em todas as larguras, porque em 390 px ele já está cheio. Um link de texto com a quantidade, como nos pedidos de contato: "Nenhum anúncio para decidir", "1 anúncio para decidir", "22 anúncios para decidir"; sem a contagem, "Anúncios para decidir". Nunca selo nem cor.
+
+**Item da fila (`item-da-fila`).** Um só aberto por vez, a começar pelo que espera há mais tempo; os outros são uma linha com tipo, título, motivo, espera e "Analisar", sem foto. Aberto: a faixa do cartaz com "Espera há 3 horas" no lugar do tempo; o motivo em negrito; as fotos, cada uma com o resultado em texto e a marcação "Cobrir para o público"; os textos e a decisão. A frase acima de "Liberar anúncio" diz quantas fotos vão cobertas e quais ainda não foram vistas. A foto retida e a que ainda não tem resultado usam a mesma cobertura, com "Foto retida" e "Foto não conferida": nenhuma das duas aparece sem um toque. Liberar sem ter visto uma delas é permitido, com o aviso.
+
+**Confirmação da suspensão.** Toma o lugar dos botões, sem janela: a pergunta, a consequência com "Ainda não há volta" em negrito, "Suspender anúncio" e "Cancelar", que devolve o foco. Depois de decidir, um comunicado no alto cita o título e recebe o foco, o item sai, e o seguinte abre.
+
 ## 6. Do's and Don'ts
 
 ### Do:
