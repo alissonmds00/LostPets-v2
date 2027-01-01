@@ -29,7 +29,8 @@ const COBERTA_NA_FILA: Partial<Record<Verificacao, { titulo: string; texto: stri
 };
 
 function tempoDeEspera(desde: string, agora: Date): string {
-  const minutos = Math.floor((agora.getTime() - Date.parse(desde)) / 60_000);
+  // O que veio em "Ver mais" pode ser mais novo que o `agora` da página.
+  const minutos = Math.max(0, Math.floor((agora.getTime() - Date.parse(desde)) / 60_000));
   const [n, um, varios] =
     minutos < 60
       ? [minutos, 'minuto', 'minutos']

@@ -106,8 +106,7 @@ describe('CA-101 a fila traz o que precisa do administrador', () => {
     for (const trecho of proibidos) expect(resposta.texto).not.toContain(trecho);
   });
 
-  test('CA-101 a edição com foto nova em anúncio já Em análise não reinicia a contagem', async ({ skip }) => {
-    skip('pendente: CA-101');
+  test('CA-101 a edição com foto nova em anúncio já Em análise não reinicia a contagem', async () => {
     // Arrange
     const { admin, dono, emAnalise } = await preparar();
     const { id } = await emAnalise(['pendente'], ATRASADO);
@@ -123,8 +122,7 @@ describe('CA-101 a fila traz o que precisa do administrador', () => {
     expect(idsDaFila(await lerFila(admin.aparelho))).toEqual([id]);
   });
 
-  test('CA-101 a foto nova em anúncio Ativo conta os 10 minutos da edição', async ({ skip }) => {
-    skip('pendente: CA-101');
+  test('CA-101 a foto nova em anúncio Ativo conta os 10 minutos da edição', async () => {
     // Arrange: publicado há muito tempo e no ar.
     const { cenario, admin, dono } = await preparar();
     const id = await publicar(dono.aparelho, await novoEnvio({}, { fotos: [await foto(COMUM.primeira)] }));
@@ -165,8 +163,7 @@ describe('CA-101 a fila traz o que precisa do administrador', () => {
     return partes;
   }
 
-  test('CA-101 45 itens, com vários no mesmo instante, vêm em 20, 20 e 5 sem repetir nem pular', async ({ skip }) => {
-    skip('pendente: CA-101');
+  test('CA-101 45 itens, com vários no mesmo instante, vêm em 20, 20 e 5 sem repetir nem pular', async () => {
     // Arrange
     const { admin, emAnalise } = await preparar();
     const ids = await quarentaECinco(emAnalise);
@@ -181,8 +178,7 @@ describe('CA-101 a fila traz o que precisa do administrador', () => {
     expect(await quantidade(admin.aparelho)).toBe(45);
   });
 
-  test('CA-101 itens que saem entre duas partes não fazem repetir nem pular', async ({ skip }) => {
-    skip('pendente: CA-101');
+  test('CA-101 itens que saem entre duas partes não fazem repetir nem pular', async () => {
     // Arrange
     const { cenario, admin, emAnalise } = await preparar();
     await quarentaECinco(emAnalise);
@@ -220,8 +216,7 @@ describe('CA-101 a fila traz o que precisa do administrador', () => {
     esperarRecusa(resposta, 400, 'requisicao_invalida');
   });
 
-  test('CA-101 RNF-35 com 10 mil anúncios, a fila responde em até 300 ms no p95', async ({ skip }) => {
-    skip('pendente: CA-101');
+  test('CA-101 RNF-35 com 10 mil anúncios, a fila responde em até 300 ms no p95', async () => {
     // Arrange
     const { admin, emAnalise } = await preparar();
     const { id } = await emAnalise(['retida']);
@@ -237,8 +232,7 @@ describe('CA-101 a fila traz o que precisa do administrador', () => {
     expect(duracoes.sort((a, b) => a - b)[18]).toBeLessThanOrEqual(300);
   }, 120_000);
 
-  test('CA-101 com o banco fora do ar, listar e contar respondem 503', async ({ skip }) => {
-    skip('pendente: CA-101');
+  test('CA-101 com o banco fora do ar, listar e contar respondem 503', async () => {
     // Arrange
     const { cenario, admin } = await preparar();
     await cenario.derrubarBanco();
@@ -336,6 +330,15 @@ describe('CA-104 só o administrador vê a fila e decide', () => {
     // Assert
     esperarRecusa(resposta, 403, 'origem_recusada');
     expect(await cenario.despejarAnuncios()).toBe(antes);
+  });
+
+  test('CA-104 só a própria conta diz se é de administrador, o que o menu usa', async () => {
+    // Arrange
+    const { admin, dono } = await preparar();
+    // Act
+    const contas = await Promise.all([admin, dono].map(({ aparelho }) => aparelho.get('/conta')));
+    // Assert
+    expect(contas.map((resposta) => resposta.json<{ administrador: boolean }>().administrador)).toEqual([true, false]);
   });
 
   test('CA-104 o papel retirado com a sessão aberta vale no pedido seguinte', async () => {

@@ -11,6 +11,8 @@ export const propriaContaSchema = z.object({
   jaAceitouAntes: z.boolean(),
   /** A sessão foi aberta com o Google há até 10 minutos. */
   loginRecenteComGoogle: z.boolean(),
+  /** Tem o papel de administrador: o menu mostra a fila (CA-104). */
+  administrador: z.boolean(),
 });
 
 export type PropriaConta = z.infer<typeof propriaContaSchema>;
