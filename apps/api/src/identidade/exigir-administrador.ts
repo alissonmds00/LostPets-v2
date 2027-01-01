@@ -1,9 +1,8 @@
-import type { IncomingMessage } from 'node:http';
 import { Inject, Injectable, NotFoundException, type CanActivate, type ExecutionContext } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
 import { BANCO, type Banco } from '../banco/banco.module.js';
 import { conta } from './esquema.js';
-import { SessoesComAceite } from './exigir-aceite.js';
+import { SessoesComAceite, type PedidoComConta } from './exigir-aceite.js';
 import { Sessoes } from './sessao.js';
 
 /** O papel, lido do banco a cada pedido. */
@@ -14,7 +13,7 @@ export async function ehAdministrador(banco: Banco, contaId: string): Promise<bo
 
 /**
  * Sem sessão ou sem o papel, lido do banco a cada pedido, o endereço não existe (CA-104). Vem antes de qualquer outra
- * guarda, para nenhuma recusa dela contar o contrário.
+ * guarda, para nenhuma recusa dela contar o contrário. Como `ExigirAceite`, deixa a conta no pedido.
  */
 @Injectable()
 export class ExigirAdministrador implements CanActivate {
@@ -25,10 +24,12 @@ export class ExigirAdministrador implements CanActivate {
   ) {}
 
   async canActivate(contexto: ExecutionContext): Promise<boolean> {
-    const atual = await this.sessoes.atual(contexto.switchToHttp().getRequest<IncomingMessage>().headers);
+    const pedido = contexto.switchToHttp().getRequest<PedidoComConta>();
+    const atual = await this.sessoes.atual(pedido.headers);
     if (!atual) throw new NotFoundException();
     if (!(await ehAdministrador(this.banco, atual.conta.id))) throw new NotFoundException();
     await this.comAceite.exigirDaConta(atual.conta.id);
+    pedido.conta = atual.conta;
     return true;
   }
 }

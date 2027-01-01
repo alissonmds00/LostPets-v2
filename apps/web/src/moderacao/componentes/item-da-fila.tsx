@@ -1,12 +1,14 @@
 'use client';
 
-import type { ItemDaFila } from '@lost-pets/contracts';
-import { useEffect, useRef, useState } from 'react';
+import type { ItemDaFila, PedidoDeLiberacao } from '@lost-pets/contracts';
+import { useEffect, useId, useRef, useState } from 'react';
 import { botao } from '@/anuncios/componentes/botao';
 import { DadosDoAnuncio } from '@/anuncios/componentes/dados-do-anuncio';
 import { FUNDO_DO_TIPO } from '@/anuncios/componentes/estilo-do-tipo';
 import { FotoCobrivel } from '@/anuncios/componentes/foto-coberta';
 import { ROTULO_DO_TIPO } from '@/anuncios/rotulos';
+import { BotaoDeAcao } from '@/identidade/componentes/botao-de-acao';
+import { Comunicado } from '@/identidade/componentes/comunicado';
 
 type Verificacao = ItemDaFila['fotos'][number]['verificacao'];
 
@@ -28,6 +30,11 @@ const COBERTA_NA_FILA: Partial<Record<Verificacao, { titulo: string; texto: stri
   pendente: { titulo: 'Foto não conferida', texto: 'A verificação não terminou, e a foto pode ter conteúdo impróprio.' },
 };
 
+const emLista = new Intl.ListFormat('pt-BR');
+
+export const fotosCobertas = (n: number) =>
+  n === 0 ? 'sem foto coberta' : n === 1 ? 'com 1 foto coberta' : `com ${n} fotos cobertas`;
+
 function tempoDeEspera(desde: string, agora: Date): string {
   // O que veio em "Ver mais" pode ser mais novo que o `agora` da página.
   const minutos = Math.max(0, Math.floor((agora.getTime() - Date.parse(desde)) / 60_000));
@@ -45,14 +52,26 @@ interface Props {
   agora: Date;
   aberto: boolean;
   onAbrir: () => void;
+  onLiberar: (fotos: PedidoDeLiberacao['fotos']) => void;
+  /** Uma decisão, deste ou de outro item, está em curso. */
+  parado: boolean;
+  /** A última decisão deste item não deu certo. */
+  falhou: boolean;
 }
 
 /** Um só fica aberto por vez; os outros são uma linha, sem foto, para nada forte aparecer de surpresa. */
-export function ItemDaFilaDoAdministrador({ item, agora, aberto, onAbrir }: Props) {
+export function ItemDaFilaDoAdministrador({ item, agora, aberto, onAbrir, onLiberar, parado, falhou }: Props) {
   const { tipo, titulo, motivo, fotos } = item;
   const [vistas, setVistas] = useState<string[]>([]);
+  /** Só o que o administrador mudou: o resto segue o resultado automático. */
+  const [marcas, setMarcas] = useState<Record<string, boolean>>({});
+  const efeito = useId();
   const cabeca = useRef<HTMLHeadingElement>(null);
   const espera = tempoDeEspera(item.emAnaliseDesde, agora);
+  const estaCoberta = ({ id, verificacao }: ItemDaFila['fotos'][number]) => marcas[id] ?? verificacao === 'coberta';
+  const estaVista = ({ id, verificacao }: ItemDaFila['fotos'][number]) =>
+    !(verificacao in COBERTA_NA_FILA) || vistas.includes(id);
+  const naoVistas = fotos.flatMap((foto, i) => (estaVista(foto) ? [] : [String(i + 1)]));
 
   // O botão some ao abrir: o foco vai para o título. O que já vem aberto não o recebe.
   const abriu = useRef(false);
@@ -75,7 +94,9 @@ export function ItemDaFilaDoAdministrador({ item, agora, aberto, onAbrir }: Prop
         </div>
         <button
           type="button"
+          aria-disabled={parado || undefined}
           onClick={() => {
+            if (parado) return;
             abriu.current = true;
             onAbrir();
           }}
@@ -110,23 +131,35 @@ export function ItemDaFilaDoAdministrador({ item, agora, aberto, onAbrir }: Prop
           aria-label="Fotos do anúncio"
           className={`mt-5 grid gap-x-6 gap-y-7 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:self-start ${fotos.length > 1 ? 'sm:grid-cols-2' : ''}`}
         >
-          {fotos.map(({ id, url, verificacao }, i) => (
-            <li key={id}>
+          {fotos.map((foto, i) => (
+            <li key={foto.id}>
               <div className="-mx-4 sm:mx-0">
                 <FotoCobrivel
-                  url={url}
+                  url={foto.url}
                   descricao={`Foto ${i + 1} de ${fotos.length}: ${titulo}`}
                   especie="outro"
-                  {...COBERTA_NA_FILA[verificacao]}
-                  revelada={!(verificacao in COBERTA_NA_FILA) || vistas.includes(id)}
-                  onRevelar={() => setVistas([...vistas, id])}
+                  {...COBERTA_NA_FILA[foto.verificacao]}
+                  revelada={estaVista(foto)}
+                  onRevelar={() => setVistas([...vistas, foto.id])}
                   numero={i + 1}
                 />
               </div>
               <p className="mt-2">
                 <strong className="font-bold">{i === 0 ? 'Foto 1, a principal.' : `Foto ${i + 1}.`}</strong>{' '}
-                {RESULTADO[verificacao]}
+                {RESULTADO[foto.verificacao]}
               </p>
+              <label className="flex min-h-11 w-fit cursor-pointer items-center gap-3 font-bold has-aria-disabled:cursor-default has-aria-disabled:text-tinta-suave">
+                <input
+                  type="checkbox"
+                  checked={estaCoberta(foto)}
+                  aria-disabled={parado || undefined}
+                  onChange={(evento) => !parado && setMarcas({ ...marcas, [foto.id]: evento.target.checked })}
+                  className="size-6 shrink-0 accent-tinta"
+                />
+                <span>
+                  Cobrir<span className="sr-only"> a foto {i + 1}</span> para o público
+                </span>
+              </label>
             </li>
           ))}
         </ul>
@@ -142,6 +175,35 @@ export function ItemDaFilaDoAdministrador({ item, agora, aberto, onAbrir }: Prop
                 ['Ponto de referência', item.pontoDeReferencia],
               ]}
             />
+          </div>
+
+          <div className="mt-7 max-w-texto">
+            {falhou && (
+              <div className="mb-5">
+                <Comunicado tipo="erro" titulo="Não foi possível liberar agora">
+                  <p>
+                    As suas marcações continuam aqui. Espere alguns segundos e tente de novo: se a decisão já tiver sido
+                    gravada, ela não se repete.
+                  </p>
+                </Comunicado>
+              </div>
+            )}
+            <p id={efeito} className="mb-4 text-pretty">
+              Ao liberar, o anúncio vai ao ar na hora, {fotosCobertas(fotos.filter(estaCoberta).length)}.
+              {naoVistas.length > 0 && (
+                <strong className="font-bold">
+                  {' '}
+                  Você ainda não viu {naoVistas.length === 1 ? 'a foto' : 'as fotos'} {emLista.format(naoVistas)}.
+                </strong>
+              )}
+            </p>
+            <BotaoDeAcao
+              onClick={() => onLiberar(fotos.map((foto) => ({ id: foto.id, coberta: estaCoberta(foto) })))}
+              andamento={parado && 'Liberando o anúncio…'}
+              aria-describedby={efeito}
+            >
+              {falhou ? 'Tentar de novo' : 'Liberar anúncio'}
+            </BotaoDeAcao>
           </div>
         </div>
       </div>

@@ -157,16 +157,8 @@ test(
   },
 );
 
-test.skip(
+test(
   'CA-96 CA-101 CA-102 CA-104 CA-106 CA-107 foto retida: o anunciante espera, e o administrador libera',
-  pendente(
-    'pendente: CA-96',
-    'pendente: CA-101',
-    'pendente: CA-102',
-    'pendente: CA-104',
-    'pendente: CA-106',
-    'pendente: CA-107',
-  ),
   async ({ page, context }) => {
     test.setTimeout(120_000);
     // Arrange: o relógio do navegador é controlado, para o minuto da espera não passar de verdade.

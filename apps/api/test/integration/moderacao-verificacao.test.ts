@@ -182,8 +182,7 @@ describe('CA-95 a edição só tira o anúncio do ar com foto nova', () => {
     expect(openai.recebidos()).toEqual([]);
   });
 
-  test('CA-95 CA-97 a foto coberta que fica continua coberta', async ({ skip }) => {
-    skip('pendente: CA-95');
+  test('CA-95 CA-97 a foto coberta que fica continua coberta', async () => {
     // Arrange
     const { cenario, openai, dono } = await cenarioDeModeracao();
     const id = await publicarCom(dono.aparelho, coberta.largura);

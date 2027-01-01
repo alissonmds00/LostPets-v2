@@ -33,6 +33,8 @@ export const codigoDeErroSchema = z.enum([
   'anuncio_proprio',
   /** A conta já pediu todos os contatos que podia no período. */
   'limite_de_contatos',
+  /** Saiu de Em análise, ou as fotos da decisão não são exatamente as atuais. */
+  'anuncio_mudou',
 ]);
 
 /** Formato de todo erro da API. Não leva detalhe interno. */

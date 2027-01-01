@@ -33,5 +33,5 @@ export default async function Pagina({ searchParams }: PageProps<'/moderacao'>) 
   if (fila === 'endereco-invalido') return <EnderecoDaFilaInvalido />;
   // Um cursor além do fim não quer dizer que a fila está vazia.
   if (fila.itens.length === 0 && cursor !== undefined) redirect(MODERACAO);
-  return <TelaDaFila pagina={fila} />;
+  return <TelaDaFila pagina={fila} cursor={cursor} />;
 }
