@@ -8,21 +8,22 @@ Quem perde ou encontra um pet precisa falar rápido com a pessoa certa, perto da
 
 ## Funcionalidades
 <!-- sd:inicio:funcionalidades -->
-Planejadas para o MVP. Já existem a consulta sem conta, com lista, filtro por tipo e detalhe, e a publicação com fotos e localização do aparelho, pelo CEP ou pela cidade, com edição do próprio anúncio, a lista dos próprios anúncios e o encerramento com desfecho, o filtro por distância, a partir do aparelho ou de um CEP, e o pedido de contato, com limite por conta, auditoria e a lista de quem pediu; os demais itens ainda não. Também já existe a conta: entrar com o Google ou com senha, aceitar os termos, editar o nome e sair:
+Planejadas para o MVP. Já existem a consulta sem conta, com lista, filtro por tipo e detalhe, e a publicação com fotos e localização do aparelho, pelo CEP ou pela cidade, com edição do próprio anúncio, a lista dos próprios anúncios e o encerramento com desfecho, o filtro por distância, a partir do aparelho ou de um CEP, o pedido de contato, com limite por conta, auditoria e a lista de quem pediu, e a verificação automática das fotos, com a fila do administrador; os demais itens ainda não. Também já existe a conta: entrar com o Google ou com senha, aceitar os termos, editar o nome e sair:
 
 - Consultar anúncios sem criar conta e filtrar por distância
 - Publicar com fotos, usando a localização do aparelho, o CEP ou a cidade
 - Obter o contato do anunciante, com limite de uso e auditoria
-- Denunciar anúncios e usuários, com moderação de fotos
+- Verificar as fotos automaticamente, com decisão do administrador nos casos retidos ou atrasados
+- Denunciar anúncios e usuários
 - Instalar no celular e receber alertas de novos anúncios na região
 - Excluir a conta, com regras de retenção claras
 <!-- sd:fim:funcionalidades -->
 
 ## Arquitetura
 <!-- sd:inicio:arquitetura -->
-Monólito modular: uma aplicação web em Next.js conversa com uma API em NestJS, planejada em sete módulos de domínio com dependência em um só sentido (hoje existem os de contato, anúncios, identidade, localização e auditoria). Os dados ficam no PostgreSQL, e tarefas demoradas vão passar por uma fila.
+Monólito modular: uma aplicação web em Next.js conversa com uma API em NestJS, planejada em sete módulos de domínio com dependência em um só sentido (hoje existem os de contato, moderação, anúncios, identidade, localização e auditoria). Os dados ficam no PostgreSQL. A verificação das fotos passa por uma fila no Redis, consumida por um worker, um processo à parte com a mesma imagem da API.
 
-Stack em uso: NestJS 12 · Next.js 16 e Tailwind 4 · PostgreSQL 18 com PostGIS e Drizzle · Better Auth · sharp · Docker Compose. A fila (Redis com BullMQ) chega com a feature que precisa dela.
+Stack em uso: NestJS 12 · Next.js 16 e Tailwind 4 · PostgreSQL 18 com PostGIS e Drizzle · Better Auth · sharp · Redis com BullMQ · Docker Compose. As fotos são verificadas pela API de moderação da OpenAI; em desenvolvimento e nos testes, uma simulada a substitui.
 As decisões, as alternativas consideradas e os tradeoffs estão em [`docs/adr/`](docs/adr/README.md).
 <!-- sd:fim:arquitetura -->
 
@@ -138,5 +139,5 @@ Concluída: `gerir-anuncio`, lista dos próprios anúncios e encerramento com de
 
 Concluída: `contato-auditoria`, pedido de contato com limite, auditoria e lista de quem pediu ([`ESTADO.md`](docs/specs/contato-auditoria/ESTADO.md)). Faltam as conferências com leitor de tela e de contraste ([`bugs.md`](docs/specs/contato-auditoria/bugs.md)).
 
-Em andamento: `moderacao-fotos`, verificação automática das fotos e fila do administrador ([`ESTADO.md`](docs/specs/moderacao-fotos/ESTADO.md)). Só a descoberta está pronta.
+Em andamento: `moderacao-fotos`, verificação automática das fotos e fila do administrador ([`ESTADO.md`](docs/specs/moderacao-fotos/ESTADO.md)). A implementação está pronta; faltam os gates e o merge.
 <!-- sd:fim:status -->
