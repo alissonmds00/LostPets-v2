@@ -111,6 +111,7 @@ async function publicarPelaTela(page: Page, context: BrowserContext, titulo: str
   await page.getByLabel('Nome de quem vai atender', { exact: true }).fill('Zuleica Sentinela');
   await page.getByLabel(/whatsapp/i).fill('71900000001');
   await acao(page, 'Continuar').click();
+  await expect(principal(page)).toContainText('O anúncio aparece na lista depois que conferirmos as fotos.');
   await principal(page).getByRole('button', { name: 'Publicar anúncio', exact: true }).click();
 }
 
