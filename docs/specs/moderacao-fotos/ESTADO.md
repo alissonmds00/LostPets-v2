@@ -20,7 +20,7 @@
 | 02 | Spec | ☑ | 2026-12-31 | issue 123; a partir daqui, os CAs valem como estão na spec; RNF-35 a RNF-38; mudam CA-11, CA-37, CA-47 e CA-53 |
 | 03 | Protótipo e testes | ☑ | 2027-01-01 | protótipo (39 estados) aprovado, com as decisões aplicadas à spec, às telas e aos testes; 143 testes de integração e 4 fluxos E2E pendentes |
 | 04 | Tickets | ☑ | 2027-01-01 | 15 tickets publicados como sub-issues da 123 (124 a 138), auditados pelo wf-auditor-tickets |
-| 05 | Implementação | ◐ | 2027-01-01 | Molde 05, modo A |
+| 05 | Implementação | ☑ | 2027-01-01 | 15 tickets integrados; code-review e 4 commits `fix`; sobras em `bugs.md` |
 | 06 | Gates e testes | ☐ | | |
 | 07 | Correção de bugs | ☐ | | |
 | 08 | PR e merge | ☐ | | |
@@ -35,7 +35,7 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 | Spec | [issue 123](https://github.com/alissonmds00/LostPets-v2/issues/123) |
 | Tickets | [124](https://github.com/alissonmds00/LostPets-v2/issues/124) a [138](https://github.com/alissonmds00/LostPets-v2/issues/138), sub-issues da 123 |
 | Plano de testes | `docs/specs/moderacao-fotos/plano-de-testes.md` |
-| Protótipo (código) | `apps/web/src/app/prototipo/moderacao-fotos/` |
+| Protótipo (código) | retirado no ticket 138 (`dfb3166`) |
 | Protótipo (capturas) | `docs/specs/moderacao-fotos/prototipo/` |
 | Relatório de gates | `docs/specs/moderacao-fotos/relatorio-gates.md` |
 | Bugs | `docs/specs/moderacao-fotos/bugs.md` |
@@ -46,30 +46,31 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 
 | Ticket | Complexidade | Status | Commit | Observação |
 |---|---|---|---|---|
-| [124](https://github.com/alissonmds00/LostPets-v2/issues/124) 01. Esqueleto: a foto publicada é verificada pela fila | alta | ☐ | | sem bloqueio |
-| [125](https://github.com/alissonmds00/LostPets-v2/issues/125) 02. Tela de espera depois de publicar | média | ☐ | | sem bloqueio |
-| [126](https://github.com/alissonmds00/LostPets-v2/issues/126) 03. O anúncio nasce Em análise e entra no ar quando as fotos passam | alta | ☐ | | bloqueado por 124, 125 |
-| [127](https://github.com/alissonmds00/LostPets-v2/issues/127) 04. Foto coberta na lista, no detalhe e na prévia do link | alta | ☐ | | bloqueado por 126 |
-| [128](https://github.com/alissonmds00/LostPets-v2/issues/128) 05. Editar com foto nova e o texto único de Em análise | alta | ☐ | | bloqueado por 126 |
-| [129](https://github.com/alissonmds00/LostPets-v2/issues/129) 06. Novas tentativas, reconciliação e Redis fora do ar | alta | ☐ | | bloqueado por 126 |
-| [130](https://github.com/alissonmds00/LostPets-v2/issues/130) 07. Fila do administrador | alta | ☐ | | bloqueado por 127, 129 |
-| [131](https://github.com/alissonmds00/LostPets-v2/issues/131) 08. Quantidade no menu, "Ver mais" e falhas da fila | média | ☐ | | bloqueado por 128, 130 |
-| [132](https://github.com/alissonmds00/LostPets-v2/issues/132) 09. Liberar um anúncio | alta | ☐ | | bloqueado por 131 |
-| [133](https://github.com/alissonmds00/LostPets-v2/issues/133) 10. Suspender um anúncio | média | ☐ | | bloqueado por 132 |
-| [134](https://github.com/alissonmds00/LostPets-v2/issues/134) 11. Decisões simultâneas ou que falham | alta | ☐ | | bloqueado por 133 |
-| [135](https://github.com/alissonmds00/LostPets-v2/issues/135) 12. Resultado repetido ou atrasado não muda nada | média | ☐ | | bloqueado por 129, 133 |
-| [136](https://github.com/alissonmds00/LostPets-v2/issues/136) 13. Versão nova dos termos | média | ☐ | | bloqueado por 132 |
-| [137](https://github.com/alissonmds00/LostPets-v2/issues/137) 14. Fila do administrador no teste de carga | média | ☐ | | bloqueado por 131 |
-| [138](https://github.com/alissonmds00/LostPets-v2/issues/138) 15. Retirar o protótipo | baixa | ☐ | | bloqueado por 134, 135, 136, 137 |
+| [124](https://github.com/alissonmds00/LostPets-v2/issues/124) 01. Esqueleto: a foto publicada é verificada pela fila | alta | ☑ | 829d066 | sem bloqueio |
+| [125](https://github.com/alissonmds00/LostPets-v2/issues/125) 02. Tela de espera depois de publicar | média | ☑ | 3adb84b | sem bloqueio |
+| [126](https://github.com/alissonmds00/LostPets-v2/issues/126) 03. O anúncio nasce Em análise e entra no ar quando as fotos passam | alta | ☑ | 698b7df | bloqueado por 124, 125 |
+| [127](https://github.com/alissonmds00/LostPets-v2/issues/127) 04. Foto coberta na lista, no detalhe e na prévia do link | alta | ☑ | 236c4bb | bloqueado por 126 |
+| [128](https://github.com/alissonmds00/LostPets-v2/issues/128) 05. Editar com foto nova e o texto único de Em análise | alta | ☑ | 1b186de | bloqueado por 126 |
+| [129](https://github.com/alissonmds00/LostPets-v2/issues/129) 06. Novas tentativas, reconciliação e Redis fora do ar | alta | ☑ | 0624d2c | bloqueado por 126 |
+| [130](https://github.com/alissonmds00/LostPets-v2/issues/130) 07. Fila do administrador | alta | ☑ | 0aaa42e | bloqueado por 127, 129 |
+| [131](https://github.com/alissonmds00/LostPets-v2/issues/131) 08. Quantidade no menu, "Ver mais" e falhas da fila | média | ☑ | 489c8de | bloqueado por 128, 130 |
+| [132](https://github.com/alissonmds00/LostPets-v2/issues/132) 09. Liberar um anúncio | alta | ☑ | a9a1f92 | bloqueado por 131 |
+| [133](https://github.com/alissonmds00/LostPets-v2/issues/133) 10. Suspender um anúncio | média | ☑ | 55e6d21 | bloqueado por 132 |
+| [134](https://github.com/alissonmds00/LostPets-v2/issues/134) 11. Decisões simultâneas ou que falham | alta | ☑ | 632bcf1 | bloqueado por 133 |
+| [135](https://github.com/alissonmds00/LostPets-v2/issues/135) 12. Resultado repetido ou atrasado não muda nada | média | ☑ | 7c57879 | bloqueado por 129, 133 |
+| [136](https://github.com/alissonmds00/LostPets-v2/issues/136) 13. Versão nova dos termos | média | ☑ | 4e610d6 | bloqueado por 132 |
+| [137](https://github.com/alissonmds00/LostPets-v2/issues/137) 14. Fila do administrador no teste de carga | média | ☑ | 2ebe977 | bloqueado por 131 |
+| [138](https://github.com/alissonmds00/LostPets-v2/issues/138) 15. Retirar o protótipo | baixa | ☑ | dfb3166 | bloqueado por 134, 135, 136, 137 |
 
 ## Pendências e decisões adiadas
 
 - Ver a seção 11 do `descoberta.md`.
-- Entre o 126 e o 128, foto nova em anúncio Ativo fica pendente e visível: aceito só na branch de integração.
-- Os tickets 124, 126, 127, 130, 131 e 132 passam do tamanho-alvo, com o motivo registrado em cada um ou aceito na aprovação da lista.
-- Os documentos, o protótipo e os testes desta feature ainda não foram commitados: entram na branch de integração no começo da etapa 05.
+- O `CLAUDE.md` ainda diz que não há moderação nem Redis: sincronizar antes do PR.
+- Texto novo para aprovar: Conferir ("depois que conferirmos as fotos") e a decisão sem confirmação.
+- Comentário de carga do ticket 137: redigido, não publicado (falta autorização).
+- O `.env` local precisa das 5 variáveis novas do `.env.example`.
 - Ao implementar, seguir as regras da skill ponytail, inclusive nos prompts de `wf-implementador` e `wf-corretor`.
 
 ## Próximo passo
 
-Molde `05` (implementação), em sessão nova. Começam sem bloqueio o 124 e o 125.
+Molde `06` (gates e testes), em sessão nova.
