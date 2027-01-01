@@ -52,7 +52,7 @@ export function Editar({ anuncio, agora, tamanhoMaximoDaFoto }: Props) {
       <FormularioDePublicacao
         inicial={{ rascunho }}
         passoInicial="conferir"
-        edicao={{ publicadoEm }}
+        edicao={{ publicadoEm, emAnalise }}
         agora={agora}
         enviar={enviar}
         tamanhoMaximoDaFoto={tamanhoMaximoDaFoto}
