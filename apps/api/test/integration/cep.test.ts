@@ -1,5 +1,4 @@
 // Consulta de CEP (CA-54 a CA-59), sugestão de cidade (CA-61) e configuração (RNF-18, RNF-19).
-// Para ativar um teste, complete o harness em `suporte/cep.ts` e apague a linha `skip('pendente: CA-xx')`.
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { parseEnv } from 'node:util';

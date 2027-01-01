@@ -1,5 +1,4 @@
 // GET /anuncios e GET /anuncios/{id} com ponto de partida e raio: CA-64, CA-65, CA-66, CA-70, CA-71 e CA-72.
-// Para ativar um teste, confira os nomes em `suporte/busca.ts` e apague a linha `skip('pendente: CA-xx')`.
 import { describe, expect, test } from 'vitest';
 import {
   ambienteLimpo,

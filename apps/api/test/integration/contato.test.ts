@@ -1,5 +1,4 @@
 // Pedir e rever o contato: CA-85, CA-86, CA-88 e a parte do CA-93 que vale para a API.
-// Para ativar um teste, confira os nomes em `suporte/contato.ts` e apague a linha `skip('pendente: CA-xx')`.
 import { describe, expect, test } from 'vitest';
 import { ESTADOS_NAO_ATIVOS, TRECHOS_PROIBIDOS, type Resposta } from '../suporte/ambiente.js';
 import {
