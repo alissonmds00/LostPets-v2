@@ -1,10 +1,13 @@
 // Harness de "Moderação de fotos": o cenário da publicação mais a OpenAI falsa, o worker, o Redis, a fila do
 // administrador e o que fica gravado. Os nomes provisórios ficam em `nomes-da-moderacao.ts`.
-// O worker, o Redis e a reconciliação ainda não existem: as operações deles, no primeiro bloco, só lançam.
+import { Queue, type Job } from 'bullmq';
 import pg from 'pg';
 import { afterAll, expect, inject } from 'vitest';
+import { configDoWorkerSchema, lerConfig } from '../../src/config.js';
+import { FILA_DA_VERIFICACAO, type TarefaDeVerificacao } from '../../src/fila/fila.js';
+import { criarWorker } from '../../src/worker.js';
 import type { NovoAnuncio, Resposta } from './ambiente.js';
-import type { bancoAnteriorAoEncerramento } from './encerramento.js';
+import { bancoAnteriorAoEncerramento } from './encerramento.js';
 import { MINUTO, PAPEL, usuarioComAceite, type Aparelho, type Usuario } from './identidade.js';
 import {
   ACAO_DA_DECISAO,
@@ -29,50 +32,84 @@ import {
 
 export * from './nomes-da-moderacao.js';
 
-// O ticket do harness implementa este bloco.
+/** O `lockDuration` curto faz a tarefa de um worker morto voltar à fila em poucos segundos. */
+const TRAVA = { lockDuration: 2_000, stalledInterval: 1_000 };
 
-const falta =
-  (oQue: string) =>
-  (..._argumentos: unknown[]): Promise<never> =>
-    Promise.reject(new Error(`pendente: o ticket do harness implementa ${oQue}`));
+/** O do último `cenarioDeModeracao`: o worker, a fila e o Redis são os dele. */
+let atual: CenarioDePublicacao | undefined;
+let ligado: Awaited<ReturnType<typeof criarWorker>> | undefined;
+let direta: Queue<TarefaDeVerificacao> | undefined;
+/** Sem o proxy, para funcionar também com o Redis "fora". */
+const filaDireta = () =>
+  (direta ??= new Queue(FILA_DA_VERIFICACAO, { connection: { url: inject('urlDoRedis') } }));
 
-/** O worker é o outro processo. Os logs dele entram em `cenario.lerLogs()`. */
+/** As tarefas que o worker pegou, como estavam na fila a cada passo. A que termina sai do Redis. */
+let vistas: string[] = [];
+let ultimaConcluida: Job<TarefaDeVerificacao> | undefined;
+const comoTexto = (tarefa: Job) => JSON.stringify(tarefa.asJSON());
+
+async function desligar(semEsperar: boolean): Promise<void> {
+  const worker = ligado;
+  ligado = undefined;
+  await worker?.parar({ semEsperar });
+}
+
+/** O outro processo, aqui no mesmo do teste. Os logs dele entram em `cenario.lerLogs()`. */
 export const worker = {
   /** Sobe com as mesmas variáveis da API; chamar de novo não faz nada. */
-  ligar: falta('ligar o worker') as () => Promise<void>,
+  async ligar(): Promise<void> {
+    if (ligado) return;
+    const { variaveis, destinoDoLog } = atual!.doWorker;
+    ligado = await criarWorker(lerConfig(configDoWorkerSchema, variaveis), destinoDoLog, TRAVA);
+    const { trabalhador } = ligado;
+    trabalhador.on('active', (tarefa) => void vistas.push(comoTexto(tarefa)));
+    trabalhador.on('failed', (tarefa) => void (tarefa && vistas.push(comoTexto(tarefa))));
+    trabalhador.on('completed', (tarefa) => {
+      vistas.push(comoTexto(tarefa));
+      ultimaConcluida = tarefa;
+    });
+  },
   /** Espera a tarefa atual. */
-  parar: falta('parar o worker') as () => Promise<void>,
-  /** Sem esperar, como em uma queda. A trava da tarefa precisa vencer em poucos segundos nos testes. */
-  matar: falta('matar o worker') as () => Promise<void>,
+  parar: () => desligar(false),
+  /**
+   * Sem esperar, como em uma queda: sem a fila e sem o banco, o que estava em andamento não grava nada. A trava da tarefa
+   * vence em poucos segundos.
+   */
+  matar: () => desligar(true),
 };
 
 export const fila = {
   /** Resolve quando não há tarefa esperando, em andamento nem adiada. */
-  aguardar: falta('aguardar a fila esvaziar') as () => Promise<void>,
+  async aguardar(): Promise<void> {
+    await expect
+      .poll(() => filaDireta().getJobCountByTypes('waiting', 'active', 'delayed', 'prioritized'), { timeout: 20_000 })
+      .toBe(0);
+  },
   /** Os dados de todas as tarefas já criadas, como texto. */
-  despejar: falta('ler as tarefas') as () => Promise<string>,
-  apagar: falta('apagar as tarefas') as () => Promise<void>,
+  async despejar(): Promise<string> {
+    return [...vistas, ...(await filaDireta().getJobs()).map(comoTexto)].join('\n');
+  },
+  apagar: () => filaDireta().obliterate({ force: true }),
   /** Cria de novo a última tarefa concluída. */
-  repetirUltima: falta('repetir uma tarefa') as () => Promise<void>,
-  reconciliar: falta('disparar a reconciliação') as () => Promise<void>,
+  async repetirUltima(): Promise<void> {
+    await filaDireta().add(ultimaConcluida!.name, ultimaConcluida!.data, ultimaConcluida!.opts);
+  },
+  // O ticket 129 implementa.
+  reconciliar: (): Promise<void> => Promise.reject(new Error('pendente: o ticket 129 implementa a reconciliação')),
 };
 
 export const redis = {
-  derrubar: falta('derrubar o Redis') as () => Promise<void>,
+  derrubar: () => atual!.doWorker.redis.derrubar(),
   /** Mantém a conexão e não responde. */
-  silenciar: falta('silenciar o Redis') as () => Promise<void>,
-  restaurar: falta('restaurar o Redis') as () => Promise<void>,
+  silenciar: async () => atual!.doWorker.redis.silenciar(),
+  restaurar: () => atual!.doWorker.redis.restaurar(),
 };
 
 /** A configuração do worker, como `lerConfig`: lança `ErroDeConfiguracao`. */
-export const lerConfigDoWorker = falta('ler a configuração do worker') as (
-  variaveis: Record<string, string>,
-) => Promise<unknown>;
+export const lerConfigDoWorker = (variaveis: Record<string, string>) => lerConfig(configDoWorkerSchema, variaveis);
 
 /** Como `bancoAnteriorAoEncerramento`, parado em `0015_pedido_de_contato`. */
-export const bancoAnteriorAModeracao = falta('o banco anterior a esta feature') as typeof bancoAnteriorAoEncerramento;
-
-// Fim do que falta.
+export const bancoAnteriorAModeracao = () => bancoAnteriorAoEncerramento('0015_pedido_de_contato');
 
 export const CHAVE_DA_OPENAI = 'chave-ficticia-sentinela-da-openai';
 
@@ -81,6 +118,9 @@ let conexoes: pg.Pool | undefined;
 const banco = () => (conexoes ??= new pg.Pool({ connectionString: inject('urlDoBanco') }));
 
 afterAll(async () => {
+  await worker.matar();
+  await direta?.close();
+  direta = undefined;
   await (await openai)?.fechar();
   await conexoes?.end();
   openai = undefined;
@@ -97,6 +137,9 @@ export interface CenarioDeModeracao {
 export async function cenarioDeModeracao(opcoes: OpcoesDaPublicacao = {}): Promise<CenarioDeModeracao> {
   const falsa = await (openai ??= criarOpenAiFalsa());
   falsa.reiniciar();
+  // O do teste anterior pode ter ficado com uma tarefa presa.
+  await worker.matar();
+  vistas = [];
   const cenario = await cenarioDePublicacao({
     ...opcoes,
     variaveis: {
@@ -107,6 +150,7 @@ export async function cenarioDeModeracao(opcoes: OpcoesDaPublicacao = {}): Promi
       ...opcoes.variaveis,
     },
   });
+  atual = cenario;
   await worker.ligar();
   return { cenario, openai: falsa, dono: await usuarioComAceite(cenario) };
 }

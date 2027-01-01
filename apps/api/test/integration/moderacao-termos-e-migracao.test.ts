@@ -47,8 +47,7 @@ describe('CA-109 os termos dizem das fotos, e o que já existia conta como verif
     expect((await liberar(admin.aparelho, id, semCobrir(fotos))).status).toBeLessThan(300);
   });
 
-  test('CA-109 a migração deixa as fotos existentes aprovadas, sem mudar o estado dos anúncios', async ({ skip }) => {
-    skip('pendente: CA-109');
+  test('CA-109 a migração deixa as fotos existentes aprovadas, sem mudar o estado dos anúncios', async () => {
     // Arrange: um anúncio em cada estado, com uma foto, no banco de antes da feature.
     const antigo = await bancoAnteriorAModeracao();
     try {

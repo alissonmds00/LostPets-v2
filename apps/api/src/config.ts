@@ -8,6 +8,10 @@ const urlDoBanco = z.url({ protocol: /^postgres(ql)?$/ });
 /** Cada comando valida só as variáveis que usa. */
 export const configDoBancoSchema = z.object({ DATABASE_URL: urlDoBanco });
 
+const urlDoRedis = z.url({ protocol: /^rediss?$/ });
+
+export const configDoRedisSchema = z.object({ REDIS_URL: urlDoRedis });
+
 const configDoArmazenamentoSchema = z.object({
   S3_ENDPOINT: z.url({ protocol: /^https?$/ }),
   S3_BUCKET: z.string().min(1),
@@ -21,6 +25,7 @@ export const configDoSeedSchema = z.object({ DATABASE_URL: urlDoBanco, ...config
 
 export const configDaApiSchema = z.object({
   DATABASE_URL: urlDoBanco,
+  REDIS_URL: urlDoRedis,
   API_PORT: z.coerce.number().int().min(1).max(65_535),
   FOTOS_URL_BASE: urlBase,
   ...configDoArmazenamentoSchema.shape,
@@ -53,6 +58,21 @@ export const configDaApiSchema = z.object({
 });
 
 export type Config = z.output<typeof configDaApiSchema>;
+
+export const configDoWorkerSchema = z.object({
+  DATABASE_URL: urlDoBanco,
+  REDIS_URL: urlDoRedis,
+  ...configDoArmazenamentoSchema.shape,
+  /** Com o `/v1`. */
+  OPENAI_URL: urlBase,
+  OPENAI_API_KEY: z.string().min(1),
+  /** De cada chamada. */
+  OPENAI_PRAZO_EM_MS: z.coerce.number().int().min(1),
+  /** A primeira espera entre as tentativas; cada uma das outras é o dobro da anterior. */
+  VERIFICACAO_ATRASO_EM_MS: z.coerce.number().int().min(1),
+});
+
+export type ConfigDoWorker = z.output<typeof configDoWorkerSchema>;
 
 export const CONFIG = Symbol('CONFIG');
 

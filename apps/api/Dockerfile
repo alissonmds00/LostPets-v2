@@ -1,4 +1,4 @@
-# Contexto: a raiz do repositório. A mesma imagem serve à API e às migrations (`node dist/banco/migrar.js`).
+# Contexto: a raiz do repositório. A mesma imagem serve à API, ao worker (`node dist/worker.js`) e às migrations (`node dist/banco/migrar.js`).
 FROM node:24-alpine AS build
 WORKDIR /repo
 RUN corepack enable

@@ -139,8 +139,8 @@ function criarAnuncios(): void {
                                      ELSE 'ativo' END AS estado) AS situacao
      ORDER BY random();
 
-    INSERT INTO anuncio_foto (anuncio_id, ordem, chave)
-    SELECT id, ordem, 'carga/' || id || '-' || ordem || '.jpg' FROM anuncio, generate_series(1, 3) AS ordem;
+    INSERT INTO anuncio_foto (anuncio_id, ordem, chave, verificacao)
+    SELECT id, ordem, 'carga/' || id || '-' || ordem || '.jpg', 'aprovada' FROM anuncio, generate_series(1, 3) AS ordem;
 
     INSERT INTO anuncio_contato (anuncio_id, nome, whatsapp)
     SELECT id, 'Anunciante sintético', '+5500900000000' FROM anuncio;
@@ -219,6 +219,8 @@ async function subirApi(urlDoBanco: string): Promise<string> {
       ...process.env,
       NODE_ENV: 'production',
       DATABASE_URL: urlDoBanco,
+      // A API sobe sem ele, e nada aqui publica.
+      REDIS_URL: 'redis://redis.test:6379',
       API_PORT: String(porta),
       FOTOS_URL_BASE: 'http://fotos.test/lost-pets-fotos',
       // Só para a API subir: a lista não acessa o armazenamento.

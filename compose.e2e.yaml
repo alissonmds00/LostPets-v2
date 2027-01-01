@@ -15,6 +15,17 @@ services:
       S3_BUCKET: lost-pets-fotos
     ports: !override ['127.0.0.1::4566']
 
+  redis:
+    extends: { file: compose.yaml, service: redis }
+    command: ['redis-server', '--maxmemory-policy', 'noeviction', '--save', '', '--appendonly', 'no']
+    ports: !reset []
+    volumes: !reset []
+    tmpfs: ['/data']
+
+  openai-simulada:
+    extends: { file: compose.yaml, service: openai-simulada }
+    ports: !reset []
+
   migracoes:
     extends: { file: compose.yaml, service: migracoes }
     profiles: !reset []
@@ -54,6 +65,17 @@ services:
       - 'accounts.google.com:127.0.0.1'
       - 'oauth2.googleapis.com:127.0.0.1'
       - 'www.googleapis.com:127.0.0.1'
+
+  worker:
+    extends: { file: compose.yaml, service: worker }
+    profiles: !reset []
+    image: lostpets-e2e-api
+    environment:
+      S3_BUCKET: lost-pets-fotos
+      OPENAI_URL: http://localhost:4010/v1
+      OPENAI_API_KEY: ficticia
+      OPENAI_PRAZO_EM_MS: '20000'
+      VERIFICACAO_ATRASO_EM_MS: '8000'
 
   # Entre o web e a API: as páginas são montadas no servidor, fora do alcance de `page.route`.
   proxy:

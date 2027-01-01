@@ -5,6 +5,7 @@
 export function causaDe(erro: unknown): string {
   let origem = erro;
   while (origem instanceof Error && origem.cause) origem = origem.cause;
-  const { name, code } = (origem ?? {}) as { name?: string; code?: string };
-  return code ?? name ?? 'desconhecida';
+  const { name, code } = (origem ?? {}) as { name?: string; code?: unknown };
+  // O `code` do `TimeoutError`, por exemplo, é um número que não diz nada.
+  return (typeof code === 'string' && code) || name || 'desconhecida';
 }

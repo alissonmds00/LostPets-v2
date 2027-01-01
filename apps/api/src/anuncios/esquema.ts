@@ -16,6 +16,9 @@ import {
 /** Só `ativo` é visível ao público. */
 export type Estado = 'em_analise' | 'ativo' | 'encerrado' | 'expirado' | 'suspenso';
 
+/** O resultado da verificação de cada foto. */
+export type Verificacao = 'pendente' | 'aprovada' | 'coberta' | 'retida';
+
 const id = () =>
   uuid()
     .primaryKey()
@@ -50,6 +53,8 @@ export const anuncio = pgTable(
     desfecho: text().$type<Desfecho>(),
     /** Do relógio da API. */
     encerradoEm: timestamp('encerrado_em', { withTimezone: true }),
+    /** Quando entrou em Em análise. */
+    emAnaliseDesde: timestamp('em_analise_desde', { withTimezone: true }),
     /** Vazio só fora do ar, depois que a conta é apagada (CA-50). */
     contaId: uuid('conta_id').references(() => conta.id, { onDelete: 'set null' }),
     /** Gerada pela tela (CA-41). Vazia nos anúncios que não vieram de um envio, como os exemplos. */
@@ -108,11 +113,13 @@ export const anuncioFoto = pgTable(
     ordem: smallint().notNull(),
     /** Chave no bucket; a URL pública é montada na leitura. */
     chave: text().notNull(),
+    verificacao: text().$type<Verificacao>().notNull().default('pendente'),
   },
   // Ordem única entre 1 e 5 limita as fotos a 5, sem gatilho nem corrida entre gravações.
   (t) => [
     unique('anuncio_foto_ordem_unica').on(t.anuncioId, t.ordem),
     check('anuncio_foto_ordem_valida', sql`${t.ordem} between 1 and 5`),
+    check('anuncio_foto_verificacao_valida', sql`${t.verificacao} in ('pendente', 'aprovada', 'coberta', 'retida')`),
   ],
 );
 
