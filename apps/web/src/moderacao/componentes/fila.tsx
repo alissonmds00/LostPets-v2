@@ -35,7 +35,7 @@ export function Fila({ pagina, cursor, agora }: { pagina: PaginaDaFila | undefin
   if (pagina && pagina !== ultima.pagina) setUltima({ pagina, cursor });
   const parteInicial = pagina ?? (ultima.cursor === cursor ? ultima.pagina : undefined);
 
-  if (!parteInicial) return <FilaNaoCarregou href={urlDaModeracao(cursor)} />;
+  if (!parteInicial) return <FilaNaoCarregou href={urlDaModeracao(cursor)} aviso={comunicadoDe(aviso)} />;
   return (
     <Itens
       key={cursor}
@@ -45,6 +45,18 @@ export function Fila({ pagina, cursor, agora }: { pagina: PaginaDaFila | undefin
       aviso={aviso}
       onAvisar={setAviso}
     />
+  );
+}
+
+function comunicadoDe(aviso: Aviso | undefined) {
+  return (
+    aviso && (
+      <div key={aviso.chave} className="mt-5 max-w-texto">
+        <Comunicado tipo={aviso.tipo} titulo={aviso.titulo} focar>
+          <p className="wrap-anywhere">{aviso.texto}</p>
+        </Comunicado>
+      </div>
+    )
   );
 }
 
@@ -152,13 +164,7 @@ function Itens({ parteInicial, doComeco, agora, aviso, onAvisar }: Props) {
     });
   }
 
-  const comunicado = aviso && (
-    <div key={aviso.chave} className="mt-5 max-w-texto">
-      <Comunicado tipo={aviso.tipo} titulo={aviso.titulo} focar>
-        <p className="wrap-anywhere">{aviso.texto}</p>
-      </Comunicado>
-    </div>
-  );
+  const comunicado = comunicadoDe(aviso);
 
   if (!aberto && !cursor) {
     return (
