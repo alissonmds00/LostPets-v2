@@ -88,8 +88,7 @@ describe('CA-109 os termos dizem das fotos, e o que já existia conta como verif
     }
   });
 
-  test('CA-109 os exemplos do seed contam como verificados e não são enviados', async ({ skip }) => {
-    skip('pendente: CA-109');
+  test('CA-109 os exemplos do seed contam como verificados e não são enviados', async () => {
     // Arrange
     const { cenario, openai, dono } = await cenarioDeModeracao();
     await cenario.executarSeed();

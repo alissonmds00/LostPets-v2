@@ -6,6 +6,7 @@ import {
   Get,
   Headers,
   HttpCode,
+  Inject,
   Patch,
   Req,
   SerializeOptions,
@@ -15,8 +16,10 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import type { z } from 'zod';
+import { BANCO, type Banco } from '../banco/banco.module.js';
 import { ConferirOrigem } from './conferir-origem.js';
 import { SessoesComAceite } from './exigir-aceite.js';
+import { ehAdministrador } from './exigir-administrador.js';
 import { Nomes } from './nome.js';
 import { Senhas } from './senha.js';
 import { loginRecenteComGoogle, Sessoes } from './sessao.js';
@@ -31,6 +34,7 @@ export class ContaController {
     private readonly comAceite: SessoesComAceite,
     private readonly nomes: Nomes,
     private readonly senhas: Senhas,
+    @Inject(BANCO) private readonly banco: Banco,
   ) {}
 
   @Patch()
@@ -55,6 +59,7 @@ export class ContaController {
       temSenha: await this.senhas.existe(conta.id),
       ...(await this.termos.situacao(conta.id)),
       loginRecenteComGoogle: loginRecenteComGoogle(sessao),
+      administrador: await ehAdministrador(this.banco, conta.id),
     };
   }
 }

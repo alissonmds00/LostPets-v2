@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { AcessoAConta } from '@/identidade/componentes/acesso-a-conta';
+import { MenuDoAdministrador } from '@/moderacao/componentes/menu-do-administrador';
 import { AcaoDePublicar } from '@/publicacao/componentes/acao-de-publicar';
 import { PUBLICAR } from '@/publicacao/rotas';
 import { demonstracaoLigada } from '../demonstracao';
@@ -38,6 +39,7 @@ export function Moldura({ semPublicar, children }: Props) {
           <AcessoAConta />
         </div>
       </header>
+      <MenuDoAdministrador />
       <main id="conteudo" tabIndex={-1} className="flex-1 pb-20 focus:outline-none">
         {children}
       </main>
