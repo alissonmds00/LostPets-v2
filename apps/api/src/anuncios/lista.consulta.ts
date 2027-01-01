@@ -69,7 +69,7 @@ export class ListaConsulta {
         publicadoEm: publicadoEm?.toISOString(),
         distancia: distanciaPublica(metros, origemDoPonto),
       })),
-      proximoCursor: ultima && codificarCursor({ publicadoEm: ultima.publicadoEmExato, id: ultima.id }),
+      proximoCursor: ultima && codificarCursor({ instante: ultima.publicadoEmExato, id: ultima.id }),
     };
   }
 }

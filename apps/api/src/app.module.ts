@@ -10,6 +10,7 @@ import { ContatoModule } from './contato/index.js';
 import { FiltroDeErros } from './erros/filtro-de-erros.js';
 import { ConferirOrigem, ExigirAceite, IdentidadeModule, SessoesComAceite } from './identidade/index.js';
 import { GUARDAS_DA_CONTA, LocalizacaoModule } from './localizacao/index.js';
+import { ModeracaoModule } from './moderacao/index.js';
 import { SaudeModule } from './saude/saude.module.js';
 
 @Module({})
@@ -32,6 +33,7 @@ export class AppModule {
         ContatoModule,
         IdentidadeModule,
         LocalizacaoModule,
+        ModeracaoModule,
         SaudeModule,
       ],
       providers: [

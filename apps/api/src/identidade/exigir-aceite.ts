@@ -14,8 +14,12 @@ export class SessoesComAceite {
   /** Como `Sessoes.exigir`, para o que só vale com o aceite da versão atual dos termos (CA-23). */
   async exigir(cabecalhos: IncomingHttpHeaders) {
     const atual = await this.sessoes.exigir(cabecalhos);
-    if ((await this.termos.situacao(atual.conta.id)).faltaAceite) throw new Recusa('falta_aceite');
+    await this.exigirDaConta(atual.conta.id);
     return atual;
+  }
+
+  async exigirDaConta(contaId: string): Promise<void> {
+    if ((await this.termos.situacao(contaId)).faltaAceite) throw new Recusa('falta_aceite');
   }
 }
 

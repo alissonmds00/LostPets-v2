@@ -54,7 +54,7 @@ export class PropriosAnunciosConsulta {
         desfecho: desfecho ?? undefined,
         encerradoEm: encerradoEm?.toISOString(),
       })),
-      proximoCursor: ultima && codificarCursor({ publicadoEm: ultima.publicadoEmExato, id: ultima.id }),
+      proximoCursor: ultima && codificarCursor({ instante: ultima.publicadoEmExato, id: ultima.id }),
     };
   }
 }
