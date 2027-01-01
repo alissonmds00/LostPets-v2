@@ -23,7 +23,7 @@ export class SessoesComAceite {
   }
 }
 
-/** O pedido que passou por `ExigirAceite`. `id` é o código da requisição. */
+/** O pedido que passou por `ExigirAceite` ou `ExigirAdministrador`. `id` é o código da requisição. */
 export type PedidoComConta = IncomingMessage & {
   id: string;
   conta: Awaited<ReturnType<SessoesComAceite['exigir']>>['conta'];

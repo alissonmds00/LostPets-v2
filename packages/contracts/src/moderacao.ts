@@ -33,6 +33,15 @@ export const paginaDaFilaSchema = z.object({
 
 export const quantidadeNaFilaSchema = z.object({ quantidade: z.int().min(0) });
 
+/** Todas as fotos do anúncio, cada uma com a escolha do administrador (CA-102). */
+export const pedidoDeLiberacaoSchema = z.object({
+  fotos: z
+    .array(z.object({ id: z.uuid(), coberta: z.boolean() }))
+    .min(1)
+    .refine((fotos) => new Set(fotos.map(({ id }) => id)).size === fotos.length),
+});
+
+export type PedidoDeLiberacao = z.infer<typeof pedidoDeLiberacaoSchema>;
 export type ItemDaFila = z.infer<typeof itemDaFilaSchema>;
 export type PaginaDaFila = z.infer<typeof paginaDaFilaSchema>;
 export type QuantidadeNaFila = z.infer<typeof quantidadeNaFilaSchema>;

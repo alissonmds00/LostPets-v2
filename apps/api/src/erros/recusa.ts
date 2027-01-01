@@ -33,6 +33,7 @@ const RECUSAS = {
   ponto_fora_do_brasil: [400, 'Este ponto fica fora do Brasil.'],
   anuncio_proprio: [403, 'Este anúncio é seu.'],
   limite_de_contatos: [429, 'Você chegou ao limite de pedidos de contato.'],
+  anuncio_mudou: [409, 'O anúncio mudou desde que a tela abriu.'],
 } as const satisfies Partial<Record<CodigoDeErro, readonly [number, string]>>;
 
 /** Pedido entendido e recusado por uma regra: o status e o código chegam a quem chamou. */

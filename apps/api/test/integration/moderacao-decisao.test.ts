@@ -60,8 +60,7 @@ async function publicadoComRetida() {
 }
 
 describe('CA-102 a liberação deixa o anúncio Ativo com a cobertura escolhida', () => {
-  test('CA-102 com o resultado automático invertido, vale o que o administrador marcou', async ({ skip }) => {
-    skip('pendente: CA-102');
+  test('CA-102 com o resultado automático invertido, vale o que o administrador marcou', async () => {
     // Arrange: a primeira veio retida, a segunda coberta.
     const { cenario, openai, admin, id, fotos } = await publicadoComRetida();
     const { publicadoEm } = await lerSituacao(id);
@@ -83,8 +82,7 @@ describe('CA-102 a liberação deixa o anúncio Ativo com a cobertura escolhida'
     expect(openai.recebidos()).toEqual([]);
   });
 
-  test('CA-102 sem resultado automático, libera e as fotos contam como verificadas', async ({ skip }) => {
-    skip('pendente: CA-102');
+  test('CA-102 sem resultado automático, libera e as fotos contam como verificadas', async () => {
     // Arrange
     const { openai, admin, id, fotos } = await preparar(['pendente', 'pendente']);
     // Act
@@ -98,8 +96,7 @@ describe('CA-102 a liberação deixa o anúncio Ativo com a cobertura escolhida'
     expect(openai.recebidos()).toEqual([]);
   });
 
-  test('CA-102 CA-95 a foto liberada que fica na edição seguinte não é verificada de novo', async ({ skip }) => {
-    skip('pendente: CA-102');
+  test('CA-102 CA-95 a foto liberada que fica na edição seguinte não é verificada de novo', async () => {
     // Arrange
     const { openai, dono, admin, id, fotos } = await publicadoComRetida();
     expect((await liberar(admin.aparelho, id, semCobrir(fotos))).status).toBeLessThan(300);
@@ -121,8 +118,7 @@ describe('CA-102 a liberação deixa o anúncio Ativo com a cobertura escolhida'
     { caso: 'com marcação em texto', montar: ([a, b]: string[]) => [{ id: a, coberta: 'sim' }, { id: b, coberta: false }] },
     { caso: 'sem nenhuma foto', montar: () => [] },
     { caso: 'sem a lista', montar: () => undefined },
-  ])('CA-102 $caso, responde 400 sem efeito', async ({ montar }, { skip }) => {
-    skip('pendente: CA-102');
+  ])('CA-102 $caso, responde 400 sem efeito', async ({ montar }) => {
     // Arrange
     const { cenario, admin, id, fotos } = await preparar(['retida', 'aprovada']);
     const antes = await cenario.despejarAnuncios();
@@ -132,6 +128,13 @@ describe('CA-102 a liberação deixa o anúncio Ativo com a cobertura escolhida'
     esperarRecusa(resposta, 400, 'requisicao_invalida');
     expect(await cenario.despejarAnuncios()).toBe(antes);
     expect(await registrosDeDecisao(cenario)).toEqual([]);
+  });
+
+  test('CA-102 o anúncio que não existe responde 404 mesmo com a entrada inválida', async () => {
+    // Arrange
+    const { admin } = await preparar();
+    // Act e assert
+    esperarRecusa(await liberar(admin.aparelho, ID_INEXISTENTE, []), 404, 'nao_encontrado');
   });
 });
 
@@ -350,8 +353,7 @@ describe('CA-108 toda decisão é auditada na mesma transação', () => {
     expect(JSON.stringify(registros[0]!.linha)).not.toContain(dono.conta.email);
   });
 
-  test('CA-108 o resultado automático não gera registro', async ({ skip }) => {
-    skip('pendente: CA-108');
+  test('CA-108 o resultado automático não gera registro', async () => {
     // Arrange
     const { cenario, dono } = await cenarioDeModeracao();
     // Act: um aprovado, um coberto e um retido.

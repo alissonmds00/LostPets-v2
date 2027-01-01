@@ -1,5 +1,5 @@
 // O que a `moderacao` precisa das fotos: ela não lê as tabelas daqui (ADR-0005).
-import { and, eq, inArray, notExists } from 'drizzle-orm';
+import { and, eq, inArray, notExists, sql } from 'drizzle-orm';
 import type { Banco } from '../banco/banco.module.js';
 import type { Transacao } from '../banco/transacao.js';
 import { anuncio, anuncioFoto, type Verificacao } from './esquema.js';
@@ -55,4 +55,38 @@ export async function ativarSePassou(transacao: Transacao, anuncioId: string): P
     .update(anuncio)
     .set({ estado: 'ativo', emAnaliseDesde: null })
     .where(and(eq(anuncio.id, anuncioId), eq(anuncio.estado, 'em_analise'), notExists(porResolver)));
+}
+
+/**
+ * Trava o anúncio até o fim da transação, para a decisão do administrador valer sobre o que foi conferido aqui.
+ * `undefined` se ele não existe; `fotos` são os identificadores das atuais.
+ */
+export async function travarParaDecidir(transacao: Transacao, anuncioId: string, conferirPrazo: () => void) {
+  const [atual] = await transacao
+    .select({ estado: anuncio.estado })
+    .from(anuncio)
+    .where(eq(anuncio.id, anuncioId))
+    .for('update');
+  if (!atual) return undefined;
+  conferirPrazo();
+  const fotos = await transacao
+    .select({ id: anuncioFoto.id })
+    .from(anuncioFoto)
+    .where(eq(anuncioFoto.anuncioId, anuncioId));
+  return { emAnalise: atual.estado === 'em_analise', fotos: fotos.map(({ id }) => id) };
+}
+
+/** Cobre as fotos de `cobertas`, aprova as outras e deixa o anúncio Ativo. Só depois de `travarParaDecidir`. */
+export async function gravarLiberacao(
+  transacao: Transacao,
+  anuncioId: string,
+  cobertas: string[],
+  conferirPrazo: () => void,
+): Promise<void> {
+  await transacao
+    .update(anuncioFoto)
+    .set({ verificacao: sql`case when ${inArray(anuncioFoto.id, cobertas)} then 'coberta' else 'aprovada' end` })
+    .where(eq(anuncioFoto.anuncioId, anuncioId));
+  conferirPrazo();
+  await ativarSePassou(transacao, anuncioId);
 }
