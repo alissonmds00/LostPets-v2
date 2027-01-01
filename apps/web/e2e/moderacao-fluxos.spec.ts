@@ -57,6 +57,8 @@ async function sistemaDeModeracao() {
 type Sistema = Awaited<ReturnType<typeof sistemaDeModeracao>>;
 
 async function entrarComo(sistema: Sistema, context: BrowserContext, contaId: string) {
+  // Sai da página antes: o web renova o cookie em todo GET, e um em voo traria de volta a conta anterior.
+  for (const pagina of context.pages()) await pagina.goto('about:blank');
   await context.clearCookies();
   await sistema.entrarPeloBanco(context, contaId);
 }
