@@ -51,8 +51,7 @@ async function quantidade(aparelho: Aparelho): Promise<number> {
 }
 
 describe('CA-101 a fila traz o que precisa do administrador', () => {
-  test('CA-101 retida entra na hora; sem resultado, entra aos 10 minutos e não aos 9', async ({ skip }) => {
-    skip('pendente: CA-101');
+  test('CA-101 retida entra na hora; sem resultado, entra aos 10 minutos e não aos 9', async () => {
     // Arrange
     const { admin, emAnalise } = await preparar();
     const retida = await emAnalise(['retida']);
@@ -69,8 +68,7 @@ describe('CA-101 a fila traz o que precisa do administrador', () => {
     expect(await quantidade(admin.aparelho)).toBe(2);
   });
 
-  test('CA-101 retida e pendente no mesmo anúncio: um item, com o motivo de retida', async ({ skip }) => {
-    skip('pendente: CA-101');
+  test('CA-101 retida e pendente no mesmo anúncio: um item, com o motivo de retida', async () => {
     // Arrange
     const { admin, emAnalise } = await preparar();
     const { id } = await emAnalise(['pendente', 'retida'], ATRASADO);
@@ -81,8 +79,7 @@ describe('CA-101 a fila traz o que precisa do administrador', () => {
     expect(await quantidade(admin.aparelho)).toBe(1);
   });
 
-  test('CA-101 o item traz o anúncio e as fotos com o resultado, sem contato, coordenada nem conta', async ({ skip }) => {
-    skip('pendente: CA-101');
+  test('CA-101 o item traz o anúncio e as fotos com o resultado, sem contato, coordenada nem conta', async () => {
     // Arrange
     const { admin, dono, emAnalise } = await preparar();
     const { id, fotos } = await emAnalise(['coberta', 'retida']);
@@ -198,8 +195,7 @@ describe('CA-101 a fila traz o que precisa do administrador', () => {
     expect(partes.flatMap(idsDaFila)).toEqual([...todos.slice(0, 20), ...todos.slice(21)]);
   });
 
-  test('CA-101 sem pendências, a lista é vazia, sem cursor, e a quantidade é zero', async ({ skip }) => {
-    skip('pendente: CA-101');
+  test('CA-101 sem pendências, a lista é vazia, sem cursor, e a quantidade é zero', async () => {
     // Arrange
     const { admin } = await preparar();
     // Act
@@ -215,8 +211,7 @@ describe('CA-101 a fila traz o que precisa do administrador', () => {
     { nome: 'quantidade em texto', pedido: { limite: 'muitos' } },
     { nome: 'cursor de outro formato', pedido: { cursor: 'abc' } },
     { nome: 'cursor com lixo', pedido: { cursor: `${montarCursor(new Date(0).toISOString(), 'nao-e-um-id')}!!` } },
-  ])('CA-101 $nome é recusado com 400', async ({ pedido }, { skip }) => {
-    skip('pendente: CA-101');
+  ])('CA-101 $nome é recusado com 400', async ({ pedido }) => {
     // Arrange
     const { admin } = await preparar();
     // Act
@@ -343,8 +338,7 @@ describe('CA-104 só o administrador vê a fila e decide', () => {
     expect(await cenario.despejarAnuncios()).toBe(antes);
   });
 
-  test('CA-104 o papel retirado com a sessão aberta vale no pedido seguinte', async ({ skip }) => {
-    skip('pendente: CA-104');
+  test('CA-104 o papel retirado com a sessão aberta vale no pedido seguinte', async () => {
     // Arrange: um administrador que já consultou a fila.
     const { cenario, admin } = await preparar();
     const outro = await usuarioComAceite(cenario);
