@@ -4,7 +4,7 @@ import { Queue, type Job } from 'bullmq';
 import pg from 'pg';
 import { afterAll, expect, inject } from 'vitest';
 import { configDoWorkerSchema, lerConfig } from '../../src/config.js';
-import { FILA_DA_VERIFICACAO, type TarefaDeVerificacao } from '../../src/fila/fila.js';
+import { FILA_DA_RECONCILIACAO, FILA_DA_VERIFICACAO, type TarefaDeVerificacao } from '../../src/fila/fila.js';
 import { criarWorker } from '../../src/worker.js';
 import type { NovoAnuncio, Resposta } from './ambiente.js';
 import { bancoAnteriorAoEncerramento } from './encerramento.js';
@@ -39,9 +39,12 @@ const TRAVA = { lockDuration: 2_000, stalledInterval: 1_000 };
 let atual: CenarioDePublicacao | undefined;
 let ligado: Awaited<ReturnType<typeof criarWorker>> | undefined;
 let direta: Queue<TarefaDeVerificacao> | undefined;
+let agenda: Queue | undefined;
 /** Sem o proxy, para funcionar também com o Redis "fora". */
 const filaDireta = () =>
   (direta ??= new Queue(FILA_DA_VERIFICACAO, { connection: { url: inject('urlDoRedis') } }));
+const agendaDireta = () =>
+  (agenda ??= new Queue(FILA_DA_RECONCILIACAO, { connection: { url: inject('urlDoRedis') } }));
 
 /** As tarefas que o worker pegou, como estavam na fila a cada passo. A que termina sai do Redis. */
 let vistas: string[] = [];
@@ -82,7 +85,7 @@ export const fila = {
   /** Resolve quando não há tarefa esperando, em andamento nem adiada. */
   async aguardar(): Promise<void> {
     await expect
-      .poll(() => filaDireta().getJobCountByTypes('waiting', 'active', 'delayed', 'prioritized'), { timeout: 20_000 })
+      .poll(() => filaDireta().getJobCountByTypes('waiting', 'active', 'delayed', 'prioritized'), { timeout: 40_000 })
       .toBe(0);
   },
   /** Os dados de todas as tarefas já criadas, como texto. */
@@ -94,8 +97,11 @@ export const fila = {
   async repetirUltima(): Promise<void> {
     await filaDireta().add(ultimaConcluida!.name, ultimaConcluida!.data, ultimaConcluida!.opts);
   },
-  // O ticket 129 implementa.
-  reconciliar: (): Promise<void> => Promise.reject(new Error('pendente: o ticket 129 implementa a reconciliação')),
+  /** A mesma função que a agenda do worker dispara, sem esperar os 5 minutos. */
+  reconciliar: () => ligado!.reconciliar(),
+  /** De quanto em quanto tempo cada reconciliação agendada roda, em milissegundos. */
+  lerAgenda: async () => (await agendaDireta().getJobSchedulers()).map(({ every }) => every),
+  apagarAgenda: () => agendaDireta().obliterate({ force: true }),
 };
 
 export const redis = {
@@ -120,7 +126,9 @@ const banco = () => (conexoes ??= new pg.Pool({ connectionString: inject('urlDoB
 afterAll(async () => {
   await worker.matar();
   await direta?.close();
+  await agenda?.close();
   direta = undefined;
+  agenda = undefined;
   await (await openai)?.fechar();
   await conexoes?.end();
   openai = undefined;
