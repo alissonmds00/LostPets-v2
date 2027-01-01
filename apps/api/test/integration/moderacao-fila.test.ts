@@ -1,6 +1,4 @@
 // A fila do administrador (CA-101) e quem pode vê-la e decidir (CA-104).
-// Para ativar um teste, o harness de `suporte/moderacao.ts` precisa estar implementado; confira os nomes em
-// `suporte/nomes-da-moderacao.ts` e apague a linha `skip('pendente: CA-xx')`.
 import { describe, expect, test } from 'vitest';
 import { montarCursor } from '../suporte/contrato.js';
 import { esperarSucesso, MINUTO, usuarioComAceite, usuarioSemAceite, type Aparelho } from '../suporte/identidade.js';

@@ -1,6 +1,4 @@
 // Falha, demora e repetição: tentativas e reconciliação (CA-99) e o que chega tarde ou duas vezes (CA-100).
-// Para ativar um teste, o harness de `suporte/moderacao.ts` precisa estar implementado; confira os nomes em
-// `suporte/nomes-da-moderacao.ts` e apague a linha `skip('pendente: CA-xx')`.
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { parseEnv } from 'node:util';

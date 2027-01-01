@@ -1,7 +1,5 @@
 // A verificação das fotos: Em análise e Ativo (CA-94), edição (CA-95), retidas (CA-96), cobertas (CA-97) e o que o
 // anunciante lê (CA-107).
-// Para ativar um teste, o harness de `suporte/moderacao.ts` precisa estar implementado; confira os nomes em
-// `suporte/nomes-da-moderacao.ts` e apague a linha `skip('pendente: CA-xx')`.
 import { describe, expect, test } from 'vitest';
 import { pedirLista } from '../suporte/busca.js';
 import { pedirContato } from '../suporte/contato.js';

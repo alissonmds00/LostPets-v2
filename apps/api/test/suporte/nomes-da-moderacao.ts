@@ -1,4 +1,4 @@
-// Nomes PROVISÓRIOS de "Moderação de fotos": a spec os deixa para os tickets. Todos ficam só aqui, para os testes de
+// Os nomes de "Moderação de fotos" usados nos testes. Todos ficam só aqui, para os testes de
 // integração e os de navegador. Sem importações, para o Playwright também carregar este arquivo.
 
 export const CAMINHO = {
@@ -32,7 +32,7 @@ export const MOTIVO = { retida: 'foto_retida', atrasada: 'verificacao_atrasada' 
 export const COLUNA = { verificacao: 'verificacao', emAnaliseDesde: 'em_analise_desde' } as const;
 export type Verificacao = 'pendente' | 'aprovada' | 'coberta' | 'retida';
 
-/** A versão dos termos anterior à desta feature (a atual de hoje). */
+/** A versão dos termos anterior à desta feature. */
 export const VERSAO_ANTERIOR_DOS_TERMOS = '2026-12-31';
 
 // Como o simulador reconhece o caso, sem arquivo violento nem sexual: pelas dimensões, que o navegador e a API

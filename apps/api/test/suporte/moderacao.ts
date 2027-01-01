@@ -1,5 +1,5 @@
 // Harness de "Moderação de fotos": o cenário da publicação mais a OpenAI falsa, o worker, o Redis, a fila do
-// administrador e o que fica gravado. Os nomes provisórios ficam em `nomes-da-moderacao.ts`.
+// administrador e o que fica gravado. Os nomes ficam em `nomes-da-moderacao.ts`.
 import { Queue, type Job } from 'bullmq';
 import pg from 'pg';
 import { afterAll, expect, inject } from 'vitest';
@@ -217,7 +217,7 @@ export const esperarVerificacoes = (id: string, ...verificacoes: Verificacao[]) 
 export const esperarChamadas = (falsa: OpenAiFalsa, quantas: number) =>
   expect.poll(() => falsa.recebidos().length, { timeout: 20_000 }).toBe(quantas);
 
-// O que o público vê. PROVISÓRIO: no detalhe, cada foto é `{ url, coberta }`; na lista, `fotoPrincipalCoberta`.
+// O que o público vê: no detalhe, cada foto é `{ url, coberta }`; na lista, `fotoPrincipalCoberta`.
 
 export interface DetalheComCobertura {
   fotos: { url: string; coberta: boolean }[];
