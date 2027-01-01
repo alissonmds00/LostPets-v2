@@ -1,6 +1,4 @@
 // A versão nova dos termos e o que já existia antes da verificação (CA-109).
-// Para ativar um teste, o harness de `suporte/moderacao.ts` precisa estar implementado; confira os nomes em
-// `suporte/nomes-da-moderacao.ts` e apague a linha `skip('pendente: CA-xx')`.
 import { VERSAO_ATUAL_DOS_TERMOS } from '@lost-pets/contracts';
 import { describe, expect, test } from 'vitest';
 import {
