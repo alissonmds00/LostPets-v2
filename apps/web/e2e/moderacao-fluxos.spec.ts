@@ -1,7 +1,5 @@
 // Os quatro fluxos críticos de "Moderação de fotos", com o sistema inteiro no ar: API, worker, Redis e o simulador da
 // OpenAI no `compose.e2e.yaml`. O nome do arquivo termina em `fluxos.spec.ts` para rodar também no projeto de desktop.
-// Para ativar um fluxo, confira os nomes em `apps/api/test/suporte/nomes-da-moderacao.ts` e os seletores daqui contra
-// o protótipo, e troque `test.skip(titulo, pendente(...), corpo)` por `test(titulo, corpo)`.
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import pg from 'pg';
 import {
@@ -15,11 +13,6 @@ import {
 import { sistemaComContas } from './suporte/autenticacao.js';
 import { CAMINHO_DOS_MEUS_ANUNCIOS, item, principal } from './suporte/encerramento.js';
 import { endereco } from './suporte/sistema.js';
-
-/** Recebe o motivo literal, para a busca textual achar cada CA pendente. */
-const pendente = (...motivos: string[]) => ({
-  annotation: motivos.map((description) => ({ type: 'skip', description })),
-});
 
 const AQUI = { latitude: -12.9714217, longitude: -38.5108391, accuracy: 30 };
 /** A URL do anúncio no ar, sem nada depois do identificador: a tela de espera não pode casar. */
@@ -255,9 +248,8 @@ test(
   },
 );
 
-test.skip(
+test(
   'CA-103 o administrador suspende, e o anunciante vê o estado em "Meus anúncios"',
-  pendente('pendente: CA-103'),
   async ({ page, context }) => {
     // Arrange: um anúncio já retido.
     const sistema = await sistemaDeModeracao();
@@ -271,8 +263,14 @@ test.skip(
     // Act: a suspensão pede confirmação, e avisa que não tem volta.
     await entrarComo(sistema, context, admin.id);
     await abrirAFilaCom(page, titulo);
-    await naFila(page, titulo).getByRole('button', { name: TEXTO.suspender, exact: true }).click();
+    const suspender = naFila(page, titulo).getByRole('button', { name: TEXTO.suspender, exact: true });
+    await suspender.press('Enter');
+    await expect(page.getByRole('heading', { name: 'Suspender este anúncio?' })).toBeFocused();
     await expect(page.getByText(TEXTO.semVolta)).toBeVisible();
+    // Desistir devolve o foco.
+    await page.getByRole('button', { name: 'Cancelar', exact: true }).press('Enter');
+    await expect(suspender).toBeFocused();
+    await suspender.click();
     await page.getByRole('button', { name: new RegExp(`^${TEXTO.suspender}`) }).last().click();
     await expect(principal(page)).toContainText(TEXTO.filaVazia);
 

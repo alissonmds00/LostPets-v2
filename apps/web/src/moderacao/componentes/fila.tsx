@@ -5,10 +5,10 @@ import { unstable_rethrow } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { useVerMais, VerMais } from '@/anuncios/componentes/ver-mais';
 import { Comunicado } from '@/identidade/componentes/comunicado';
-import { buscarParteDaFila, liberarAnuncio } from '../acoes';
+import { buscarParteDaFila, liberarAnuncio, suspenderAnuncio } from '../acoes';
 import { urlDaModeracao } from '../rotas';
 import { FilaVazia } from './fila-vazia';
-import { fotosCobertas, ItemDaFilaDoAdministrador } from './item-da-fila';
+import { fotosCobertas, ItemDaFilaDoAdministrador, type Decisao } from './item-da-fila';
 
 /**
  * Decidido, o item sai e o seguinte abre no lugar dele. `agora` é o instante do servidor, para o texto servido e o do
@@ -24,8 +24,8 @@ export function Fila({ parteInicial, agora }: { parteInicial: PaginaDaFila; agor
   });
   const [escolhido, setEscolhido] = useState<string>();
   const [decididos, setDecididos] = useState<ItemDaFila[]>([]);
-  const [decisao, setDecisao] = useState<{ id: string; em: 'decidindo' | 'falhou' }>();
-  const [aviso, setAviso] = useState<string>();
+  const [decisao, setDecisao] = useState<{ id: string; qual: Decisao; em: 'decidindo' | 'falhou' }>();
+  const [aviso, setAviso] = useState<{ titulo: string; texto: string }>();
   const [, iniciar] = useTransition();
 
   // A página lida de novo depois de uma decisão traz o que mudou e o que entrou na fila.
@@ -38,32 +38,52 @@ export function Fila({ parteInicial, agora }: { parteInicial: PaginaDaFila; agor
   const aberto = naFila.find(({ id }) => id === escolhido) ?? naFila[0];
   const decidindo = decisao?.em === 'decidindo';
 
-  function liberar(item: ItemDaFila, fotos: PedidoDeLiberacao['fotos']) {
-    setDecisao({ id: item.id, em: 'decidindo' });
+  function decidir(
+    item: ItemDaFila,
+    qual: Decisao,
+    pedir: () => Promise<'decidido' | 'falha'>,
+    confirmado: { titulo: string; texto: string },
+  ) {
+    setDecisao({ id: item.id, qual, em: 'decidindo' });
     // Na transição, o redirecionamento da ação chega a quem navega.
     iniciar(async () => {
-      let resposta: Awaited<ReturnType<typeof liberarAnuncio>> = 'falha';
+      let resposta: Awaited<ReturnType<typeof pedir>> = 'falha';
       try {
-        resposta = await liberarAnuncio(item.id, { fotos });
+        resposta = await pedir();
       } catch (excecao) {
         // O que não for do Next é a conexão que caiu.
         unstable_rethrow(excecao);
       }
       iniciar(() => {
-        if (resposta === 'falha') return setDecisao({ id: item.id, em: 'falhou' });
+        if (resposta === 'falha') return setDecisao({ id: item.id, qual, em: 'falhou' });
         setDecisao(undefined);
         setEscolhido(naFila[naFila.indexOf(item) + 1]?.id);
         setDecididos((antes) => [...antes, item]);
-        setAviso(`“${item.titulo}” está no ar, ${fotosCobertas(fotos.filter(({ coberta }) => coberta).length)}.`);
+        setAviso(confirmado);
       });
+    });
+  }
+
+  function liberar(item: ItemDaFila, fotos: PedidoDeLiberacao['fotos']) {
+    const cobertura = fotosCobertas(fotos.filter(({ coberta }) => coberta).length);
+    decidir(item, 'liberar', () => liberarAnuncio(item.id, { fotos }), {
+      titulo: 'Anúncio liberado',
+      texto: `“${item.titulo}” está no ar, ${cobertura}.`,
+    });
+  }
+
+  function suspender(item: ItemDaFila) {
+    decidir(item, 'suspender', () => suspenderAnuncio(item.id, { fotos: item.fotos.map(({ id }) => id) }), {
+      titulo: 'Anúncio suspenso',
+      texto: `“${item.titulo}” não vai ao ar.`,
     });
   }
 
   const confirmacao = aviso && (
     // A chave leva o foco a cada confirmação nova.
     <div key={decididos.length} className="mt-5 max-w-texto">
-      <Comunicado tipo="confirmacao" titulo="Anúncio liberado" focar>
-        <p className="wrap-anywhere">{aviso}</p>
+      <Comunicado tipo="confirmacao" titulo={aviso.titulo} focar>
+        <p className="wrap-anywhere">{aviso.texto}</p>
       </Comunicado>
     </div>
   );
@@ -93,8 +113,11 @@ export function Fila({ parteInicial, agora }: { parteInicial: PaginaDaFila; agor
               aberto={item === aberto}
               onAbrir={() => setEscolhido(item.id)}
               onLiberar={(fotos) => liberar(item, fotos)}
+              onSuspender={() => suspender(item)}
+              onTrocar={() => setDecisao(undefined)}
               parado={decidindo}
-              falhou={decisao?.id === item.id && !decidindo}
+              decidindo={decisao?.id === item.id && decidindo ? decisao.qual : undefined}
+              falhou={decisao?.id === item.id && !decidindo ? decisao.qual : undefined}
             />
           </li>
         ))}
