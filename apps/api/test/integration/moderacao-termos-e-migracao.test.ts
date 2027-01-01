@@ -23,14 +23,12 @@ import { usuarioSemAceite } from '../suporte/identidade.js';
 import { anunciosDe, novoEnvio } from '../suporte/publicacao.js';
 
 describe('CA-109 os termos dizem das fotos, e o que já existia conta como verificado', () => {
-  test('CA-109 a versão atual dos termos é posterior à anterior a esta feature', ({ skip }) => {
-    skip('pendente: CA-109');
+  test('CA-109 a versão atual dos termos é posterior à anterior a esta feature', () => {
     // Assert
     expect(VERSAO_ATUAL_DOS_TERMOS > VERSAO_ANTERIOR_DOS_TERMOS).toBe(true);
   });
 
-  test('CA-109 quem só aceitou a versão anterior não publica nem decide até aceitar a nova', async ({ skip }) => {
-    skip('pendente: CA-109');
+  test('CA-109 quem só aceitou a versão anterior não publica nem decide até aceitar a nova', async () => {
     // Arrange: um administrador nessa situação.
     const { cenario, dono } = await cenarioDeModeracao();
     const admin = await usuarioSemAceite(cenario);
