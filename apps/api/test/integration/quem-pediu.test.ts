@@ -1,5 +1,4 @@
 // "Quem pediu o contato" (CA-91) e a contagem de pedidos (CA-92).
-// Para ativar um teste, confira os nomes em `suporte/contato.ts` e apague a linha `skip('pendente: CA-xx')`.
 import { describe, expect, test } from 'vitest';
 import { ESTADOS_NAO_ATIVOS, type Resposta } from '../suporte/ambiente.js';
 import {

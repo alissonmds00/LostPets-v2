@@ -1,5 +1,4 @@
 // Publicar e editar por CEP ou cidade (CA-54 a CA-57, CA-59 a CA-61, CA-63).
-// Para ativar um teste, complete o harness em `suporte/cep.ts` e apague a linha `skip('pendente: CA-xx')`.
 import { aproximar, type Ponto } from '@lost-pets/contracts';
 import { describe, expect, test } from 'vitest';
 import {

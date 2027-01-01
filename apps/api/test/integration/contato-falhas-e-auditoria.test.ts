@@ -1,5 +1,4 @@
 // Repetição, falhas e auditoria do pedido de contato: CA-89 e CA-90.
-// Para ativar um teste, confira os nomes em `suporte/contato.ts` e apague a linha `skip('pendente: CA-xx')`.
 import { describe, expect, test } from 'vitest';
 import { TRECHOS_PROIBIDOS, type Resposta } from '../suporte/ambiente.js';
 import {
