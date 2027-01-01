@@ -152,7 +152,7 @@ function criarSistema(): Sistema {
         );
         const { id } = rows[0]!;
         for (const [i, chave] of chaves.entries()) {
-          await conexao.query('INSERT INTO anuncio_foto (anuncio_id, ordem, chave) VALUES ($1, $2, $3)', [
+          await conexao.query("INSERT INTO anuncio_foto (anuncio_id, ordem, chave, verificacao) VALUES ($1, $2, $3, 'aprovada')", [
             id,
             i + 1,
             chave,

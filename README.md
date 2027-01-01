@@ -44,13 +44,13 @@ Para desenvolver, só a infraestrutura roda em contêineres:
 
 ```sh
 cp .env.example .env
-docker compose up -d --wait   # PostgreSQL na porta 5433 e LocalStack na 4566
+docker compose up -d --wait   # PostgreSQL na porta 5433, LocalStack na 4566, Redis na 6380 e OpenAI simulada na 4010
 pnpm --filter @lost-pets/api run migrate
 pnpm --filter @lost-pets/api run seed
 pnpm run dev
 ```
 
-O login e a publicação usam estas variáveis, todas obrigatórias na API. Quem já tem um `.env` precisa copiá-las do `.env.example`; o Compose assume os mesmos valores quando elas faltam.
+O login e a publicação usam estas variáveis, todas obrigatórias na API, menos onde a tabela diz que são do worker. Quem já tem um `.env` precisa copiá-las do `.env.example`; o Compose assume os mesmos valores quando elas faltam.
 
 | Variável | Para que serve |
 |---|---|
@@ -61,6 +61,9 @@ O login e a publicação usam estas variáveis, todas obrigatórias na API. Quem
 | `SENHA_LIMITE_DE_ERROS` | erros de senha na mesma conta que bloqueiam a senha dela |
 | `SENHA_BLOQUEIO_EM_MINUTOS` | minutos em que os erros somam, e também a duração do bloqueio |
 | `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID` e `S3_SECRET_ACCESS_KEY` | armazenamento das fotos |
+| `REDIS_URL` | endereço do Redis da fila; a API e o worker a exigem |
+| `OPENAI_URL` e `OPENAI_API_KEY` | endereço, com o `/v1`, e chave da OpenAI, que verifica as fotos; só o worker as exige. As do `.env.example` levam à simulada do Compose |
+| `OPENAI_PRAZO_EM_MS` e `VERIFICACAO_ATRASO_EM_MS` | prazo de cada chamada à OpenAI e a primeira espera entre as 5 tentativas, que dobra a cada uma; só no worker |
 | `VIACEP_URL` | endereço do ViaCEP, de onde vêm a rua e o bairro na consulta de CEP |
 | `CEP_LIMITE` e `CEP_PERIODO_EM_MINUTOS` | quantos CEPs cada conta consulta, e em quantos minutos |
 | `FOTO_TAMANHO_MAXIMO_EM_BYTES` | tamanho máximo de cada foto; o web também a exige |
@@ -83,7 +86,7 @@ docker compose exec banco psql -U lostpets -d lostpets -c "UPDATE conta SET pape
 | `pnpm run lint` | código e fronteiras entre módulos da API |
 | `pnpm run typecheck` | tipos |
 | `pnpm run test:unit` | lógica pura |
-| `pnpm run test:integration` | API, com PostgreSQL e LocalStack em Testcontainers |
+| `pnpm run test:integration` | API, com PostgreSQL, Redis e LocalStack em Testcontainers |
 | `pnpm run test:e2e` | navegador (Playwright), com o sistema inteiro em contêineres; usa as portas 3000, 3001 e 3002 |
 | `pnpm run build` | build de produção |
 | `pnpm run security` | segredos no histórico do Git (gitleaks em contêiner) |

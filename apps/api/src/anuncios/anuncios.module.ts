@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { FilaDaVerificacao } from '../fila/fila.js';
 import { IdentidadeModule } from '../identidade/index.js';
 import { LocalizacaoModule } from '../localizacao/index.js';
 import { DetalheConsulta } from './detalhe.consulta.js';
@@ -23,6 +24,6 @@ import { Publicacao } from './publicar.js';
 @Module({
   imports: [IdentidadeModule, LocalizacaoModule],
   controllers: [ListaController, DetalheController, PublicarController, PermissaoController, ProprioAnuncioController, PropriosAnunciosController, EditarController, EncerrarController],
-  providers: [ListaConsulta, DetalheConsulta, Publicacao, LimiteDeAnuncios, Fotos, ProprioAnuncioConsulta, PropriosAnunciosConsulta, ExigirEditavel, Edicao, Encerramentos],
+  providers: [ListaConsulta, DetalheConsulta, Publicacao, LimiteDeAnuncios, Fotos, FilaDaVerificacao, ProprioAnuncioConsulta, PropriosAnunciosConsulta, ExigirEditavel, Edicao, Encerramentos],
 })
 export class AnunciosModule {}

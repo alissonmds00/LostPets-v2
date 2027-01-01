@@ -1,0 +1,28 @@
+// O que a `moderacao` precisa das fotos: ela não lê as tabelas daqui (ADR-0005).
+import { and, eq } from 'drizzle-orm';
+import type { Banco } from '../banco/banco.module.js';
+import { anuncio, anuncioFoto, type Verificacao } from './esquema.js';
+
+/** `undefined` se a foto saiu do anúncio ou já tem resultado. */
+export async function fotoPorVerificar(banco: Pick<Banco, 'select'>, fotoId: string) {
+  const [foto] = await banco
+    .select({ anuncioId: anuncioFoto.anuncioId, chave: anuncioFoto.chave })
+    .from(anuncioFoto)
+    .where(and(eq(anuncioFoto.id, fotoId), eq(anuncioFoto.verificacao, 'pendente')));
+  return foto;
+}
+
+/** Vale o primeiro resultado: sem foto pendente, nada muda. */
+export async function gravarVerificacao(
+  banco: Pick<Banco, 'transaction'>,
+  { anuncioId, fotoId, verificacao }: { anuncioId: string; fotoId: string; verificacao: Exclude<Verificacao, 'pendente'> },
+): Promise<void> {
+  await banco.transaction(async (transacao) => {
+    // A edição apaga e recria as linhas das fotos: sem esta trava, o resultado gravado durante uma se perderia.
+    await transacao.select({ id: anuncio.id }).from(anuncio).where(eq(anuncio.id, anuncioId)).for('update');
+    await transacao
+      .update(anuncioFoto)
+      .set({ verificacao })
+      .where(and(eq(anuncioFoto.id, fotoId), eq(anuncioFoto.verificacao, 'pendente')));
+  });
+}

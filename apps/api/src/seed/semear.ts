@@ -88,8 +88,9 @@ export async function semear({
           const chave = chaveDaFoto(arquivo);
           await tx
             .insert(anuncioFoto)
-            .values({ anuncioId: id, ordem: posicao + 1, chave })
-            .onConflictDoUpdate({ target: [anuncioFoto.anuncioId, anuncioFoto.ordem], set: { chave } });
+            // Exemplo conta como verificado (CA-109).
+            .values({ anuncioId: id, ordem: posicao + 1, chave, verificacao: 'aprovada' })
+            .onConflictDoUpdate({ target: [anuncioFoto.anuncioId, anuncioFoto.ordem], set: { chave, verificacao: 'aprovada' } });
         }
         await tx.delete(anuncioFoto).where(and(eq(anuncioFoto.anuncioId, id), gt(anuncioFoto.ordem, fotos.length)));
       }

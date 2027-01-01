@@ -5,6 +5,7 @@ import { registrarAuditoria } from '../auditoria/index.js';
 import { BANCO, type Banco } from '../banco/banco.module.js';
 import { emTransacao, type Transacao } from '../banco/transacao.js';
 import { LimiteAtingido, SemConfirmacao } from '../erros/recusa.js';
+import { FilaDaVerificacao } from '../fila/fila.js';
 import { anuncio, anuncioContato, anuncioFoto, type Estado } from './esquema.js';
 import { Ceps } from '../localizacao/index.js';
 import { Fotos } from './fotos.js';
@@ -22,6 +23,7 @@ export class Publicacao {
     private readonly fotos: Fotos,
     private readonly limite: LimiteDeAnuncios,
     private readonly ceps: Ceps,
+    private readonly fila: FilaDaVerificacao,
   ) {}
 
   /**
@@ -59,17 +61,20 @@ export class Publicacao {
         const vaga = await this.limite.proximaVaga(contaId, transacao);
         if (vaga) throw new LimiteAtingido(vaga, this.limite.emVigor);
 
-        const anuncioId = await gravar(transacao, contaId, dados, local, chaves, conferirPrazo);
+        const gravado = await gravar(transacao, contaId, dados, local, chaves, conferirPrazo);
         await registrarAuditoria(transacao, {
           contaId,
-          anuncioId,
+          anuncioId: gravado.id,
           acao: 'anuncio_publicado',
           resultado: 'sucesso',
           codigoDaRequisicao,
         });
-        return anuncioId;
+        return gravado;
       });
-      if (novo) return { id: novo };
+      if (novo) {
+        await this.fila.criar(novo.fotos);
+        return { id: novo.id };
+      }
     } catch (erro) {
       // Quem perdeu a corrida não tem o que confirmar: segue para o anúncio do outro envio.
       if (!vencedor) {
@@ -114,7 +119,7 @@ async function gravar(
   local: Awaited<ReturnType<typeof colunasDoLocal>>,
   chaves: string[],
   conferirPrazo: () => void,
-): Promise<string> {
+): Promise<{ id: string; fotos: string[] }> {
   conferirPrazo();
   // As colunas são citadas uma a uma: o ponto recebido e o contato não podem ir junto.
   const [gravado] = await transacao
@@ -141,11 +146,14 @@ async function gravar(
   const anuncioId = gravado!.id;
 
   conferirPrazo();
-  await transacao.insert(anuncioFoto).values(chaves.map((chave, i) => ({ anuncioId, ordem: i + 1, chave })));
+  const fotos = await transacao
+    .insert(anuncioFoto)
+    .values(chaves.map((chave, i) => ({ anuncioId, ordem: i + 1, chave })))
+    .returning({ id: anuncioFoto.id });
   conferirPrazo();
   await transacao
     .insert(anuncioContato)
     .values({ anuncioId, nome: dados.contato.nome, whatsapp: dados.contato.whatsapp });
   conferirPrazo();
-  return anuncioId;
+  return { id: anuncioId, fotos: fotos.map(({ id }) => id) };
 }

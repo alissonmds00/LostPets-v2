@@ -1,4 +1,6 @@
-import { S3Client } from '@aws-sdk/client-s3';
+import { addAbortSignal, type Readable } from 'node:stream';
+import { buffer } from 'node:stream/consumers';
+import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import type { ConfigDoArmazenamento } from '../config.js';
 
 /** Bucket das fotos: LocalStack em desenvolvimento e nos testes, R2 em produção. */
@@ -30,4 +32,11 @@ export function criarClienteS3({ endpoint, accessKeyId, secretAccessKey }: Armaz
     requestChecksumCalculation: 'WHEN_REQUIRED',
     responseChecksumValidation: 'WHEN_REQUIRED',
   });
+}
+
+/** O prazo vale para a leitura inteira, e não só para o começo da resposta. */
+export async function lerArquivo(s3: S3Client, Bucket: string, Key: string, prazoMs: number): Promise<Buffer> {
+  const abortSignal = AbortSignal.timeout(prazoMs);
+  const { Body } = await s3.send(new GetObjectCommand({ Bucket, Key }), { abortSignal });
+  return buffer(addAbortSignal(abortSignal, Body as Readable));
 }

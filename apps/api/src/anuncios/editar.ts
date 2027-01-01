@@ -118,7 +118,7 @@ export class Edicao {
 /**
  * Deixa o anúncio com as fotos de `lista`, nessa ordem, e devolve as chaves das que saíram. Todas as linhas saem e
  * voltam, porque a ordem única é conferida a cada linha, e uma troca de posições esbarraria nela. A foto mantida volta
- * com o mesmo identificador, que a tela aberta e a repetição do envio ainda citam.
+ * com o mesmo resultado da verificação e o mesmo identificador, que a tela aberta e a repetição do envio ainda citam.
  */
 async function trocarFotos(
   transacao: Transacao,
@@ -130,16 +130,16 @@ async function trocarFotos(
   const antes = await transacao
     .delete(anuncioFoto)
     .where(eq(anuncioFoto.anuncioId, anuncioId))
-    .returning({ id: anuncioFoto.id, chave: anuncioFoto.chave });
-  const chavePorId = new Map(antes.map(({ id, chave }) => [id, chave]));
+    .returning({ id: anuncioFoto.id, chave: anuncioFoto.chave, verificacao: anuncioFoto.verificacao });
+  const porId = new Map(antes.map((foto) => [foto.id, foto]));
   const chavesNovas = novas.values();
   const depois = lista.map((foto, i) => {
     const linha = { anuncioId, ordem: i + 1 };
     if (foto === FOTO_NOVA) return { ...linha, chave: chavesNovas.next().value! };
-    const chave = chavePorId.get(foto);
+    const mantida = porId.get(foto);
     // Outra edição a removeu enquanto este envio chegava.
-    if (!chave) throw new CamposRecusados(['fotos']);
-    return { ...linha, id: foto, chave };
+    if (!mantida) throw new CamposRecusados(['fotos']);
+    return { ...linha, ...mantida };
   });
 
   conferirPrazo();

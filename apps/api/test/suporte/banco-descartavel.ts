@@ -10,12 +10,13 @@ declare module 'vitest' {
   export interface ProvidedContext {
     urlDoBanco: string;
     armazenamento: Armazenamento;
+    urlDoRedis: string;
   }
 }
 
 /**
- * Um PostGIS, com as migrations aplicadas e a tabela pequena de CEPs, e um LocalStack com o bucket de fotos vazio por execução.
- * Os testes os recebem por `inject('urlDoBanco')` e `inject('armazenamento')`.
+ * Um PostGIS, com as migrations aplicadas e a tabela pequena de CEPs, um LocalStack com o bucket de fotos vazio e um Redis por
+ * execução. Os testes os recebem por `inject('urlDoBanco')`, `inject('armazenamento')` e `inject('urlDoRedis')`.
  */
 export default async function setup(projeto: TestProject) {
   // A mesma imagem do compose.yaml.
@@ -44,7 +45,16 @@ export default async function setup(projeto: TestProject) {
   await criarClienteS3(armazenamento).send(new CreateBucketCommand({ Bucket: armazenamento.bucket }));
   projeto.provide('armazenamento', armazenamento);
 
+  // A mesma imagem do compose.yaml.
+  const redis = await new GenericContainer('redis:8-alpine')
+    .withCommand(['redis-server', '--maxmemory-policy', 'noeviction'])
+    .withExposedPorts(6379)
+    .withWaitStrategy(Wait.forLogMessage('Ready to accept connections'))
+    .start();
+  projeto.provide('urlDoRedis', `redis://${redis.getHost()}:${redis.getMappedPort(6379)}`);
+
   return async () => {
+    await redis.stop();
     await localstack.stop();
     await banco.stop();
   };

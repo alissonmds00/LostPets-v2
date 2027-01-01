@@ -193,8 +193,7 @@ describe('CA-99 a falha não perde o anúncio', () => {
     expect(openai.recebidos().length).toBeGreaterThan(1);
   }, 60_000);
 
-  test('CA-99 à OpenAI vai só o arquivo, as tarefas levam só identificadores e os logs nada do anúncio', async ({ skip }) => {
-    skip('pendente: CA-99');
+  test('CA-99 à OpenAI vai só o arquivo, as tarefas levam só identificadores e os logs nada do anúncio', async () => {
     // Arrange
     const { cenario, openai, dono } = await cenarioDeModeracao();
     const textos = {
@@ -229,8 +228,7 @@ describe('CA-99 a falha não perde o anúncio', () => {
     expect(tarefas).toMatch(new RegExp(`${id}|${gravada!.id}`));
   });
 
-  test('CA-99 a saúde da API não depende do Redis nem da OpenAI', async ({ skip }) => {
-    skip('pendente: CA-99');
+  test('CA-99 a saúde da API não depende do Redis nem da OpenAI', async () => {
     // Arrange
     const { cenario, openai } = await cenarioDeModeracao();
     openai.usar('fora');
@@ -258,8 +256,7 @@ describe('CA-99 a falha não perde o anúncio', () => {
 
   test.for(CONFIGURACOES)(
     'CA-99 o processo $processo não sobe com $nome="$valor" e diz qual, sem o valor',
-    async ({ processo, nome, valor }, { skip }) => {
-      skip('pendente: CA-99');
+    async ({ processo, nome, valor }) => {
       // Arrange
       const exemplo = parseEnv(await readFile(resolve(import.meta.dirname, '../../../../.env.example'), 'utf8'));
       const variaveis = { ...(exemplo as Record<string, string>), [nome]: valor };

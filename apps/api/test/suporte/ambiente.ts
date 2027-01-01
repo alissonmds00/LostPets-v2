@@ -1,6 +1,7 @@
 // Harness de integração: a API por HTTP sobre um PostGIS descartável (ver `banco-descartavel.ts`).
 import type { AddressInfo } from 'node:net';
 import { DeleteObjectCommand, ListObjectsV2Command } from '@aws-sdk/client-s3';
+import { Redis } from 'ioredis';
 import pg from 'pg';
 import { afterAll, inject } from 'vitest';
 import type { Estado } from '../../src/anuncios/esquema.js';
@@ -62,7 +63,7 @@ export interface Resposta {
 
 export interface Ambiente {
   get(caminho: string, cabecalhos?: Record<string, string>): Promise<Resposta>;
-  /** Também esvazia o bucket. */
+  /** Também esvazia o bucket e o Redis. */
   limparBanco(): Promise<void>;
   /**
    * Grava com SQL direto, sem validação da aplicação (o CA-18 depende disso) e devolve o id.
@@ -102,6 +103,8 @@ export interface Ambiente {
   /** O PostgreSQL as cancela agora, com o mesmo SQLSTATE do prazo da consulta (57014). Devolve quantas eram. */
   cancelarConsultasBloqueadas(): Promise<number>;
   viaCep: ViaCepFalso;
+  /** Para o worker usar os mesmos serviços, com as mesmas falhas, e escrever nos mesmos logs (ver `moderacao.ts`). */
+  doWorker: { variaveis: Record<string, string>; destinoDoLog: { write(linha: string): void }; redis: Proxy };
   lerLogs(): string[];
   limparLogs(): void;
 }
@@ -116,6 +119,12 @@ export interface ContextoDoAmbiente {
   /** O mesmo, até o armazenamento. */
   proxyDoArmazenamento: Proxy;
 }
+
+/**
+ * De todos os ambientes do arquivo: o `nestjs-pino` só tem um logger por processo, e o que o Nest registra vai sempre para
+ * o destino do primeiro.
+ */
+const logs: string[] = [];
 
 const encerramentos: (() => Promise<void>)[] = [];
 
@@ -175,12 +184,19 @@ export async function criarAmbiente({
   const proxyDoArmazenamento = await criarProxy(armazenamento.endpoint);
   encerramentos.push(() => proxyDoArmazenamento.fechar());
 
+  const urlDoRedis = inject('urlDoRedis');
+  const redis = new Redis(urlDoRedis);
+  encerramentos.push(async () => redis.disconnect());
+  const proxyDoRedis = await criarProxy(urlDoRedis);
+  encerramentos.push(() => proxyDoRedis.fechar());
+
   const viaCep = await criarViaCepFalso();
   encerramentos.push(() => viaCep.fechar());
 
-  const logs: string[] = [];
-  const config = lerConfig(configDaApiSchema, {
+  const destinoDoLog = { write: (linha: string) => void logs.push(linha.trimEnd()) };
+  const todas = {
     DATABASE_URL: proxy.url,
+    REDIS_URL: proxyDoRedis.url,
     API_PORT: '3001', // Só para validar: a escuta abaixo usa uma porta livre.
     FOTOS_URL_BASE: 'http://fotos.test/lost-pets-fotos',
     S3_ENDPOINT: proxyDoArmazenamento.url,
@@ -203,8 +219,8 @@ export async function criarAmbiente({
     [VARIAVEL_DO_CONTATO.em24Horas]: '5',
     [VARIAVEL_DO_CONTATO.em30Dias]: '20',
     ...variaveis,
-  });
-  const app = await criarApp(config, { write: (linha) => void logs.push(linha.trimEnd()) });
+  };
+  const app = await criarApp(lerConfig(configDaApiSchema, todas), destinoDoLog);
   await app.listen(0, '127.0.0.1');
   encerramentos.push(() => app.close());
   const { port } = app.getHttpServer().address() as AddressInfo;
@@ -237,6 +253,7 @@ export async function criarAmbiente({
       // Uma página (até 1000 chaves) sobra para um teste.
       const { Contents = [] } = await s3.send(new ListObjectsV2Command({ Bucket }));
       for (const { Key } of Contents) await s3.send(new DeleteObjectCommand({ Bucket, Key }));
+      await redis.flushall();
     },
 
     async inserirAnuncio(dados, contaId = CONTA_DOS_EXEMPLOS.id) {
@@ -297,6 +314,7 @@ export async function criarAmbiente({
     },
 
     viaCep,
+    doWorker: { variaveis: todas, destinoDoLog, redis: proxyDoRedis },
     lerLogs: () => [...logs],
     limparLogs() {
       logs.length = 0;
@@ -322,7 +340,7 @@ export async function lerResposta(resposta: Response): Promise<Resposta> {
 }
 
 async function gravarFoto(conexao: pg.Pool | pg.PoolClient, anuncioId: string, foto: NovaFoto) {
-  await conexao.query('INSERT INTO anuncio_foto (anuncio_id, ordem, chave) VALUES ($1, $2, $3)', [
+  await conexao.query("INSERT INTO anuncio_foto (anuncio_id, ordem, chave, verificacao) VALUES ($1, $2, $3, 'aprovada')", [
     anuncioId,
     foto.ordem,
     foto.chave,

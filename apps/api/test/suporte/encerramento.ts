@@ -157,10 +157,10 @@ const PASTA_DAS_MIGRATIONS = resolve(import.meta.dirname, '../../drizzle');
 const ULTIMA_MIGRATION_ANTERIOR = '0012_indice_do_local';
 
 /**
- * Um banco à parte, no mesmo PostGIS, parado nas migrations anteriores a esta feature: para gravar o que existia antes
+ * Um banco à parte, no mesmo PostGIS, parado na migration dada, a última antes da feature: para gravar o que existia antes
  * e só então aplicar o resto.
  */
-export async function bancoAnteriorAoEncerramento() {
+export async function bancoAnteriorAoEncerramento(ultimaMigration = ULTIMA_MIGRATION_ANTERIOR) {
   const nome = `anterior_${randomUUID().replaceAll('-', '')}`;
   await bancoDosTestes().query(`CREATE DATABASE ${nome}`);
   const url = new URL(inject('urlDoBanco'));
@@ -170,7 +170,7 @@ export async function bancoAnteriorAoEncerramento() {
   await cp(PASTA_DAS_MIGRATIONS, pasta, { recursive: true });
   const caminhoDoDiario = join(pasta, 'meta', '_journal.json');
   const diario = JSON.parse(await readFile(caminhoDoDiario, 'utf8')) as { entries: { tag: string }[] };
-  const ultima = diario.entries.findIndex(({ tag }) => tag === ULTIMA_MIGRATION_ANTERIOR);
+  const ultima = diario.entries.findIndex(({ tag }) => tag === ultimaMigration);
   expect(ultima).toBeGreaterThanOrEqual(0);
   await writeFile(caminhoDoDiario, JSON.stringify({ ...diario, entries: diario.entries.slice(0, ultima + 1) }));
 
