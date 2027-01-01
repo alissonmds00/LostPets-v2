@@ -741,7 +741,7 @@ export function FormularioDePublicacao(props: Props) {
           <p id="consequencia" className="text-pretty">
             {editando
               ? `${comFotoNova ? '' : 'As mudanças aparecem no anúncio assim que você salvar. '}A data e a posição na lista continuam as mesmas.`
-              : 'O anúncio aparece na lista assim que você publicar. Depois, você ainda pode corrigi-lo.'}
+              : 'O anúncio aparece na lista depois que conferirmos as fotos. Depois, você ainda pode corrigi-lo.'}
           </p>
         )}
         <BotaoDeAcao
