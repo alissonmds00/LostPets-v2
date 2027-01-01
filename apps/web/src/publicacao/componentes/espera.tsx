@@ -9,7 +9,7 @@ import { urlDoAnuncio } from '@/anuncios/rotas';
 import { cidadeComUf } from '@/anuncios/rotulos';
 import { PaginaEmDuasPartes } from '@/identidade/componentes/pagina-em-duas-partes';
 import { consultarEstado } from '../acoes-da-espera';
-import { esquecerRecemGravado } from '../recem-gravado';
+import { esquecerRecemGravado, recemGravado } from '../recem-gravado';
 import { MEUS_ANUNCIOS } from '../rotas';
 import { CartazPequeno } from './cartaz-pequeno';
 
@@ -18,15 +18,19 @@ const PRAZO = 60_000;
 
 type Vista = AnuncioEmEspera['estado'] | 'demorou' | 'falhou';
 
-const CONFERINDO = {
+const conferindo = (editado: boolean) => ({
   titulo: 'Estamos conferindo as fotos',
   texto: (
     <>
-      <p>Toda foto nova é conferida antes de aparecer para os outros.</p>
+      <p>
+        {editado
+          ? 'As alterações foram salvas. Como há foto nova, o anúncio fica fora do ar até a conferência terminar.'
+          : 'Toda foto nova é conferida antes de aparecer para os outros.'}
+      </p>
       <p>Em geral leva menos de 1 minuto. Quando o anúncio entrar no ar, ele abre aqui sozinho.</p>
     </>
   ),
-};
+});
 
 const PAROU: Partial<Record<Vista, { titulo: string; texto: ReactNode }>> = {
   demorou: {
@@ -39,13 +43,15 @@ const PAROU: Partial<Record<Vista, { titulo: string; texto: ReactNode }>> = {
   },
 };
 
-/** Depois de publicar (CA-106). O texto é o mesmo para qualquer foto (CA-107). */
+/** Depois de publicar ou de editar com foto nova (CA-106). O texto é o mesmo para qualquer foto (CA-107). */
 export function Espera({ id, anuncio }: { id: string; anuncio: AnuncioEmEspera }) {
   const router = useRouter();
   const [vista, setVista] = useState<Vista>(anuncio.estado);
+  // Só na memória: recarregada, a tela mostra o texto de quem publicou, que continua certo.
+  const [editado] = useState(() => recemGravado(id) === 'editado');
 
   useEffect(() => {
-    // A confirmação do CA-53, marcada ao publicar, segue na memória até o detalhe.
+    // A confirmação, marcada ao gravar, segue na memória até o detalhe.
     if (vista === 'ativo') return router.replace(urlDoAnuncio(id));
     if (vista !== 'em_analise') {
       // Quem não é levado ao anúncio agora não recebe a confirmação depois.
@@ -75,7 +81,7 @@ export function Espera({ id, anuncio }: { id: string; anuncio: AnuncioEmEspera }
   }, [vista, id, router]);
 
   const parou = PAROU[vista];
-  const { titulo, texto } = parou ?? CONFERINDO;
+  const { titulo, texto } = parou ?? conferindo(editado);
   return (
     <PaginaEmDuasPartes titulo={titulo} introducao={texto}>
       {/* A região fica na tela o tempo todo: o leitor de tela diz cada mudança. */}

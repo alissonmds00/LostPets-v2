@@ -3,8 +3,10 @@ import { FOTO_NOVA, PARTE_DAS_FOTOS, PARTE_DOS_DADOS, type PaginaDeAnuncios } fr
 import { describe, expect, test } from 'vitest';
 import { diaEmSaoPaulo, type Estado, type Resposta } from '../suporte/ambiente.js';
 import { esperarSucesso, usuarioComAceite, type Aparelho } from '../suporte/identidade.js';
+import { gravarVerificacoes } from '../suporte/moderacao.js';
 import {
   anunciosDe,
+  aprovar,
   cenarioDePublicacao,
   edicaoDe,
   esperarCamposRecusados,
@@ -48,6 +50,8 @@ describe('CA-47 o anunciante edita o próprio anúncio', () => {
     const cenario = await cenarioDePublicacao();
     const { aparelho, conta } = await usuarioComAceite(cenario);
     const id = await anuncioGravado(cenario, conta.id, estado);
+    // Com todas as fotos aprovadas, a edição o poria no ar (CA-96).
+    if (estado === 'em_analise') await gravarVerificacoes(id, ['retida']);
     // Act
     const visto = await proprioAnuncio(aparelho, id);
     const resposta = await editar(aparelho, id, { titulo: 'Título corrigido' });
@@ -115,7 +119,7 @@ describe('CA-47 o anunciante edita o próprio anúncio', () => {
     const { aparelho } = await usuarioComAceite(cenario);
     const fotos = await Promise.all([100, 200, 300].map((largura) => imagem({ largura, altura: 100 })));
     const id = await publicarAtivo(cenario, aparelho, await novoEnvio({}, { fotos }));
-    const [primeira, , terceira] = (await proprioAnuncio(aparelho, id)).fotos;
+    const { publicadoEm, fotos: [primeira, , terceira] } = await proprioAnuncio(aparelho, id);
     const chavesAntigas = (await cenario.lerFotos(id)).map((foto) => foto.chave);
     const edicao = await edicaoDe(aparelho, id);
     // Act: a terceira vira principal, a segunda sai e entra uma nova.
@@ -123,9 +127,15 @@ describe('CA-47 o anunciante edita o próprio anúncio', () => {
       ...edicao,
       fotos: [terceira!.id, await imagem({ largura: 400, altura: 100 }), primeira!.id],
     });
-    // Assert
+    // Assert: fora do ar até a foto nova passar.
     esperarSucesso(resposta);
+    expect(await cenario.lerAnuncios()).toMatchObject([{ estado: 'em_analise' }]);
+    expect((await cenario.get(`/anuncios/${id}`)).status).toBe(404);
+    await aprovar(id);
     const gravadas = await cenario.lerFotos(id);
+    const publico = (await cenario.get(`/anuncios/${id}`)).json<{ publicadoEm: string; fotos: unknown[] }>();
+    expect(publico).toMatchObject({ publicadoEm });
+    expect(publico.fotos).toHaveLength(3);
     const larguras = await Promise.all(
       gravadas.map(async (foto) => (await inspecionarImagem(await cenario.baixarArquivo(foto.chave))).largura),
     );

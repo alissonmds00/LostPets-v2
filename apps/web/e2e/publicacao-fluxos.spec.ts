@@ -278,6 +278,7 @@ test(
 test(
   'CA-47 editar o próprio anúncio',
   async ({ page, context }) => {
+    test.setTimeout(90_000);
     // Arrange: o editado é o mais antigo dos dois.
     const sistema = await sistemaDePublicacao();
     const conta = await sistema.gravarConta({ aceitouTermos: true });
@@ -297,6 +298,8 @@ test(
     // Act: a edição abre em Conferir; a ordem das fotos muda sem arrastar (RNF-15).
     await acao(page, 'Editar anúncio').click();
     await expect(acao(page, 'Salvar alterações')).toBeVisible();
+    await expect(principal(page)).toContainText('Foto nova tira o anúncio do ar por um tempo');
+    await expect(principal(page)).toContainText('assim que você salvar');
     await acao(page, /alterar.*título/i).click();
     await page.getByLabel('Título', { exact: true }).fill('Thor segue sumido no Rio Vermelho');
     await acao(page, 'Voltar a Conferir').click();
@@ -317,10 +320,16 @@ test(
     await usarALocalizacao(page);
     await acao(page, 'Voltar a Conferir').click();
     await expect(principal(page)).toContainText('perto de você');
+    await expect(principal(page)).not.toContainText('assim que você salvar');
+    // Ouvida desde antes do toque: a tela de espera pode durar pouco.
+    const espera = page.waitForURL(new RegExp(`/anuncios/${id}/espera$`));
     await acao(page, 'Salvar alterações').click();
 
-    // Assert
-    await expect(page).toHaveURL(new RegExp(`/anuncios/${id}$`));
+    // Assert: com foto nova, a tela de espera abre o anúncio quando ela passa.
+    await espera;
+    await expect(principal(page)).toContainText('As alterações foram salvas. Como há foto nova');
+    await expect(page).toHaveURL(new RegExp(`/anuncios/${id}$`), { timeout: 30_000 });
+    await expect(principal(page)).toContainText('Alterações salvas');
     await page.reload();
     await expect(principal(page)).toContainText('Thor segue sumido no Rio Vermelho');
     await expect(fotoPrincipal).not.toHaveAttribute('src', antes!);

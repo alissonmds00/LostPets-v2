@@ -152,10 +152,12 @@ function criarSistema(): Sistema {
         );
         const { id } = rows[0]!;
         for (const [i, chave] of chaves.entries()) {
-          await conexao.query("INSERT INTO anuncio_foto (anuncio_id, ordem, chave, verificacao) VALUES ($1, $2, $3, 'aprovada')", [
+          await conexao.query('INSERT INTO anuncio_foto (anuncio_id, ordem, chave, verificacao) VALUES ($1, $2, $3, $4)', [
             id,
             i + 1,
             chave,
+            // Com todas aprovadas, a primeira edição poria o Em análise no ar.
+            dados.estado === 'em_analise' ? 'retida' : 'aprovada',
           ]);
         }
         if (dados.contato) {
