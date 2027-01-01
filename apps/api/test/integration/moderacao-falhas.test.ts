@@ -289,11 +289,12 @@ const ANTES_DO_RESULTADO: { caso: string; agir: Agir }[] = [
 ];
 
 describe('CA-100 o que chega tarde ou duas vezes não muda nada', () => {
-  test('CA-100 a tarefa repetida não muda nada', async ({ skip }) => {
-    skip('pendente: CA-100');
+  test('CA-100 a tarefa repetida não muda nada', async () => {
     // Arrange
     const { cenario, dono } = await cenarioDeModeracao();
     const id = await publicarCom(dono.aparelho, COMUM.primeira);
+    // O teste anterior derruba o Redis: sem a API reconectada, a publicação fica sem tarefa (CA-99).
+    await fila.reconciliar();
     await esperarEstado(id, 'ativo');
     const antes = await cenario.despejarAnuncios();
     // Act
@@ -304,8 +305,7 @@ describe('CA-100 o que chega tarde ou duas vezes não muda nada', () => {
     expect(await registrosDeDecisao(cenario)).toEqual([]);
   });
 
-  test.for(ANTES_DO_RESULTADO)('CA-100 o resultado que chega depois de $caso não muda nada', async ({ agir }, { skip }) => {
-    skip('pendente: CA-100');
+  test.for(ANTES_DO_RESULTADO)('CA-100 o resultado que chega depois de $caso não muda nada', async ({ agir }) => {
     // Arrange: a resposta, que reteria a foto, fica presa.
     const { cenario, openai, dono } = await cenarioDeModeracao({ variaveis: { [VARIAVEL.openaiPrazo]: '20000' } });
     const admin = await administrador(cenario);
@@ -322,8 +322,7 @@ describe('CA-100 o que chega tarde ou duas vezes não muda nada', () => {
     expect(await cenario.despejarAnuncios()).toBe(antes);
   });
 
-  test('CA-100 o resultado de uma foto que já saiu não retém o anúncio', async ({ skip }) => {
-    skip('pendente: CA-100');
+  test('CA-100 o resultado de uma foto que já saiu não retém o anúncio', async () => {
     // Arrange
     const { openai, dono } = await cenarioDeModeracao({ variaveis: { [VARIAVEL.openaiPrazo]: '20000' } });
     const soltar = openai.segurar(FOTO_DE_CASO.retida.largura);
@@ -340,8 +339,7 @@ describe('CA-100 o que chega tarde ou duas vezes não muda nada', () => {
     expect(await verificacoesDe(id)).toEqual(['aprovada']);
   });
 
-  test('CA-100 CA-94 as duas últimas fotos com resultado ao mesmo tempo deixam o anúncio Ativo', async ({ skip }) => {
-    skip('pendente: CA-100');
+  test('CA-100 CA-94 as duas últimas fotos com resultado ao mesmo tempo deixam o anúncio Ativo', async () => {
     // Arrange: a linha presa põe as duas gravações em fila. Supõe o worker com o mesmo `application_name` da API.
     const { cenario, openai, dono } = await cenarioDeModeracao({ variaveis: { [VARIAVEL.openaiPrazo]: '20000' } });
     const soltar = openai.segurar();
@@ -362,8 +360,7 @@ describe('CA-100 o que chega tarde ou duas vezes não muda nada', () => {
 
   test.for(['ativo', 'encerrado', 'expirado', 'suspenso'] as const)(
     'CA-100 a reconciliação ignora o anúncio %s',
-    async (estado, { skip }) => {
-      skip('pendente: CA-100');
+    async (estado) => {
       // Arrange: uma foto pendente fora de Em análise.
       const { cenario, openai } = await cenarioDeModeracao();
       const outro = await usuarioComAceite(cenario);
