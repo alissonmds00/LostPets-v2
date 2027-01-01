@@ -21,8 +21,8 @@
 | 03 | Protótipo e testes | ☑ | 2027-01-01 | protótipo (39 estados) aprovado, com as decisões aplicadas à spec, às telas e aos testes; 143 testes de integração e 4 fluxos E2E pendentes |
 | 04 | Tickets | ☑ | 2027-01-01 | 15 tickets publicados como sub-issues da 123 (124 a 138), auditados pelo wf-auditor-tickets |
 | 05 | Implementação | ☑ | 2027-01-01 | 15 tickets integrados; code-review e 4 commits `fix`; sobras em `bugs.md` |
-| 06 | Gates e testes | ☐ | | |
-| 07 | Correção de bugs | ☐ | | |
+| 06 | Gates e testes | ☑ | 2027-01-01 | G1 a G9 verdes em `1680169`; nenhum bug; relatório e capturas em `qa/` (19 MB); depois, texto da edição e E2E instável corrigidos, 106 E2E verdes |
+| 07 | Correção de bugs | ⤳ | 2027-01-01 | pulada: a etapa 06 não abriu bug |
 | 08 | PR e merge | ☐ | | |
 
 Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (registre o motivo)
@@ -65,12 +65,14 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 ## Pendências e decisões adiadas
 
 - Ver a seção 11 do `descoberta.md`.
-- O `CLAUDE.md` ainda diz que não há moderação nem Redis: sincronizar antes do PR.
 - Texto novo para aprovar: Conferir ("depois que conferirmos as fotos") e a decisão sem confirmação.
 - Comentário de carga do ticket 137: redigido, não publicado (falta autorização).
-- O `.env` local precisa das 5 variáveis novas do `.env.example`.
+- `.env` local: a etapa 06 acrescentou as 11 variáveis que faltavam, com os valores do exemplo (`OPENAI_API_KEY` fictícia).
+- Testes instáveis de `bugs.md`: CA-45 e CA-60 seguem sem correção; passaram na etapa 06.
+- Do G8, sem bug: foto retida ou sem resultado mostra "Cobrir" desmarcada (a spec diz "sem a marcação"); igual ao protótipo e lido como "não marcada".
+- Não verificado: leitor de tela real, aparelho físico, outros navegadores, contraste automático, RNF-37, OpenAI e Google reais.
 - Ao implementar, seguir as regras da skill ponytail, inclusive nos prompts de `wf-implementador` e `wf-corretor`.
 
 ## Próximo passo
 
-Molde `06` (gates e testes), em sessão nova.
+Seguir para o Molde `08` (PR e merge), em sessão nova.

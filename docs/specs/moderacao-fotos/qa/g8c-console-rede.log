@@ -1,0 +1,42 @@
+[1440] duplo-clique-publicar: anuncios=1
+[390] duplo-clique-publicar: anuncios=1
+[1440] proprio-em-analise: HTTP 404 http://localhost:3000/anuncios/01a2d371-8adf-7def-a8d6-863d5b68b8c0
+[1440] proprio-em-analise: console error: Failed to load resource: the server responded with a status of 404 (Not Found)
+[1440] proprio-em-analise: HTTP 404 http://localhost:3000/anuncios/01a2d371-8aea-7439-ae6a-58e43872b1df
+[1440] proprio-em-analise: console error: Failed to load resource: the server responded with a status of 404 (Not Found)
+[1440] espera-redireciona: suspenso -> /meus-anuncios
+[1440] espera-redireciona: encerrado -> /meus-anuncios
+[1440] espera-redireciona: ativo -> /anuncios/01a2d371-8adf-7def-a8d6-863d5b68b8c0
+[1440] espera-edicao: ROTEIRO: locator.click: Timeout 30000ms exceeded. | Call log: | [2m  - waiting for getByRole('button', { name: /^Escolher (da galeria|fotos do computador)$/ })[22m | 
+[1440] nao-admin: console: Failed to load resource: the server responded with a status of 404 (Not Found)
+[1440] fila-nao-admin: console: Failed to load resource: the server responded with a status of 404 (Not Found)
+[1440] teclado-fila: Lost Pets > Publicar anúncio > Adalberto, abrir o Perfil > 1 anúncio para decidir > Ver a foto 1 > Cobrir a foto 1 para o públi > Ver a foto 2 > Cobrir a foto 2 para o públi > Cobrir a foto 3 para o públi > Cobrir a foto 4 para o públi > Suspender > Liberar anúncio > Ir para o conteúdoDemonstraç [SEM FOCO VISIVEL] > Ir para o conteúdo > Lost Pets > Publicar anúncio > Adalberto, abrir o Perfil > 1 anúncio para decidir > Ver a foto 1 > Cobrir a foto 1 para o públi > Ver a foto 2 > Cobrir a foto 2 para o públi
+[1440] auditoria-apos-liberar: anuncio_liberado=1
+[1440] fila-decisao-falhou: console: Failed to load resource: net::ERR_FAILED
+[1440] fotos-mudaram-foco: As fotos mudaram enquanto você analisavaA sua decisão não fo
+[1440] auditoria-apos-suspender: anuncio_suspenso=1,anuncio_liberado=1
+[1440] fila-comprido: ROTEIRO: new row for relation "anuncio" violates check constraint "anuncio_data_do_ocorrido_ate_a_publicacao"
+[1440] menu-varias: console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+[1440] ver-mais: itens=23 foco=Analisar Anúncio de teste 21
+[390] proprio-em-analise: HTTP 404 http://localhost:3000/anuncios/01a2d373-82f0-79cb-9d7a-9461c93fdaf0
+[390] proprio-em-analise: console error: Failed to load resource: the server responded with a status of 404 (Not Found)
+[390] proprio-em-analise: HTTP 404 http://localhost:3000/anuncios/01a2d373-82fa-7bbc-8379-1b713f2627e2
+[390] proprio-em-analise: console error: Failed to load resource: the server responded with a status of 404 (Not Found)
+[390] espera-redireciona: suspenso -> /meus-anuncios
+[390] espera-redireciona: encerrado -> /meus-anuncios
+[390] espera-redireciona: ativo -> /anuncios/01a2d373-82f0-79cb-9d7a-9461c93fdaf0
+[390] espera-edicao: ROTEIRO: locator.click: Timeout 30000ms exceeded. | Call log: | [2m  - waiting for getByRole('button', { name: /^Escolher (da galeria|fotos do computador)$/ })[22m | 
+[390] nao-admin: console: Failed to load resource: the server responded with a status of 404 (Not Found)
+[390] fila-nao-admin: console: Failed to load resource: the server responded with a status of 404 (Not Found)
+[390] teclado-fila: Lost Pets > Publicar anúncio > Adalberto, abrir o Perfil > 1 anúncio para decidir > Ver a foto 1 > Cobrir a foto 1 para o públi > Ver a foto 2 > Cobrir a foto 2 para o públi > Cobrir a foto 3 para o públi > Cobrir a foto 4 para o públi > Suspender > Liberar anúncio > Ir para o conteúdoDemonstraç [SEM FOCO VISIVEL] > Ir para o conteúdo > Lost Pets > Publicar anúncio > Adalberto, abrir o Perfil > 1 anúncio para decidir > Ver a foto 1 > Cobrir a foto 1 para o públi > Ver a foto 2 > Cobrir a foto 2 para o públi
+[390] auditoria-apos-liberar: anuncio_liberado=1
+[390] fila-decisao-falhou: console: Failed to load resource: net::ERR_FAILED
+[390] fotos-mudaram-foco: As fotos mudaram enquanto você analisavaA sua decisão não fo
+[390] auditoria-apos-suspender: anuncio_suspenso=1,anuncio_liberado=1
+[390] fila-comprido: ROTEIRO: new row for relation "anuncio" violates check constraint "anuncio_data_do_ocorrido_ate_a_publicacao"
+[390] menu-varias: console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+[390] ver-mais: itens=23 foco=Analisar Anúncio de teste 21
+
+# Segunda rodada (bloqueios no banco descartavel)
+[1440/390] menu-sem-contagem: item "Anúncios para decidir" sem numero (esperado)
+[1440/390] auditoria falhando na liberacao: tela "Não foi possível liberar agora", anuncio segue em_analise (esperado)
