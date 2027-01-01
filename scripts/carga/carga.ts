@@ -1,5 +1,6 @@
 // `pnpm run carga`: mede, com 10 mil anúncios, o p95 de `GET /anuncios`, sem raio (RNF-01) e por raio (RNF-23), o de
-// `GET /conta/anuncios` (RNF-27) e os de pedir o contato e de "Quem pediu o contato" (RNF-31). Fora da CI.
+// `GET /conta/anuncios` (RNF-27), os de pedir o contato e de "Quem pediu o contato" (RNF-31) e os da fila do
+// administrador (RNF-35). Fora da CI.
 // Sobe um PostGIS próprio e descartável: não lê o `.env` nem toca no banco de desenvolvimento.
 import { execFileSync, spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import { createHmac, randomUUID } from 'node:crypto';
@@ -16,6 +17,8 @@ const ANUNCIOS = 10_000;
 /** Dos 10 mil, os de quem mede "Meus anúncios": várias partes, metade fora do ar. */
 const DA_CONTA = 200;
 const FORA_DO_AR = DA_CONTA / 2;
+/** Dos 10 mil, os Em análise que esperam o administrador: várias partes, metade retida e metade atrasada. */
+const NA_FILA = 200;
 const CONTA_DA_CARGA = '019b4d00-0000-7000-8000-00000000ca26';
 /** Em SQL, o id da `n`-ésima conta que pede contato. */
 const ID_DA_CONTA = `('019b4d00-0000-7000-8000-' || lpad(n::text, 12, '0'))::uuid`;
@@ -112,12 +115,14 @@ function criarAnuncios(): void {
   sql(`
     INSERT INTO conta (id, nome, email, email_verificado, criada_em, atualizada_em)
     VALUES ('${CONTA_DA_CARGA}', 'Carga', 'carga@lost-pets.invalid', false, now(), now());
+    -- Também é o administrador que lê a fila.
+    UPDATE conta SET papel = 'administrador' WHERE id = '${CONTA_DA_CARGA}';
     INSERT INTO aceite (conta_id, versao, aceito_em)
     VALUES ('${CONTA_DA_CARGA}', '${VERSAO_ATUAL_DOS_TERMOS}', now());
 
     INSERT INTO anuncio (tipo, estado, titulo, descricao, especie, bairro, cidade, uf,
                          localizacao_aproximada, publicado_em, data_do_ocorrido, conta_id,
-                         origem_do_ponto, desfecho, encerrado_em)
+                         origem_do_ponto, desfecho, encerrado_em, em_analise_desde)
     SELECT tipo, estado, 'Anúncio sintético ' || n, repeat('Texto sintético. ', 30),
            (ARRAY['cachorro', 'gato', 'outro'])[1 + n / 3 % 3], 'Bairro ' || n % 200, 'Salvador', 'BA',
            ST_SetSRID(CASE WHEN n % 10 = 0 THEN ST_MakePoint(${PARTIDA.longitude}, ${PARTIDA.latitude})
@@ -127,7 +132,8 @@ function criarAnuncios(): void {
            CASE WHEN da_conta THEN '${CONTA_DA_CARGA}'::uuid ELSE '${CONTA_DOS_EXEMPLOS.id}'::uuid END,
            'aparelho',
            CASE WHEN estado = 'encerrado' THEN 'outro' END,
-           CASE WHEN estado = 'encerrado' THEN now() END
+           CASE WHEN estado = 'encerrado' THEN now() END,
+           CASE WHEN estado = 'em_analise' THEN publicado_em END
       FROM (SELECT n, (ARRAY['perdido', 'encontrado', 'doacao'])[1 + n % 3] AS tipo,
                    now() - n * interval '7 minutes' AS publicado_em,
                    -- Resto 1: nenhum é dos que ficam na partida.
@@ -136,11 +142,22 @@ function criarAnuncios(): void {
      CROSS JOIN LATERAL (SELECT CASE WHEN da_conta
                                      THEN (ARRAY['ativo', 'ativo', 'encerrado', 'expirado'])
                                           [1 + n / (${ANUNCIOS} / ${DA_CONTA}) % 4]
+                                     -- Resto 3: nenhum é da conta nem fica na partida.
+                                     WHEN n % (${ANUNCIOS} / ${NA_FILA}) = 3 THEN 'em_analise'
                                      ELSE 'ativo' END AS estado) AS situacao
      ORDER BY random();
 
+    -- A principal é coberta em um a cada 20 publicados. Na fila, o título dá a paridade: retida ou pendente, que,
+    -- publicada há mais de 10 minutos, é a atrasada.
     INSERT INTO anuncio_foto (anuncio_id, ordem, chave, verificacao)
-    SELECT id, ordem, 'carga/' || id || '-' || ordem || '.jpg', 'aprovada' FROM anuncio, generate_series(1, 3) AS ordem;
+    SELECT id, ordem, 'carga/' || id || '-' || ordem || '.jpg',
+           CASE WHEN ordem > 1 THEN 'aprovada'
+                WHEN estado = 'em_analise' THEN
+                     CASE WHEN split_part(titulo, ' ', 3)::int / (${ANUNCIOS} / ${NA_FILA}) % 2 = 0
+                          THEN 'retida' ELSE 'pendente' END
+                WHEN split_part(titulo, ' ', 3)::int % 20 = 0 THEN 'coberta'
+                ELSE 'aprovada' END
+      FROM anuncio, generate_series(1, 3) AS ordem;
 
     INSERT INTO anuncio_contato (anuncio_id, nome, whatsapp)
     SELECT id, 'Anunciante sintético', '+5500900000000' FROM anuncio;
@@ -157,7 +174,7 @@ function criarAnuncios(): void {
     INSERT INTO pedido_de_contato (anuncio_id, conta_id, pedido_em)
     SELECT alvo.id, ${ID_DA_CONTA}, now() - random() * interval '29 days'
       FROM generate_series(1, ${CONTAS}) AS n
-     CROSS JOIN (SELECT id FROM anuncio WHERE conta_id = '${CONTA_DOS_EXEMPLOS.id}' ORDER BY id
+     CROSS JOIN (SELECT id FROM anuncio WHERE conta_id = '${CONTA_DOS_EXEMPLOS.id}' AND estado = 'ativo' ORDER BY id
                   LIMIT ${PEDIDOS_POR_CONTA}) AS alvo;
     -- O de "Quem pediu o contato": um anúncio da conta da carga que todas pediram.
     INSERT INTO pedido_de_contato (anuncio_id, conta_id, pedido_em)
@@ -177,7 +194,8 @@ function ids(consulta: string): string[] {
 /** Pares de conta e anúncio que ainda não têm pedido, um diferente a cada chamada. */
 function pedidosNovos(): NonNullable<Cenario['novoPedido']> {
   const anuncios = ids(
-    `SELECT id FROM anuncio WHERE conta_id = '${CONTA_DOS_EXEMPLOS.id}' ORDER BY id OFFSET ${PEDIDOS_POR_CONTA}`,
+    `SELECT id FROM anuncio WHERE conta_id = '${CONTA_DOS_EXEMPLOS.id}' AND estado = 'ativo'
+      ORDER BY id OFFSET ${PEDIDOS_POR_CONTA}`,
   );
   const cookies = Array.from({ length: CONTAS }, (_, i) => cookieDe(`carga-${i + 1}`));
   let k = 0;
@@ -256,7 +274,7 @@ async function pedir(
   url: string,
   cookie?: string,
   method = 'GET',
-): Promise<{ itens: unknown[]; proximoCursor?: string }> {
+): Promise<{ itens: unknown[]; proximoCursor?: string; quantidade?: number }> {
   const headers: Record<string, string> = cookie ? { cookie } : {};
   // Quem grava confere a origem.
   if (method === 'POST') headers.origin = WEB_URL;
@@ -272,7 +290,7 @@ async function montarCenarios(base: string, cookie: string): Promise<Cenario[]> 
     filtro: tipo ? `tipo=${tipo}` : 'sem filtro',
     inicio: tipo ? `/anuncios?tipo=${tipo}` : '/anuncios',
     // Sem isto, uma lista vazia ou cortada passaria por rápida.
-    minimo: (tipo ? Math.floor(ANUNCIOS / 3) : ANUNCIOS) - FORA_DO_AR,
+    minimo: (tipo ? Math.floor(ANUNCIOS / 3) : ANUNCIOS) - FORA_DO_AR - NA_FILA,
     indice: tipo ? 'anuncio_lista_por_tipo_idx' : 'anuncio_lista_idx',
   }));
   const porRaio = RAIOS.map((raio) => ({
@@ -300,11 +318,20 @@ async function montarCenarios(base: string, cookie: string): Promise<Cenario[]> 
     cookie,
   };
 
+  const fila = {
+    filtro: 'fila do administrador',
+    inicio: '/moderacao/anuncios',
+    minimo: NA_FILA,
+    indice: 'anuncio_fila_idx',
+    cookie,
+  };
+
   const cenarios: Cenario[] = [];
   for (const { filtro, inicio, minimo, indice, cookie } of [
     ...[...semRaio, ...porRaio].map((lista) => ({ ...lista, cookie: undefined })),
     daConta,
     quemPediu,
+    fila,
   ]) {
     const seguintes: string[] = [];
     let total = 0;
@@ -320,6 +347,10 @@ async function montarCenarios(base: string, cookie: string): Promise<Cenario[]> 
     cenarios.push({ nome: `${filtro}, primeira parte`, indice, cookie, seguinte: false, caminhos: [inicio] });
     cenarios.push({ nome: `${filtro}, partes seguintes`, indice, cookie, seguinte: true, caminhos: seguintes });
   }
+  const contagem = '/moderacao/anuncios/quantidade';
+  const { quantidade } = await pedir(base + contagem, cookie);
+  if (quantidade !== NA_FILA) throw new Error(`${contagem} contou ${quantidade}, e não ${NA_FILA}`);
+  cenarios.push({ nome: 'quantidade na fila', indice: fila.indice, cookie, seguinte: false, caminhos: [contagem] });
   cenarios.push({ nome: 'pedir o contato', seguinte: false, caminhos: [], novoPedido: pedidosNovos() });
   return cenarios;
 }
@@ -368,7 +399,11 @@ async function conferirPlanos(urlDoBanco: string, cenarios: Cenario[]): Promise<
           seguinte && !/Index Cond: .*ROW\(/.test(plano) && 'o cursor não posiciona a leitura do índice',
         ]
       : cookie
-      ? [!plano.includes(indice!) && `não usa ${indice}`]
+      ? [
+          !plano.includes(indice!) && `não usa ${indice}`,
+          seguinte && indice === 'anuncio_fila_idx' && !/Index Cond: .*ROW\(/.test(plano) &&
+            'o cursor não posiciona a leitura do índice',
+        ]
       : indice
       ? [
           !plano.includes(indice) && `não usa ${indice}`,

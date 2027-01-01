@@ -120,6 +120,13 @@
       "when": 1798783763614,
       "tag": "0016_verificacao_de_fotos",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798791614372,
+      "tag": "0017_indice_da_fila",
+      "breakpoints": true
     }
   ]
 }
