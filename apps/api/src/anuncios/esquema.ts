@@ -71,6 +71,10 @@ export const anuncio = pgTable(
     // Para o raio. A consulta tem de usar esta mesma expressão, senão o índice é ignorado (CA-74).
     index('anuncio_local_idx').using('gist', sql`(${t.localizacaoAproximada}::geography)`),
     index('anuncio_conta_idx').on(t.contaId, t.publicadoEm),
+    // Para a fila do administrador (RNF-35), com a mesma expressão da consulta.
+    index('anuncio_fila_idx')
+      .on(sql`coalesce(${t.emAnaliseDesde}, ${t.publicadoEm})`, t.id)
+      .where(sql`${t.estado} = 'em_analise'`),
     // Por conta: a chave de outra não interfere. Onde uma das duas é vazia, o banco não compara.
     unique('anuncio_chave_do_envio_unica').on(t.contaId, t.chaveDoEnvio),
     check('anuncio_dono_obrigatorio', sql`${t.contaId} is not null or ${t.estado} not in ('ativo', 'em_analise')`),

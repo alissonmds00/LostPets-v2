@@ -1,0 +1,1 @@
+CREATE INDEX "anuncio_fila_idx" ON "anuncio" USING btree (coalesce("em_analise_desde", "publicado_em"),"id") WHERE "anuncio"."estado" = 'em_analise';
