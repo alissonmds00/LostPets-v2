@@ -1,4 +1,5 @@
 // O que só existe na tela (spec, "Decisões de teste"). Não são fluxos críticos novos.
+import type { DetalheDoAnuncio } from '@lost-pets/contracts';
 import { expect, test, type Page } from '@playwright/test';
 import {
   dataPorExtenso,
@@ -227,9 +228,10 @@ test.describe('link compartilhado', () => {
         );
         const imagem = await page.locator('meta[property="og:image"]').first().getAttribute('content');
         expect(imagem).toMatch(/^https?:\/\//);
-        // A foto principal responde.
+        // É a primeira sem cobertura, que aqui é a principal (CA-98), e ela responde.
+        const { fotos } = (await (await request.get(`http://localhost:3001/anuncios/${id}`)).json()) as DetalheDoAnuncio;
+        expect(imagem).toBe(fotos.find(({ coberta }) => !coberta)!.url);
         expect((await request.get(imagem!)).ok()).toBe(true);
-        // TODO: comparar com a chave da foto de menor ordem quando a preparação a expuser.
       },
     );
   }

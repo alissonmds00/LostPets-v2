@@ -12,8 +12,8 @@ export const detalheDoAnuncioSchema = z.object({
   titulo: z.string(),
   descricao: z.string(),
   especie: especieSchema,
-  /** URLs absolutas, na ordem; a primeira é a principal. */
-  fotos: z.array(z.url()).min(1),
+  /** Na ordem; a primeira é a principal. `url` é absoluta; `coberta` é a foto com violência (CA-97). */
+  fotos: z.array(z.object({ url: z.url(), coberta: z.boolean() })).min(1),
   bairro: z.string(),
   cidade: z.string(),
   uf: z.string(),

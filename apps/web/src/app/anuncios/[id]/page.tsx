@@ -19,7 +19,9 @@ export async function generateMetadata({ params }: PageProps<'/anuncios/[id]'>):
   const anuncio = await buscarDetalhe((await params).id).catch(() => 'falha' as const);
   if (anuncio === 'falha') return { title: TITULO_DA_FALHA };
   if (!anuncio) return { title: TITULO_INDISPONIVEL };
-  return { title: anuncio.titulo, openGraph: { title: anuncio.titulo, images: anuncio.fotos[0] } };
+  // A prévia nunca leva foto coberta; sem outra, só o título (CA-98).
+  const images = anuncio.fotos.find(({ coberta }) => !coberta)?.url;
+  return { title: anuncio.titulo, openGraph: { title: anuncio.titulo, images } };
 }
 
 export default async function Pagina({ params }: PageProps<'/anuncios/[id]'>) {

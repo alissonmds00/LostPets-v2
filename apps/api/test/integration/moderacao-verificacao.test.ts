@@ -281,8 +281,7 @@ describe('CA-97 a foto com violência entra coberta', () => {
     { marcas: ['violence'] },
     { marcas: ['violence/graphic'] },
     { marcas: ['violence', 'violence/graphic'] },
-  ] satisfies { marcas: Categoria[] }[])('CA-97 $marcas: Ativo, coberta na lista e no detalhe', async ({ marcas }, { skip }) => {
-    skip('pendente: CA-97');
+  ] satisfies { marcas: Categoria[] }[])('CA-97 $marcas: Ativo, coberta na lista e no detalhe', async ({ marcas }) => {
     // Arrange
     const { cenario, openai, dono } = await cenarioDeModeracao();
     openai.classificar(COMUM.primeira, marcas);
@@ -296,8 +295,7 @@ describe('CA-97 a foto com violência entra coberta', () => {
     expect((await detalhePublico(cenario, id)).fotos.map((f) => f.coberta)).toEqual([true, false]);
   });
 
-  test('CA-97 a lista diz a cobertura da foto principal, e não a das outras', async ({ skip }) => {
-    skip('pendente: CA-97');
+  test('CA-97 a lista diz a cobertura da foto principal, e não a das outras', async () => {
     // Arrange
     const { cenario, dono } = await cenarioDeModeracao();
     // Act
