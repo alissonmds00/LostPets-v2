@@ -42,8 +42,7 @@ import { anunciosDe, edicaoDe, novoEnvio, proprioAnuncio, publicar } from '../su
 const MODOS: ModoDaOpenAi[] = ['fora', 'erro-400', 'erro-429', 'erro-500', 'corpo-invalido', 'corpo-incompleto'];
 
 describe('CA-99 a falha não perde o anúncio', () => {
-  test.for(MODOS)('CA-99 com a OpenAI %s, há 5 tentativas, e a reconciliação recria a tarefa', async (modo, { skip }) => {
-    skip('pendente: CA-99');
+  test.for(MODOS)('CA-99 com a OpenAI %s, há 5 tentativas, e a reconciliação recria a tarefa', async (modo) => {
     // Arrange
     const { openai, dono } = await cenarioDeModeracao();
     openai.usar(modo);
@@ -74,8 +73,7 @@ describe('CA-99 a falha não perde o anúncio', () => {
     await esperarEstado(id, 'ativo');
   });
 
-  test('CA-99 com o prazo da chamada esgotado, tenta de novo', async ({ skip }) => {
-    skip('pendente: CA-99');
+  test('CA-99 com o prazo da chamada esgotado, tenta de novo', async () => {
     // Arrange: só o primeiro pedido fica sem resposta.
     const { openai, dono } = await cenarioDeModeracao();
     openai.usar('lento', 1);
@@ -90,8 +88,7 @@ describe('CA-99 a falha não perde o anúncio', () => {
     { caso: 'o armazenamento fora do ar', provocar: 'derrubarArmazenamento' },
     { caso: 'o armazenamento sem responder', provocar: 'silenciarArmazenamento' },
     { caso: 'o arquivo sumido', provocar: undefined },
-  ] as const)('CA-99 com $caso, a foto segue pendente e é verificada depois', async ({ provocar }, { skip }) => {
-    skip('pendente: CA-99');
+  ] as const)('CA-99 com $caso, a foto segue pendente e é verificada depois', { timeout: 60_000 }, async ({ provocar }) => {
     // Arrange: a foto é gravada com o worker parado.
     const { cenario, openai, dono } = await cenarioDeModeracao();
     await worker.parar();
@@ -117,8 +114,7 @@ describe('CA-99 a falha não perde o anúncio', () => {
   test.for(['derrubar', 'silenciar'] as const)(
     'CA-99 com o Redis (%s), publicar, editar e consultar funcionam, e a verificação vem depois',
     { timeout: 60_000 },
-    async (como, { skip }) => {
-      skip('pendente: CA-99');
+    async (como) => {
       // Arrange
       const { cenario, openai, dono } = await cenarioDeModeracao();
       await redis[como]();
@@ -142,8 +138,7 @@ describe('CA-99 a falha não perde o anúncio', () => {
     },
   );
 
-  test('CA-99 a foto pendente sem tarefa é recriada pela reconciliação e processada uma vez', async ({ skip }) => {
-    skip('pendente: CA-99');
+  test('CA-99 a foto pendente sem tarefa é recriada pela reconciliação e processada uma vez', async () => {
     // Arrange: a tarefa se perde antes de alguém a pegar (ADR-0005).
     const { openai, dono } = await cenarioDeModeracao();
     await worker.parar();
@@ -160,8 +155,7 @@ describe('CA-99 a falha não perde o anúncio', () => {
     expect(openai.recebidos()).toHaveLength(1);
   });
 
-  test('CA-99 com a tarefa em andamento, a reconciliação não cria outra, nem duas ao mesmo tempo', async ({ skip }) => {
-    skip('pendente: CA-99');
+  test('CA-99 com a tarefa em andamento, a reconciliação não cria outra, nem duas ao mesmo tempo', async () => {
     // Arrange
     const { openai, dono } = await cenarioDeModeracao({ variaveis: { [VARIAVEL.openaiPrazo]: '20000' } });
     const soltar = openai.segurar();
@@ -176,8 +170,20 @@ describe('CA-99 a falha não perde o anúncio', () => {
     expect(openai.recebidos()).toHaveLength(1);
   });
 
-  test('CA-99 com o worker interrompido no meio, a tarefa é refeita', async ({ skip }) => {
-    skip('pendente: CA-99');
+  test('CA-99 a reconciliação fica agendada a cada 5 minutos, uma só vez, mesmo se o Redis volta vazio', async () => {
+    // Arrange
+    await cenarioDeModeracao();
+    await expect.poll(() => fila.lerAgenda()).toEqual([300_000]);
+    // Act
+    await redis.derrubar();
+    await fila.apagarAgenda();
+    expect(await fila.lerAgenda()).toEqual([]);
+    await redis.restaurar();
+    // Assert
+    await expect.poll(() => fila.lerAgenda(), { timeout: 20_000 }).toEqual([300_000]);
+  });
+
+  test('CA-99 com o worker interrompido no meio, a tarefa é refeita', async () => {
     // Arrange
     const { openai, dono } = await cenarioDeModeracao({ variaveis: { [VARIAVEL.openaiPrazo]: '20000' } });
     const soltar = openai.segurar();

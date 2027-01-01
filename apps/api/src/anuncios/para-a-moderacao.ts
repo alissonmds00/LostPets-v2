@@ -13,6 +13,16 @@ export async function fotoPorVerificar(banco: Pick<Banco, 'select'>, fotoId: str
   return foto;
 }
 
+/** As fotos sem resultado dos anúncios Em análise. */
+export async function fotosPendentes(banco: Pick<Banco, 'select'>): Promise<string[]> {
+  const fotos = await banco
+    .select({ id: anuncioFoto.id })
+    .from(anuncioFoto)
+    .innerJoin(anuncio, eq(anuncio.id, anuncioFoto.anuncioId))
+    .where(and(eq(anuncio.estado, 'em_analise'), eq(anuncioFoto.verificacao, 'pendente')));
+  return fotos.map(({ id }) => id);
+}
+
 /** Vale o que resolver primeiro: com o anúncio fora de Em análise, ou a foto fora dele ou já com resultado, nada muda. */
 export async function gravarVerificacao(
   banco: Pick<Banco, 'transaction'>,
