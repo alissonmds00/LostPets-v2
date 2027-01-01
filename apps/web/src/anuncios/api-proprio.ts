@@ -79,6 +79,20 @@ export type AnuncioAEncerrar = ReturnType<typeof paraEncerrar.parse>;
 
 export const buscarParaEncerrar = (id: string) => buscarProprio(id, paraEncerrar);
 
+/** Para a espera depois de publicar (CA-106). O contato é descartado aqui. */
+const paraEsperar = proprioAnuncioSchema.pick({
+  tipo: true,
+  titulo: true,
+  cidade: true,
+  uf: true,
+  fotos: true,
+  estado: true,
+});
+
+export type AnuncioEmEspera = ReturnType<typeof paraEsperar.parse>;
+
+export const buscarParaEsperar = (id: string) => buscarProprio(id, paraEsperar);
+
 /** Só o que está no `esquema` sai daqui. Na falha, a causa fica no registro. */
 async function buscarProprio<T>(
   id: string,

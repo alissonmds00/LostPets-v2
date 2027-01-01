@@ -199,7 +199,7 @@ test(
     await publicarNaConferencia(page).click();
 
     // Assert: CA-37 e CA-53.
-    await expect(page).toHaveURL(/\/anuncios\/[0-9a-f-]{36}/);
+    await expect(page).toHaveURL(/\/anuncios\/[0-9a-f-]{36}$/);
     const endereco = new URL(page.url());
     await expect(principal(page)).toContainText(titulo);
     await expect(principal(page)).toContainText(/publicado/i);
@@ -369,7 +369,7 @@ test(
     // Assert: o andamento é dito a leitores de tela, que ficam no lugar do botão.
     await expect(page.getByRole('progressbar', { name: 'Envio do anúncio' })).toBeFocused();
     await expect(principal(page).getByRole('status').filter({ hasText: 'Publicando o anúncio' })).toBeAttached();
-    await expect(page).toHaveURL(/\/anuncios\/[0-9a-f-]{36}/, { timeout: 20_000 });
+    await expect(page).toHaveURL(/\/anuncios\/[0-9a-f-]{36}$/, { timeout: 20_000 });
     expect(await sistema.contarAnunciosDe(conta.id)).toBe(1);
   },
 );
@@ -403,7 +403,7 @@ test(
 
     // Act e assert: como outro anúncio, com o que está na tela.
     await acao(page, 'Publicar como outro anúncio').click();
-    await expect(page).toHaveURL(/\/anuncios\/[0-9a-f-]{36}/);
+    await expect(page).toHaveURL(/\/anuncios\/[0-9a-f-]{36}$/);
     await expect(principal(page)).toContainText('A Mel também sumiu');
     expect(await sistema.contarAnunciosDe(conta.id)).toBe(2);
   },
@@ -463,7 +463,7 @@ async function concluirEPublicar(page: Page, origemEmConferir: RegExp) {
   await expect(principal(page)).toContainText(origemEmConferir);
   await expect(principal(page)).not.toContainText(CEP.comMascara);
   await publicarNaConferencia(page).click();
-  await expect(page).toHaveURL(/\/anuncios\/[0-9a-f-]{36}/);
+  await expect(page).toHaveURL(/\/anuncios\/[0-9a-f-]{36}$/);
   return new URL(page.url()).pathname.split('/').at(-1)!;
 }
 
