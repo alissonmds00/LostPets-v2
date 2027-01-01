@@ -3,8 +3,8 @@ import { notFound, redirect } from 'next/navigation';
 import { buscarPropriaConta } from '@/identidade/api';
 import { TERMOS, urlComOrigem } from '@/identidade/rotas';
 import { buscarFila } from '@/moderacao/api';
-import { EnderecoDaFilaInvalido, FilaNaoCarregou, TelaDaFila } from '@/moderacao/componentes/tela-da-fila';
-import { MODERACAO, urlDaModeracao } from '@/moderacao/rotas';
+import { EnderecoDaFilaInvalido, TelaDaFila } from '@/moderacao/componentes/tela-da-fila';
+import { MODERACAO } from '@/moderacao/rotas';
 
 async function consultar(searchParams: PageProps<'/moderacao'>['searchParams']) {
   // Repetido na URL, vale o primeiro.
@@ -29,9 +29,8 @@ export async function generateMetadata({ searchParams }: PageProps<'/moderacao'>
 export default async function Pagina({ searchParams }: PageProps<'/moderacao'>) {
   const { cursor, fila } = await consultar(searchParams);
   if (fila === 'falta-aceite') redirect(urlComOrigem(TERMOS, MODERACAO));
-  if (fila === 'falha') return <FilaNaoCarregou href={urlDaModeracao(cursor)} />;
+  // A mesma tela: lida de novo depois de uma decisão, ela guarda o que já mostrava.
+  if (fila === 'falha') return <TelaDaFila pagina={undefined} cursor={cursor} />;
   if (fila === 'endereco-invalido') return <EnderecoDaFilaInvalido />;
-  // Um cursor além do fim não quer dizer que a fila está vazia.
-  if (fila.itens.length === 0 && cursor !== undefined) redirect(MODERACAO);
   return <TelaDaFila pagina={fila} cursor={cursor} />;
 }

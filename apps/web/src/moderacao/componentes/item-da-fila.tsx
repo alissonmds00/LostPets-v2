@@ -10,6 +10,7 @@ import { ROTULO_DO_TIPO } from '@/anuncios/rotulos';
 import { BotaoDeAcao } from '@/identidade/componentes/botao-de-acao';
 import { Comunicado } from '@/identidade/componentes/comunicado';
 import { Cancelar } from '@/perfil/componentes/cancelar';
+import { MODERACAO } from '../rotas';
 
 export type Decisao = 'liberar' | 'suspender';
 
@@ -65,11 +66,16 @@ interface Props {
   decidindo: Decisao | undefined;
   /** A última decisão deste item, se não deu certo. */
   falhou: Decisao | undefined;
+  /** A última decisão foi recusada, e estas já são as fotos atuais (CA-105). */
+  mudou: boolean;
+  /** Uma decisão deste item pode ter sido gravada: só a fila relida diz. */
+  semConfirmacao: boolean;
 }
 
 /** Um só fica aberto por vez; os outros são uma linha, sem foto, para nada forte aparecer de surpresa. */
 export function ItemDaFilaDoAdministrador(props: Props) {
-  const { item, agora, aberto, onAbrir, onLiberar, onSuspender, onTrocar, parado, decidindo, falhou } = props;
+  const { item, agora, aberto, onAbrir, onLiberar, onSuspender, onTrocar } = props;
+  const { parado, decidindo, falhou, mudou, semConfirmacao } = props;
   const { tipo, titulo, motivo, fotos } = item;
   const [vistas, setVistas] = useState<string[]>([]);
   /** Só o que o administrador mudou: o resto segue o resultado automático. */
@@ -149,6 +155,13 @@ export function ItemDaFilaDoAdministrador(props: Props) {
               ? 'O anúncio fica fora do ar até você decidir ou o anunciante tirar a foto.'
               : 'O sistema continua tentando conferir as fotos. Você pode decidir antes.'}
           </p>
+          {mudou && (
+            <div className="mt-5">
+              <Comunicado tipo="informacao" titulo="As fotos mudaram enquanto você analisava" focar>
+                <p>A sua decisão não foi gravada. Estas são as fotos de agora: confira e decida de novo.</p>
+              </Comunicado>
+            </div>
+          )}
         </div>
 
         <ul
@@ -212,7 +225,20 @@ export function ItemDaFilaDoAdministrador(props: Props) {
                 </Comunicado>
               </div>
             )}
-            {confirmando ? (
+            {semConfirmacao ? (
+              <>
+                <Comunicado tipo="erro" titulo="Não recebemos a confirmação da sua decisão" focar>
+                  <p>
+                    A falha é nossa ou da conexão, e pode ser que a decisão tenha sido gravada assim mesmo. Confira a
+                    fila: se o anúncio ainda estiver nela, decida de novo.
+                  </p>
+                </Comunicado>
+                {/* Recarrega a página: o que está na tela pode não valer mais. */}
+                <a href={MODERACAO} className={`${botao.principal} mt-5 w-full sm:w-auto sm:min-w-52`}>
+                  Conferir a fila
+                </a>
+              </>
+            ) : confirmando ? (
               <section aria-labelledby={`${efeito}-pergunta`} className="bg-superficie p-5">
                 <h3 id={`${efeito}-pergunta`} ref={pergunta} tabIndex={-1} className="text-titulo-cartao font-bold">
                   Suspender este anúncio?
