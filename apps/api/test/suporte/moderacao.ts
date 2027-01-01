@@ -95,6 +95,8 @@ export const fila = {
   apagar: () => filaDireta().obliterate({ force: true }),
   /** Cria de novo a última tarefa concluída. */
   async repetirUltima(): Promise<void> {
+    // O resultado é gravado antes de a tarefa constar como concluída.
+    await expect.poll(() => ultimaConcluida).toBeDefined();
     await filaDireta().add(ultimaConcluida!.name, ultimaConcluida!.data, ultimaConcluida!.opts);
   },
   /** A mesma função que a agenda do worker dispara, sem esperar os 5 minutos. */
@@ -148,6 +150,7 @@ export async function cenarioDeModeracao(opcoes: OpcoesDaPublicacao = {}): Promi
   // O do teste anterior pode ter ficado com uma tarefa presa.
   await worker.matar();
   vistas = [];
+  ultimaConcluida = undefined;
   const cenario = await cenarioDePublicacao({
     ...opcoes,
     variaveis: {
