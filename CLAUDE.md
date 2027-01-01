@@ -28,7 +28,7 @@ Node 24 · pnpm 12 · TypeScript 6.0:
 - CEP: tabela própria do CNEFE 2022, carregada por comando; o ViaCEP dá só rua e bairro
 - Testes: Vitest 5 · Testcontainers · Playwright
 - Execução: Docker Compose (infra por padrão, perfil `app` para tudo); CI no GitHub Actions
-- Decidido e ainda não implementado: Redis com BullMQ, PWA, fotos no R2, deploy em um VPS com web e API em subdomínios (adiado: por ora, só local)
+- Decidido e ainda não implementado: Redis com BullMQ em um worker separado (em andamento em `moderacao-fotos`), PWA, fotos no R2, deploy em um VPS com web e API em subdomínios (adiado: por ora, só local)
 - Estilo arquitetural: monólito modular em níveis. Decisões e motivos ficam em `docs/adr/`.
 <!-- sd:fim:stack -->
 

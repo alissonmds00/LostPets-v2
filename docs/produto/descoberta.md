@@ -61,7 +61,7 @@ Quem perde ou encontra um pet precisa falar rápido com a pessoa certa, perto da
 - **RF-17** O anunciante vê quem pediu o seu contato: primeiro nome e data.
 
 ### Moderação e denúncia
-- **RF-18** Toda foto passa pela API de moderação da OpenAI. Conteúdo sexual retém o anúncio; violência cobre a foto com "toque para ver", porque pet ferido é uso legítimo.
+- **RF-18** Toda foto passa pela API de moderação da OpenAI. Conteúdo sexual ou autolesão retém o anúncio; violência cobre a foto com "toque para ver", porque pet ferido é uso legítimo.
 - **RF-19** Se a verificação falhar ou demorar, o anúncio fica Em análise. O administrador pode liberar, e o sistema tenta de novo sozinho; vale o que resolver primeiro.
 - **RF-20** Usuário denuncia um anúncio ou outro usuário. Três denúncias de usuários diferentes levam o anúncio para Em análise.
 - **RF-21** O administrador libera ou suspende o anúncio e pode suspender a conta, com efeito imediato.
@@ -81,7 +81,7 @@ Quem perde ou encontra um pet precisa falar rápido com a pessoa certa, perto da
 
 | Estado | Entra quando | Visível | Sai para |
 |---|---|---|---|
-| Em análise | foto pendente ou 3 denúncias | não | Ativo, Encerrado, Suspenso |
+| Em análise | foto pendente ou retida, ou 3 denúncias | não | Ativo, Encerrado, Suspenso |
 | Ativo | verificação aprovada, liberação ou renovação | sim | Em análise, Encerrado, Expirado, Suspenso |
 | Encerrado | anunciante informa Reencontrado, Adotado ou Outro | não | fim |
 | Expirado | 60 dias sem renovação, com aviso 7 dias antes | não | Ativo, por renovação |
