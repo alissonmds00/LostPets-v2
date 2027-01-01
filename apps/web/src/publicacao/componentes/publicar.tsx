@@ -2,12 +2,12 @@
 
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
-import { RAIZ, urlDoAnuncio } from '@/anuncios/rotas';
+import { RAIZ } from '@/anuncios/rotas';
 import { ENTRAR, TERMOS, urlComOrigem } from '@/identidade/rotas';
 import { apagarRascunho, errosDoQueVoltou, guardarRascunho, lerRascunho, type RascunhoGuardado } from '../rascunho';
 import { marcarRecemGravado } from '../recem-gravado';
 import { hojeEmBrasilia, rascunhoInicial } from '../regras';
-import { PUBLICAR } from '../rotas';
+import { PUBLICAR, urlDaEspera } from '../rotas';
 import { enviar } from '../servicos/envio';
 import { FormularioDePublicacao } from './formulario-de-publicacao';
 
@@ -70,7 +70,7 @@ function PublicarNoNavegador({ nomeDaConta, marca, agora, tamanhoMaximoDaFoto }:
       aoGravar={(id) => {
         apagarRascunho();
         marcarRecemGravado(id, 'publicado');
-        router.push(urlDoAnuncio(id));
+        router.push(urlDaEspera(id));
       }}
     />
   );
