@@ -126,8 +126,7 @@ describe('CA-94 o anúncio nasce Em análise e fica Ativo quando todas as fotos 
 });
 
 describe('CA-95 a edição só tira o anúncio do ar com foto nova', () => {
-  test('CA-95 com foto nova, volta a Em análise, e só a nova é enviada', async ({ skip }) => {
-    skip('pendente: CA-95');
+  test('CA-95 com foto nova, volta a Em análise, e só a nova é enviada', async () => {
     // Arrange: o editado é o mais antigo dos dois, ambos no ar.
     const { cenario, openai, dono } = await cenarioDeModeracao();
     const id = await publicarCom(dono.aparelho, COMUM.primeira);
@@ -143,7 +142,9 @@ describe('CA-95 a edição só tira o anúncio do ar com foto nova', () => {
       fotos: [...edicao.fotos, await foto(COMUM.terceira)],
     }));
     // Assert
-    expect((await lerSituacao(id)).estado).toBe('em_analise');
+    const { estado, desde } = await lerSituacao(id);
+    expect(estado).toBe('em_analise');
+    expect(desde!.getTime()).toBeGreaterThan(Date.parse(publicadoEm));
     expect((await cenario.get(`/anuncios/${id}`)).status).toBe(404);
     soltar();
     await esperarEstado(id, 'ativo');
@@ -167,8 +168,7 @@ describe('CA-95 a edição só tira o anúncio do ar com foto nova', () => {
     },
     { o: 'a ordem das fotos', mudar: (e: Edicao) => ({ ...e, fotos: [...e.fotos].reverse() }) },
     { o: 'removendo uma foto', mudar: (e: Edicao) => ({ ...e, fotos: e.fotos.slice(1) }) },
-  ])('CA-95 mudar $o não tira do ar nem envia nada', async ({ mudar }, { skip }) => {
-    skip('pendente: CA-95');
+  ])('CA-95 mudar $o não tira do ar nem envia nada', async ({ mudar }) => {
     // Arrange
     const { openai, dono } = await cenarioDeModeracao();
     const id = await publicarCom(dono.aparelho, COMUM.primeira, COMUM.segunda);
@@ -236,8 +236,7 @@ describe('CA-96 a foto retida mantém o anúncio Em análise', () => {
     expect((await lerSituacao(id)).estado).toBe('em_analise');
   });
 
-  test('CA-96 editar só o texto não libera o anúncio', async ({ skip }) => {
-    skip('pendente: CA-96');
+  test('CA-96 editar só o texto não libera o anúncio', async () => {
     // Arrange
     const { openai, dono, id } = await comFotoRetida();
     openai.esquecer();
@@ -250,8 +249,7 @@ describe('CA-96 a foto retida mantém o anúncio Em análise', () => {
     expect(openai.recebidos()).toEqual([]);
   });
 
-  test('CA-96 remover a foto retida deixa o anúncio Ativo na hora', async ({ skip }) => {
-    skip('pendente: CA-96');
+  test('CA-96 remover a foto retida deixa o anúncio Ativo na hora', async () => {
     // Arrange
     const { cenario, dono, id } = await comFotoRetida();
     // Act
@@ -261,15 +259,15 @@ describe('CA-96 a foto retida mantém o anúncio Em análise', () => {
     expect(await idsPublicos(cenario)).toEqual([id]);
   });
 
-  test('CA-96 trocar a foto retida mantém Em análise até a nova passar', async ({ skip }) => {
-    skip('pendente: CA-96');
+  test('CA-96 trocar a foto retida mantém Em análise até a nova passar', async () => {
     // Arrange
     const { openai, dono, id } = await comFotoRetida();
+    const { desde } = await lerSituacao(id);
     const soltar = openai.segurar(COMUM.segunda);
     // Act
     await editar(dono.aparelho, id, async (e) => ({ ...e, fotos: [e.fotos[0]!, await foto(COMUM.segunda)] }));
-    // Assert
-    expect((await lerSituacao(id)).estado).toBe('em_analise');
+    // Assert: a contagem para o administrador não recomeça.
+    expect(await lerSituacao(id)).toMatchObject({ estado: 'em_analise', desde });
     soltar();
     await esperarEstado(id, 'ativo');
     expect(await verificacoesDe(id)).toEqual(['aprovada', 'aprovada']);
@@ -309,8 +307,7 @@ describe('CA-97 a foto com violência entra coberta', () => {
 });
 
 describe('CA-107 o anunciante não sabe por que o anúncio espera', () => {
-  test('CA-107 retida, atrasada e em verificação dão respostas iguais, sem resultado nem motivo', async ({ skip }) => {
-    skip('pendente: CA-107');
+  test('CA-107 retida, atrasada e em verificação dão respostas iguais, sem resultado nem motivo', async () => {
     // Arrange: três anúncios que só diferem no que aconteceu com a foto.
     const { cenario, dono } = await cenarioDeModeracao();
     const casos = [

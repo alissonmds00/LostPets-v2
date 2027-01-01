@@ -33,7 +33,8 @@ export function TelaEncerrar({ anuncio }: { anuncio: AnuncioAEncerrar }) {
   );
 }
 
-const MOTIVO: Partial<Record<AnuncioAEncerrar['estado'], string>> = {
+/** Por que o anúncio não pode mais mudar. */
+export const MOTIVO: Partial<Record<AnuncioAEncerrar['estado'], string>> = {
   expirado: 'Ele está Expirado: saiu do ar pelo prazo.',
   suspenso: 'Ele está Suspenso: foi retirado do ar pela administração.',
 };

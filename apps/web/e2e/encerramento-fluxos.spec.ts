@@ -148,7 +148,7 @@ test(
     await expect(principal(page).getByRole('article')).toHaveCount(5);
     const casos = [
       { id: ativo, titulo: 'Thor na praça', textos: ['Ativo'], muda: true, abre: true },
-      { id: emAnalise, titulo: 'Mel no portão', textos: ['Em análise', 'Ainda não aparece para ninguém'], muda: true, abre: false },
+      { id: emAnalise, titulo: 'Mel no portão', textos: ['Em análise', 'Estamos conferindo as fotos. Ainda não aparece para ninguém.'], muda: true, abre: false },
       { id: encerrado, titulo: 'Bidu na feira', textos: ['Encerrado', TEXTO.desfechoEData('outro', dataPorExtenso(diaHa(2)))], muda: false, abre: false },
       { id: expirado, titulo: 'Luna no telhado', textos: ['Expirado', 'Saiu do ar pelo prazo'], muda: false, abre: false },
       { id: suspenso, titulo: 'Chico na janela', textos: ['Suspenso', 'Retirado do ar pela administração'], muda: false, abre: false },
@@ -179,6 +179,7 @@ test(
     await item(page, 'Mel no portão').getByRole('link', { name: EDITAR }).click();
     await expect(page).toHaveURL(noCaminho(`/anuncios/${emAnalise}/editar`));
     await expect(acao(page, 'Salvar alterações')).toBeVisible();
+    await expect(principal(page)).toContainText('Este anúncio está Em análise');
 
     // Em análise não tem página pública: sair sem salvar e salvar voltam a "Meus anúncios".
     await acao(page, 'Sair sem salvar').click();

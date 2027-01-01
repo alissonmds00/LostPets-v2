@@ -84,7 +84,7 @@ export function ItemDoAnunciante({ anuncio, agora }: Props) {
 function textoDeApoio({ estado, desfecho, encerradoEm }: ItemDosProprios, agora: Date): string | undefined {
   switch (estado) {
     case 'em_analise':
-      return 'Ainda não aparece para ninguém.';
+      return 'Estamos conferindo as fotos. Ainda não aparece para ninguém.';
     case 'encerrado':
       return desfecho && encerradoEm && `${ROTULO_DO_DESFECHO[desfecho]}, em ${diaPorExtenso(encerradoEm, agora)}.`;
     case 'expirado':

@@ -5,11 +5,13 @@ import { registrarAuditoria } from '../auditoria/index.js';
 import { BANCO, type Banco } from '../banco/banco.module.js';
 import { emTransacao, type Transacao } from '../banco/transacao.js';
 import { CamposRecusados, SemConfirmacao } from '../erros/recusa.js';
+import { FilaDaVerificacao } from '../fila/fila.js';
 import { Ceps } from '../localizacao/index.js';
 import { conferirEditavel } from './editavel.js';
 import { anuncio, anuncioContato, anuncioFoto } from './esquema.js';
 import { Fotos } from './fotos.js';
 import type { FotoRecebida } from './ler-envio.js';
+import { ativarSePassou } from './para-a-moderacao.js';
 import { colunasDoLocal } from './ponto.js';
 
 @Injectable()
@@ -18,10 +20,12 @@ export class Edicao {
     @Inject(BANCO) private readonly banco: Banco,
     private readonly fotos: Fotos,
     private readonly ceps: Ceps,
+    private readonly fila: FilaDaVerificacao,
   ) {}
 
   /**
-   * Grava a edição inteira, com a auditoria: tudo ou nada. Tipo, estado e data de publicação não mudam (CA-47). A linha
+   * Grava a edição inteira, com a auditoria: tudo ou nada. Tipo e data de publicação não mudam (CA-47). A foto nova
+   * põe o anúncio Em análise; sem ela, o que já não tem foto a resolver fica Ativo na hora (CA-95, CA-96). A linha
    * travada põe em fila as edições simultâneas: vale a última, sem misturar campos.
    * `arquivos` são as fotos novas, na ordem em que `FOTO_NOVA` aparece em `dados.fotos`.
    */
@@ -42,18 +46,18 @@ export class Edicao {
     const lugares = dados.fotos.flatMap((foto, i) => (foto === FOTO_NOVA ? i + 1 : []));
     const novas = await this.fotos.guardar(arquivos, lugares);
 
-    let removidas: string[];
+    let trocadas: FotosTrocadas;
     try {
-      removidas = await this.gravar(anuncioId, contaId, dados, local, novas, codigoDaRequisicao, gastoMs);
+      trocadas = await this.gravar(anuncioId, contaId, dados, local, novas, codigoDaRequisicao, gastoMs);
     } catch (erro) {
       // Com o `commit` já pedido, o anúncio pode apontar para as novas ou ainda para as antigas: nenhuma sai.
       if (!(erro instanceof SemConfirmacao)) await this.fotos.apagar(novas);
       throw erro;
     }
-    await this.fotos.apagar(removidas);
+    if (trocadas.novas.length > 0) await this.fila.criar(trocadas.novas);
+    await this.fotos.apagar(trocadas.removidas);
   }
 
-  /** Devolve as chaves das fotos que saíram do anúncio. */
   private gravar(
     anuncioId: string,
     contaId: string,
@@ -62,7 +66,7 @@ export class Edicao {
     novas: string[],
     codigoDaRequisicao: string,
     gastoNoBancoMs: number,
-  ): Promise<string[]> {
+  ): Promise<FotosTrocadas> {
     return emTransacao(this.banco, gastoNoBancoMs, async (transacao, conferirPrazo) => {
       const [atual] = await transacao
         .select({ contaId: anuncio.contaId, estado: anuncio.estado })
@@ -73,7 +77,7 @@ export class Edicao {
       conferirEditavel(atual, contaId);
 
       conferirPrazo();
-      const removidas = await trocarFotos(transacao, anuncioId, dados.fotos, novas, conferirPrazo);
+      const trocadas = await trocarFotos(transacao, anuncioId, dados.fotos, novas, conferirPrazo);
 
       conferirPrazo();
       // As colunas são citadas uma a uma, como na publicação. O Drizzle pula `undefined`: o opcional apagado vai como
@@ -92,8 +96,13 @@ export class Edicao {
           bairro: dados.bairro,
           ...local,
           dataDoOcorrido: dados.dataDoOcorrido ?? null,
+          // Já Em análise, o instante fica: uma foto nova não reinicia a contagem para o administrador.
+          ...(novas.length > 0 && atual!.estado === 'ativo' && { estado: 'em_analise', emAnaliseDesde: new Date() }),
         })
         .where(eq(anuncio.id, anuncioId));
+
+      conferirPrazo();
+      await ativarSePassou(transacao, anuncioId);
 
       conferirPrazo();
       const contato = { nome: dados.contato.nome, whatsapp: dados.contato.whatsapp };
@@ -110,13 +119,20 @@ export class Edicao {
         resultado: 'sucesso',
         codigoDaRequisicao,
       });
-      return removidas;
+      return trocadas;
     });
   }
 }
 
+interface FotosTrocadas {
+  /** Os identificadores das que entraram. */
+  novas: string[];
+  /** As chaves das que saíram. */
+  removidas: string[];
+}
+
 /**
- * Deixa o anúncio com as fotos de `lista`, nessa ordem, e devolve as chaves das que saíram. Todas as linhas saem e
+ * Deixa o anúncio com as fotos de `lista`, nessa ordem. Todas as linhas saem e
  * voltam, porque a ordem única é conferida a cada linha, e uma troca de posições esbarraria nela. A foto mantida volta
  * com o mesmo resultado da verificação e o mesmo identificador, que a tela aberta e a repetição do envio ainda citam.
  */
@@ -126,7 +142,7 @@ async function trocarFotos(
   lista: DadosDaEdicao['fotos'],
   novas: string[],
   conferirPrazo: () => void,
-): Promise<string[]> {
+): Promise<FotosTrocadas> {
   const antes = await transacao
     .delete(anuncioFoto)
     .where(eq(anuncioFoto.anuncioId, anuncioId))
@@ -143,7 +159,13 @@ async function trocarFotos(
   });
 
   conferirPrazo();
-  await transacao.insert(anuncioFoto).values(depois);
+  const gravadas = await transacao
+    .insert(anuncioFoto)
+    .values(depois)
+    .returning({ id: anuncioFoto.id, chave: anuncioFoto.chave });
   const ficaram = new Set(depois.map(({ chave }) => chave));
-  return antes.map(({ chave }) => chave).filter((chave) => !ficaram.has(chave));
+  return {
+    novas: gravadas.filter(({ id }) => !porId.has(id)).map(({ id }) => id),
+    removidas: antes.map(({ chave }) => chave).filter((chave) => !ficaram.has(chave)),
+  };
 }

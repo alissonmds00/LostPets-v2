@@ -92,7 +92,7 @@ interface Props {
   tamanhoMaximoDaFoto: number;
   /** `anuncio` só na edição. */
   enderecos: { lista: string; entrar: string; termos: string; anuncio?: string };
-  aoGravar: (id: string) => void;
+  aoGravar: (id: string, comFotoNova: boolean) => void;
   /** O que veio do rascunho desta aba. Só ao publicar (CA-52). */
   retomada?: Pick<RascunhoGuardado, 'passo' | 'chave' | 'semResposta' | 'enviado'>;
   /** Chamada a cada mudança do que sobrevive à recarga. Só ao publicar. */
@@ -162,6 +162,8 @@ export function FormularioDePublicacao(props: Props) {
   // tela, e vale o instante dele.
   const momento = edicao ? agora : new Date();
   const diaDaPublicacao = () => hojeEmBrasilia(edicao?.publicadoEm ?? new Date());
+  /** A que já está no anúncio não tem arquivo. */
+  const comFotoNova = rascunho.fotos.some(({ arquivo }) => arquivo);
   const errosDoQueEstaEscrito = () => errosDoRascunho(rascunho, diaDaPublicacao(), editando);
 
   const tela = useRef<HTMLDivElement>(null);
@@ -420,7 +422,7 @@ export function FormularioDePublicacao(props: Props) {
         return mudar({ envio: { em: 'ja-publicado', id: resultado.id } });
       }
       gravado.current = true;
-      return aoGravar(resultado.id);
+      return aoGravar(resultado.id, comFotoNova);
     }
     if (resultado.em === 'campos-recusados') return mostrarRecusa(resultado.erros);
     if (resultado.em === 'cep-recusado') return mostrarCepRecusado();
@@ -738,7 +740,7 @@ export function FormularioDePublicacao(props: Props) {
         {!falhou && (
           <p id="consequencia" className="text-pretty">
             {editando
-              ? 'As mudanças aparecem no anúncio assim que você salvar. A data e a posição na lista continuam as mesmas.'
+              ? `${comFotoNova ? '' : 'As mudanças aparecem no anúncio assim que você salvar. '}A data e a posição na lista continuam as mesmas.`
               : 'O anúncio aparece na lista assim que você publicar. Depois, você ainda pode corrigi-lo.'}
           </p>
         )}

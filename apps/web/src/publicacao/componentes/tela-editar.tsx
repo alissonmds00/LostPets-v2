@@ -9,6 +9,7 @@ import { urlDoAnuncio } from '@/anuncios/rotas';
 import { ROTULO_DO_ESTADO } from '@/anuncios/rotulos';
 import { MEUS_ANUNCIOS } from '../rotas';
 import { Editar } from './editar';
+import { MOTIVO } from './tela-encerrar';
 
 export function TelaEditar(props: { anuncio: ProprioAnuncio; tamanhoMaximoDaFoto: number }) {
   return (
@@ -22,7 +23,7 @@ export function AnuncioForaDoAr({ estado }: Pick<ProprioAnuncio, 'estado'>) {
   return (
     <SemFormulario
       titulo="Este anúncio não pode mais ser alterado"
-      texto={`Ele está ${ROTULO_DO_ESTADO[estado]}. Só dá para corrigir um anúncio enquanto ele está no ar ou em análise.`}
+      texto={`${MOTIVO[estado] ?? `Ele está ${ROTULO_DO_ESTADO[estado]}.`} Só dá para corrigir um anúncio enquanto ele está no ar ou em análise.`}
       acao={<Principal href={MEUS_ANUNCIOS}>Ver meus anúncios</Principal>}
     />
   );
