@@ -1,7 +1,5 @@
 // A decisão do administrador: liberar (CA-102), suspender (CA-103), uma só decisão vale (CA-105) e a auditoria
 // (CA-108).
-// Para ativar um teste, o harness de `suporte/moderacao.ts` precisa estar implementado; confira os nomes em
-// `suporte/nomes-da-moderacao.ts` e apague a linha `skip('pendente: CA-xx')`.
 import { describe, expect, test } from 'vitest';
 import { pedirContato } from '../suporte/contato.js';
 import { encerrar, listarProprios } from '../suporte/encerramento.js';
@@ -203,8 +201,7 @@ describe('CA-105 só a primeira decisão vale', () => {
     { primeira: 'suspender', segunda: 'suspender', um: SUSPENDER, outro: SUSPENDER, estado: 'suspenso' },
   ])(
     'CA-105 $primeira e $segunda ao mesmo tempo: só um vale, e a outra é recusada',
-    async ({ um, outro, estado }, { skip }) => {
-      skip('pendente: CA-105');
+    async ({ um, outro, estado }) => {
       // Arrange: dois administradores.
       const { cenario, admin, id, fotos } = await preparar();
       const segundo = await administrador(cenario);
@@ -226,8 +223,7 @@ describe('CA-105 só a primeira decisão vale', () => {
   test.for([
     { decisao: 'liberar', agir: LIBERAR },
     { decisao: 'suspender', agir: SUSPENDER },
-  ])('CA-105 $decisao quando o anunciante trocou uma foto é recusado', async ({ agir }, { skip }) => {
-    skip('pendente: CA-105');
+  ])('CA-105 $decisao quando o anunciante trocou uma foto é recusado', async ({ agir }) => {
     // Arrange: a tela do administrador tem as fotos antigas.
     const { cenario, dono, admin, id, fotos } = await preparar(['retida', 'aprovada']);
     await worker.parar();
@@ -247,8 +243,7 @@ describe('CA-105 só a primeira decisão vale', () => {
   test.for([
     { decisao: 'liberar', agir: LIBERAR },
     { decisao: 'suspender', agir: SUSPENDER },
-  ])('CA-105 $decisao com foto faltando é recusado: as fotos informadas não são as atuais', async ({ agir }, { skip }) => {
-    skip('pendente: CA-105');
+  ])('CA-105 $decisao com foto faltando é recusado: as fotos informadas não são as atuais', async ({ agir }) => {
     // Arrange
     const { cenario, admin, id, fotos } = await preparar(['retida', 'aprovada']);
     const antes = await cenario.despejarAnuncios();
@@ -263,8 +258,7 @@ describe('CA-105 só a primeira decisão vale', () => {
   test.for([
     { decisao: 'liberar', agir: LIBERAR },
     { decisao: 'suspender', agir: SUSPENDER },
-  ])('CA-105 $decisao quando o anúncio já saiu de Em análise é recusado', async ({ agir }, { skip }) => {
-    skip('pendente: CA-105');
+  ])('CA-105 $decisao quando o anúncio já saiu de Em análise é recusado', async ({ agir }) => {
     // Arrange
     const { cenario, dono, admin, id, fotos } = await preparar();
     esperarSucesso(await encerrar(dono.aparelho, id, 'outro'));
@@ -281,8 +275,7 @@ describe('CA-105 só a primeira decisão vale', () => {
     { caso: 'o encerramento', decisao: SUSPENDER, vence: 'decisao' },
     { caso: 'a edição', decisao: LIBERAR, vence: 'edicao' },
     { caso: 'a edição', decisao: SUSPENDER, vence: 'decisao' },
-  ] as const)('CA-105 decisão junto com $caso, e vence $vence', async ({ caso, decisao, vence }, { skip }) => {
-    skip('pendente: CA-105');
+  ] as const)('CA-105 decisão junto com $caso, e vence $vence', async ({ caso, decisao, vence }) => {
     // Arrange: a edição troca uma foto, e por isso muda o que a tela tinha.
     const { cenario, dono, admin, id, fotos } = await preparar(['retida', 'aprovada']);
     await worker.parar();
@@ -303,8 +296,7 @@ describe('CA-105 só a primeira decisão vale', () => {
   test.for([
     { decisao: 'liberar', agir: LIBERAR, estado: 'ativo' },
     { decisao: 'suspender', agir: SUSPENDER, estado: 'suspenso' },
-  ])('CA-105 $decisao junto com o resultado automático: a decisão fica', async ({ agir, estado }, { skip }) => {
-    skip('pendente: CA-105');
+  ])('CA-105 $decisao junto com o resultado automático: a decisão fica', async ({ agir, estado }) => {
     // Arrange: o resultado reteria a foto.
     const { cenario, openai, dono } = await cenarioDeModeracao();
     const admin = await administrador(cenario);
@@ -378,8 +370,7 @@ describe('CA-108 toda decisão é auditada na mesma transação', () => {
   test.for([
     { nome: 'liberar', agir: LIBERAR },
     { nome: 'suspender', agir: SUSPENDER },
-  ])('CA-108 falhando a auditoria, $nome não muda nada', async ({ agir }, { skip }) => {
-    skip('pendente: CA-108');
+  ])('CA-108 falhando a auditoria, $nome não muda nada', async ({ agir }) => {
     // Arrange
     const { cenario, admin, id, fotos } = await preparar(['retida', 'pendente']);
     const antes = await cenario.despejarAnuncios();
@@ -401,8 +392,7 @@ describe('CA-108 toda decisão é auditada na mesma transação', () => {
   test.for([
     { nome: 'liberar', agir: LIBERAR },
     { nome: 'suspender', agir: SUSPENDER },
-  ])('CA-108 com o banco fora do ar, $nome responde 503 sem mudança', async ({ agir }, { skip }) => {
-    skip('pendente: CA-108');
+  ])('CA-108 com o banco fora do ar, $nome responde 503 sem mudança', async ({ agir }) => {
     // Arrange
     const { cenario, admin, id, fotos } = await preparar();
     const antes = await cenario.despejarAnuncios();
@@ -420,10 +410,7 @@ describe('CA-108 toda decisão é auditada na mesma transação', () => {
     expect((await pedirFila(admin.aparelho)).status).toBe(200);
   });
 
-  test('CA-108 com a confirmação do banco perdida, responde sem_confirmacao, e repetir não registra outra', async ({
-    skip,
-  }) => {
-    skip('pendente: CA-108');
+  test('CA-108 com a confirmação do banco perdida, responde sem_confirmacao, e repetir não registra outra', async () => {
     // Arrange
     const { cenario, admin, id, fotos } = await preparar();
     await cenario.perderRespostaDoCommit();

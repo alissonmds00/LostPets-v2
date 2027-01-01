@@ -10,7 +10,13 @@ import {
 } from '@lost-pets/contracts';
 import { cache } from 'react';
 import { pedirAApi, registrarFalha, respostaInesperada } from '@/anuncios/api';
-import { cookieDeSessao, origemDoNavegador } from '@/identidade/api';
+import {
+  cookieDeSessao,
+  falhaDaGravacao,
+  falhaDaResposta,
+  origemDoNavegador,
+  type FalhaDaGravacao,
+} from '@/identidade/api';
 
 /**
  * Uma parte da fila: a primeira ou, com o cursor, a que segue. `'nao-existe'` para quem não é administrador, com ou sem
@@ -47,12 +53,12 @@ export async function buscarQuantidade(): Promise<number | undefined> {
   }
 }
 
-/** `'falha'` também quando o anúncio mudou ou o resultado é desconhecido: repetir é seguro, só a primeira decisão vale. */
+/** `'mudou'`: o anúncio saiu de Em análise, ou as fotos do pedido não são mais as dele, e nada foi gravado (CA-105). */
 export async function gravarDecisao(
   id: string,
   decisao: 'liberacao' | 'suspensao',
   pedido: PedidoDeLiberacao | PedidoDeSuspensao,
-): Promise<'decidido' | 'nao-existe' | 'falta-aceite' | 'falha'> {
+): Promise<'decidido' | 'mudou' | 'nao-existe' | 'falta-aceite' | FalhaDaGravacao> {
   // Um id malformado nem vira endereço: poderia apontar para outro caminho da API.
   if (!idDoAnuncioSchema.safeParse(id).success) return 'falha';
   const cookie = await cookieDeSessao();
@@ -65,12 +71,13 @@ export async function gravarDecisao(
     });
     if (resposta.ok) return 'decidido';
     if (resposta.status === 404) return 'nao-existe';
+    if (resposta.status === 409) return 'mudou';
     // O outro 403 é o pedido vindo de outro site.
     if (resposta.status === 403 && erroDaApiSchema.parse(await resposta.json()).codigo === 'falta_aceite') {
       return 'falta-aceite';
     }
-    throw respostaInesperada(resposta.status, `/moderacao/anuncios/{id}/${decisao}`);
+    return await falhaDaResposta(resposta, `/moderacao/anuncios/{id}/${decisao}`);
   } catch (erro) {
-    return registrarFalha(erro);
+    return falhaDaGravacao(erro);
   }
 }
