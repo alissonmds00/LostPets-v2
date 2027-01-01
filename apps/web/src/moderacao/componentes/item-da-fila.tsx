@@ -9,6 +9,9 @@ import { FotoCobrivel } from '@/anuncios/componentes/foto-coberta';
 import { ROTULO_DO_TIPO } from '@/anuncios/rotulos';
 import { BotaoDeAcao } from '@/identidade/componentes/botao-de-acao';
 import { Comunicado } from '@/identidade/componentes/comunicado';
+import { Cancelar } from '@/perfil/componentes/cancelar';
+
+export type Decisao = 'liberar' | 'suspender';
 
 type Verificacao = ItemDaFila['fotos'][number]['verificacao'];
 
@@ -53,19 +56,28 @@ interface Props {
   aberto: boolean;
   onAbrir: () => void;
   onLiberar: (fotos: PedidoDeLiberacao['fotos']) => void;
+  onSuspender: () => void;
+  /** A pessoa abriu ou fechou a confirmação: a falha anterior sai da tela. */
+  onTrocar: () => void;
   /** Uma decisão, deste ou de outro item, está em curso. */
   parado: boolean;
-  /** A última decisão deste item não deu certo. */
-  falhou: boolean;
+  /** A decisão deste item em curso. */
+  decidindo: Decisao | undefined;
+  /** A última decisão deste item, se não deu certo. */
+  falhou: Decisao | undefined;
 }
 
 /** Um só fica aberto por vez; os outros são uma linha, sem foto, para nada forte aparecer de surpresa. */
-export function ItemDaFilaDoAdministrador({ item, agora, aberto, onAbrir, onLiberar, parado, falhou }: Props) {
+export function ItemDaFilaDoAdministrador(props: Props) {
+  const { item, agora, aberto, onAbrir, onLiberar, onSuspender, onTrocar, parado, decidindo, falhou } = props;
   const { tipo, titulo, motivo, fotos } = item;
   const [vistas, setVistas] = useState<string[]>([]);
   /** Só o que o administrador mudou: o resto segue o resultado automático. */
   const [marcas, setMarcas] = useState<Record<string, boolean>>({});
+  const [confirmando, setConfirmando] = useState(false);
   const efeito = useId();
+  const pergunta = useRef<HTMLHeadingElement>(null);
+  const suspender = useRef<HTMLButtonElement>(null);
   const cabeca = useRef<HTMLHeadingElement>(null);
   const espera = tempoDeEspera(item.emAnaliseDesde, agora);
   const estaCoberta = ({ id, verificacao }: ItemDaFila['fotos'][number]) => marcas[id] ?? verificacao === 'coberta';
@@ -79,6 +91,18 @@ export function ItemDaFilaDoAdministrador({ item, agora, aberto, onAbrir, onLibe
     if (aberto && abriu.current) cabeca.current?.focus();
     abriu.current = false;
   }, [aberto]);
+
+  // A pergunta toma o lugar dos botões e recebe o foco; "Cancelar" o devolve.
+  const trocou = useRef(false);
+  useEffect(() => {
+    if (trocou.current) (confirmando ? pergunta : suspender).current?.focus();
+    trocou.current = false;
+  }, [confirmando]);
+  const confirmar = (abrir: boolean) => {
+    trocou.current = true;
+    setConfirmando(abrir);
+    onTrocar();
+  };
 
   if (!aberto) {
     return (
@@ -180,7 +204,7 @@ export function ItemDaFilaDoAdministrador({ item, agora, aberto, onAbrir, onLibe
           <div className="mt-7 max-w-texto">
             {falhou && (
               <div className="mb-5">
-                <Comunicado tipo="erro" titulo="Não foi possível liberar agora">
+                <Comunicado tipo="erro" titulo={`Não foi possível ${falhou} agora`}>
                   <p>
                     As suas marcações continuam aqui. Espere alguns segundos e tente de novo: se a decisão já tiver sido
                     gravada, ela não se repete.
@@ -188,22 +212,56 @@ export function ItemDaFilaDoAdministrador({ item, agora, aberto, onAbrir, onLibe
                 </Comunicado>
               </div>
             )}
-            <p id={efeito} className="mb-4 text-pretty">
-              Ao liberar, o anúncio vai ao ar na hora, {fotosCobertas(fotos.filter(estaCoberta).length)}.
-              {naoVistas.length > 0 && (
-                <strong className="font-bold">
-                  {' '}
-                  Você ainda não viu {naoVistas.length === 1 ? 'a foto' : 'as fotos'} {emLista.format(naoVistas)}.
-                </strong>
-              )}
-            </p>
-            <BotaoDeAcao
-              onClick={() => onLiberar(fotos.map((foto) => ({ id: foto.id, coberta: estaCoberta(foto) })))}
-              andamento={parado && 'Liberando o anúncio…'}
-              aria-describedby={efeito}
-            >
-              {falhou ? 'Tentar de novo' : 'Liberar anúncio'}
-            </BotaoDeAcao>
+            {confirmando ? (
+              <section aria-labelledby={`${efeito}-pergunta`} className="bg-superficie p-5">
+                <h3 id={`${efeito}-pergunta`} ref={pergunta} tabIndex={-1} className="text-titulo-cartao font-bold">
+                  Suspender este anúncio?
+                </h3>
+                <ul id={`${efeito}-consequencia`} className="mt-2 list-disc space-y-1 pl-5 text-pretty">
+                  <li>Ele não vai ao ar, e o anunciante vê que foi retirado pela administração.</li>
+                  <li>
+                    <strong className="font-bold">Ainda não há volta:</strong> depois, nem você nem o anunciante
+                    conseguem liberar, editar ou encerrar.
+                  </li>
+                </ul>
+                <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:gap-5">
+                  <BotaoDeAcao
+                    onClick={onSuspender}
+                    andamento={decidindo === 'suspender' && 'Suspendendo o anúncio…'}
+                    bloqueado={parado}
+                    aria-describedby={`${efeito}-consequencia`}
+                  >
+                    {falhou ? 'Tentar de novo' : 'Suspender anúncio'}
+                  </BotaoDeAcao>
+                  <Cancelar bloqueado={parado} onClick={() => confirmar(false)} />
+                </div>
+              </section>
+            ) : (
+              <>
+                <p id={efeito} className="text-pretty">
+                  Ao liberar, o anúncio vai ao ar na hora, {fotosCobertas(fotos.filter(estaCoberta).length)}.
+                  {naoVistas.length > 0 && (
+                    <strong className="font-bold">
+                      {' '}
+                      Você ainda não viu {naoVistas.length === 1 ? 'a foto' : 'as fotos'} {emLista.format(naoVistas)}.
+                    </strong>
+                  )}
+                </p>
+                <div className="mt-4 flex flex-col-reverse gap-3 sm:flex-row-reverse sm:justify-end lg:flex-col-reverse xl:flex-row-reverse">
+                  <BotaoDeAcao ref={suspender} variante="secundario" bloqueado={parado} onClick={() => confirmar(true)}>
+                    Suspender
+                  </BotaoDeAcao>
+                  <BotaoDeAcao
+                    onClick={() => onLiberar(fotos.map((foto) => ({ id: foto.id, coberta: estaCoberta(foto) })))}
+                    andamento={decidindo === 'liberar' && 'Liberando o anúncio…'}
+                    bloqueado={parado}
+                    aria-describedby={efeito}
+                  >
+                    {falhou ? 'Tentar de novo' : 'Liberar anúncio'}
+                  </BotaoDeAcao>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </div>

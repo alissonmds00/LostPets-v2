@@ -41,7 +41,16 @@ export const pedidoDeLiberacaoSchema = z.object({
     .refine((fotos) => new Set(fotos.map(({ id }) => id)).size === fotos.length),
 });
 
+/** As fotos que estavam na tela (CA-103). */
+export const pedidoDeSuspensaoSchema = z.object({
+  fotos: z
+    .array(z.uuid())
+    .min(1)
+    .refine((fotos) => new Set(fotos).size === fotos.length),
+});
+
 export type PedidoDeLiberacao = z.infer<typeof pedidoDeLiberacaoSchema>;
+export type PedidoDeSuspensao = z.infer<typeof pedidoDeSuspensaoSchema>;
 export type ItemDaFila = z.infer<typeof itemDaFilaSchema>;
 export type PaginaDaFila = z.infer<typeof paginaDaFilaSchema>;
 export type QuantidadeNaFila = z.infer<typeof quantidadeNaFilaSchema>;

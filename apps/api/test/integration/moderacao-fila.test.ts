@@ -262,8 +262,7 @@ const DECISOES = OPERACOES.filter(({ nome }) => nome === 'liberar' || nome === '
 describe('CA-104 só o administrador vê a fila e decide', () => {
   test.for(OPERACOES.flatMap((o) => [false, true].map((comSessao) => ({ ...o, comSessao }))))(
     'CA-104 $nome (com sessão: $comSessao) por quem não é administrador responde 404, sem efeito',
-    async ({ pedir, comSessao }, { skip }) => {
-      skip('pendente: CA-104');
+    async ({ pedir, comSessao }) => {
       // Arrange: um usuário comum, inclusive o próprio anunciante, ou ninguém.
       const { cenario, dono, emAnalise } = await preparar();
       const { id, fotos } = await emAnalise(['retida']);
@@ -277,8 +276,7 @@ describe('CA-104 só o administrador vê a fila e decide', () => {
     },
   );
 
-  test.for(DECISOES)('CA-104 $nome vindo de outro site, sem ser administrador, responde 404', async ({ pedir }, { skip }) => {
-    skip('pendente: CA-104');
+  test.for(DECISOES)('CA-104 $nome vindo de outro site, sem ser administrador, responde 404', async ({ pedir }) => {
     // Arrange: o papel é conferido antes de qualquer outra coisa.
     const { dono, emAnalise } = await preparar();
     const { id, fotos } = await emAnalise(['retida']);
@@ -290,8 +288,7 @@ describe('CA-104 só o administrador vê a fila e decide', () => {
 
   test.for(DECISOES.flatMap((o) => ['nao-e-um-id', ID_INEXISTENTE].map((id) => ({ ...o, id }))))(
     'CA-104 $nome o anúncio $id responde 404',
-    async ({ pedir, id }, { skip }) => {
-      skip('pendente: CA-104');
+    async ({ pedir, id }) => {
       // Arrange
       const { admin } = await preparar();
       // Act
@@ -303,8 +300,7 @@ describe('CA-104 só o administrador vê a fila e decide', () => {
 
   test.for(OPERACOES.filter(({ nome }) => !nome.includes('inválida')))(
     'CA-104 $nome pelo administrador sem o aceite atual responde 403',
-    async ({ pedir }, { skip }) => {
-      skip('pendente: CA-104');
+    async ({ pedir }) => {
       // Arrange
       const { cenario, emAnalise } = await preparar();
       const { id, fotos } = await emAnalise(['retida']);
@@ -319,8 +315,7 @@ describe('CA-104 só o administrador vê a fila e decide', () => {
     },
   );
 
-  test.for(DECISOES)('CA-104 $nome pelo administrador, vindo de outro site, responde 403', async ({ pedir }, { skip }) => {
-    skip('pendente: CA-104');
+  test.for(DECISOES)('CA-104 $nome pelo administrador, vindo de outro site, responde 403', async ({ pedir }) => {
     // Arrange
     const { cenario, admin, emAnalise } = await preparar();
     const { id, fotos } = await emAnalise(['retida']);
@@ -354,8 +349,7 @@ describe('CA-104 só o administrador vê a fila e decide', () => {
     expect((await pedirFila(admin.aparelho)).status).toBe(200);
   });
 
-  test.for(DECISOES)('CA-104 $nome o próprio anúncio é aceito do administrador', async ({ pedir }, { skip }) => {
-    skip('pendente: CA-104');
+  test.for(DECISOES)('CA-104 $nome o próprio anúncio é aceito do administrador', async ({ pedir }) => {
     // Arrange
     const { cenario, admin } = await preparar();
     const { id, fotos } = await gravarEmAnalise(cenario, admin.conta.id, ['retida']);

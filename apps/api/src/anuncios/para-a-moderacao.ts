@@ -90,3 +90,8 @@ export async function gravarLiberacao(
   conferirPrazo();
   await ativarSePassou(transacao, anuncioId);
 }
+
+/** Tira o anúncio de vez; o resultado das fotos fica como está (CA-103). Só depois de `travarParaDecidir`. */
+export async function gravarSuspensao(transacao: Transacao, anuncioId: string): Promise<void> {
+  await transacao.update(anuncio).set({ estado: 'suspenso', emAnaliseDesde: null }).where(eq(anuncio.id, anuncioId));
+}

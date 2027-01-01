@@ -139,8 +139,7 @@ describe('CA-102 a liberação deixa o anúncio Ativo com a cobertura escolhida'
 });
 
 describe('CA-103 a suspensão tira o anúncio de vez', () => {
-  test('CA-103 o anúncio da fila fica Suspenso, fora do público e da fila, e o anunciante o vê assim', async ({ skip }) => {
-    skip('pendente: CA-103');
+  test('CA-103 o anúncio da fila fica Suspenso, fora do público e da fila, e o anunciante o vê assim', async () => {
     // Arrange
     const { cenario, openai, dono, admin, id, fotos } = await publicadoComRetida();
     const interessado = await usuarioComAceite(cenario);
@@ -160,8 +159,7 @@ describe('CA-103 a suspensão tira o anúncio de vez', () => {
     expect(openai.recebidos()).toEqual([]);
   });
 
-  test('CA-103 suspenso, não se edita, não se encerra e não se libera', async ({ skip }) => {
-    skip('pendente: CA-103');
+  test('CA-103 suspenso, não se edita, não se encerra e não se libera', async () => {
     // Arrange
     const { cenario, dono, admin, id, fotos } = await preparar();
     const edicao = await edicaoDe(dono.aparelho, id);
@@ -178,8 +176,7 @@ describe('CA-103 a suspensão tira o anúncio de vez', () => {
     expect(await cenario.despejarAnuncios()).toBe(antes);
   });
 
-  test('CA-103 o suspenso continua contando no limite da conta', async ({ skip }) => {
-    skip('pendente: CA-103');
+  test('CA-103 o suspenso continua contando no limite da conta', async () => {
     // Arrange: a conta só pode um.
     const { cenario, dono } = await cenarioDeModeracao({ limiteDeAnuncios: 1 });
     const admin = await administrador(cenario);
@@ -339,8 +336,7 @@ describe('CA-108 toda decisão é auditada na mesma transação', () => {
   test.for([
     { nome: 'a liberação', agir: LIBERAR, acao: ACAO_DA_DECISAO.liberado },
     { nome: 'a suspensão', agir: SUSPENDER, acao: ACAO_DA_DECISAO.suspenso },
-  ])('CA-108 $nome gera um registro, com a conta do administrador e o anúncio', async ({ agir, acao }, { skip }) => {
-    skip('pendente: CA-108');
+  ])('CA-108 $nome gera um registro, com a conta do administrador e o anúncio', async ({ agir, acao }) => {
     // Arrange
     const { cenario, dono, admin, id, fotos } = await preparar();
     // Act
@@ -365,8 +361,7 @@ describe('CA-108 toda decisão é auditada na mesma transação', () => {
     expect(await registrosDeDecisao(cenario)).toEqual([]);
   });
 
-  test('CA-108 a decisão recusada não gera registro', async ({ skip }) => {
-    skip('pendente: CA-108');
+  test('CA-108 a decisão recusada não gera registro', async () => {
     // Arrange
     const { cenario, dono, admin, id, fotos } = await preparar();
     // Act: sem papel, foto que não é do anúncio e anúncio que não existe.

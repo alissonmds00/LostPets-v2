@@ -19,4 +19,15 @@ export class DecidirController {
     if (!idDoAnuncioSchema.safeParse(id).success) throw new NotFoundException();
     await this.decisoes.liberar(id, conta.id, corpo, codigoDaRequisicao);
   }
+
+  @Post('suspensao')
+  @HttpCode(204)
+  async suspender(
+    @Req() { conta, id: codigoDaRequisicao }: PedidoComConta,
+    @Param('id') id: string,
+    @Body() corpo: unknown,
+  ): Promise<void> {
+    if (!idDoAnuncioSchema.safeParse(id).success) throw new NotFoundException();
+    await this.decisoes.suspender(id, conta.id, corpo, codigoDaRequisicao);
+  }
 }

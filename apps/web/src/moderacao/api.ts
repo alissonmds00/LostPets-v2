@@ -6,6 +6,7 @@ import {
   quantidadeNaFilaSchema,
   type PaginaDaFila,
   type PedidoDeLiberacao,
+  type PedidoDeSuspensao,
 } from '@lost-pets/contracts';
 import { cache } from 'react';
 import { pedirAApi, registrarFalha, respostaInesperada } from '@/anuncios/api';
@@ -47,27 +48,28 @@ export async function buscarQuantidade(): Promise<number | undefined> {
 }
 
 /** `'falha'` também quando o anúncio mudou ou o resultado é desconhecido: repetir é seguro, só a primeira decisão vale. */
-export async function gravarLiberacao(
+export async function gravarDecisao(
   id: string,
-  pedido: PedidoDeLiberacao,
-): Promise<'liberado' | 'nao-existe' | 'falta-aceite' | 'falha'> {
+  decisao: 'liberacao' | 'suspensao',
+  pedido: PedidoDeLiberacao | PedidoDeSuspensao,
+): Promise<'decidido' | 'nao-existe' | 'falta-aceite' | 'falha'> {
   // Um id malformado nem vira endereço: poderia apontar para outro caminho da API.
   if (!idDoAnuncioSchema.safeParse(id).success) return 'falha';
   const cookie = await cookieDeSessao();
   if (!cookie) return 'nao-existe';
   try {
-    const resposta = await pedirAApi(`/moderacao/anuncios/${id}/liberacao`, {
+    const resposta = await pedirAApi(`/moderacao/anuncios/${id}/${decisao}`, {
       metodo: 'POST',
       cabecalhos: { cookie, ...(await origemDoNavegador()) },
       corpo: pedido,
     });
-    if (resposta.ok) return 'liberado';
+    if (resposta.ok) return 'decidido';
     if (resposta.status === 404) return 'nao-existe';
     // O outro 403 é o pedido vindo de outro site.
     if (resposta.status === 403 && erroDaApiSchema.parse(await resposta.json()).codigo === 'falta_aceite') {
       return 'falta-aceite';
     }
-    throw respostaInesperada(resposta.status, '/moderacao/anuncios/{id}/liberacao');
+    throw respostaInesperada(resposta.status, `/moderacao/anuncios/{id}/${decisao}`);
   } catch (erro) {
     return registrarFalha(erro);
   }
