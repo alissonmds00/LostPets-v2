@@ -23,7 +23,7 @@
 | 05 | Implementação | ☑ | 2027-01-01 | 15 tickets integrados; code-review e 4 commits `fix`; sobras em `bugs.md` |
 | 06 | Gates e testes | ☑ | 2027-01-01 | G1 a G9 verdes em `1680169`; nenhum bug; relatório e capturas em `qa/` (19 MB); depois, texto da edição e E2E instável corrigidos, 106 E2E verdes |
 | 07 | Correção de bugs | ⤳ | 2027-01-01 | pulada: a etapa 06 não abriu bug |
-| 08 | PR e merge | ☐ | | |
+| 08 | PR e merge | ☑ | 2027-01-01 | PR 139, rebase, com a CI verde; tickets fechados |
 
 Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (registre o motivo)
 
@@ -40,7 +40,7 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 | Relatório de gates | `docs/specs/moderacao-fotos/relatorio-gates.md` |
 | Bugs | `docs/specs/moderacao-fotos/bugs.md` |
 | ADRs desta feature | nenhum completo; 7 linhas no registro leve |
-| PR | |
+| PR | [139](https://github.com/alissonmds00/LostPets-v2/pull/139) |
 
 ## Tickets (preenchido durante a etapa 05)
 
@@ -66,7 +66,6 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 
 - Ver a seção 11 do `descoberta.md`.
 - Texto novo para aprovar: Conferir ("depois que conferirmos as fotos") e a decisão sem confirmação.
-- Comentário de carga do ticket 137: redigido, não publicado (falta autorização).
 - `.env` local: a etapa 06 acrescentou as 11 variáveis que faltavam, com os valores do exemplo (`OPENAI_API_KEY` fictícia).
 - Testes instáveis de `bugs.md`: CA-45 e CA-60 seguem sem correção; passaram na etapa 06.
 - Do G8, sem bug: foto retida ou sem resultado mostra "Cobrir" desmarcada (a spec diz "sem a marcação"); igual ao protótipo e lido como "não marcada".
@@ -75,4 +74,4 @@ Legenda: ☐ pendente · ◐ em andamento · ☑ concluída · ⤳ pulada (regis
 
 ## Próximo passo
 
-Seguir para o Molde `08` (PR e merge), em sessão nova.
+Feature concluída. Próxima: ver `docs/produto/roadmap.md`.
